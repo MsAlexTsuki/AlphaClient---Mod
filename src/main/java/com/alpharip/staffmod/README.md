@@ -11,8 +11,8 @@ The previous repository-root `Prototypes/` directory has been moved into `src/ma
 This document is the implementation checklist for Java prototype source in `src/main/java/com/alpharip/staffmod/Prototypes/` on branch `mod-ideas`.
 
 - Scope inspected: the complete `src/main/java/com/alpharip/staffmod/Prototypes/` tree on `mod-ideas`.
-- Current verified inventory: **828 Java files across 73 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`. The package-root `StaffMod.java` is separate and is not included in this prototype count.
-- Current branch source inventory: **2,777 Java files** in total — 828 in `Prototypes/`, 1,490 in `staffops/ideas/`, 458 in `staffops/done/`, and the separate root `StaffMod.java`.
+- Current verified inventory: **843 Java files across 74 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`. The package-root `StaffMod.java` is separate and is not included in this prototype count.
+- Current branch source inventory: **2,791 Java files** in total — 843 in `Prototypes/`, 1,489 in `staffops/ideas/`, 458 in `staffops/done/`, and the separate root `StaffMod.java`.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -39,6 +39,29 @@ Folder: `SafeLogoutAdvisor/`
 - **SafeLogoutGuiHook.java** — Provides the entry point for an approved disconnect-button hook. It does not install a Mixin, patch the vanilla GUI, or register itself automatically; production hook integration remains required.
 
 The prototype is local-only and uses no Supabase or remote persistence. Combat-tag timing is estimated from client-observed activity, and enemy classification must be supplied by an adapter. No automatic logout prevention beyond the confirmation screen is implemented.
+
+---
+
+## Safe Point Pointer
+
+Folder: `Prototypes/SafePointPointer/`
+
+- **SafePoint.java** — Stores the selected world and integer destination coordinates.
+- **PlayerPosition.java** — Carries a validated player position, world identity, and view yaw supplied by a client adapter.
+- **SafePointSnapshot.java** — Exposes the destination, absolute bearing, 3D distance, horizontal distance, and relative HUD direction.
+- **SafePointConfig.java** — Holds local enable, distance/coordinate display, and HUD-position settings.
+- **SafePointRepository.java** and **InMemorySafePointRepository.java** — Define and provide the active destination repository.
+- **PlayerPositionSource.java** — Defines the adapter boundary for reading the current player/world position.
+- **SafePointNavigation.java** — Preserves the original +X-based bearing and 3D distance calculations, adds horizontal distance, and converts the bearing to a player-relative HUD direction.
+- **SafePointPointerService.java** — Coordinates the selected point, configuration, and immutable navigation snapshots.
+- **SafePointStorage.java** — Saves and loads one versioned local properties file. The caller must supply the file path; no default path is assumed.
+- **SafePointPointerController.java** — Provides UI operations to set the current block position, clear the point, retrieve navigation state, and explicitly save/load local data.
+- **SafePointPointerGui.java** — Provides an initial in-game screen to set the current position as the destination or clear it.
+- **SafePointHudRenderer.java** — Draws destination details and a player-relative arrow when invoked by a HUD render callback.
+- **SafePointHudHook.java** — Defines the overlay integration boundary; it is not registered automatically and does not install a Mixin.
+- **SafePointPointer.java** — Preserves the original public constants, nested `Point` shape, and `setTarget`, `getTarget`, `clear`, `bearingDegrees`, and `distance` methods.
+
+The prototype includes local-only persistence with an explicitly supplied file path. The current GUI does not expose save/load controls. A concrete Minecraft player-position adapter, approved menu entry, and registered HUD overlay hook are still required. No Supabase, remote persistence, server integration, or AlphaClient Core/`development` integration is included. Compilation, storage recovery, coordinate/yaw behavior in-game, and HUD rendering have not been verified.
 
 ---
 

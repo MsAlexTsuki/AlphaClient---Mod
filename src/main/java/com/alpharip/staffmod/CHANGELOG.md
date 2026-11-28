@@ -705,3 +705,16 @@ The idea-source directory also contains concrete Java foundations for many named
 - Kept the prototype local-only, with no Supabase calls, remote persistence, or server integration. Combat-tag timing is client-estimated; authoritative tag data and enemy classification require approved adapters.
 - Moved `staffops/ideas/SafeLogoutAdvisor.java` into `Prototypes/SafeLogoutAdvisor/` and removed the original idea file.
 - Compilation, hook integration, server-specific timing, and in-game behavior have not been verified.
+
+### 2026-11-28
+
+#### Safe Point Pointer
+- Added a modular safe-point model, player-position snapshot, configuration, repository, and navigation service.
+- Preserved the original +X-based bearing calculation and 3D distance behavior; added horizontal distance and player-relative HUD direction calculations.
+- Added a local versioned properties storage adapter with an explicitly supplied file path.
+- Added a controller and initial in-game screen for setting the current block position as the destination or clearing it.
+- Added a HUD renderer and overlay hook boundary. The hook is not registered automatically and no Mixin is installed.
+- Preserved the original public constants, nested point structure, and record/navigation methods in the compatibility facade.
+- Kept the prototype local-only, with no Supabase, remote persistence, server integration, or AlphaClient Core/`development` integration.
+- Moved `staffops/ideas/SafePointPointer.java` into `Prototypes/SafePointPointer/` and removed the original idea file.
+- A concrete player-position adapter, menu registration, HUD hook registration, GUI save/load controls, compilation, and in-game behavior have not been verified.
