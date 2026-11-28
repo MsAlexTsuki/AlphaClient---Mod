@@ -5,7 +5,7 @@ public final class TeamRosterOverviewGui extends GuiScreen {
  private static final int ADD=1,BACK=2,REMOVE_BASE=1000,ROW_HEIGHT=24;
  private final GuiScreen parent;private final TeamRosterController controller;
  private GuiTextField idField,nameField,teamField,roleField,searchField;
- private int panelLeft,panelRight,panelTop,panelBottom,listTop,listBottom,visibleRows,scrollOffset;
+ private int panelLeft,panelRight,panelTop,panelBottom,listTop,listBottom,visibleRows,scrollOffset,entryFieldWidth,searchFieldWidth;
  private String message="";
  public TeamRosterOverviewGui(GuiScreen parent,TeamRosterController controller){
   if(controller==null)throw new IllegalArgumentException("controller");this.parent=parent;this.controller=controller;
@@ -14,6 +14,7 @@ public final class TeamRosterOverviewGui extends GuiScreen {
   buttonList.clear();int pw=Math.min(500,Math.max(300,width-20)),ph=Math.min(360,Math.max(250,height-20));
   panelLeft=(width-pw)/2;panelRight=panelLeft+pw;panelTop=(height-ph)/2;panelBottom=panelTop+ph;
   int left=panelLeft+12,available=pw-24,gap=5,fw=(available-3*gap-58)/4,y=panelTop+57;
+  entryFieldWidth=fw;searchFieldWidth=available;
   idField=field(20,left,y,fw);nameField=field(21,left+fw+gap,y,fw);teamField=field(22,left+2*(fw+gap),y,fw);roleField=field(23,left+3*(fw+gap),y,fw);
   buttonList.add(new RosterButton(ADD,panelRight-58,y-1,58,20,"ADD"));
   searchField=field(24,left,panelTop+91,available);buttonList.add(new RosterButton(BACK,panelLeft+12,panelBottom-26,58,18,"BACK"));
@@ -32,7 +33,13 @@ public final class TeamRosterOverviewGui extends GuiScreen {
   drawDefaultBackground();drawRect(panelLeft,panelTop,panelRight,panelBottom,0xF00A0C11);drawRect(panelLeft,panelTop,panelRight,panelTop+2,0xFFFFD866);
   drawCenteredString(fontRendererObj,"TEAM ROSTER OVERVIEW",width/2,panelTop+14,0xFFF3F4F6);
   drawCenteredString(fontRendererObj,"STAFF DIRECTORY",width/2,panelTop+30,0xFFFFD866);
-  drawField(idField);drawField(nameField);drawField(teamField);drawField(roleField);drawField(searchField);
+  drawString(fontRendererObj,"ID",idField.xPosition,panelTop+46,0xFFB8BDC8);
+  drawString(fontRendererObj,"NAME",nameField.xPosition,panelTop+46,0xFFB8BDC8);
+  drawString(fontRendererObj,"TEAM",teamField.xPosition,panelTop+46,0xFFB8BDC8);
+  drawString(fontRendererObj,"ROLE",roleField.xPosition,panelTop+46,0xFFB8BDC8);
+  drawString(fontRendererObj,"SEARCH",searchField.xPosition,panelTop+81,0xFFB8BDC8);
+  drawField(idField,entryFieldWidth);drawField(nameField,entryFieldWidth);
+  drawField(teamField,entryFieldWidth);drawField(roleField,entryFieldWidth);drawField(searchField,searchFieldWidth);
   drawRect(panelLeft+10,listTop-5,panelRight-10,listBottom,0x6614171E);List<TeamRosterMember> list=visibleMembers();
   TeamRosterStats stats=controller.getSnapshot().getStats();
   drawString(fontRendererObj,stats.getTotalMembers()+" STAFF  |  "+stats.getTeamCount()+" TEAMS",panelLeft+12,panelTop+116,0xFFB8BDC8);
@@ -48,7 +55,7 @@ public final class TeamRosterOverviewGui extends GuiScreen {
   drawString(fontRendererObj,fit(message,panelRight-panelLeft-90),panelLeft+82,panelBottom-25,0xFFB8BDC8);
   super.drawScreen(mx,my,partial);
  }
- private void drawField(GuiTextField f){int x=f.xPosition,y=f.yPosition;drawRect(x-1,y-1,x+f.width+1,y+19,f.isFocused()?0xFFFFD866:0xFF454B56);drawRect(x,y,x+f.width,y+18,0xFF11141B);f.drawTextBox();}
+ private void drawField(GuiTextField f,int fieldWidth){int x=f.xPosition,y=f.yPosition;drawRect(x-1,y-1,x+fieldWidth+1,y+19,f.isFocused()?0xFFFFD866:0xFF454B56);drawRect(x,y,x+fieldWidth,y+18,0xFF11141B);f.drawTextBox();}
  private String fit(String s,int w){return fontRendererObj.trimStringToWidth(s,Math.max(0,w));}
  private void addMember(){
   try{controller.addOrUpdate(new TeamRosterMember(idField.getText(),nameField.getText(),teamField.getText(),roleField.getText()));

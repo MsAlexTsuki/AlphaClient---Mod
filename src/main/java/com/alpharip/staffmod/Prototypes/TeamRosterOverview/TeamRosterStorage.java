@@ -12,7 +12,9 @@ public final class TeamRosterStorage {
    for(int i=0;i<members.size();i++){TeamRosterMember m=members.get(i);String k="member."+i+".";
     p.setProperty(k+"id",enc(m.getId()));p.setProperty(k+"name",enc(m.getName()));
     p.setProperty(k+"team",enc(m.getTeam()));p.setProperty(k+"role",enc(m.getRole()));}
-   temp=Files.createTempFile(parent,target.getFileName().toString(),".tmp");
+   String prefix=target.getFileName()==null?"team-roster":target.getFileName().toString();
+   while(prefix.length()<3)prefix+="_";
+   temp=Files.createTempFile(parent,prefix,".tmp");
    try(OutputStream out=Files.newOutputStream(temp)){p.store(out,"Alpha Team Roster - local data");}
    try{Files.move(temp,target,StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);}
    catch(AtomicMoveNotSupportedException ex){Files.move(temp,target,StandardCopyOption.REPLACE_EXISTING);}
