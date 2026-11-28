@@ -1668,10 +1668,11 @@ public final class AlphaModMenu extends AlphaGuiScreen {
                 initGui();
                 return;
             }
-            if (targetCategory == AlphaModule.Category.SCOUT) {
-                // Open Scout as a separate folder screen so selecting the Scout
-                // folder cannot carry the Donator screen's click handling forward
-                // into the Pixel Garden module tile.
+            if (targetCategory == AlphaModule.Category.SCOUT
+                    || targetCategory == AlphaModule.Category.ROGUE) {
+                // Open Scout and Rogue as separate folder screens so selecting a
+                // rank folder cannot carry the Donator screen's click handling
+                // forward into a module tile underneath the same click position.
                 mc.displayGuiScreen(new AlphaModMenu(this, targetCategory));
                 return;
             }
