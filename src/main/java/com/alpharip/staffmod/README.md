@@ -11,8 +11,8 @@ The previous repository-root `Prototypes/` directory has been moved into `src/ma
 This document is the implementation checklist for Java prototype source in `src/main/java/com/alpharip/staffmod/Prototypes/` on branch `mod-ideas`.
 
 - Scope inspected: the complete `src/main/java/com/alpharip/staffmod/Prototypes/` tree on `mod-ideas`.
-- Current verified inventory: **914 Java files across 77 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`. The package-root `StaffMod.java` is separate and is not included in this prototype count.
-- Current branch source inventory: **2,857 Java files** in total — 914 in `Prototypes/`, 1484 in `staffops/ideas/`, 458 in `staffops/done/`, and the separate root `StaffMod.java`.
+- Current verified inventory: **930 Java files across 78 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`. The package-root `StaffMod.java` is separate and is not included in this prototype count.
+- Current branch source inventory: **2,872 Java files** in total — 930 in `Prototypes/`, 1483 in `staffops/ideas/`, 458 in `staffops/done/`, and the separate root `StaffMod.java`.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -64,6 +64,24 @@ Folder: `Prototypes/SafePointPointer/`
 The prototype includes local-only persistence with an explicitly supplied file path. The current GUI does not expose save/load controls. A concrete Minecraft player-position adapter, approved menu entry, and registered HUD overlay hook are still required. No Supabase, remote persistence, server integration, or AlphaClient Core/`development` integration is included. Compilation, storage recovery, coordinate/yaw behavior in-game, and HUD rendering have not been verified.
 
 ---
+
+
+## Craftability Tooltip
+
+Folder: `Prototypes/CraftabilityTooltip/`
+
+- **CraftabilityTooltip.java** — Owns the standalone module lifecycle, retains the original enabled/missing-ingredient/storage settings, and registers the Forge tooltip listeners when explicitly started.
+- **CraftabilitySettings.java** and **CraftabilitySettingsStorage.java** — Hold and persist local settings in `config/alphaclient/craftability-tooltip.properties`.
+- **CraftabilityRecipeCatalog.java** and **CraftabilityRecipeExtractor.java** — Index recipe outputs and extract ingredients from vanilla shaped/shapeless and Forge 1.8.9 OreDictionary shaped/shapeless recipes.
+- **CraftabilityRecipe.java** and **CraftabilityIngredient.java** — Represent supported recipe outputs and ingredient choices, including OreDictionary alternatives.
+- **CraftabilityInventoryScanner.java** — Counts the player's main inventory. The optional storage setting also reads non-player inventory slots in the currently open container; it does not scan nearby world chests.
+- **CraftabilityCalculator.java**, **CraftabilityResult.java**, and **CraftabilityIngredientStatus.java** — Allocate available stacks to recipe slots and report which ingredients are available or missing.
+- **CraftabilityTooltipHandler.java** — Adds recipe status and ingredient rows while hovering items in container/inventory screens.
+- **CraftabilityTooltipRenderer.java**, **CraftabilityTooltipKey.java**, **TooltipRenderPlan.java**, and **TooltipIconRow.java** — Match the tooltip text and render events and draw small item icons beside the ingredient rows.
+- Dynamic special recipes and mod-specific recipe classes without a stable exposed ingredient list are skipped rather than guessed.
+- The prototype is local-only. It does not craft items, move inventory stacks, use Supabase, or modify Easy Craft.
+- Call `start()` and `stop()` from an approved module lifecycle. No AlphaClient Core integration, Mixin, or menu entry is installed automatically.
+- Compilation, Forge event compatibility, tooltip layout, recipe coverage, storage counting, and in-game behavior have not been verified.
 
 ## How to use this checklist
 

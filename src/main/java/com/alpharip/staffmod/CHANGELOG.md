@@ -781,3 +781,18 @@ The idea-source directory also contains concrete Java foundations for many named
 - Moved `staffops/ideas/BlockGuideWithHardnessToolsAndDrops.java` into `Prototypes/BlockGuide/` as a modular standalone implementation and removed the original idea file.
 - Kept the prototype local-only, with no Supabase calls, remote persistence, Alpha Launcher changes, or AlphaClient Core/development integration.
 - The Forge HUD listener still requires an owning lifecycle to call `start()`, and the settings GUI requires an approved UI route. Compilation, Forge API compatibility, in-game behavior, modded-block drop handling, and persistence recovery have not been verified.
+
+
+### 2026-11-28
+
+#### Craftability Tooltip
+- Added a modular inventory tooltip that checks whether the hovered item can be crafted from available materials.
+- Added recipe lookup for vanilla shaped/shapeless and Forge OreDictionary shaped/shapeless recipes.
+- Added ingredient alternatives, inventory counting, missing-material status, and item icons beside ingredient rows.
+- Added an optional check of non-player storage slots in the currently open container; nearby world containers are not scanned.
+- Added configurable missing-ingredient visibility, recipe display limit, and local properties persistence.
+- Preserved the original enabled, show-missing-ingredients, and inventory/nearby-storage settings.
+- Kept the prototype separate from Easy Craft; it does not craft items, move inventory stacks, use Supabase, or integrate with AlphaClient Core/development.
+- Moved `staffops/ideas/CraftabilityTooltip.java` into `Prototypes/CraftabilityTooltip/` as a modular standalone implementation and removed the original idea file.
+- Dynamic special recipes and mod-specific recipe classes without stable exposed ingredient lists are skipped rather than guessed.
+- Compilation, Forge event compatibility, recipe coverage, storage counting, tooltip layout, and in-game behavior have not been verified.
