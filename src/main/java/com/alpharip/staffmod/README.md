@@ -11,8 +11,8 @@ The previous repository-root `Prototypes/` directory has been moved into `src/ma
 This document is the implementation checklist for Java prototype source in `src/main/java/com/alpharip/staffmod/Prototypes/` on branch `mod-ideas`.
 
 - Scope inspected: the complete `src/main/java/com/alpharip/staffmod/Prototypes/` tree on `mod-ideas`.
-- Current verified inventory: **863 Java files across 74 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`. The package-root `StaffMod.java` is separate and is not included in this prototype count.
-- Current branch source inventory: **2,810 Java files** in total — 863 in `Prototypes/`, 1,488 in `staffops/ideas/`, 458 in `staffops/done/`, and the separate root `StaffMod.java`.
+- Current verified inventory: **878 Java files across 75 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`. The package-root `StaffMod.java` is separate and is not included in this prototype count.
+- Current branch source inventory: **2,824 Java files** in total — 878 in `Prototypes/`, 1,487 in `staffops/ideas/`, 458 in `staffops/done/`, and the separate root `StaffMod.java`.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -2505,3 +2505,22 @@ Folder: `Prototypes/StaffCommandPalette/`
 - **StaffCommandPalette.java** — Preserves the original enabled flag and string-record API while exposing the new registry, stores, configuration, search engine, and controller factory.
 
 The prototype is local-only and contains no Supabase calls, remote persistence, server integration, or AlphaClient Core/development integration. Command definitions must be registered by trusted integration code. The real StaffMods permission adapter, command catalog, menu/keybind registration, and concrete command callbacks remain to be supplied. The storage caller must provide an explicit file path. Compilation, permission enforcement, storage recovery, and in-game behavior have not been verified.
+
+
+---
+
+
+## Staff Quiet Hours
+
+Folder: `Prototypes/StaffQuietHours/`
+
+- **StaffQuietHours.java** — Preserves the original idea metadata and public `configure(LocalTime, LocalTime, ZoneId)`, `disable()`, and `isQuiet(Instant)` API; also retains a small local string-record compatibility surface.
+- **QuietHoursConfig.java** — Holds the enabled state, start/end times, timezone, active weekdays, and critical-notification exception setting as an immutable configuration.
+- **QuietHoursSchedule.java** — Evaluates daily windows, selected weekdays, full-day windows (equal start/end), and intervals crossing midnight. For an after-midnight segment, the previous day's selection determines whether the interval remains active.
+- **QuietHoursNotification.java**, **QuietHoursDecision.java**, and **QuietHoursPolicy.java** — Represent notification metadata and determine whether a notification should be delivered or suppressed. Critical notifications can bypass quiet hours when the setting allows it.
+- **QuietHoursController.java** and **QuietHoursService.java** — Coordinate configuration, evaluation, snapshots, persistence, and a notification-pipeline adapter. The service only forwards a policy decision; it does not own the notification transport.
+- **QuietHoursStorage.java** and **QuietHoursStorageException.java** — Save/load versioned local properties using a caller-supplied path and temporary-file replacement. No default file location is assumed.
+- **QuietHoursSnapshot.java** and **QuietHoursGuiModel.java** — Expose immutable runtime state and UI-ready editable settings.
+- **QuietHoursAccess.java**, **QuietHoursNotificationSink.java**, and **QuietHoursGuiAdapter.java** — Define integration boundaries for established StaffMods authorization, notification delivery/muting, and the future Minecraft screen. They do not register UI, grant access, or mute notifications by themselves.
+
+The prototype is local-only and contains no Supabase calls, remote persistence, or server integration. The original source only evaluated a daily time window; weekday selection, local settings persistence, and critical-notification bypass are prototype-level extensions. A concrete StaffMods permission adapter, actual Minecraft 1.8.9 GUI/rendering and menu registration, and a notification-system adapter still need to be connected. Compilation, time-boundary/DST behavior, persistence recovery, permission enforcement, and in-game notification behavior have not been verified.

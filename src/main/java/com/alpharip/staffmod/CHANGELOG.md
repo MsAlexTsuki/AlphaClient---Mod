@@ -734,3 +734,18 @@ The idea-source directory also contains concrete Java foundations for many named
 - Kept the prototype local-only, with no Supabase calls, remote persistence, server integration, or AlphaClient Core/development integration.
 - Moved `staffops/ideas/StaffCommandPalette.java` into `Prototypes/StaffCommandPalette/` and removed the original idea file.
 - The trusted command catalog, concrete StaffMods permission adapter, menu/keybind registration, and command callbacks remain to be connected. Compilation, permission enforcement, storage recovery, and in-game behavior have not been verified.
+
+
+### 2026-11-28
+
+#### Staff Quiet Hours
+- Added a modular quiet-hours configuration with start/end times, timezone selection, and recurring weekday selection.
+- Added schedule evaluation for daytime, overnight, and full-day quiet windows; overnight windows respect the selected start day.
+- Added a notification policy that suppresses non-critical notifications during quiet hours and optionally allows critical notifications through.
+- Added notification metadata, immutable policy decisions, runtime snapshots, and controller/service layers.
+- Added versioned local properties storage with a caller-supplied path and temporary-file replacement.
+- Added UI-ready settings state and adapter boundaries for the future Minecraft screen, StaffMods authorization, and existing notification pipeline.
+- Preserved the original `configure(LocalTime, LocalTime, ZoneId)`, `disable()`, and `isQuiet(Instant)` API and the original module metadata.
+- Moved `staffops/ideas/StaffQuietHours.java` into `Prototypes/StaffQuietHours/` and removed the original idea file.
+- Kept the prototype local-only; no Supabase calls, remote persistence, server integration, automatic notification muting, or AlphaClient Core/development integration are included.
+- Compilation, time-boundary/DST behavior, persistence recovery, permission enforcement, GUI registration, and in-game notification behavior have not been verified.
