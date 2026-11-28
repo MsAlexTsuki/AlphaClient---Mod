@@ -718,3 +718,19 @@ The idea-source directory also contains concrete Java foundations for many named
 - Kept the prototype local-only, with no Supabase, remote persistence, server integration, or AlphaClient Core/`development` integration.
 - Moved `staffops/ideas/SafePointPointer.java` into `Prototypes/SafePointPointer/` and removed the original idea file.
 - A concrete player-position adapter, menu registration, HUD hook registration, GUI save/load controls, compilation, and in-game behavior have not been verified.
+
+
+### 2026-11-28
+
+#### Staff Command Palette
+- Added a modular command palette with registered command metadata, categories, aliases, usage hints, and explicit action callbacks.
+- Added command search across titles, descriptions, ids, usage hints, and aliases, with category filtering, favorites-only filtering, result limits, and alphabetical ordering.
+- Added an execution layer that checks palette access, command enabled state, and a command-specific permission key before invoking a registered callback.
+- Added favorite management and bounded recent-command history.
+- Added local properties storage for favorites and recent command ids/timestamps using a caller-supplied file path.
+- Added an initial in-game searchable command picker with category selection, favorites filtering, favorite toggles, and registered-action execution.
+- Added a keybind integration boundary; no keybind or menu entry is registered automatically.
+- Preserved the original enabled flag and string-record API in the compatibility facade.
+- Kept the prototype local-only, with no Supabase calls, remote persistence, server integration, or AlphaClient Core/development integration.
+- Moved `staffops/ideas/StaffCommandPalette.java` into `Prototypes/StaffCommandPalette/` and removed the original idea file.
+- The trusted command catalog, concrete StaffMods permission adapter, menu/keybind registration, and command callbacks remain to be connected. Compilation, permission enforcement, storage recovery, and in-game behavior have not been verified.

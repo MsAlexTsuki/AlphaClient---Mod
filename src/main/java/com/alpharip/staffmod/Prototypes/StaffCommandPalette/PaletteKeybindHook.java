@@ -1,0 +1,1 @@
+package com.alpharip.staffmod.StaffCommandPalette;/** Integration boundary only; no key is registered automatically. */public interface PaletteKeybindHook {void openPalette();}

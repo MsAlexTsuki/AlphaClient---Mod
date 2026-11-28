@@ -11,8 +11,8 @@ The previous repository-root `Prototypes/` directory has been moved into `src/ma
 This document is the implementation checklist for Java prototype source in `src/main/java/com/alpharip/staffmod/Prototypes/` on branch `mod-ideas`.
 
 - Scope inspected: the complete `src/main/java/com/alpharip/staffmod/Prototypes/` tree on `mod-ideas`.
-- Current verified inventory: **843 Java files across 74 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`. The package-root `StaffMod.java` is separate and is not included in this prototype count.
-- Current branch source inventory: **2,791 Java files** in total — 843 in `Prototypes/`, 1,489 in `staffops/ideas/`, 458 in `staffops/done/`, and the separate root `StaffMod.java`.
+- Current verified inventory: **863 Java files across 74 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`. The package-root `StaffMod.java` is separate and is not included in this prototype count.
+- Current branch source inventory: **2,810 Java files** in total — 863 in `Prototypes/`, 1,488 in `staffops/ideas/`, 458 in `staffops/done/`, and the separate root `StaffMod.java`.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -2482,3 +2482,26 @@ Folder: `RuleReferenceOverlay/`
 - **RuleReferenceOverlayGui.java** — Provides an initial category-based in-game reference panel. Complete report-context integration, scrolling, rule details, and empty/loading/error states before production use.
 
 The prototype is local-only. It contains no Supabase calls, remote synchronization, or live report integration. Rule content must be supplied through an approved repository adapter. Compilation, permission integration, and in-game behavior have not been verified.
+
+
+## Staff Command Palette
+
+Folder: `Prototypes/StaffCommandPalette/`
+
+- **PaletteCommand.java** — Stores immutable command metadata, category, aliases, usage hints, permission key, enabled state, and an explicit action callback.
+- **PaletteCommandCategory.java** — Defines command groups: Moderation, Players, Investigations, Server, Utility, and Custom. Categories do not grant rank permissions.
+- **PaletteCommandAction.java** and **PaletteCommandContext.java** — Define the trusted callback contract and caller-supplied execution context.
+- **PaletteCommandRegistry.java** — Registers trusted command definitions by unique id. Search text is never interpreted as an executable command.
+- **PaletteCommandAccess.java** — Defines the adapter boundary for the existing StaffMods authorization layer. The production adapter must check the actual staff permission system; this interface grants no access itself.
+- **PaletteCommandExecutor.java** and **PaletteCommandResult.java** — Check palette access, command enabled state, and command-specific permission before invoking a registered callback; return explicit success, rejected, or failed results.
+- **PaletteSearchQuery.java**, **PaletteSearchEngine.java**, and **PaletteSearchResult.java** — Search titles, descriptions, ids, usage hints, and aliases with optional category/favorites filters, result limits, and alphabetical ordering.
+- **PaletteFavoriteStore.java** — Manages favorite command ids.
+- **PaletteHistoryEntry.java** and **PaletteHistoryStore.java** — Keep a bounded, newest-first history of successful command executions.
+- **PaletteConfig.java** — Holds local enable, favorites-only, result-limit, and history-limit settings.
+- **PaletteStorage.java** — Saves and loads favorites and recent command ids/timestamps to a caller-supplied local file path. Command definitions and permissions are not persisted.
+- **PaletteController.java** — Coordinates search, authorization checks, execution, favorites, and recent history.
+- **PaletteKeybindHook.java** — Defines the keybind integration boundary; no key is registered automatically.
+- **PaletteGui.java** — Provides an initial in-game searchable picker with category selection, favorites-only filtering, favorite toggles, and registered-action execution.
+- **StaffCommandPalette.java** — Preserves the original enabled flag and string-record API while exposing the new registry, stores, configuration, search engine, and controller factory.
+
+The prototype is local-only and contains no Supabase calls, remote persistence, server integration, or AlphaClient Core/development integration. Command definitions must be registered by trusted integration code. The real StaffMods permission adapter, command catalog, menu/keybind registration, and concrete command callbacks remain to be supplied. The storage caller must provide an explicit file path. Compilation, permission enforcement, storage recovery, and in-game behavior have not been verified.

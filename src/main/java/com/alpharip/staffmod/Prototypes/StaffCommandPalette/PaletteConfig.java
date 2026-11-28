@@ -1,0 +1,4 @@
+package com.alpharip.staffmod.StaffCommandPalette;public final class PaletteConfig {private boolean enabled=true,favoritesOnly=false;private int maxResults=8,historyLimit=20;
+ public boolean isEnabled(){return enabled;}public void setEnabled(boolean v){enabled=v;}public boolean isFavoritesOnly(){return favoritesOnly;}public void setFavoritesOnly(boolean v){favoritesOnly=v;}
+ public int getMaxResults(){return maxResults;}public void setMaxResults(int v){if(v<1||v>30)throw new IllegalArgumentException("maxResults must be 1..30");maxResults=v;}
+ public int getHistoryLimit(){return historyLimit;}public void setHistoryLimit(int v){if(v<1||v>200)throw new IllegalArgumentException("historyLimit must be 1..200");historyLimit=v;}}
