@@ -20,7 +20,7 @@ public final class BlockGuideGui extends GuiScreen {
         buttonList.clear();
         BlockGuideSettings s = module.getSettings();
         panelWidth = Math.min(340, Math.max(270, width - 16));
-        panelHeight = 236;
+        panelHeight = 252;
         left = (width - panelWidth) / 2;
         top = (height - panelHeight) / 2;
         int x = left + 14, w = panelWidth - 28, y = top + 38;
