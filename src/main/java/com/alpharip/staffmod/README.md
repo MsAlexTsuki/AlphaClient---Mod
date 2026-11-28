@@ -90,17 +90,17 @@ Folder: `Prototypes/CraftabilityTooltip/`
 Folder: `Prototypes/SearchableItems/`
 
 - **SearchableItems.java** — Owns the standalone SI lifecycle, builds the item and recipe catalogues, and exposes an explicit `open()` entry point.
-- **SIItemRegistry.java**, **SIItemEntry.java**, and **SIItemCategoryService.java** — Build searchable entries from registered Minecraft items and creative variants, with creative-tab category metadata.
-- **SIItemSearchQuery.java** and **SIItemSearchService.java** — Filter by display name, registry id, category, and locally saved favourites.
-- **SIRecipe.java**, **SIRecipeIngredient.java**, **SIRecipeType.java**, **SIRecipeExtractor.java**, **SIRecipeIndex.java**, and **SIRecipeViewModel.java** — Normalize and index supported vanilla shaped/shapeless and Forge OreDictionary recipes; reverse ingredient lookups power the Uses view.
-- **SIItemGridLayout.java**, **SIController.java**, **SIGuiScreen.java**, and **SIGuiRenderer.java** — Provide browser state, search input, item grid, item details, category cycling, recipe/uses views, pagination, and favourite toggling.
-- **SIRecipePanelRenderer.java** — Renders ingredient and output previews for supported recipes.
-- **SIFavoritesStore.java**, **SIConfig.java**, and **SIConfigStorage.java** — Store favourites and display preferences locally in the AlphaClient config directory.
-- SI is an independent implementation. It does not include JEI source code, assets, or a JEI dependency.
+- **SIItemRegistry.java** and **SIItemEntry.java** — Build item-variant entries and precompute registry, mod, tooltip, OreDictionary, and creative-tab search metadata.
+- **SIItemSearchQuery.java** and **SIItemSearchService.java** — Provide name/registry search, `@mod`, `#tooltip`, `$ore`, and `%tab` filters, AND matching within a query group, OR groups separated by `|`, and a bounded result cache.
+- **SIItemCategoryService.java**, **SIItemGridLayout.java**, and **SIController.java** — Provide creative-tab filtering, browser state, paging, item selection, and favourite actions.
+- **SIRecipe.java**, **SIRecipeIngredient.java**, **SIRecipeType.java**, **SIRecipeExtractor.java**, **SIRecipeIndex.java**, and **SIRecipeViewModel.java** — Normalize and index supported vanilla shaped/shapeless crafting, Forge 1.8.9 OreDictionary crafting, and vanilla furnace smelting recipes. Reverse ingredient lookups power the Uses view.
+- **SIGuiScreen.java**, **SIGuiRenderer.java**, and **SIRecipePanelRenderer.java** — Render the standalone item browser, item/mod details, search syntax, and recipe/ingredient previews.
+- **SIFavoritesStore.java**, **SIConfig.java**, and **SIConfigStorage.java** — Store display preferences and NBT-sensitive favourites locally; the favourites reader remains compatible with the earlier ID-and-metadata format.
+- JEI 1.8.9 search/filter and furnace-indexing patterns were researched as design references. SI retains its own classes, query model, rendering, storage, and recipe model. No JEI source file, asset, or runtime dependency is included. See `Prototypes/SearchableItems/THIRD_PARTY_NOTICES.md`.
 - The prototype is read-only: it does not move stacks, craft items, or alter player inventories. It uses no Supabase or remote persistence.
 - Call `start()` and `stop()` from an approved module lifecycle and expose `open()` through an approved UI/keybind entry. No AlphaClient Core/development integration or automatic keybind registration is included.
-- Supported recipe extraction is limited to vanilla shaped/shapeless and Forge 1.8.9 OreDictionary shaped/shapeless recipe classes. Other dynamic/mod-specific recipe implementations are skipped.
-- Compilation, Forge API compatibility, item variant coverage, recipe correctness, GUI layout, and in-game behavior have not been verified.
+- Mod-specific dynamic recipes, brewing recipes, and fuel information are not currently indexed.
+- Compilation, Forge API compatibility, search correctness, item variant coverage, recipe correctness, GUI layout, persistence recovery, and in-game behavior have not been verified.
 
 ## How to use this checklist
 
