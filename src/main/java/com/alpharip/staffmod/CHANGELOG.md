@@ -801,11 +801,14 @@ The idea-source directory also contains concrete Java foundations for many named
 ### 2026-11-28
 
 #### Searchable Items (SI)
-- Added an independent searchable item catalogue with creative-tab categories, item variants, text search, and registry-id matching.
-- Added an item browser screen with pagination, item selection, item details, and locally saved favourites.
-- Added crafting recipe and reverse-usage views for supported vanilla and Forge OreDictionary recipes.
+- Added an independent searchable item catalogue with creative-tab categories, item variants, item details, pagination, and locally stored favourites.
+- Added search metadata for registry IDs, mod IDs/names, item tooltips, OreDictionary entries, and creative tabs.
+- Added JEI-style search operators in SI's own search implementation: `@mod`, `#tooltip`, `$ore`, `%tab`, and `|` for alternative query groups.
+- Improved favourites to distinguish NBT variants while retaining compatibility with existing ID-and-metadata favourites.
+- Added crafting recipe and reverse-usage views for supported vanilla and Forge OreDictionary recipes, plus vanilla furnace smelting recipes.
 - Added local SI display settings and favourites storage; no Supabase or remote persistence is included.
-- Kept the browser read-only: it does not craft items or move or modify inventory stacks.
+- Kept the browser read-only: it does not craft items, move stacks, or modify player inventories.
 - Moved `staffops/ideas/CraftingRecipeOverlay.java` into `Prototypes/SearchableItems/` as a modular standalone implementation and removed the original idea file.
-- No JEI source code, assets, or dependency were copied or included.
-- Production menu/keybind integration, broader modded-recipe support, compilation, Forge API compatibility, and in-game behavior have not been verified.
+- Researched the official JEI 1.8.9 `ItemFilter`, `ItemStackElement`, `ItemListOverlay`, and `SmeltingRecipeMaker` as design references. SI keeps its own implementation; no JEI source file, asset, or dependency was copied.
+- Added SI-specific implementation documentation and a third-party provenance/MIT license notice.
+- Mod-specific dynamic recipes, brewing recipes, fuel information, production menu/keybind integration, compilation, Forge API compatibility, and in-game behavior have not been verified.
