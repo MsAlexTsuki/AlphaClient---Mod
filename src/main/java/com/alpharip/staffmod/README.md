@@ -11,8 +11,8 @@ The previous repository-root `Prototypes/` directory has been moved into `src/ma
 This document is the implementation checklist for Java prototype source in `src/main/java/com/alpharip/staffmod/Prototypes/` on branch `mod-ideas`.
 
 - Scope inspected: the complete `src/main/java/com/alpharip/staffmod/Prototypes/` tree on `mod-ideas`.
-- Current verified inventory: **902 Java files across 76 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`. The package-root `StaffMod.java` is separate and is not included in this prototype count.
-- Current branch source inventory: **2,846 Java files** in total — 902 in `Prototypes/`, 1485 in `staffops/ideas/`, 458 in `staffops/done/`, and the separate root `StaffMod.java`.
+- Current verified inventory: **914 Java files across 77 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`. The package-root `StaffMod.java` is separate and is not included in this prototype count.
+- Current branch source inventory: **2,857 Java files** in total — 914 in `Prototypes/`, 1484 in `staffops/ideas/`, 458 in `staffops/done/`, and the separate root `StaffMod.java`.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -2546,6 +2546,27 @@ Folder: `Prototypes/TeamRosterOverview/`
 - **StaffRosterManager.java** — Preserves the second source file's enabled flag and string-record API.
 
 The prototype is local-only. It contains no Supabase calls, remote persistence, automatic staff-data ingestion, or AlphaClient Core/`development` integration. A concrete provider for the existing staff data source, real StaffMods authorization adapter, GUI construction/registration, and approved menu entry still need to be connected. No rank order, team assignment, or permission mapping is invented. Compilation, persistence recovery, permission enforcement, and in-game behavior have not been verified.
+
+---
+
+
+## Block Guide
+
+Folder: `Prototypes/BlockGuide/`
+
+- **BlockGuide.java** — Owns the standalone module lifecycle, settings, HUD event registration, settings screen entry point, and local persistence.
+- **BlockGuideSettings.java** — Holds the enabled state, visible information rows, maximum drop entries, and HUD offsets. The enabled default remains `true`, matching the original idea file.
+- **BlockGuideDataProvider.java** — Reads the block under the crosshair and obtains its localized name, registry ID, hardness, harvest tool, harvest level, local-player harvestability, and drop list.
+- **BlockGuideSnapshot.java** and **BlockGuideDrop.java** — Carry an immutable block-information snapshot and defensive copies of possible drop stacks.
+- **BlockGuideDropResolver.java** — Requests the block's Forge/vanilla drops with fortune level 0. This is a possible-drop list, not a drop-rate calculation; some modded blocks may require server context.
+- **BlockGuideFormatter.java** — Formats hardness, tool, and harvest-level labels.
+- **BlockGuideRenderer.java** — Draws the WAILA-style HUD panel and possible-drop item icons.
+- **BlockGuideEventHandler.java** — Displays the information panel from the Forge HUD overlay event while the module is running, enabled, and a block is targeted.
+- **BlockGuideOverlayHook.java** — Provides an explicit forwarding boundary for an external owner that already handles HUD overlay events.
+- **BlockGuideGui.java** — Provides toggles for the module and each information row.
+- **BlockGuideStorage.java** — Persists settings in a versioned local properties file.
+
+The original `staffops/ideas/BlockGuideWithHardnessToolsAndDrops.java` was removed after the standalone prototype was created. The prototype is local-only and does not use Supabase, remote persistence, or AlphaClient Core/`development` integration. Its Forge listener is registered only when `start()` is called; an owning module lifecycle and approved UI route still need to invoke the module and settings screen. Compilation, Forge 1.8.9 API compatibility, in-game rendering, modded-block drop behavior, and persistence recovery have not been verified.
 
 ---
 
