@@ -8,6 +8,7 @@ import java.util.Locale;
 import java.util.Set;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.I18n;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -38,6 +39,9 @@ public final class SIItemRegistry {
             String modId = registryName.getResourceDomain().toLowerCase(Locale.ENGLISH);
             String modName = resolveModName(modId);
             CreativeTabs[] tabs = item.getCreativeTabs();
+            if ((tabs == null || tabs.length == 0) && item.getCreativeTab() != null) {
+                tabs = new CreativeTabs[] { item.getCreativeTab() };
+            }
             String category = item.getCreativeTab() == null
                     ? "Other" : item.getCreativeTab().getTabLabel();
             String creativeTabsSearch = buildCreativeTabSearch(tabs);
@@ -133,7 +137,7 @@ public final class SIItemRegistry {
             for (CreativeTabs tab : tabs) {
                 if (tab != null) {
                     value.append(' ').append(tab.getTabLabel());
-                    value.append(' ').append(tab.getTranslatedTabLabel());
+                    value.append(' ').append(I18n.format(tab.getTranslatedTabLabel()));
                 }
             }
         }
