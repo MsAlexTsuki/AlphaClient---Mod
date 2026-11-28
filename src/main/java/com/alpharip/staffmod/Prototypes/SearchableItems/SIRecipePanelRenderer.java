@@ -1,0 +1,6 @@
+package com.alpharip.staffmod.Prototypes.SearchableItems;
+import java.util.List; import net.minecraft.client.Minecraft; import net.minecraft.client.gui.FontRenderer; import net.minecraft.client.renderer.RenderItem; import net.minecraft.item.ItemStack;
+/** Draws read-only recipe and ingredient previews. */
+public final class SIRecipePanelRenderer {
+ public void draw(Minecraft mc,RenderItem render,FontRenderer font,SIRecipe recipe,int x,int y){if(recipe==null)return;ItemStack out=recipe.getOutput();if(out!=null){render.renderItemAndEffectIntoGUI(out,x+112,y+18);font.drawString("RESULT",x+104,y+4,0xFFFFC83D);}List<SIRecipeIngredient> in=recipe.getIngredients();for(int i=0;i<Math.min(9,in.size());i++){int sx=x+(i%3)*22,sy=y+18+(i/3)*22;List<ItemStack> a=in.get(i).getAlternatives();if(!a.isEmpty())render.renderItemAndEffectIntoGUI(a.get(0),sx,sy);else font.drawString("?",sx+5,sy+4,0xFFFF5555);}font.drawString(recipe.getType().name(),x,y+88,0xFFAAAAAA);if(in.size()>9)font.drawString("+"+(in.size()-9)+" ingredients",x,y+100,0xFFAAAAAA);}
+}

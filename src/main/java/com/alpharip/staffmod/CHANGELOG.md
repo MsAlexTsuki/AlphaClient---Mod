@@ -796,3 +796,16 @@ The idea-source directory also contains concrete Java foundations for many named
 - Moved `staffops/ideas/CraftabilityTooltip.java` into `Prototypes/CraftabilityTooltip/` as a modular standalone implementation and removed the original idea file.
 - Dynamic special recipes and mod-specific recipe classes without stable exposed ingredient lists are skipped rather than guessed.
 - Compilation, Forge event compatibility, recipe coverage, storage counting, tooltip layout, and in-game behavior have not been verified.
+
+
+### 2026-11-28
+
+#### Searchable Items (SI)
+- Added an independent searchable item catalogue with creative-tab categories, item variants, text search, and registry-id matching.
+- Added an item browser screen with pagination, item selection, item details, and locally saved favourites.
+- Added crafting recipe and reverse-usage views for supported vanilla and Forge OreDictionary recipes.
+- Added local SI display settings and favourites storage; no Supabase or remote persistence is included.
+- Kept the browser read-only: it does not craft items or move or modify inventory stacks.
+- Moved `staffops/ideas/CraftingRecipeOverlay.java` into `Prototypes/SearchableItems/` as a modular standalone implementation and removed the original idea file.
+- No JEI source code, assets, or dependency were copied or included.
+- Production menu/keybind integration, broader modded-recipe support, compilation, Forge API compatibility, and in-game behavior have not been verified.

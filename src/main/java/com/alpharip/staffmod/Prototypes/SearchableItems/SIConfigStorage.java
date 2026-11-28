@@ -1,0 +1,7 @@
+package com.alpharip.staffmod.Prototypes.SearchableItems;
+import java.io.*; import java.util.Properties;
+/** Versioned local settings; no remote persistence. */
+public final class SIConfigStorage {
+ public void load(File f,SIConfig c){if(f==null||c==null||!f.isFile())return; Properties p=new Properties(); try(FileInputStream in=new FileInputStream(f)){p.load(in); c.setEnabled(Boolean.parseBoolean(p.getProperty("enabled","true"))); c.setShowRegistryIds(Boolean.parseBoolean(p.getProperty("showRegistryIds","false"))); c.setShowTooltips(Boolean.parseBoolean(p.getProperty("showTooltips","true"))); try{c.setItemsPerPage(Integer.parseInt(p.getProperty("itemsPerPage","54")));}catch(NumberFormatException ignored){}}catch(IOException ignored){}}
+ public void save(File f,SIConfig c){if(f==null||c==null)return; File d=f.getParentFile(); if(d!=null&&!d.exists()&&!d.mkdirs())return; Properties p=new Properties(); p.setProperty("version","1"); p.setProperty("enabled",Boolean.toString(c.isEnabled())); p.setProperty("showRegistryIds",Boolean.toString(c.isShowRegistryIds())); p.setProperty("showTooltips",Boolean.toString(c.isShowTooltips())); p.setProperty("itemsPerPage",Integer.toString(c.getItemsPerPage())); try(FileOutputStream out=new FileOutputStream(f)){p.store(out,"AlphaClient Searchable Items");}catch(IOException ignored){}}
+}
