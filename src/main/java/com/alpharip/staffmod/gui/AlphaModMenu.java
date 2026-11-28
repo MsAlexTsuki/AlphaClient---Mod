@@ -9,7 +9,7 @@ import com.alpharip.staffmod.pvp.LegacyPvpSettings;
 import com.alpharip.staffmod.pvp.LegacyPvpTransformer;
 import com.alpharip.staffmod.founderfun.PixelGardenGUI;
 import com.alpharip.staffmod.waypoints.WaypointsGui;
-import com.alpharip.staffmod.singleplayer.worldedit.RogueWorldEditGui;
+import com.alpharip.staffmod.singleplayer.worldedit.WorldEditCheatSettings;
 import com.alpharip.staffmod.profile.ModuleProfileManager;
 import com.alpharip.staffmod.fps.FpsMod;
 import com.alpharip.staffmod.ping.PingMod;
@@ -1097,6 +1097,9 @@ public final class AlphaModMenu extends AlphaGuiScreen {
             addCompactSettingButton(23,x,y,w,"CUSTOMIZE COLORS");
         } else if ("legacy-pvp".equals(id)) {
             buttonList.add(new AlphaMenuButton(LEGACY_OPEN, x, y, w, 19, "OPEN LEGACY PVP FEATURES"));
+        } else if ("world-edit-rogue".equals(id)) {
+            addSettingButton(50, x, y, w,
+                    "SURVIVAL CHEATS: " + onOff(WorldEditCheatSettings.areCheatsEnabled()));
         }
     }
 
@@ -1353,6 +1356,8 @@ public final class AlphaModMenu extends AlphaGuiScreen {
             else if(setting==18)KeystrokesMod.adjustFadeDelay(25);else if(setting==19)KeystrokesMod.adjustBoxSize(-1);
             else if(setting==20)KeystrokesMod.adjustBoxSize(1);else if(setting==21)KeystrokesMod.adjustBorderThickness(-0.5F);
             else if(setting==22)KeystrokesMod.adjustBorderThickness(0.5F);else if(setting==23){settingsSubpage="keystrokes-colors";initGui();}
+        } else if ("world-edit-rogue".equals(id) && setting == 50) {
+            WorldEditCheatSettings.setCheatsEnabled(!WorldEditCheatSettings.areCheatsEnabled());
         }
     }
 
@@ -1715,10 +1720,6 @@ public final class AlphaModMenu extends AlphaGuiScreen {
                 if (!clickedModule.isUnlocked()) {
                     selectedModuleId = "";
                     initGui();
-                    return;
-                }
-                if ("world-edit-rogue".equals(clickedModule.getId())) {
-                    mc.displayGuiScreen(new RogueWorldEditGui(this));
                     return;
                 }
                 if ("pixelgarden".equals(clickedModule.getId())) {
