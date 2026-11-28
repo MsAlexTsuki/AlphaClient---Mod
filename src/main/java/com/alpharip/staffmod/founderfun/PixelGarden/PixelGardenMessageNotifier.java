@@ -92,16 +92,11 @@ public final class PixelGardenMessageNotifier {
         boolean changed = false;
         boolean anyReadyCrop = false;
         boolean hadReadyCrop = false;
-        for (boolean notified : notifiedReadyPlots) {
-            if (notified) {
-                hadReadyCrop = true;
-                break;
-            }
-        }
         long now = System.currentTimeMillis();
         for (int i = 0; i < plots.size(); i++) {
             boolean ready = plots.get(i).getState(now) == PixelGardenGame.PlotState.READY;
             anyReadyCrop |= ready;
+            if (ready && notifiedReadyPlots[i]) hadReadyCrop = true;
 
             if (ready && !notifiedReadyPlots[i]) {
                 notifiedReadyPlots[i] = true;
