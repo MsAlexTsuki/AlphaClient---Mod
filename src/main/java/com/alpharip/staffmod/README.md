@@ -11,8 +11,8 @@ The previous repository-root `Prototypes/` directory has been moved into `src/ma
 This document is the implementation checklist for Java prototype source in `src/main/java/com/alpharip/staffmod/Prototypes/` on branch `mod-ideas`.
 
 - Scope inspected: the complete `src/main/java/com/alpharip/staffmod/Prototypes/` tree on `mod-ideas`.
-- Current verified inventory: **878 Java files across 75 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`. The package-root `StaffMod.java` is separate and is not included in this prototype count.
-- Current branch source inventory: **2,824 Java files** in total — 878 in `Prototypes/`, 1,487 in `staffops/ideas/`, 458 in `staffops/done/`, and the separate root `StaffMod.java`.
+- Current verified inventory: **902 Java files across 76 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`. The package-root `StaffMod.java` is separate and is not included in this prototype count.
+- Current branch source inventory: **2846 Java files** in total — 902 in `Prototypes/`, 1485 in `staffops/ideas/`, 458 in `staffops/done/`, and the separate root `StaffMod.java`.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -2524,3 +2524,28 @@ Folder: `Prototypes/StaffQuietHours/`
 - **QuietHoursAccess.java**, **QuietHoursNotificationSink.java**, and **QuietHoursGuiAdapter.java** — Define integration boundaries for established StaffMods authorization, notification delivery/muting, and the future Minecraft screen. They do not register UI, grant access, or mute notifications by themselves.
 
 The prototype is local-only and contains no Supabase calls, remote persistence, or server integration. The original source only evaluated a daily time window; weekday selection, local settings persistence, and critical-notification bypass are prototype-level extensions. A concrete StaffMods permission adapter, actual Minecraft 1.8.9 GUI/rendering and menu registration, and a notification-system adapter still need to be connected. Compilation, time-boundary/DST behavior, persistence recovery, permission enforcement, and in-game notification behavior have not been verified.
+
+## Team Roster Overview
+
+Folder: `Prototypes/TeamRosterOverview/`
+
+- **TeamRosterMember.java** — Immutable roster entry retaining the source fields: ID, name, team, and role. Team and role are supplied values; the prototype does not infer rank hierarchy or assign staff to teams.
+- **TeamRosterRepository.java** and **InMemoryTeamRosterRepository.java** — Define and provide a thread-safe local repository with stable-ID updates, removals, and snapshots.
+- **TeamRosterQuery.java**, **TeamRosterSort.java**, and **TeamRosterSearch.java** — Support text search across ID/name/team/role, exact team filtering, and sorting by name, team, or role.
+- **TeamRosterStats.java** and **TeamRosterSnapshot.java** — Provide total staff count, team count, per-team counts, and immutable snapshots.
+- **TeamRosterConfig.java** and **TeamRosterValidator.java** — Hold local enabled state and validate required fields. Configuration is not an authorization source.
+- **TeamRosterAccess.java** — Defines separate view/manage permission checks for an adapter to established StaffMods authorization. The interface grants no access itself.
+- **TeamRosterProvider.java**, **TeamRosterImporter.java**, and **TeamRosterImportResult.java** — Define explicit import from a caller-supplied existing staff data source. No source is queried automatically and no rank/team mapping is assumed.
+- **TeamRosterStorage.java** and **TeamRosterStorageException.java** — Save/load versioned local properties using a caller-supplied path and temporary-file replacement.
+- **TeamRosterCsvExporter.java** — Exports the four source roster fields as escaped CSV.
+- **TeamRosterService.java** and **TeamRosterController.java** — Coordinate roster operations and enforce supplied view/manage access checks.
+- **TeamRosterGuiModel.java** — Exposes permission-gated roster results and summary counts to a UI.
+- **TeamRosterOverviewGui.java** — Provides an initial in-game searchable screen with add/update-by-ID, remove, team/role display, summary counts, and mouse-wheel scrolling.
+- **TeamRosterMenuHook.java** — Defines the future menu-registration boundary; it does not register a StaffMods entry automatically.
+- **TeamRosterOverview.java** — Preserves the original metadata, nested `Member` fields, and `put`, `byTeam`, and `snapshot` API.
+- **StaffRosterManager.java** — Preserves the second source file's enabled flag and string-record API.
+
+The prototype is local-only. It contains no Supabase calls, remote persistence, automatic staff-data ingestion, or AlphaClient Core/`development` integration. A concrete provider for the existing staff data source, real StaffMods authorization adapter, GUI construction/registration, and approved menu entry still need to be connected. No rank order, team assignment, or permission mapping is invented. Compilation, persistence recovery, permission enforcement, and in-game behavior have not been verified.
+
+---
+

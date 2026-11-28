@@ -749,3 +749,22 @@ The idea-source directory also contains concrete Java foundations for many named
 - Moved `staffops/ideas/StaffQuietHours.java` into `Prototypes/StaffQuietHours/` and removed the original idea file.
 - Kept the prototype local-only; no Supabase calls, remote persistence, server integration, automatic notification muting, or AlphaClient Core/development integration are included.
 - Compilation, time-boundary/DST behavior, persistence recovery, permission enforcement, GUI registration, and in-game notification behavior have not been verified.
+
+
+### 2026-11-28
+
+#### Team Roster Overview
+- Added a modular staff roster prototype with immutable entries for the original ID, name, team, and role fields.
+- Added a local repository with stable-ID updates, removals, and immutable roster snapshots.
+- Added text search across ID, name, team, and role, exact team filtering, and sorting by name, team, or role.
+- Added total staff, team, and per-team member counts.
+- Added versioned local properties storage with a caller-supplied file path and temporary-file replacement.
+- Added explicit provider/import boundaries for connecting an approved existing staff data source; no automatic ingestion or rank/team mapping is included.
+- Added CSV export for the original four roster fields.
+- Added a permission-gated controller with separate view and management checks, plus an initial in-game roster screen with add/update, remove, search, summary counts, and scrolling.
+- Added a menu-registration boundary; no StaffMods menu entry or authorization adapter is registered automatically.
+- Preserved the original `TeamRosterOverview` metadata, nested member fields, and `put`, `byTeam`, and `snapshot` API.
+- Preserved the original `StaffRosterManager` enabled flag and string-record API in a compatibility facade.
+- Moved both original source files into `Prototypes/TeamRosterOverview/` and removed them from `staffops/ideas/`.
+- Kept the prototype local-only, with no Supabase calls, remote persistence, automatic staff-data ingestion, or AlphaClient Core/development integration.
+- Compilation, production data-source integration, permission enforcement, persistence recovery, GUI registration, and in-game behavior have not been verified.
