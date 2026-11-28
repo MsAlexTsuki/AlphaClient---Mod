@@ -768,3 +768,16 @@ The idea-source directory also contains concrete Java foundations for many named
 - Moved both original source files into `Prototypes/TeamRosterOverview/` and removed them from `staffops/ideas/`.
 - Kept the prototype local-only, with no Supabase calls, remote persistence, automatic staff-data ingestion, or AlphaClient Core/development integration.
 - Compilation, production data-source integration, permission enforcement, persistence recovery, GUI registration, and in-game behavior have not been verified.
+
+
+### 2026-11-28
+
+#### Block Guide
+- Added a standalone WAILA-style Block Guide prototype for the block currently targeted by the crosshair.
+- Added block name, optional registry ID, hardness, harvest tool, harvest level, local-player harvestability, and possible-drop information.
+- Added a HUD panel with item icons for returned possible drops; drop lookup uses fortune level 0 and does not claim drop probabilities.
+- Added configurable information rows, a settings GUI, and versioned local properties persistence.
+- Preserved the original idea's enabled-by-default setting.
+- Moved `staffops/ideas/BlockGuideWithHardnessToolsAndDrops.java` into `Prototypes/BlockGuide/` as a modular standalone implementation and removed the original idea file.
+- Kept the prototype local-only, with no Supabase calls, remote persistence, Alpha Launcher changes, or AlphaClient Core/development integration.
+- The Forge HUD listener still requires an owning lifecycle to call `start()`, and the settings GUI requires an approved UI route. Compilation, Forge API compatibility, in-game behavior, modded-block drop handling, and persistence recovery have not been verified.
