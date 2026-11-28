@@ -692,3 +692,16 @@ The idea-source directory also contains concrete Java foundations for many named
 - Kept the prototype local-only; no Supabase calls, remote synchronization, or live report integration are included.
 - Moved `staffops/ideas/RuleReferenceOverlay.java` into `Prototypes/RuleReferenceOverlay/` and removed the original idea file.
 - Compilation, production permission integration, report-context integration, and in-game behavior have not been verified.
+
+### 2026-11-28
+
+#### Safe Logout Advisor
+- Added a modular safe-logout prototype with configurable estimated combat-tag duration and nearby-enemy warning radius.
+- Added combat activity tracking, combat-tag state snapshots, nearby-player data, and adapter interfaces for combat-tag and enemy classification sources.
+- Added risk evaluation for active estimated combat tags and nearby enemies, with immutable risk snapshots and descriptive warning reasons.
+- Added a disconnect controller and confirmation GUI with explicit Cancel and Disconnect actions.
+- Added a disconnect-hook adapter boundary; the prototype does not install a Mixin or intercept the vanilla disconnect button automatically.
+- Preserved the original enabled flag and record-management API in the compatibility facade.
+- Kept the prototype local-only, with no Supabase calls, remote persistence, or server integration. Combat-tag timing is client-estimated; authoritative tag data and enemy classification require approved adapters.
+- Moved `staffops/ideas/SafeLogoutAdvisor.java` into `Prototypes/SafeLogoutAdvisor/` and removed the original idea file.
+- Compilation, hook integration, server-specific timing, and in-game behavior have not been verified.

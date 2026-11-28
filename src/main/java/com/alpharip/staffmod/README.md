@@ -11,8 +11,8 @@ The previous repository-root `Prototypes/` directory has been moved into `src/ma
 This document is the implementation checklist for Java prototype source in `src/main/java/com/alpharip/staffmod/Prototypes/` on branch `mod-ideas`.
 
 - Scope inspected: the complete `src/main/java/com/alpharip/staffmod/Prototypes/` tree on `mod-ideas`.
-- Current verified inventory: **811 Java files across 72 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`. The package-root `StaffMod.java` is separate and is not included in this prototype count.
-- Current branch source inventory: **2,761 Java files** in total — 811 in `Prototypes/`, 1,491 in `staffops/ideas/`, 458 in `staffops/done/`, and the separate root `StaffMod.java`.
+- Current verified inventory: **828 Java files across 73 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`. The package-root `StaffMod.java` is separate and is not included in this prototype count.
+- Current branch source inventory: **2,777 Java files** in total — 828 in `Prototypes/`, 1,490 in `staffops/ideas/`, 458 in `staffops/done/`, and the separate root `StaffMod.java`.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -20,6 +20,27 @@ This document is the implementation checklist for Java prototype source in `src/
 - Do not add Supabase calls, schemas, migrations, credentials, or remote persistence. If a future design may need it, leave a clearly scoped comment only.
 - Keep existing features and the established Alpha rank/permission rules unchanged. Staff Dashboard screens must use the real staff authorization layer when that integration is separately approved; local prototype data must never grant permissions.
 - Target environment: Minecraft 1.8.9, Forge 11.15.1.2318, Java 8 / current project ForgeGradle setup. Confirm the actual build configuration before selecting APIs.
+
+
+## Safe Logout Advisor
+
+Folder: `SafeLogoutAdvisor/`
+
+- **SafeLogoutAdvisor.java** — Preserves the original idea's enabled flag and record-management API while exposing the module metadata. Connect its enabled state to the module configuration before production use.
+- **SafeLogoutConfig.java** — Holds the enable state, estimated combat-tag duration, and nearby-enemy warning radius. The duration is a client-side estimate and must match the target server's actual combat-tag rules before it can be treated as reliable.
+- **CombatTagTracker.java** and **CombatTagState.java** — Track the timestamp of observed combat activity and calculate the remaining estimated tag duration. Connect combat observations to the correct client events; this does not read an authoritative server combat tag.
+- **CombatTagSource.java** and **NearbyEnemySource.java** — Define adapters for combat-tag observations and already-classified nearby enemies. Implement these against the approved client/server context; do not infer enemy/faction status from proximity alone.
+- **NearbyPlayer.java** — Carries a candidate player's name, distance, and externally determined enemy flag. Verify distance inputs and enemy classification in the adapter.
+- **LogoutRiskType.java**, **LogoutRisk.java**, and **LogoutRiskSnapshot.java** — Represent immutable risk reasons and an assessment snapshot. Verify ordering and display behavior with multiple simultaneous risks.
+- **LogoutRiskEvaluator.java** — Combines active estimated combat tags and nearby-enemy candidates using the configured radius. Test duration boundaries, disabled state, and empty input.
+- **SafeLogoutAdvisorService.java** — Collects adapter data and creates a risk snapshot. Handle unavailable/stale sources and world/server transitions before production integration.
+- **DisconnectDecision.java**, **DisconnectAction.java**, and **SafeLogoutController.java** — Decide whether to proceed immediately or request confirmation, while keeping the original disconnect action behind an explicit callback.
+- **SafeLogoutConfirmationGui.java** — Displays detected reasons and offers Cancel or Disconnect. Verify layout at small resolutions and ensure the callback invokes the original disconnect action only after explicit confirmation.
+- **SafeLogoutGuiHook.java** — Provides the entry point for an approved disconnect-button hook. It does not install a Mixin, patch the vanilla GUI, or register itself automatically; production hook integration remains required.
+
+The prototype is local-only and uses no Supabase or remote persistence. Combat-tag timing is estimated from client-observed activity, and enemy classification must be supplied by an adapter. No automatic logout prevention beyond the confirmation screen is implemented.
+
+---
 
 ## How to use this checklist
 
