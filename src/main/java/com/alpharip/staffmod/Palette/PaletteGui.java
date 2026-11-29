@@ -1,6 +1,7 @@
 package com.alpharip.staffmod.Palette;
 
 import com.alpharip.staffmod.gui.AlphaClientHomeMenu;
+import com.alpharip.staffmod.gui.AlphaModMenu;
 import com.alpharip.staffmod.modules.AlphaModule;
 import com.alpharip.staffmod.modules.AlphaModuleFeature;
 import com.alpharip.staffmod.modules.AlphaModuleRegistry;
@@ -741,6 +742,19 @@ public final class PaletteGui extends GuiScreen {
         PaletteStore.getInstance().recordUsed(action.id);
         if ("home".equals(action.id)) {
             mc.displayGuiScreen(new AlphaClientHomeMenu());
+            return;
+        }
+
+        // Open the same in-menu settings panel used by the regular Mods menu.
+        // Do not route module settings through the legacy /alphaclient:settings command.
+        if (action.id.startsWith("module-settings:")) {
+            String moduleId = action.id.substring("module-settings:".length());
+            AlphaModule module = AlphaModuleRegistry.find(moduleId);
+            if (module == null || !module.isUnlocked() || !module.isImplemented()) {
+                status = "This module's settings are not currently available.";
+                return;
+            }
+            mc.displayGuiScreen(new AlphaModMenu(this, module.getCategory(), moduleId));
             return;
         }
 
