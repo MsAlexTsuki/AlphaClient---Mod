@@ -754,6 +754,8 @@ public final class PaletteGui extends GuiScreen {
             settingsModuleId = "fps";
         } else if ("cps-settings".equals(action.id)) {
             settingsModuleId = "cps";
+        } else if ("potion-hud-settings".equals(action.id)) {
+            settingsModuleId = "potion-hud-info";
         } else if ("minimap-settings".equals(action.id)) {
             settingsModuleId = "minimap";
         }
