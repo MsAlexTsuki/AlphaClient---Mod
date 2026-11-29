@@ -2,6 +2,7 @@ package com.alpharip.staffmod.Palette;
 
 import com.alpharip.staffmod.gui.AlphaClientHomeMenu;
 import com.alpharip.staffmod.gui.AlphaModMenu;
+import com.alpharip.staffmod.gui.AfkTimerSettingsGui;
 import com.alpharip.staffmod.modules.AlphaModule;
 import com.alpharip.staffmod.modules.AlphaModuleFeature;
 import com.alpharip.staffmod.modules.AlphaModuleRegistry;
@@ -293,7 +294,6 @@ public final class PaletteGui extends GuiScreen {
 
         if (SupabaseCommunityService.isSignedInFounder()) {
             addCommand("founder-permissions", "Founder Permission Help", "Show Founder-only permission manager help.", "/alphaperms help");
-            addCommand("founder-aimassist", "AimAssist Help", "Show Founder-only AimAssist command help.", "/aimassist help");
             addCommand("founder-easter-eggs", "Easter Egg Help", "Show Founder-only Easter Egg command help.", "/easteregg help");
         }
 
@@ -629,7 +629,6 @@ public final class PaletteGui extends GuiScreen {
         if ("potion-hud-settings".equals(id)) return "hud.potion";
         if ("playtime-command".equals(id)) return "command.playtime";
         if ("session-timer-command".equals(id)) return "command.sessiontimer";
-        if ("afk-timer-command".equals(id)) return "command.afktimer";
         if ("fullbright-toggle".equals(id)) return "command.fullbright";
         if (id.startsWith("module-settings:")) return "command.settings";
         return null;
@@ -742,6 +741,10 @@ public final class PaletteGui extends GuiScreen {
         PaletteStore.getInstance().recordUsed(action.id);
         if ("home".equals(action.id)) {
             mc.displayGuiScreen(new AlphaClientHomeMenu());
+            return;
+        }
+        if ("afk-timer-command".equals(action.id)) {
+            mc.displayGuiScreen(new AfkTimerSettingsGui(this));
             return;
         }
 
