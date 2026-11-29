@@ -745,16 +745,25 @@ public final class PaletteGui extends GuiScreen {
             return;
         }
 
-        // Open the same in-menu settings panel used by the regular Mods menu.
-        // Do not route module settings through the legacy /alphaclient:settings command.
+        // Open module settings through the same modern Mods menu used by module tiles.
+        // These palette shortcuts previously ran legacy settings commands.
+        String settingsModuleId = null;
         if (action.id.startsWith("module-settings:")) {
-            String moduleId = action.id.substring("module-settings:".length());
-            AlphaModule module = AlphaModuleRegistry.find(moduleId);
+            settingsModuleId = action.id.substring("module-settings:".length());
+        } else if ("fps-settings".equals(action.id)) {
+            settingsModuleId = "fps";
+        } else if ("cps-settings".equals(action.id)) {
+            settingsModuleId = "cps";
+        } else if ("minimap-settings".equals(action.id)) {
+            settingsModuleId = "minimap";
+        }
+        if (settingsModuleId != null) {
+            AlphaModule module = AlphaModuleRegistry.find(settingsModuleId);
             if (module == null || !module.isUnlocked() || !module.isImplemented()) {
                 status = "This module's settings are not currently available.";
                 return;
             }
-            mc.displayGuiScreen(new AlphaModMenu(this, module.getCategory(), moduleId));
+            mc.displayGuiScreen(new AlphaModMenu(this, module.getCategory(), settingsModuleId));
             return;
         }
 
