@@ -121,8 +121,14 @@ public final class AlphaModMenu extends AlphaGuiScreen {
     public AlphaModMenu(GuiScreen parent) { this(parent, AlphaModule.Category.PUBLIC); }
 
     public AlphaModMenu(GuiScreen parent, AlphaModule.Category initialCategory) {
+        this(parent, initialCategory, null);
+    }
+
+    /** Opens the modern Mods menu directly on a module's settings panel. */
+    public AlphaModMenu(GuiScreen parent, AlphaModule.Category initialCategory, String initialModuleId) {
         this.parent = parent;
         this.selectedCategory = initialCategory == null ? AlphaModule.Category.PUBLIC : initialCategory;
+        this.selectedModuleId = initialModuleId == null ? "" : initialModuleId;
     }
 
     @Override
