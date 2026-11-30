@@ -159,9 +159,9 @@ public final class AlphaClientHomeMenu extends HudEditorGui {
             mc.getTextureManager().bindTexture(COSMETICS_ICON);
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateManager.enableBlend();
-            // Preserve the source image's 2728:1280 aspect ratio inside the 18px hit area.
-            drawScaledCustomSizeModalRect(xPosition + 1, yPosition + 5,
-                    0.0F, 0.0F, 2728, 1280, 16, 8, 2728.0F, 1280.0F);
+            // Match the neighboring shortcut icons' visual footprint.
+            drawScaledCustomSizeModalRect(xPosition + 2, yPosition + 2,
+                    0.0F, 0.0F, 2728, 1280, 14, 14, 2728.0F, 1280.0F);
             GlStateManager.disableBlend();
         }
     }
