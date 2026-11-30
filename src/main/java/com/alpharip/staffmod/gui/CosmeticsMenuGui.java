@@ -331,20 +331,42 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
             int row = i / 2;
             int cardX = contentLeft + 4 + column * (cardWidth + listGap);
             int cardY = rowY + row * (rowHeight + listGap);
-            drawString(fontRendererObj, truncate(definition.getDisplayName(), 12),
-                    cardX + 9, cardY + (rowHeight - fontRendererObj.FONT_HEIGHT) / 2,
-                    definition.getId().equals(selectedCosmeticId) ? ACCENT : 0xFFF0F1F4);
-            if (definition.has3DModel()) {
-                int thumbnailX = cardX + cardWidth - 22;
-                int thumbnailY = cardY + rowHeight / 2;
-                GL11.glPushMatrix();
-                try {
-                    GL11.glTranslatef(thumbnailX, thumbnailY, 0F);
-                    GL11.glRotatef(8F, 1F, 0F, 0F);
-                    GL11.glScalef(2.0F, -2.0F, 2.0F);
-                    CosmeticsRuntime.getInstance().renderStandalonePreview(definition);
-                } finally {
-                    GL11.glPopMatrix();
+            boolean isCape = definition.getType() == CosmeticType.CAPE;
+            int nameColor = definition.getId().equals(selectedCosmeticId) ? ACCENT : 0xFFF0F1F4;
+            if (isCape) {
+                // Cape thumbnails are centered in their card, with the name directly underneath.
+                if (definition.has3DModel()) {
+                    int thumbnailX = cardX + cardWidth / 2;
+                    int thumbnailY = cardY + 27;
+                    GL11.glPushMatrix();
+                    try {
+                        GL11.glTranslatef(thumbnailX, thumbnailY, 0F);
+                        GL11.glRotatef(8F, 1F, 0F, 0F);
+                        GL11.glScalef(2.0F, -2.0F, 2.0F);
+                        CosmeticsRuntime.getInstance().renderStandalonePreview(definition);
+                    } finally {
+                        GL11.glPopMatrix();
+                    }
+                }
+                drawCenteredString(fontRendererObj, truncate(definition.getDisplayName(), 18),
+                        cardX + cardWidth / 2, cardY + rowHeight - fontRendererObj.FONT_HEIGHT - 5,
+                        nameColor);
+            } else {
+                drawString(fontRendererObj, truncate(definition.getDisplayName(), 12),
+                        cardX + 9, cardY + (rowHeight - fontRendererObj.FONT_HEIGHT) / 2,
+                        nameColor);
+                if (definition.has3DModel()) {
+                    int thumbnailX = cardX + cardWidth - 22;
+                    int thumbnailY = cardY + rowHeight / 2;
+                    GL11.glPushMatrix();
+                    try {
+                        GL11.glTranslatef(thumbnailX, thumbnailY, 0F);
+                        GL11.glRotatef(8F, 1F, 0F, 0F);
+                        GL11.glScalef(2.0F, -2.0F, 2.0F);
+                        CosmeticsRuntime.getInstance().renderStandalonePreview(definition);
+                    } finally {
+                        GL11.glPopMatrix();
+                    }
                 }
             }
         }
