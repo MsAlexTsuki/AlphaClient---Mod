@@ -32,6 +32,7 @@ public final class CosmeticsRuntime {
     private static final ResourceLocation CATALOG =
             new ResourceLocation("alphastaffmod", "cosmetics/catalog.json");
     private static final long ACCOUNT_REFRESH_INTERVAL_MS = 10000L;
+    private static final FloatBuffer COLOR_BUFFER = org.lwjgl.BufferUtils.createFloatBuffer(4);
 
     private volatile CosmeticRegistry registry = new CosmeticRegistry();
     private volatile CosmeticPlayerData playerData;
@@ -174,12 +175,12 @@ public final class CosmeticsRuntime {
         int blendSrcAlpha = GL11.glGetInteger(GL14.GL_BLEND_SRC_ALPHA);
         int blendDstAlpha = GL11.glGetInteger(GL14.GL_BLEND_DST_ALPHA);
 
-        FloatBuffer colorBuffer = org.lwjgl.BufferUtils.createFloatBuffer(4);
-        GL11.glGetFloat(GL11.GL_CURRENT_COLOR, colorBuffer);
-        float red = colorBuffer.get(0);
-        float green = colorBuffer.get(1);
-        float blue = colorBuffer.get(2);
-        float alpha = colorBuffer.get(3);
+        COLOR_BUFFER.clear();
+        GL11.glGetFloat(GL11.GL_CURRENT_COLOR, COLOR_BUFFER);
+        float red = COLOR_BUFFER.get(0);
+        float green = COLOR_BUFFER.get(1);
+        float blue = COLOR_BUFFER.get(2);
+        float alpha = COLOR_BUFFER.get(3);
 
         GlStateManager.pushMatrix();
         try {
@@ -206,7 +207,21 @@ public final class CosmeticsRuntime {
     }
 
     private static void restoreCapability(int capability, boolean enabled) {
-        if (enabled) GL11.glEnable(capability);
-        else GL11.glDisable(capability);
+        switch (capability) {
+            case GL11.GL_BLEND:
+                if (enabled) GlStateManager.enableBlend();
+                else GlStateManager.disableBlend();
+                break;
+            case GL11.GL_CULL_FACE:
+                if (enabled) GlStateManager.enableCull();
+                else GlStateManager.disableCull();
+                break;
+            case GL11.GL_TEXTURE_2D:
+                if (enabled) GlStateManager.enableTexture2D();
+                else GlStateManager.disableTexture2D();
+                break;
+            default:
+                throw new IllegalArgumentException("Unsupported OpenGL capability: " + capability);
+        }
     }
 }
