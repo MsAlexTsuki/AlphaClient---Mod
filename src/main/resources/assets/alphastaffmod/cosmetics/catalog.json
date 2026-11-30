@@ -1,0 +1,20 @@
+{
+  "cosmetics": [
+    {
+      "id": "aurora_cape",
+      "name": "Aurora Cape",
+      "type": "CAPE",
+      "description": "A flowing aurora-themed cape.",
+      "model": "alphastaffmod:cosmetics/models/cape.obj",
+      "texture": "alphastaffmod:cosmetics/textures/aurora-cape-hd-1024x512.png"
+    },
+    {
+      "id": "ember_cape",
+      "name": "Ember Cape",
+      "type": "CAPE",
+      "description": "A warm ember-themed cape.",
+      "model": "alphastaffmod:cosmetics/models/cape.obj",
+      "texture": "alphastaffmod:cosmetics/textures/ember-cape.png"
+    }
+  ]
+}
