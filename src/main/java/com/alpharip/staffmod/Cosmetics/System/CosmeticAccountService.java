@@ -42,6 +42,15 @@ public final class CosmeticAccountService {
         requireCurrentAccount();
 
         CosmeticPlayerData data = new CosmeticPlayerData();
+
+        // Founder receives every cosmetic registered by this client build without
+        // creating ownership rows or granting this privilege to Owner.
+        if (SupabaseCommunityService.isSignedInFounder()) {
+            for (CosmeticDefinition definition : registry.getAll()) {
+                data.addOwned(definition.getId());
+            }
+        }
+
         for (JsonElement element : ownershipRows) {
             if (element == null || !element.isJsonObject()) continue;
             JsonElement idElement = element.getAsJsonObject().get("cosmetic_id");
