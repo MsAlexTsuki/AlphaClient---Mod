@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 
 import java.io.File;
 import java.io.FileReader;
@@ -70,7 +71,7 @@ public final class CosmeticStorage {
         JsonObject root = new JsonObject();
         root.addProperty("schemaVersion", 1);
         JsonArray owned = new JsonArray();
-        for (String id : data.getOwnedCosmeticIds()) owned.add(id);
+        for (String id : data.getOwnedCosmeticIds()) owned.add(new JsonPrimitive(id));
         root.add("owned", owned);
 
         JsonObject equipped = new JsonObject();
