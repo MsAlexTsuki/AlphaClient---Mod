@@ -1,27 +1,43 @@
 // --- Made By MsAlexTsuki ---
 package com.alpharip.staffmod.gui;
 
+import com.alpharip.staffmod.Cosmetics.System.CosmeticAccountService;
+import com.alpharip.staffmod.Cosmetics.System.CosmeticDefinition;
+import com.alpharip.staffmod.Cosmetics.System.CosmeticPlayerData;
+import com.alpharip.staffmod.Cosmetics.System.CosmeticRegistry;
 import com.alpharip.staffmod.Cosmetics.System.CosmeticType;
+import com.alpharip.staffmod.Cosmetics.System.CosmeticsRuntime;
+import com.alpharip.staffmod.permissions.SupabaseCommunityService;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.ResourceLocation;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 
-/**
- * Cosmetics screen following the layout and visual language of AlphaModMenu.
- * The right-hand panel is reserved for the selected cosmetic preview.
- */
+/** Existing Alpha Cosmetics screen: category list, owned status and equipment controls. */
 public final class CosmeticsMenuGui extends AlphaGuiScreen {
     private static final int BACK = 1;
     private static final int CATEGORY_BASE = 20;
+    private static final int ITEM_BASE = 100;
+    private static final int EQUIP = 200;
+    private static final int UNEQUIP = 201;
     private static final ResourceLocation ALPHA_LOGO =
             new ResourceLocation("alphastaffmod", "textures/gui/alpha_client_logo.png");
     private static final int ACCENT = 0xFFFFD866;
 
     private final GuiScreen parent;
+    private final List<CosmeticDefinition> visibleCosmetics = new ArrayList<CosmeticDefinition>();
     private CosmeticType selectedType;
+    private String selectedCosmeticId;
+    private volatile CosmeticPlayerData playerData;
+    private volatile CosmeticAccountService accountService;
+    private volatile String status = "Loading cosmetic ownership...";
+    private volatile boolean loading = true;
+    private volatile boolean saving;
     private int panelLeft;
     private int panelTop;
     private int panelWidth;
@@ -38,12 +54,10 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
     @Override
     public void initGui() {
         buttonList.clear();
-
         panelWidth = Math.min(460, Math.max(280, width - 20));
         panelHeight = Math.min(300, Math.max(210, height - 24));
         panelLeft = (width - panelWidth) / 2;
         panelTop = (height - panelHeight) / 2;
-
         sidebarWidth = 70;
         contentLeft = panelLeft + sidebarWidth + 10;
         contentRight = panelLeft + panelWidth - 190;
@@ -58,7 +72,6 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
         buttonList.add(new AlphaMenuButton(CATEGORY_BASE, panelLeft + 5, categoryY,
                 sidebarWidth - 10, categoryHeight, "ALL", selectedType == null));
         categoryY += categoryHeight + categoryGap;
-
         CosmeticType[] types = CosmeticType.values();
         for (int i = 0; i < types.length; i++) {
             CosmeticType type = types[i];
@@ -67,6 +80,33 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
                     getTypeLabel(type), selectedType == type));
             categoryY += categoryHeight + categoryGap;
         }
+
+        refreshVisibleCosmetics();
+        int listWidth = Math.max(80, contentRight - contentLeft - 12);
+        int rowHeight = panelHeight < 250 ? 30 : 38;
+        int rowY = panelTop + 42;
+        for (int i = 0; i < visibleCosmetics.size() && i < 6; i++) {
+            CosmeticDefinition definition = visibleCosmetics.get(i);
+            buttonList.add(new AlphaMenuButton(ITEM_BASE + i, contentLeft + 4, rowY,
+                    listWidth, rowHeight, truncate(definition.getDisplayName(), 18),
+                    definition.getId().equals(selectedCosmeticId)));
+            rowY += rowHeight + 4;
+        }
+        buttonList.add(new AlphaMenuButton(EQUIP, previewLeft + 10, panelTop + panelHeight - 54,
+                Math.max(70, panelLeft + panelWidth - previewLeft - 28), 18, "EQUIP"));
+        buttonList.add(new AlphaMenuButton(UNEQUIP, previewLeft + 10, panelTop + panelHeight - 31,
+                Math.max(70, panelLeft + panelWidth - previewLeft - 28), 18, "UNEQUIP"));
+
+        if (loading && accountService == null) loadAccount();
+    }
+
+    private void refreshVisibleCosmetics() {
+        visibleCosmetics.clear();
+        CosmeticRegistry registry = CosmeticsRuntime.getInstance().getRegistry();
+        if (registry == null) return;
+        Collection<CosmeticDefinition> definitions = selectedType == null
+                ? registry.getAll() : registry.getByType(selectedType);
+        visibleCosmetics.addAll(definitions);
     }
 
     private static String getTypeLabel(CosmeticType type) {
@@ -81,6 +121,94 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
         }
     }
 
+    private static String truncate(String value, int maxLength) {
+        if (value == null || value.length() <= maxLength) return value == null ? "" : value;
+        return value.substring(0, Math.max(0, maxLength - 3)) + "...";
+    }
+
+    private void loadAccount() {
+        final String accountId = SupabaseCommunityService.getSignedInUserId();
+        if (accountId == null || accountId.trim().isEmpty()) {
+            loading = false;
+            status = "Sign in to your Alpha Account to check ownership and equip cosmetics.";
+            return;
+        }
+        Thread worker = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    CosmeticAccountService service =
+                            new CosmeticAccountService(CosmeticsRuntime.getInstance().getRegistry());
+                    CosmeticPlayerData loaded = service.load();
+                    if (!accountId.equals(SupabaseCommunityService.getSignedInUserId())) return;
+                    accountService = service;
+                    playerData = loaded;
+                    CosmeticsRuntime.getInstance().setPlayerData(loaded, accountId);
+                    status = "Select a cosmetic to view its ownership and equipment status.";
+                } catch (Exception exception) {
+                    status = "Ownership unavailable: " + safeMessage(exception);
+                } finally {
+                    loading = false;
+                }
+            }
+        }, "AlphaClient-Cosmetics-Ownership");
+        worker.setDaemon(true);
+        worker.start();
+    }
+
+    private void updateEquipment(final boolean equip) {
+        final CosmeticAccountService service = accountService;
+        final CosmeticPlayerData data = playerData;
+        final CosmeticDefinition selected = getSelectedDefinition();
+        if (saving || service == null || data == null) return;
+        if (equip && selected == null) {
+            status = "Select a cosmetic first.";
+            return;
+        }
+        if (equip && !data.owns(selected.getId())) {
+            status = "This cosmetic is not owned by the active Alpha Account.";
+            return;
+        }
+        saving = true;
+        status = equip ? "Equipping cosmetic..." : "Unequipping cosmetic...";
+        Thread worker = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    String accountId = service.getAccountId();
+                    if (equip) service.equip(data, selected.getId());
+                    else {
+                        CosmeticType type = selected != null ? selected.getType() : selectedType;
+                        if (type == null) type = CosmeticType.CAPE;
+                        service.unequip(data, type);
+                    }
+                    CosmeticsRuntime.getInstance().setPlayerData(data, accountId);
+                    status = equip ? "Equipped " + selected.getDisplayName() + "." : "Cosmetic unequipped.";
+                } catch (Exception exception) {
+                    status = "Could not update cosmetic: " + safeMessage(exception);
+                } finally {
+                    saving = false;
+                }
+            }
+        }, "AlphaClient-Cosmetics-Equipment");
+        worker.setDaemon(true);
+        worker.start();
+    }
+
+    private CosmeticDefinition getSelectedDefinition() {
+        if (selectedCosmeticId == null) return null;
+        for (CosmeticDefinition definition : visibleCosmetics) {
+            if (selectedCosmeticId.equals(definition.getId())) return definition;
+        }
+        return null;
+    }
+
+    private static String safeMessage(Exception exception) {
+        String message = exception.getMessage();
+        return message == null || message.trim().isEmpty()
+                ? exception.getClass().getSimpleName() : message;
+    }
+
     @Override
     protected void actionPerformed(GuiButton button) throws IOException {
         if (button == null) return;
@@ -88,75 +216,102 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
             mc.displayGuiScreen(parent);
             return;
         }
+        if (button.id == EQUIP) {
+            updateEquipment(true);
+            return;
+        }
+        if (button.id == UNEQUIP) {
+            updateEquipment(false);
+            return;
+        }
         if (button.id == CATEGORY_BASE) {
             selectedType = null;
+            selectedCosmeticId = null;
             initGui();
             return;
         }
         if (button.id > CATEGORY_BASE && button.id <= CATEGORY_BASE + CosmeticType.values().length) {
             selectedType = CosmeticType.values()[button.id - CATEGORY_BASE - 1];
+            selectedCosmeticId = null;
             initGui();
+            return;
+        }
+        if (button.id >= ITEM_BASE && button.id < ITEM_BASE + 6) {
+            int index = button.id - ITEM_BASE;
+            if (index < visibleCosmetics.size()) {
+                selectedCosmeticId = visibleCosmetics.get(index).getId();
+                status = loading ? "Ownership is still loading." : "Cosmetic selected.";
+                initGui();
+            }
         }
     }
 
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-        // Match AlphaModMenu: keep the world visible behind a dimmed, rounded menu.
         drawRect(0, 0, width, height, 0x18000000);
-
         int right = panelLeft + panelWidth;
         int bottom = panelTop + panelHeight;
-        AlphaMenuRender.roundedRect(panelLeft + 2, panelTop + 3,
-                right + 2, bottom + 3, 11, 0x55000000);
-        AlphaMenuRender.roundedRect(panelLeft, panelTop,
-                right, bottom, 11, 0xF20D1017);
-        AlphaMenuRender.roundedOutline(panelLeft, panelTop,
-                right, bottom, 11, 0x99515A68);
+        AlphaMenuRender.roundedRect(panelLeft + 2, panelTop + 3, right + 2, bottom + 3, 11, 0x55000000);
+        AlphaMenuRender.roundedRect(panelLeft, panelTop, right, bottom, 11, 0xF20D1017);
+        AlphaMenuRender.roundedOutline(panelLeft, panelTop, right, bottom, 11, 0x99515A68);
         AlphaMenuRender.roundedRect(panelLeft + 5, panelTop + 5,
                 panelLeft + sidebarWidth - 5, bottom - 5, 8, 0xA9151922);
         AlphaMenuRender.roundedRect(panelLeft + sidebarWidth + 5, panelTop + 8,
                 panelLeft + sidebarWidth + 6, bottom - 8, 1, 0x66515A68);
-
-        // Main cosmetic list area and the dedicated preview area on the right.
-        AlphaMenuRender.roundedRect(contentLeft, panelTop + 29,
-                contentRight - 2, bottom - 9, 8, 0x55191D26);
-        AlphaMenuRender.roundedRect(previewLeft, panelTop + 29,
-                right - 9, bottom - 9, 8, 0x55191D26);
+        AlphaMenuRender.roundedRect(contentLeft, panelTop + 29, contentRight - 2, bottom - 9, 8, 0x55191D26);
+        AlphaMenuRender.roundedRect(previewLeft, panelTop + 29, right - 9, bottom - 9, 8, 0x55191D26);
 
         mc.getTextureManager().bindTexture(ALPHA_LOGO);
         GlStateManager.color(1F, 1F, 1F, 1F);
-        drawScaledCustomSizeModalRect(panelLeft + 18, panelTop + 8,
-                0.0F, 0.0F, 1024, 1024, 34, 34, 1024.0F, 1024.0F);
+        drawScaledCustomSizeModalRect(panelLeft + 18, panelTop + 8, 0F, 0F, 1024, 1024,
+                34, 34, 1024F, 1024F);
         drawString(fontRendererObj, "Cosmetics",
                 panelLeft + (sidebarWidth - fontRendererObj.getStringWidth("Cosmetics")) / 2,
                 panelTop + 45, 0xFFF0F1F4);
-
-        drawString(fontRendererObj, "COSMETIC TYPES",
-                panelLeft + 10, panelTop + 58, 0xFFB8BDC8);
+        drawString(fontRendererObj, "COSMETIC TYPES", panelLeft + 10, panelTop + 58, 0xFFB8BDC8);
 
         String categoryTitle = selectedType == null ? "All cosmetics" : getTypeLabel(selectedType);
-        drawString(fontRendererObj, categoryTitle,
-                contentLeft + 4, panelTop + 10, ACCENT);
+        drawString(fontRendererObj, categoryTitle, contentLeft + 4, panelTop + 10, ACCENT);
+        drawString(fontRendererObj, "PREVIEW", previewLeft + 8, panelTop + 10, 0xFFB8BDC8);
 
-        drawString(fontRendererObj, "PREVIEW",
-                previewLeft + 8, panelTop + 10, 0xFFB8BDC8);
-        AlphaMenuRender.roundedRect(previewLeft + 8, panelTop + 34,
-                right - 17, bottom - 38, 7, 0xAA11151D);
-        AlphaMenuRender.roundedOutline(previewLeft + 8, panelTop + 34,
-                right - 17, bottom - 38, 7, 0x66515A68);
-        drawCenteredString(fontRendererObj, "No selection",
-                previewLeft + (right - previewLeft - 9) / 2,
-                panelTop + (panelHeight - 8) / 2, 0xFF8F96A3);
-        drawString(fontRendererObj, "Select a cosmetic",
-                previewLeft + 8, bottom - 27, 0xFFB8BDC8);
+        CosmeticDefinition selected = getSelectedDefinition();
+        if (selected == null) {
+            drawCenteredString(fontRendererObj, "Select a cosmetic",
+                    previewLeft + (right - previewLeft - 9) / 2, panelTop + 90, 0xFF8F96A3);
+        } else {
+            drawCenteredString(fontRendererObj, selected.getDisplayName(),
+                    previewLeft + (right - previewLeft - 9) / 2, panelTop + 58, 0xFFF0F1F4);
+            drawCenteredString(fontRendererObj, selected.getType().name(),
+                    previewLeft + (right - previewLeft - 9) / 2, panelTop + 73, 0xFFB8BDC8);
+            boolean owned = playerData != null && playerData.owns(selected.getId());
+            boolean equipped = owned && selected.getId().equals(playerData.getEquippedId(selected.getType()));
+            String state = loading ? "CHECKING..." : equipped ? "EQUIPPED" : owned ? "OWNED" : "LOCKED";
+            drawCenteredString(fontRendererObj, state,
+                    previewLeft + (right - previewLeft - 9) / 2, panelTop + 92,
+                    owned ? 0xFF9CE2AC : 0xFFFF9A9A);
+            drawCenteredString(fontRendererObj, selected.getDescription(),
+                    previewLeft + (right - previewLeft - 9) / 2, panelTop + 108, 0xFFB8BDC8);
+        }
 
-        String emptyMessage = selectedType == null
-                ? "No cosmetics registered yet."
-                : "No " + getTypeLabel(selectedType).toLowerCase(java.util.Locale.ROOT) + " registered yet.";
-        drawCenteredString(fontRendererObj, emptyMessage,
-                contentLeft + (contentRight - contentLeft - 2) / 2,
-                panelTop + 94, 0xFFE6E8ED);
+        String emptyMessage = visibleCosmetics.isEmpty()
+                ? (selectedType == null ? "No cosmetics registered yet."
+                : "No " + getTypeLabel(selectedType).toLowerCase(java.util.Locale.ROOT) + " registered yet.")
+                : "";
+        if (!emptyMessage.isEmpty()) drawCenteredString(fontRendererObj, emptyMessage,
+                contentLeft + (contentRight - contentLeft - 2) / 2, panelTop + 94, 0xFFE6E8ED);
 
+        drawString(fontRendererObj, status, contentLeft + 4, bottom - 20, 0xFFB8BDC8);
+        for (Object value : buttonList) {
+            GuiButton button = (GuiButton) value;
+            if (button.id == EQUIP) button.enabled = !loading && !saving && selected != null
+                    && playerData != null && playerData.owns(selected.getId());
+            else if (button.id == UNEQUIP) {
+                CosmeticType type = selected != null ? selected.getType() : selectedType;
+                if (type == null) type = CosmeticType.CAPE;
+                button.enabled = !loading && !saving && playerData != null
+                        && playerData.getEquippedId(type) != null;
+            }
+        }
         super.drawScreen(mouseX, mouseY, partialTicks);
     }
 
