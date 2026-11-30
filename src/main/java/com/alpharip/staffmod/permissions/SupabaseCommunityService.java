@@ -153,6 +153,13 @@ public final class SupabaseCommunityService {
         return signedInUserId;
     }
 
+    /** True only when the authenticated Alpha Account has a verified Founder assignment. */
+    public static boolean isSignedInFounder() {
+        return accessToken != null && !accessToken.trim().isEmpty()
+                && PermissionService.isOnlineRankVerified()
+                && PermissionService.getVerifiedOnlineRanks().contains(PermissionService.Rank.FOUNDER);
+    }
+
     /** Loads the signed-in Alpha Account's cosmetic ownership. Ownership grants are server-managed. */
     public static synchronized JsonArray getMyCosmeticOwnership(String expectedUserId) throws Exception {
         String token = requireCosmeticSession(expectedUserId);
