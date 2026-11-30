@@ -343,7 +343,8 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
                     GL11.glPushMatrix();
                     try {
                         GL11.glTranslatef(thumbnailX, thumbnailY, 0F);
-                        // Face the cape mesh toward the GUI camera instead of showing its edge.
+                        // Turn the mesh around so the front panel faces the GUI camera.
+                        GL11.glRotatef(180F, 0F, 1F, 0F);
                         GL11.glRotatef(8F, 1F, 0F, 0F);
                         GL11.glScalef(3.0F, -3.0F, 3.0F);
                         CosmeticsRuntime.getInstance().renderStandalonePreview(definition);
@@ -380,12 +381,30 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
                 && mc.thePlayer != null && mc.theWorld != null) {
             if (previewPlayer == null || previewPlayer.worldObj != mc.theWorld
                     || !previewPlayer.getUniqueID().equals(mc.thePlayer.getUniqueID())) {
-                previewPlayer = new EntityOtherPlayerMP(mc.theWorld, mc.thePlayer.getGameProfile());
+                previewPlayer = new EntityOtherPlayerMP(mc.theWorld, mc.thePlayer.getGameProfile()) {
+                    @Override
+                    public ResourceLocation getLocationCape() {
+                        // The Cosmetics preview must show Alpha's cape only, never the account's vanilla cape.
+                        return null;
+                    }
+                };
             }
             previewPlayer.copyLocationAndAnglesFrom(mc.thePlayer);
             previewPlayer.setSneaking(mc.thePlayer.isSneaking());
             previewPlayer.rotationYawHead = mc.thePlayer.rotationYawHead;
             previewPlayer.renderYawOffset = mc.thePlayer.renderYawOffset;
+
+            // The preview clone is stationary. Reset all cape interpolation inputs so
+            // stale world motion cannot make its cape swing or jump unpredictably.
+            previewPlayer.prevPosX = previewPlayer.posX;
+            previewPlayer.prevPosY = previewPlayer.posY;
+            previewPlayer.prevPosZ = previewPlayer.posZ;
+            previewPlayer.prevChasingPosX = previewPlayer.chasingPosX = previewPlayer.posX;
+            previewPlayer.prevChasingPosY = previewPlayer.chasingPosY = previewPlayer.posY;
+            previewPlayer.prevChasingPosZ = previewPlayer.chasingPosZ = previewPlayer.posZ;
+            previewPlayer.prevRenderYawOffset = previewPlayer.renderYawOffset;
+            previewPlayer.prevDistanceWalkedModified = previewPlayer.distanceWalkedModified = 0F;
+            previewPlayer.prevCameraYaw = previewPlayer.cameraYaw = 0F;
 
             int previewCenterX = previewLeft + (right - previewLeft) / 2;
             int previewBottomY = bottom - 112;
