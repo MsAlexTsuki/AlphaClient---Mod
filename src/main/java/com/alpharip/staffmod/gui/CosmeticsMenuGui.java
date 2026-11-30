@@ -53,8 +53,8 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
                 panelTop + 5, 16, 16, "X"));
 
         int categoryY = panelTop + 68;
-        int categoryHeight = 20;
-        int categoryGap = 3;
+        int categoryHeight = panelHeight < 250 ? 16 : 20;
+        int categoryGap = panelHeight < 250 ? 2 : 3;
         buttonList.add(new AlphaMenuButton(CATEGORY_BASE, panelLeft + 5, categoryY,
                 sidebarWidth - 10, categoryHeight, "ALL", selectedType == null));
         categoryY += categoryHeight + categoryGap;
