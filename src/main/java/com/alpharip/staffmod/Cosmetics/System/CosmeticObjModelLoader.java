@@ -51,14 +51,10 @@ public final class CosmeticObjModelLoader {
         if (cached != null) return cached;
 
         IResource resource = resourceManager.getResource(location);
-        InputStream input = resource.getInputStream();
-        try {
+        try (InputStream input = resource.getInputStream()) {
             CosmeticObjModel model = parse(input, location.toString());
             CACHE.put(location, model);
             return model;
-        } finally {
-            input.close();
-            resource.close();
         }
     }
 
