@@ -56,8 +56,8 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
     @Override
     public void initGui() {
         buttonList.clear();
-        panelWidth = Math.min(620, Math.max(280, width - 20));
-        panelHeight = Math.min(390, Math.max(210, height - 24));
+        panelWidth = Math.min(520, Math.max(280, width - 20));
+        panelHeight = Math.min(340, Math.max(210, height - 24));
         panelLeft = (width - panelWidth) / 2;
         panelTop = (height - panelHeight) / 2;
         sidebarWidth = 70;
