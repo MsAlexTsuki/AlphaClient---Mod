@@ -9,9 +9,11 @@ import com.alpharip.staffmod.Cosmetics.System.CosmeticType;
 import com.alpharip.staffmod.Cosmetics.System.CosmeticsRuntime;
 import com.alpharip.staffmod.permissions.SupabaseCommunityService;
 import net.minecraft.client.gui.GuiButton;
+import net.minecraft.client.gui.inventory.GuiInventory;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.ResourceLocation;
+import org.lwjgl.opengl.GL11;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -277,20 +279,18 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
         CosmeticDefinition selected = getSelectedDefinition();
         if (selected == null) {
             drawCenteredString(fontRendererObj, "Select a cosmetic",
-                    previewLeft + (right - previewLeft - 9) / 2, panelTop + 90, 0xFF8F96A3);
+                    previewLeft + (right - previewLeft - 9) / 2, panelTop + 112, 0xFF8F96A3);
         } else {
             drawCenteredString(fontRendererObj, selected.getDisplayName(),
-                    previewLeft + (right - previewLeft - 9) / 2, panelTop + 58, 0xFFF0F1F4);
-            drawCenteredString(fontRendererObj, selected.getType().name(),
-                    previewLeft + (right - previewLeft - 9) / 2, panelTop + 73, 0xFFB8BDC8);
+                    previewLeft + (right - previewLeft - 9) / 2, panelTop + 43, 0xFFF0F1F4);
+            drawCenteredString(fontRendererObj, "Preview on MsAlexTsuki",
+                    previewLeft + (right - previewLeft - 9) / 2, panelTop + 57, 0xFFB8BDC8);
             boolean owned = playerData != null && playerData.owns(selected.getId());
             boolean equipped = owned && selected.getId().equals(playerData.getEquippedId(selected.getType()));
             String state = loading ? "CHECKING..." : equipped ? "EQUIPPED" : owned ? "OWNED" : "LOCKED";
             drawCenteredString(fontRendererObj, state,
-                    previewLeft + (right - previewLeft - 9) / 2, panelTop + 92,
+                    previewLeft + (right - previewLeft - 9) / 2, bottom - 68,
                     owned ? 0xFF9CE2AC : 0xFFFF9A9A);
-            drawCenteredString(fontRendererObj, selected.getDescription(),
-                    previewLeft + (right - previewLeft - 9) / 2, panelTop + 108, 0xFFB8BDC8);
         }
 
         String emptyMessage = visibleCosmetics.isEmpty()
@@ -313,6 +313,43 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
             }
         }
         super.drawScreen(mouseX, mouseY, partialTicks);
+
+        // Each inventory row displays the real OBJ mesh and its registered texture.
+        int rowHeight = panelHeight < 250 ? 30 : 38;
+        int rowY = panelTop + 42;
+        for (int i = 0; i < visibleCosmetics.size() && i < 6; i++) {
+            CosmeticDefinition definition = visibleCosmetics.get(i);
+            if (definition.has3DModel()) {
+                int thumbnailX = contentRight - 25;
+                int thumbnailY = rowY + rowHeight / 2;
+                GL11.glPushMatrix();
+                try {
+                    GL11.glTranslatef(thumbnailX, thumbnailY, 0F);
+                    GL11.glRotatef(18F, 1F, 0F, 0F);
+                    GL11.glRotatef(-22F, 0F, 1F, 0F);
+                    GL11.glScalef(1.35F, -1.35F, 1.35F);
+                    CosmeticsRuntime.getInstance().renderStandalonePreview(definition);
+                } finally {
+                    GL11.glPopMatrix();
+                }
+            }
+            rowY += rowHeight + 4;
+        }
+
+        // Draw the actual local Minecraft player (MsAlexTsuki's loaded skin) with
+        // a temporary cosmetic override. The override exists only during this draw.
+        if (selected != null && selected.has3DModel() && mc.thePlayer != null) {
+            int previewCenterX = previewLeft + (right - previewLeft) / 2;
+            int previewBottomY = bottom - 64;
+            CosmeticsRuntime runtime = CosmeticsRuntime.getInstance();
+            runtime.beginGuiPreview(selected);
+            try {
+                GuiInventory.drawEntityOnScreen(previewCenterX, previewBottomY, 42,
+                        previewCenterX - mouseX, panelTop + 125 - mouseY, mc.thePlayer);
+            } finally {
+                runtime.endGuiPreview();
+            }
+        }
     }
 
     @Override
