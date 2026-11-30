@@ -7,6 +7,7 @@ This package contains the account and catalog foundation for AlphaClient cosmeti
 - `CosmeticType`: supported cosmetic categories (Cape, Wings, Hat, Particle, Aura and Trail).
 - `CosmeticDefinition`: immutable cosmetic identity, display metadata, category and optional 3D model definition.
 - `CosmeticModelDefinition`: renderer-independent namespaced resource references for a 3D model and its texture.
+- `CosmeticCatalogLoader`: loads validated 3D cosmetic definitions from a JSON resource catalog.
 - `CosmeticObjModel`: immutable triangle mesh containing positions, UV coordinates and normals.
 - `CosmeticObjModelLoader`: loads and caches Wavefront OBJ geometry through Minecraft's resource manager.
 - `CosmeticObjModelRenderer`: submits loaded triangle meshes to Minecraft 1.8.9's tessellator.
@@ -15,6 +16,37 @@ This package contains the account and catalog foundation for AlphaClient cosmeti
 - `CosmeticStorage`: reads and writes the local profile as JSON.
 - `CosmeticManager`: coordinates registration, ownership, equipping and local persistence.
 - `CosmeticAccountService`: loads and updates the Cosmetics inventory for the signed-in Alpha Account.
+
+## Resource catalog
+
+A catalog is a JSON resource supplied by AlphaClient's resource namespace. Pass its
+`ResourceLocation` and Minecraft's `IResourceManager` to
+`CosmeticCatalogLoader.load(...)`. The loader returns a new registry and rejects
+invalid entries instead of silently skipping them.
+
+Each entry requires an ID, display name, supported type, OBJ model resource and PNG
+texture resource. The description is optional. Resource references must use
+`namespace:path` format. Example schema (documentation only; no example cosmetic is
+registered or shipped):
+
+```json
+{
+  "cosmetics": [
+    {
+      "id": "cosmetic_id",
+      "name": "Cosmetic Name",
+      "type": "HAT",
+      "description": "Optional description",
+      "model": "alphastaffmod:cosmetics/models/cosmetic_id.obj",
+      "texture": "alphastaffmod:cosmetics/textures/cosmetic_id.png"
+    }
+  ]
+}
+```
+
+Supported types are `CAPE`, `WINGS`, `HAT`, `PARTICLE`, `AURA` and `TRAIL`.
+Every entry is required to reference a 3D OBJ model and a PNG texture. The catalog
+does not embed model geometry or texture data.
 
 ## 3D model format
 
@@ -25,7 +57,8 @@ indices are supported. If a face does not provide normals, the loader calculates
 
 Each cosmetic definition continues to supply its texture resource separately. Material libraries
 and multi-material OBJ files are not parsed; the current model contract uses one texture per cosmetic.
-Loaded geometry is renderer-independent. `CosmeticObjModelRenderer` submits its triangles using Minecraft 1.8.9's `POSITION_TEX_NORMAL` vertex format. The caller must bind the texture and apply the appropriate transform and render state.
+Loaded geometry is renderer-independent. `CosmeticObjModelRenderer` submits its triangles using Minecraft 1.8.9's
+`POSITION_TEX_NORMAL` vertex format. The caller must bind the texture and apply the appropriate transform and render state.
 
 The loader caches parsed meshes by resource location. Call `CosmeticObjModelLoader.clearCache()`
 after a resource-pack reload. No production OBJ or texture assets have been added yet.
@@ -40,9 +73,10 @@ cosmetic of the same type.
 
 ## Not connected yet
 
-The catalog is not yet populated with production cosmetic items. The model loader and mesh renderer are not yet
-connected to the Forge lifecycle, Cosmetics GUI or player attachment events. Interactive 3D preview,
-player attachment rendering, store purchase validation and launcher integration remain separate
-work. The launcher remains outside the current implementation scope.
+The catalog loader is not yet invoked by the Forge lifecycle and no production catalog,
+OBJ models or texture assets have been added. The account service is not yet connected to the
+Cosmetics GUI or player attachment events. Interactive 3D preview, player attachment rendering,
+store purchase validation and launcher integration remain separate work. The launcher remains
+outside the current implementation scope.
 
 The package targets Java 8, Minecraft 1.8.9 and Forge 11.15.1.2318.
