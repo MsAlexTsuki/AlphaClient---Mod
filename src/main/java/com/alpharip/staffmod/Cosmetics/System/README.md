@@ -16,6 +16,7 @@ This package contains the account and catalog foundation for AlphaClient cosmeti
 - `CosmeticStorage`: reads and writes the local profile as JSON.
 - `CosmeticManager`: coordinates registration, ownership, equipping and local persistence.
 - `CosmeticAccountService`: loads and updates the Cosmetics inventory for the signed-in Alpha Account.
+- `CosmeticsRuntime`: loads the bundled catalog, refreshes the signed-in account's equipped cosmetics asynchronously, and renders equipped 3D cosmetics on the local player model.
 
 ## Resource catalog
 
@@ -61,7 +62,11 @@ Loaded geometry is renderer-independent. `CosmeticObjModelRenderer` submits its 
 `POSITION_TEX_NORMAL` vertex format. The caller must bind the texture and apply the appropriate transform and render state.
 
 The loader caches parsed meshes by resource location. Call `CosmeticObjModelLoader.clearCache()`
-after a resource-pack reload. No production OBJ or texture assets have been added yet.
+after a resource-pack reload. The initial catalog registers Aurora Cape and Ember Cape, both using
+the shared `cosmetics/models/cape.obj` mesh and their separate PNG textures. The cape mesh is
+anchored to the back of the animated `ModelBiped` body and rendered through Forge's player-specials
+event. When an Alpha cape is equipped, vanilla cape rendering is suppressed while helmet and held-item
+special rendering remain enabled.
 
 ## Account and persistence
 
@@ -73,10 +78,11 @@ cosmetic of the same type.
 
 ## Not connected yet
 
-The catalog loader is not yet invoked by the Forge lifecycle and no production catalog,
-OBJ models or texture assets have been added. The account service is not yet connected to the
-Cosmetics GUI or player attachment events. Interactive 3D preview, player attachment rendering,
-store purchase validation and launcher integration remain separate work. The launcher remains
-outside the current implementation scope.
+The catalog is loaded during AlphaClient initialization. The runtime currently fetches equipped data
+for the signed-in Alpha Account and renders that account's equipped cape on the local player in
+third-person view. The current account API does not expose a public Minecraft-UUID-to-Alpha-account
+lookup, so rendering cosmetics on other players is not implemented. The Cosmetics GUI is not yet
+connected to inventory selection/equipping, and interactive 3D preview, store purchase validation
+and launcher integration remain separate work. The launcher remains outside the current scope.
 
 The package targets Java 8, Minecraft 1.8.9 and Forge 11.15.1.2318.
