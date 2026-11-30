@@ -6,11 +6,14 @@ import net.minecraft.client.entity.AbstractClientPlayer;
 import net.minecraft.client.model.ModelBiped;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.entity.RenderPlayer;
+import net.minecraft.client.renderer.entity.RendererLivingEntity;
+import net.minecraft.client.renderer.entity.layers.LayerCape;
 import net.minecraft.client.renderer.entity.layers.LayerRenderer;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.client.event.RenderPlayerEvent;
+import net.minecraftforge.fml.common.ObfuscationReflectionHelper;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import org.lwjgl.opengl.GL11;
@@ -21,6 +24,7 @@ import java.nio.FloatBuffer;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
+import java.util.List;
 import java.util.Set;
 import java.util.Collections;
 import java.util.WeakHashMap;
@@ -200,14 +204,64 @@ public final class CosmeticsRuntime {
      * same attachment path run for both the live player and the isolated GUI clone.
      */
     @SubscribeEvent
+    @SuppressWarnings({"rawtypes", "unchecked"})
     public void onRenderPlayerPre(RenderPlayerEvent.Pre event) {
         if (event == null || event.renderer == null) return;
         RenderPlayer renderer = event.renderer;
+
+        // LayerCape is a normal player render layer; Specials.Pre does not disable it.
+        // Wrap it in place so only the local player's vanilla cape is skipped while
+        // an Alpha cape is active. Other players keep their normal Minecraft capes.
+        try {
+            List<LayerRenderer> layers = (List<LayerRenderer>) (List<?>)
+                    ObfuscationReflectionHelper.getPrivateValue(
+                            RendererLivingEntity.class, renderer, "field_177097_h");
+            if (layers != null) {
+                for (int i = 0; i < layers.size(); i++) {
+                    LayerRenderer layer = layers.get(i);
+                    if (layer instanceof LayerCape) {
+                        layers.set(i, new ConditionalVanillaCapeLayer((LayerCape) layer));
+                    }
+                }
+            }
+        } catch (RuntimeException exception) {
+            System.err.println("[AlphaClient] Could not replace the vanilla cape layer: "
+                    + exception.getMessage());
+        }
+
         synchronized (capeLayers) {
-            if (capeLayers.containsKey(renderer)) return;
-            if (renderer.addLayer(new CosmeticCapeLayer(renderer))) {
+            if (!capeLayers.containsKey(renderer)
+                    && renderer.addLayer(new CosmeticCapeLayer(renderer))) {
                 capeLayers.put(renderer, Boolean.TRUE);
             }
+        }
+    }
+
+    private final class ConditionalVanillaCapeLayer implements LayerRenderer<AbstractClientPlayer> {
+        private final LayerCape vanillaLayer;
+
+        private ConditionalVanillaCapeLayer(LayerCape vanillaLayer) {
+            this.vanillaLayer = vanillaLayer;
+        }
+
+        @Override
+        public void doRenderLayer(AbstractClientPlayer player, float limbSwing, float limbSwingAmount,
+                                  float partialTicks, float ageInTicks, float netHeadYaw,
+                                  float headPitch, float scale) {
+            Minecraft minecraft = Minecraft.getMinecraft();
+            boolean isLocalPlayer = minecraft != null && minecraft.thePlayer != null
+                    && player != null
+                    && minecraft.thePlayer.getUniqueID().equals(player.getUniqueID());
+            CosmeticDefinition activeCape = isLocalPlayer ? getActiveCape(minecraft) : null;
+            if (activeCape != null && activeCape.has3DModel()) return;
+
+            vanillaLayer.doRenderLayer(player, limbSwing, limbSwingAmount, partialTicks,
+                    ageInTicks, netHeadYaw, headPitch, scale);
+        }
+
+        @Override
+        public boolean shouldCombineTextures() {
+            return vanillaLayer.shouldCombineTextures();
         }
     }
 
