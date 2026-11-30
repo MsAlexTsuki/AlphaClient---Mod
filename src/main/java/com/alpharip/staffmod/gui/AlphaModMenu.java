@@ -56,6 +56,7 @@ public final class AlphaModMenu extends AlphaGuiScreen {
     private static final int DONATOR_SUBFOLDER_BASE = 500;
     private static final int SETTINGS_BASE = 600;
     private static final int SETTINGS_BACK = 308, SETTINGS_PREVIOUS = 309;
+    private static final int COSMETICS = 316;
     private static final int FOLDER_BACK = 310, FOLDER_FEATURE_BACK = 311, FOLDER_FEATURE_TOGGLE = 312;
     private static final int FOLDER_HISTORY_CLEAR = 313, FOLDER_HISTORY_JOIN_BASE = 320;
     private static final int FOLDER_AUTORECONNECT_DELAY_DOWN = 314, FOLDER_AUTORECONNECT_DELAY_UP = 315;
@@ -160,6 +161,7 @@ public final class AlphaModMenu extends AlphaGuiScreen {
         // Keep Waypoints and the HUD editor permanently available at the bottom of the sidebar.
         buttonList.add(new AlphaMenuButton(WAYPOINTS, panelLeft + 5, panelTop + panelHeight - 59, 60, 18, "WAYPOINTS", true));
         buttonList.add(new AlphaMenuButton(HUD_EDITOR, panelLeft + 5, panelTop + panelHeight - 37, 60, 18, "HUD EDITOR"));
+        buttonList.add(new AlphaMenuButton(COSMETICS, panelLeft + 5, panelTop + panelHeight - 81, 60, 18, "COSMETICS"));
 
         List<AlphaModule.Category> sidebarCategories = new ArrayList<AlphaModule.Category>();
         for (AlphaModule.Category category : AlphaModule.Category.values()) {
@@ -1630,6 +1632,7 @@ public final class AlphaModMenu extends AlphaGuiScreen {
             return;
         }
         if (button.id == ACCOUNT) { mc.displayGuiScreen(new CommunityLoginGui(this)); return; }
+        if (button.id == COSMETICS) { mc.displayGuiScreen(new CosmeticsGui(this)); return; }
         if (button.id == WAYPOINTS) {
             mc.displayGuiScreen(new WaypointsGui(this));
             return;
