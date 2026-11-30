@@ -843,23 +843,39 @@ public final class AlphaWorldEditCommand extends CommandBase {
             return;
         }
 
-        // Local AlphaClient schematic files (independent .acwe NBT format).
+        // Local AlphaClient schematic files in ACWE, MCEdit and Sponge formats.
         if (("schematic".equals(cmd)||"schem".equals(cmd)) && args.length>=2) {
             String action=args[1].toLowerCase(Locale.ROOT);
-            if ("formats".equals(action)) { reply(sender,"Supported formats: Minecraft 1.8.9 .schematic (MCEdit/WorldEdit), .schem, and AlphaClient .acwe."); return; }
+            if ("formats".equals(action)) {
+                reply(sender,"Supported formats: AlphaClient .acwe, MCEdit/WorldEdit 1.8.9 .schematic, and Sponge v2 .schem.");
+                return;
+            }
             if ("list".equals(action)) {
                 java.util.List<String> names=WorldEditSchematicStore.list();
                 reply(sender,names.isEmpty()?"No schematics found.":"Schematics: "+names.toString());
                 return;
             }
-            if (args.length!=3) { reply(sender,"Usage: //acwe schematic <load|save|delete> <name>"); return; }
-            String name=args[2];
             if ("save".equals(action)) {
+                if (args.length!=4) {
+                    reply(sender,"Usage: //acwe schematic save <name> <acwe|schematic|schem>");
+                    return;
+                }
                 if(!CLIPBOARD.hasBlocks()){reply(sender,"Copy a region before saving a schematic.");return;}
-                try{WorldEditSchematicStore.save(name,CLIPBOARD.getBlocks());reply(sender,"Schematic saved: "+name);}
-                catch(java.io.IOException ex){reply(sender,"Could not save schematic: "+ex.getMessage());}
+                String name=args[2];
+                String format=args[3].toLowerCase(Locale.ROOT);
+                try {
+                    WorldEditSchematicStore.save(name,CLIPBOARD.getBlocks(),format);
+                    reply(sender,"Schematic saved: "+name+"."+format);
+                } catch(java.io.IOException ex) {
+                    reply(sender,"Could not save schematic: "+ex.getMessage());
+                }
                 return;
             }
+            if (args.length!=3) {
+                reply(sender,"Usage: //acwe schematic <load|delete> <name> or //acwe schematic save <name> <acwe|schematic|schem>");
+                return;
+            }
+            String name=args[2];
             if ("load".equals(action)) {
                 try{CLIPBOARD.setBlocks(WorldEditSchematicStore.load(name));reply(sender,"Schematic loaded to clipboard: "+name);}
                 catch(java.io.IOException ex){reply(sender,"Could not load schematic: "+ex.getMessage());}
@@ -1327,6 +1343,12 @@ public final class AlphaWorldEditCommand extends CommandBase {
             else if("schematic".equals(parent)||"schem".equals(parent))values=new String[]{"load","save","delete","formats","list"};
             else values=new String[0];
             for(String value:values)if(value.startsWith(args[1].toLowerCase(Locale.ROOT)))result.add(value);
+        }
+        else if(args!=null&&args.length==3
+                &&("schematic".equalsIgnoreCase(args[0])||"schem".equalsIgnoreCase(args[0]))
+                &&"save".equalsIgnoreCase(args[1])) {
+            String[] formats={"acwe","schematic","schem"};
+            for(String format:formats)if(format.startsWith(args[2].toLowerCase(Locale.ROOT)))result.add(format);
         }
         return result;
     }
