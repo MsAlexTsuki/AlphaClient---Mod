@@ -314,6 +314,8 @@ public final class CosmeticsRuntime {
             // Anchor the OBJ to the back of the animated player body, so it follows
             // the model's rotation rather than floating at the entity origin.
             playerModel.bipedBody.postRender(0.0625F);
+            // OBJ vertices use ModelBiped pixel units; convert them to world units.
+            GlStateManager.scale(0.0625F, 0.0625F, 0.0625F);
             GlStateManager.enableTexture2D();
             GlStateManager.enableBlend();
             GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
