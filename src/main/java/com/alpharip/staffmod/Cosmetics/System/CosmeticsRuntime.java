@@ -2,11 +2,13 @@ package com.alpharip.staffmod.Cosmetics.System;
 
 import com.alpharip.staffmod.permissions.SupabaseCommunityService;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.AbstractClientPlayer;
 import net.minecraft.client.model.ModelBiped;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.entity.RenderPlayer;
 import net.minecraft.client.renderer.entity.layers.LayerRenderer;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.client.event.RenderPlayerEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -234,7 +236,7 @@ public final class CosmeticsRuntime {
         return registry.get(currentData.getEquippedId(CosmeticType.CAPE));
     }
 
-    private void renderCapeLayer(EntityPlayer player, RenderPlayer renderer) {
+    private void renderCapeLayer(EntityPlayer player, RenderPlayer renderer, float partialTicks) {
         Minecraft minecraft = Minecraft.getMinecraft();
         if (minecraft == null || minecraft.thePlayer == null || player == null
                 || player.isInvisible()
@@ -245,7 +247,9 @@ public final class CosmeticsRuntime {
 
         CosmeticModelDefinition modelDefinition = definition.getModel();
         CosmeticObjModel model = getModel(modelDefinition.getModelResource(), minecraft);
-        if (model != null) renderCape(renderer, minecraft, modelDefinition, model);
+        if (model != null && player instanceof AbstractClientPlayer) {
+            renderCape(renderer, (AbstractClientPlayer) player, partialTicks, minecraft, modelDefinition, model);
+        }
     }
 
     private final class CosmeticCapeLayer implements LayerRenderer<EntityPlayer> {
@@ -259,7 +263,7 @@ public final class CosmeticsRuntime {
         public void doRenderLayer(EntityPlayer player, float limbSwing, float limbSwingAmount,
                                   float partialTicks, float ageInTicks, float netHeadYaw,
                                   float headPitch, float scale) {
-            renderCapeLayer(player, renderer);
+            renderCapeLayer(player, renderer, partialTicks);
         }
 
         @Override
@@ -287,8 +291,8 @@ public final class CosmeticsRuntime {
         }
     }
 
-    private void renderCape(RenderPlayer renderer, Minecraft minecraft,
-                            CosmeticModelDefinition definition, CosmeticObjModel model) {
+    private void renderCape(RenderPlayer renderer, AbstractClientPlayer player, float partialTicks,
+                            Minecraft minecraft, CosmeticModelDefinition definition, CosmeticObjModel model) {
         if (renderer == null || !(renderer.getMainModel() instanceof ModelBiped)) return;
 
         ModelBiped playerModel = (ModelBiped) renderer.getMainModel();
@@ -311,10 +315,39 @@ public final class CosmeticsRuntime {
 
         GlStateManager.pushMatrix();
         try {
-            // Anchor the OBJ to the back of the animated player body, so it follows
-            // the model's rotation rather than floating at the entity origin.
-            playerModel.bipedBody.postRender(0.0625F);
-            // OBJ vertices use ModelBiped pixel units; convert them to world units.
+            // Match Minecraft 1.8.9's vanilla LayerCape transform. The OBJ uses
+            // cape-model pixel coordinates, so it follows player yaw and movement
+            // rather than inheriting the body's local rotation.
+            GlStateManager.translate(0.0F, 0.0F, 0.125F);
+            double d0 = player.prevChasingPosX
+                    + (player.chasingPosX - player.prevChasingPosX) * (double) partialTicks
+                    - (player.prevPosX + (player.posX - player.prevPosX) * (double) partialTicks);
+            double d1 = player.prevChasingPosY
+                    + (player.chasingPosY - player.prevChasingPosY) * (double) partialTicks
+                    - (player.prevPosY + (player.posY - player.prevPosY) * (double) partialTicks);
+            double d2 = player.prevChasingPosZ
+                    + (player.chasingPosZ - player.prevChasingPosZ) * (double) partialTicks
+                    - (player.prevPosZ + (player.posZ - player.prevPosZ) * (double) partialTicks);
+            float yaw = player.prevRenderYawOffset
+                    + (player.renderYawOffset - player.prevRenderYawOffset) * partialTicks;
+            double sinYaw = MathHelper.sin(yaw * (float) Math.PI / 180.0F);
+            double cosYaw = -MathHelper.cos(yaw * (float) Math.PI / 180.0F);
+            float verticalSwing = MathHelper.clamp_float((float) d1 * 10.0F, -6.0F, 32.0F);
+            float forwardSwing = (float) (d0 * sinYaw + d2 * cosYaw) * 100.0F;
+            float sidewaysSwing = (float) (d0 * cosYaw - d2 * sinYaw) * 100.0F;
+            if (forwardSwing < 0.0F) forwardSwing = 0.0F;
+            float cameraYaw = player.prevCameraYaw
+                    + (player.cameraYaw - player.prevCameraYaw) * partialTicks;
+            verticalSwing += MathHelper.sin((player.prevDistanceWalkedModified
+                    + (player.distanceWalkedModified - player.prevDistanceWalkedModified) * partialTicks)
+                    * 6.0F) * 32.0F * cameraYaw;
+            if (player.isSneaking()) verticalSwing += 25.0F;
+
+            GlStateManager.rotate(6.0F + forwardSwing / 2.0F + verticalSwing, 1.0F, 0.0F, 0.0F);
+            GlStateManager.rotate(sidewaysSwing / 2.0F, 0.0F, 0.0F, 1.0F);
+            GlStateManager.rotate(-sidewaysSwing / 2.0F, 0.0F, 1.0F, 0.0F);
+            GlStateManager.rotate(180.0F, 0.0F, 1.0F, 0.0F);
+            // OBJ vertices are expressed in the same 1/16-block pixel units as ModelPlayer's cape.
             GlStateManager.scale(0.0625F, 0.0625F, 0.0625F);
             GlStateManager.enableTexture2D();
             GlStateManager.enableBlend();
