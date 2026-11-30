@@ -344,7 +344,6 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
                     try {
                         GL11.glTranslatef(thumbnailX, thumbnailY, 0F);
                         // Face the cape mesh toward the GUI camera instead of showing its edge.
-                        GL11.glRotatef(90F, 0F, 1F, 0F);
                         GL11.glRotatef(8F, 1F, 0F, 0F);
                         GL11.glScalef(3.0F, -3.0F, 3.0F);
                         CosmeticsRuntime.getInstance().renderStandalonePreview(definition);
