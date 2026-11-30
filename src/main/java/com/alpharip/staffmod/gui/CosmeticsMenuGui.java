@@ -10,6 +10,7 @@ import com.alpharip.staffmod.Cosmetics.System.CosmeticsRuntime;
 import com.alpharip.staffmod.permissions.SupabaseCommunityService;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.inventory.GuiInventory;
+import net.minecraft.client.entity.EntityOtherPlayerMP;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.ResourceLocation;
@@ -48,6 +49,7 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
     private int contentLeft;
     private int contentRight;
     private int previewLeft;
+    private EntityOtherPlayerMP previewPlayer;
 
     public CosmeticsMenuGui(GuiScreen parent) {
         this.parent = parent;
@@ -371,9 +373,19 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
             }
         }
 
-        // Draw the actual local Minecraft player (MsAlexTsuki's loaded skin) with
-        // a temporary cosmetic override. The override exists only during this draw.
-        if (selected != null && selected.has3DModel() && mc.thePlayer != null) {
+        // Render a separate player entity with the local profile/skin but an empty inventory.
+        // This keeps the preview independent from the armor and held items in the live world.
+        if (selected != null && selected.has3DModel()
+                && mc.thePlayer != null && mc.theWorld != null) {
+            if (previewPlayer == null || previewPlayer.worldObj != mc.theWorld
+                    || !previewPlayer.getUniqueID().equals(mc.thePlayer.getUniqueID())) {
+                previewPlayer = new EntityOtherPlayerMP(mc.theWorld, mc.thePlayer.getGameProfile());
+            }
+            previewPlayer.copyLocationAndAnglesFrom(mc.thePlayer);
+            previewPlayer.setSneaking(mc.thePlayer.isSneaking());
+            previewPlayer.rotationYawHead = mc.thePlayer.rotationYawHead;
+            previewPlayer.renderYawOffset = mc.thePlayer.renderYawOffset;
+
             int previewCenterX = previewLeft + (right - previewLeft) / 2;
             int previewBottomY = bottom - 112;
             CosmeticsRuntime runtime = CosmeticsRuntime.getInstance();
@@ -393,9 +405,9 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
                     GL11.glClear(GL11.GL_DEPTH_BUFFER_BIT);
                     GlStateManager.enableDepth();
 
-                    // Keep the player upright; horizontal mouse movement still rotates the preview.
+                    // The clone uses the same Minecraft profile/skin, but no live equipment.
                     GuiInventory.drawEntityOnScreen(previewCenterX, previewBottomY, 54,
-                            previewCenterX - mouseX, 0, mc.thePlayer);
+                            previewCenterX - mouseX, 0, previewPlayer);
                 } finally {
                     GlStateManager.depthMask(depthMask);
                     if (depthEnabled) GlStateManager.enableDepth();
