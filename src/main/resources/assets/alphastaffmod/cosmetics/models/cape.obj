@@ -5,15 +5,15 @@
 # The texture atlas contains separate front and back panels in its upper-left area.
 o alpha_cape
 
-v -5.0 0.0 -2.15
-v 0.0 0.0 -2.05
-v 5.0 0.0 -2.15
-v -5.3 8.0 -2.75
-v 0.0 8.0 -2.90
-v 5.3 8.0 -2.75
-v -5.8 16.0 -3.35
-v 0.0 16.0 -3.50
-v 5.8 16.0 -3.35
+v -5.0 0.0 -0.05
+v 0.0 0.0 -0.05
+v 5.0 0.0 -0.05
+v -5.3 8.0 -0.40
+v 0.0 8.0 -0.40
+v 5.3 8.0 -0.40
+v -5.8 16.0 -0.90
+v 0.0 16.0 -0.90
+v 5.8 16.0 -0.90
 
 # Front panel UVs: left texture-atlas panel (176 x 272 in a 1024 x 512 image).
 vt 0.000000 0.000000
