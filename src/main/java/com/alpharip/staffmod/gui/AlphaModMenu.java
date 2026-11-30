@@ -10,6 +10,7 @@ import com.alpharip.staffmod.pvp.LegacyPvpTransformer;
 import com.alpharip.staffmod.founderfun.PixelGardenGUI;
 import com.alpharip.staffmod.waypoints.WaypointsGui;
 import com.alpharip.staffmod.singleplayer.worldedit.WorldEditCheatSettings;
+import com.alpharip.staffmod.singleplayer.privatevault.AlphaPrivateVaultsGui;
 import com.alpharip.staffmod.profile.ModuleProfileManager;
 import com.alpharip.staffmod.fps.FpsMod;
 import com.alpharip.staffmod.ping.PingMod;
@@ -1546,6 +1547,11 @@ public final class AlphaModMenu extends AlphaGuiScreen {
                 if (button instanceof FolderItemTileButton
                         && ((FolderItemTileButton) button).wasSwitchClicked()) {
                     item.toggle();
+                } else if ("private-vaults".equals(item.id)) {
+                    if (hasActiveSingleplayerWorld()) {
+                        mc.displayGuiScreen(new AlphaPrivateVaultsGui(this));
+                    }
+                    return;
                 } else {
                     selectedFolderItemId=item.id;
                     historyScrollOffset = 0;
