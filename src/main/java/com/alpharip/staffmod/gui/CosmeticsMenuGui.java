@@ -46,7 +46,7 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
 
         sidebarWidth = 70;
         contentLeft = panelLeft + sidebarWidth + 10;
-        contentRight = panelLeft + panelWidth - 112;
+        contentRight = panelLeft + panelWidth - 190;
         previewLeft = contentRight + 8;
 
         buttonList.add(new AlphaMenuButton(BACK, panelLeft + panelWidth - 23,
@@ -141,14 +141,14 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
         drawString(fontRendererObj, "PREVIEW",
                 previewLeft + 8, panelTop + 10, 0xFFB8BDC8);
         AlphaMenuRender.roundedRect(previewLeft + 8, panelTop + 34,
-                right - 17, panelTop + 154, 7, 0xAA11151D);
+                right - 17, bottom - 38, 7, 0xAA11151D);
         AlphaMenuRender.roundedOutline(previewLeft + 8, panelTop + 34,
-                right - 17, panelTop + 154, 7, 0x66515A68);
+                right - 17, bottom - 38, 7, 0x66515A68);
         drawCenteredString(fontRendererObj, "No selection",
                 previewLeft + (right - previewLeft - 9) / 2,
-                panelTop + 88, 0xFF8F96A3);
+                panelTop + (panelHeight - 8) / 2, 0xFF8F96A3);
         drawString(fontRendererObj, "Select a cosmetic",
-                previewLeft + 8, panelTop + 166, 0xFFB8BDC8);
+                previewLeft + 8, bottom - 27, 0xFFB8BDC8);
 
         String emptyMessage = selectedType == null
                 ? "No cosmetics registered yet."
