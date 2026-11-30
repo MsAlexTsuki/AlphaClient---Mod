@@ -154,36 +154,27 @@ public final class SupabaseCommunityService {
     }
 
     /** Loads the signed-in Alpha Account's cosmetic ownership. Ownership grants are server-managed. */
-    public static synchronized JsonArray getMyCosmeticOwnership() throws Exception {
-        String token = accessToken;
+    public static synchronized JsonArray getMyCosmeticOwnership(String expectedUserId) throws Exception {
+        String token = requireCosmeticSession(expectedUserId);
         String userId = signedInUserId;
-        if (token == null || token.trim().isEmpty() || userId == null || userId.trim().isEmpty()) {
-            throw new IllegalStateException("Sign in to your Alpha Account to load Cosmetics.");
-        }
         String path = "/rest/v1/cosmetic_ownership?select=cosmetic_id,acquired_at&user_id=eq."
                 + java.net.URLEncoder.encode(userId, "UTF-8") + "&order=acquired_at.asc";
         return requestArray("GET", path, token);
     }
 
     /** Loads the equipped cosmetic slots for the signed-in Alpha Account. */
-    public static synchronized JsonArray getMyEquippedCosmetics() throws Exception {
-        String token = accessToken;
+    public static synchronized JsonArray getMyEquippedCosmetics(String expectedUserId) throws Exception {
+        String token = requireCosmeticSession(expectedUserId);
         String userId = signedInUserId;
-        if (token == null || token.trim().isEmpty() || userId == null || userId.trim().isEmpty()) {
-            throw new IllegalStateException("Sign in to your Alpha Account to load equipped Cosmetics.");
-        }
         String path = "/rest/v1/cosmetic_equipped?select=cosmetic_type,cosmetic_id,updated_at&user_id=eq."
                 + java.net.URLEncoder.encode(userId, "UTF-8");
         return requestArray("GET", path, token);
     }
 
     /** Equips an already-owned cosmetic. Database RLS and the foreign key enforce ownership. */
-    public static synchronized void equipMyCosmetic(String cosmeticType, String cosmeticId) throws Exception {
-        String token = accessToken;
+    public static synchronized void equipMyCosmetic(String expectedUserId, String cosmeticType, String cosmeticId) throws Exception {
+        String token = requireCosmeticSession(expectedUserId);
         String userId = signedInUserId;
-        if (token == null || token.trim().isEmpty() || userId == null || userId.trim().isEmpty()) {
-            throw new IllegalStateException("Sign in to your Alpha Account to equip Cosmetics.");
-        }
         if (!isValidCosmeticType(cosmeticType)) throw new IllegalArgumentException("Invalid cosmetic type.");
         if (cosmeticId == null || !cosmeticId.trim().matches("[a-zA-Z0-9._-]{1,100}")) {
             throw new IllegalArgumentException("Invalid cosmetic ID.");
@@ -213,12 +204,9 @@ public final class SupabaseCommunityService {
     }
 
     /** Unequips one cosmetic slot for the signed-in Alpha Account. */
-    public static synchronized void unequipMyCosmetic(String cosmeticType) throws Exception {
-        String token = accessToken;
+    public static synchronized void unequipMyCosmetic(String expectedUserId, String cosmeticType) throws Exception {
+        String token = requireCosmeticSession(expectedUserId);
         String userId = signedInUserId;
-        if (token == null || token.trim().isEmpty() || userId == null || userId.trim().isEmpty()) {
-            throw new IllegalStateException("Sign in to your Alpha Account to unequip Cosmetics.");
-        }
         if (!isValidCosmeticType(cosmeticType)) throw new IllegalArgumentException("Invalid cosmetic type.");
         String path = "/rest/v1/cosmetic_equipped?user_id=eq."
                 + java.net.URLEncoder.encode(userId, "UTF-8")
@@ -227,6 +215,17 @@ public final class SupabaseCommunityService {
         HttpURLConnection connection = open("DELETE", path, token);
         connection.setRequestProperty("Prefer", "return=representation");
         readResponse(connection);
+    }
+
+    private static String requireCosmeticSession(String expectedUserId) {
+        if (accessToken == null || accessToken.trim().isEmpty()
+                || signedInUserId == null || signedInUserId.trim().isEmpty()) {
+            throw new IllegalStateException("Sign in to your Alpha Account to use Cosmetics.");
+        }
+        if (expectedUserId == null || !expectedUserId.equals(signedInUserId)) {
+            throw new IllegalStateException("The active Alpha Account changed. Reload the Cosmetics profile.");
+        }
+        return accessToken;
     }
 
     private static boolean isValidCosmeticType(String cosmeticType) {
