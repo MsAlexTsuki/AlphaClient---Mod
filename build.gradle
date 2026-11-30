@@ -251,7 +251,6 @@ jar {
         attributes(
             'FMLCorePlugin': 'com.alpharip.staffmod.pvp.LegacyPvpCorePlugin',
             'FMLCorePluginContainsFMLMod': 'true',
-            'TweakClass': 'org.spongepowered.asm.launch.MixinTweaker',
             'TweakOrder': '0',
             'MixinConfigs': 'alphacosmetics.mixins.json'
         )
