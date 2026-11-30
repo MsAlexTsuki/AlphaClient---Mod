@@ -1,0 +1,212 @@
+package com.alpharip.staffmod.Cosmetics.System;
+
+import com.alpharip.staffmod.permissions.SupabaseCommunityService;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.ModelBiped;
+import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.client.event.RenderPlayerEvent;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL14;
+
+import java.io.IOException;
+import java.nio.FloatBuffer;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Loads the bundled cosmetic catalog, refreshes the signed-in account's equipped
+ * cosmetics off the render thread, and attaches equipped 3D cosmetics to players.
+ *
+ * The current account API exposes only the signed-in account's inventory. Until
+ * a public Minecraft-UUID-to-Alpha-account lookup exists, this renderer deliberately
+ * renders only the local player's equipped cosmetics.
+ */
+public final class CosmeticsRuntime {
+    private static final CosmeticsRuntime INSTANCE = new CosmeticsRuntime();
+    private static final ResourceLocation CATALOG =
+            new ResourceLocation("alphastaffmod", "cosmetics/catalog.json");
+    private static final long ACCOUNT_REFRESH_INTERVAL_MS = 10000L;
+
+    private volatile CosmeticRegistry registry = new CosmeticRegistry();
+    private volatile CosmeticPlayerData playerData;
+    private volatile String loadedAccountId;
+    private volatile boolean loadingAccount;
+    private volatile long lastAccountRefresh;
+    private final Map<String, CosmeticObjModel> modelCache = new HashMap<String, CosmeticObjModel>();
+    private final Set<String> failedModels = new HashSet<String>();
+
+    private CosmeticsRuntime() {
+    }
+
+    public static CosmeticsRuntime getInstance() {
+        return INSTANCE;
+    }
+
+    /** Loads the static catalog and registers this runtime on the Forge event bus. */
+    public void initialize() {
+        Minecraft minecraft = Minecraft.getMinecraft();
+        if (minecraft == null || minecraft.getResourceManager() == null) {
+            System.err.println("[AlphaClient] Cosmetics could not access the Minecraft resource manager.");
+            return;
+        }
+
+        try {
+            registry = CosmeticCatalogLoader.load(CATALOG, minecraft.getResourceManager());
+            System.out.println("[AlphaClient] Loaded " + registry.size() + " cosmetic definitions.");
+        } catch (IOException exception) {
+            registry = new CosmeticRegistry();
+            System.err.println("[AlphaClient] Could not load cosmetics catalog: " + exception.getMessage());
+        }
+
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(this);
+    }
+
+    @SubscribeEvent
+    public void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
+
+        String currentAccountId = SupabaseCommunityService.getSignedInUserId();
+        if (currentAccountId == null || currentAccountId.trim().isEmpty()) {
+            loadedAccountId = null;
+            playerData = null;
+            lastAccountRefresh = 0L;
+            return;
+        }
+
+        if (!currentAccountId.equals(loadedAccountId)) {
+            loadedAccountId = currentAccountId;
+            playerData = null;
+            lastAccountRefresh = 0L;
+        }
+
+        long now = System.currentTimeMillis();
+        if (loadingAccount || now - lastAccountRefresh < ACCOUNT_REFRESH_INTERVAL_MS) return;
+
+        loadingAccount = true;
+        final String requestedAccountId = currentAccountId;
+        Thread loader = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    CosmeticAccountService accountService = new CosmeticAccountService(registry);
+                    if (!requestedAccountId.equals(accountService.getAccountId())) return;
+                    CosmeticPlayerData loaded = accountService.load();
+                    if (requestedAccountId.equals(SupabaseCommunityService.getSignedInUserId())
+                            && requestedAccountId.equals(loadedAccountId)) {
+                        playerData = loaded;
+                    }
+                } catch (Exception exception) {
+                    System.err.println("[AlphaClient] Could not refresh equipped cosmetics: "
+                            + exception.getMessage());
+                } finally {
+                    lastAccountRefresh = System.currentTimeMillis();
+                    loadingAccount = false;
+                }
+            }
+        }, "AlphaClient-Cosmetics-Account");
+        loader.setDaemon(true);
+        loader.start();
+    }
+
+    @SubscribeEvent
+    public void onRenderPlayerSpecials(RenderPlayerEvent.Specials.Pre event) {
+        Minecraft minecraft = Minecraft.getMinecraft();
+        if (minecraft == null || minecraft.thePlayer == null || minecraft.theWorld == null
+                || event == null || event.entityPlayer == null) return;
+
+        EntityPlayer player = event.entityPlayer;
+        if (!minecraft.thePlayer.getUniqueID().equals(player.getUniqueID())
+                || player.isInvisible() || minecraft.gameSettings.thirdPersonView == 0) return;
+
+        CosmeticPlayerData currentData = playerData;
+        if (currentData == null) return;
+
+        String equippedId = currentData.getEquippedId(CosmeticType.CAPE);
+        CosmeticDefinition definition = registry.get(equippedId);
+        if (definition == null || !definition.has3DModel()) return;
+
+        CosmeticModelDefinition modelDefinition = definition.getModel();
+        CosmeticObjModel model = getModel(modelDefinition.getModelResource(), minecraft);
+        if (model == null) return;
+
+        // Keep vanilla helmet and held-item rendering intact, but replace its cape.
+        event.setRenderCape(false);
+        renderCape(event, minecraft, modelDefinition, model);
+    }
+
+    private CosmeticObjModel getModel(String resource, Minecraft minecraft) {
+        synchronized (modelCache) {
+            CosmeticObjModel cached = modelCache.get(resource);
+            if (cached != null) return cached;
+            if (failedModels.contains(resource)) return null;
+
+            try {
+                CosmeticObjModel loaded = CosmeticObjModelLoader.load(resource, minecraft.getResourceManager());
+                modelCache.put(resource, loaded);
+                return loaded;
+            } catch (IOException exception) {
+                failedModels.add(resource);
+                System.err.println("[AlphaClient] Could not load cosmetic model " + resource
+                        + ": " + exception.getMessage());
+                return null;
+            }
+        }
+    }
+
+    private void renderCape(RenderPlayerEvent.Specials.Pre event, Minecraft minecraft,
+                            CosmeticModelDefinition definition, CosmeticObjModel model) {
+        if (!(event.renderer.getMainModel() instanceof ModelBiped)) return;
+
+        ModelBiped playerModel = (ModelBiped) event.renderer.getMainModel();
+
+        boolean blendEnabled = GL11.glIsEnabled(GL11.GL_BLEND);
+        boolean cullEnabled = GL11.glIsEnabled(GL11.GL_CULL_FACE);
+        boolean textureEnabled = GL11.glIsEnabled(GL11.GL_TEXTURE_2D);
+        boolean depthMask = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
+        int blendSrcRgb = GL11.glGetInteger(GL14.GL_BLEND_SRC_RGB);
+        int blendDstRgb = GL11.glGetInteger(GL14.GL_BLEND_DST_RGB);
+        int blendSrcAlpha = GL11.glGetInteger(GL14.GL_BLEND_SRC_ALPHA);
+        int blendDstAlpha = GL11.glGetInteger(GL14.GL_BLEND_DST_ALPHA);
+
+        FloatBuffer colorBuffer = org.lwjgl.BufferUtils.createFloatBuffer(4);
+        GL11.glGetFloat(GL11.GL_CURRENT_COLOR, colorBuffer);
+        float red = colorBuffer.get(0);
+        float green = colorBuffer.get(1);
+        float blue = colorBuffer.get(2);
+        float alpha = colorBuffer.get(3);
+
+        GlStateManager.pushMatrix();
+        try {
+            // Anchor the OBJ to the back of the animated player body, so it follows
+            // the model's rotation rather than floating at the entity origin.
+            playerModel.bipedBody.postRender(0.0625F);
+            GlStateManager.enableTexture2D();
+            GlStateManager.enableBlend();
+            GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
+            GlStateManager.disableCull();
+            GlStateManager.depthMask(true);
+            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+            minecraft.getTextureManager().bindTexture(new ResourceLocation(definition.getTextureResource()));
+            CosmeticObjModelRenderer.render(model);
+        } finally {
+            GlStateManager.depthMask(depthMask);
+            GlStateManager.tryBlendFuncSeparate(blendSrcRgb, blendDstRgb, blendSrcAlpha, blendDstAlpha);
+            restoreCapability(GL11.GL_BLEND, blendEnabled);
+            restoreCapability(GL11.GL_CULL_FACE, cullEnabled);
+            restoreCapability(GL11.GL_TEXTURE_2D, textureEnabled);
+            GlStateManager.color(red, green, blue, alpha);
+            GlStateManager.popMatrix();
+        }
+    }
+
+    private static void restoreCapability(int capability, boolean enabled) {
+        if (enabled) GL11.glEnable(capability);
+        else GL11.glDisable(capability);
+    }
+}
