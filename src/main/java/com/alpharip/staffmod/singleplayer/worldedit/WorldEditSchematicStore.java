@@ -160,7 +160,7 @@ public final class WorldEditSchematicStore {
         if (id == null) throw new IOException("A block has no registry name and cannot be saved as .schem.");
         StringBuilder value = new StringBuilder(id.toString());
         Map<String, String> properties = new TreeMap<String, String>();
-        for (Map.Entry<IProperty, Comparable> entry : (Iterable<Map.Entry<IProperty, Comparable>>) (Iterable) state.getProperties().entrySet()) {
+        for (Map.Entry<IProperty, Comparable> entry : state.getProperties().entrySet()) {
             properties.put(entry.getKey().getName(), entry.getKey().getName(entry.getValue()));
         }
         if (!properties.isEmpty()) {
@@ -294,10 +294,9 @@ public final class WorldEditSchematicStore {
         if (bracket < 0) return block.getDefaultState();
         if (!value.endsWith("]")) throw new IOException("Invalid block state in .schem palette: " + value);
         String[] parts = value.substring(bracket + 1, value.length() - 1).split(",");
-        java.util.Map<String, String> requested = new java.util.HashMap<String, String>();
         for (String part : parts) {
             int equals = part.indexOf('=');
-            if (equals <= 0 || requested.put(part.substring(0, equals), part.substring(equals + 1)) != null)
+            if (equals <= 0 || equals == part.length() - 1)
                 throw new IOException("Invalid block property in .schem palette: " + value);
         }
         for (IBlockState candidate : block.getBlockState().getValidStates()) {
