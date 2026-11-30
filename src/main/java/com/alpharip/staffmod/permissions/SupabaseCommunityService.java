@@ -148,6 +148,11 @@ public final class SupabaseCommunityService {
         return sessionStatus;
     }
 
+    /** Returns the authenticated Supabase user ID used as the stable Alpha Account identity. */
+    public static String getSignedInUserId() {
+        return signedInUserId;
+    }
+
     public static synchronized void signIn(String email, String password) throws Exception {
         if (restoringSession) {
             throw new IllegalStateException("Restoring your saved Alpha Account session. Please wait a moment.");
