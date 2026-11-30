@@ -9,6 +9,7 @@ This package contains the account and catalog foundation for AlphaClient cosmeti
 - `CosmeticModelDefinition`: renderer-independent namespaced resource references for a 3D model and its texture.
 - `CosmeticObjModel`: immutable triangle mesh containing positions, UV coordinates and normals.
 - `CosmeticObjModelLoader`: loads and caches Wavefront OBJ geometry through Minecraft's resource manager.
+- `CosmeticObjModelRenderer`: submits loaded triangle meshes to Minecraft 1.8.9's tessellator.
 - `CosmeticRegistry`: registers definitions and looks them up by ID, category or 3D-model readiness.
 - `CosmeticPlayerData`: tracks owned cosmetics and one equipped cosmetic per type.
 - `CosmeticStorage`: reads and writes the local profile as JSON.
@@ -24,7 +25,7 @@ indices are supported. If a face does not provide normals, the loader calculates
 
 Each cosmetic definition continues to supply its texture resource separately. Material libraries
 and multi-material OBJ files are not parsed; the current model contract uses one texture per cosmetic.
-Loaded geometry is renderer-independent and can be consumed by the later in-game renderer and preview.
+Loaded geometry is renderer-independent. `CosmeticObjModelRenderer` submits its triangles using Minecraft 1.8.9's `POSITION_TEX_NORMAL` vertex format. The caller must bind the texture and apply the appropriate transform and render state.
 
 The loader caches parsed meshes by resource location. Call `CosmeticObjModelLoader.clearCache()`
 after a resource-pack reload. No production OBJ or texture assets have been added yet.
@@ -39,8 +40,8 @@ cosmetic of the same type.
 
 ## Not connected yet
 
-The catalog is not yet populated with production cosmetic items. The model loader is not yet
-connected to the Forge lifecycle, Cosmetics GUI or an in-game renderer. Interactive 3D preview,
+The catalog is not yet populated with production cosmetic items. The model loader and mesh renderer are not yet
+connected to the Forge lifecycle, Cosmetics GUI or player attachment events. Interactive 3D preview,
 player attachment rendering, store purchase validation and launcher integration remain separate
 work. The launcher remains outside the current implementation scope.
 
