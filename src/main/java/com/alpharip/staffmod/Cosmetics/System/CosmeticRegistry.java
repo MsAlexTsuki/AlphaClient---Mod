@@ -1,8 +1,10 @@
 package com.alpharip.staffmod.Cosmetics.System;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /** Central registry for cosmetic definitions known to this client build. */
@@ -23,11 +25,11 @@ public final class CosmeticRegistry {
     }
 
     public synchronized Collection<CosmeticDefinition> getAll() {
-        return Collections.unmodifiableList(new java.util.ArrayList<CosmeticDefinition>(definitions.values()));
+        return Collections.unmodifiableList(new ArrayList<CosmeticDefinition>(definitions.values()));
     }
 
     public synchronized Collection<CosmeticDefinition> getByType(CosmeticType type) {
-        java.util.List<CosmeticDefinition> matches = new java.util.ArrayList<CosmeticDefinition>();
+        List<CosmeticDefinition> matches = new ArrayList<CosmeticDefinition>();
         if (type == null) return Collections.unmodifiableList(matches);
         for (CosmeticDefinition definition : definitions.values()) {
             if (definition.getType() == type) matches.add(definition);
@@ -35,8 +37,31 @@ public final class CosmeticRegistry {
         return Collections.unmodifiableList(matches);
     }
 
+    /** Returns only definitions that have both 3D model and texture references. */
+    public synchronized Collection<CosmeticDefinition> getModelled() {
+        List<CosmeticDefinition> matches = new ArrayList<CosmeticDefinition>();
+        for (CosmeticDefinition definition : definitions.values()) {
+            if (definition.has3DModel()) matches.add(definition);
+        }
+        return Collections.unmodifiableList(matches);
+    }
+
+    /** Returns model-ready definitions for one cosmetic attachment category. */
+    public synchronized Collection<CosmeticDefinition> getModelledByType(CosmeticType type) {
+        List<CosmeticDefinition> matches = new ArrayList<CosmeticDefinition>();
+        if (type == null) return Collections.unmodifiableList(matches);
+        for (CosmeticDefinition definition : definitions.values()) {
+            if (definition.getType() == type && definition.has3DModel()) matches.add(definition);
+        }
+        return Collections.unmodifiableList(matches);
+    }
+
     public synchronized boolean contains(String id) {
         return get(id) != null;
+    }
+
+    public synchronized int size() {
+        return definitions.size();
     }
 
     private static String normalizeId(String id) {
