@@ -1,0 +1,1 @@
+create index if not exists cosmetic_equipped_owner_cosmetic_idx on public.cosmetic_equipped (user_id, cosmetic_id);
