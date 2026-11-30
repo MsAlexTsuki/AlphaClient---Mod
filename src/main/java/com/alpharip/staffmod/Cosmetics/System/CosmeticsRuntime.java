@@ -295,8 +295,6 @@ public final class CosmeticsRuntime {
                             Minecraft minecraft, CosmeticModelDefinition definition, CosmeticObjModel model) {
         if (renderer == null || !(renderer.getMainModel() instanceof ModelBiped)) return;
 
-        ModelBiped playerModel = (ModelBiped) renderer.getMainModel();
-
         boolean blendEnabled = GL11.glIsEnabled(GL11.GL_BLEND);
         boolean cullEnabled = GL11.glIsEnabled(GL11.GL_CULL_FACE);
         boolean textureEnabled = GL11.glIsEnabled(GL11.GL_TEXTURE_2D);
