@@ -1,18 +1,19 @@
 # AlphaClient shared cape mesh
-# Model units match ModelBiped coordinates (1/16 block per unit).
-# The mesh is positioned from the player's shoulder line down the back.
+# Model units match ModelPlayer cape coordinates (1/16 block per unit).
+# The mesh starts at the cape attachment point and extends down the player's back.
+# Negative local Z is rotated into the back-facing direction by the vanilla cape transform.
 # The texture atlas contains separate front and back panels in its upper-left area.
 o alpha_cape
 
-v -5.0 -6.0 2.15
-v 0.0 -6.0 2.05
-v 5.0 -6.0 2.15
-v -5.3 2.0 2.75
-v 0.0 2.0 2.90
-v 5.3 2.0 2.75
-v -5.8 10.0 3.35
-v 0.0 10.0 3.50
-v 5.8 10.0 3.35
+v -5.0 0.0 -2.15
+v 0.0 0.0 -2.05
+v 5.0 0.0 -2.15
+v -5.3 8.0 -2.75
+v 0.0 8.0 -2.90
+v 5.3 8.0 -2.75
+v -5.8 16.0 -3.35
+v 0.0 16.0 -3.50
+v 5.8 16.0 -3.35
 
 # Front panel UVs: left texture-atlas panel (176 x 272 in a 1024 x 512 image).
 vt 0.000000 0.000000
