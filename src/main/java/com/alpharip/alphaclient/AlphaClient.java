@@ -77,6 +77,7 @@ import com.alpharip.staffmod.singleplayer.alphahomes.AlphaHomesCommand;
 import com.alpharip.staffmod.singleplayer.privatevault.AlphaPrivateVaultCommand;
 import com.alpharip.staffmod.winlosetracker.WinLossTrackerRuntime;
 import com.alpharip.staffmod.BlockPlacementPreview.BlockPlacementPreview;
+import com.alpharip.staffmod.Cosmetics.System.CosmeticsRuntime;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
@@ -192,6 +193,7 @@ public final class AlphaClient {
         RankCache.INSTANCE.start();
         ClanTagCache.INSTANCE.start();
         SupabaseCommunityService.start();
+        CosmeticsRuntime.getInstance().initialize();
 
         AlphaClientConfig.load();
         AutoGGMod.loadSettings();
