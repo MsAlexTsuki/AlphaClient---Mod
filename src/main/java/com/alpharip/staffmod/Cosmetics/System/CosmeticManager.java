@@ -19,7 +19,6 @@ public final class CosmeticManager {
         this.profileFile = profileFile;
         this.registry = new CosmeticRegistry();
         this.playerData = CosmeticStorage.load(profileFile);
-        removeUnknownOrInvalidSelections();
     }
 
     public CosmeticRegistry getRegistry() { return registry; }
@@ -27,7 +26,6 @@ public final class CosmeticManager {
 
     public synchronized void register(CosmeticDefinition definition) {
         registry.register(definition);
-        removeUnknownOrInvalidSelections();
     }
 
     /** Adds ownership to the local profile. Store/payment verification is not performed here. */
@@ -65,7 +63,6 @@ public final class CosmeticManager {
 
     public synchronized void reload() {
         playerData = CosmeticStorage.load(profileFile);
-        removeUnknownOrInvalidSelections();
     }
 
     public synchronized void save() {
@@ -73,17 +70,6 @@ public final class CosmeticManager {
             CosmeticStorage.save(profileFile, playerData);
         } catch (IOException exception) {
             java.lang.System.err.println("[AlphaClient] Could not save cosmetic profile: " + exception.getMessage());
-        }
-    }
-
-    private void removeUnknownOrInvalidSelections() {
-        for (CosmeticType type : CosmeticType.values()) {
-            String equippedId = playerData.getEquippedId(type);
-            if (equippedId == null) continue;
-            CosmeticDefinition definition = registry.get(equippedId);
-            if (definition == null || definition.getType() != type || !playerData.owns(equippedId)) {
-                playerData.unequip(type);
-            }
         }
     }
 }
