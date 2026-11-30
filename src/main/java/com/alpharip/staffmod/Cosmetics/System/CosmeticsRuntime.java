@@ -4,6 +4,8 @@ import com.alpharip.staffmod.permissions.SupabaseCommunityService;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.ModelBiped;
 import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.client.renderer.entity.RenderPlayer;
+import net.minecraft.client.renderer.entity.layers.LayerRenderer;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.client.event.RenderPlayerEvent;
@@ -18,6 +20,8 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.Collections;
+import java.util.WeakHashMap;
 
 /**
  * Loads the bundled cosmetic catalog, refreshes the signed-in account's equipped
@@ -43,6 +47,8 @@ public final class CosmeticsRuntime {
     private volatile boolean guiPreviewRendering;
     private final Map<String, CosmeticObjModel> modelCache = new HashMap<String, CosmeticObjModel>();
     private final Set<String> failedModels = new HashSet<String>();
+    private final Map<RenderPlayer, Boolean> capeLayers = Collections.synchronizedMap(
+            new WeakHashMap<RenderPlayer, Boolean>());
 
     private CosmeticsRuntime() {
     }
@@ -187,37 +193,79 @@ public final class CosmeticsRuntime {
         loader.start();
     }
 
+    /**
+     * Install the custom cape as a normal player render layer. This makes the
+     * same attachment path run for both the live player and the isolated GUI clone.
+     */
+    @SubscribeEvent
+    public void onRenderPlayerPre(RenderPlayerEvent.Pre event) {
+        if (event == null || event.renderer == null) return;
+        RenderPlayer renderer = event.renderer;
+        synchronized (capeLayers) {
+            if (capeLayers.containsKey(renderer)) return;
+            if (renderer.addLayer(new CosmeticCapeLayer(renderer))) {
+                capeLayers.put(renderer, Boolean.TRUE);
+            }
+        }
+    }
+
+    /**
+     * Suppress the vanilla cape only when Alpha has an active custom cape.
+     * The custom layer is appended after the vanilla cape layer.
+     */
     @SubscribeEvent
     public void onRenderPlayerSpecials(RenderPlayerEvent.Specials.Pre event) {
         Minecraft minecraft = Minecraft.getMinecraft();
         if (minecraft == null || minecraft.thePlayer == null
                 || event == null || event.entityPlayer == null) return;
-
-        boolean guiPreview = guiPreviewRendering;
-        if (!guiPreview && minecraft.theWorld == null) return;
-
         EntityPlayer player = event.entityPlayer;
         if (!minecraft.thePlayer.getUniqueID().equals(player.getUniqueID()) || player.isInvisible()) return;
 
-        CosmeticDefinition definition;
-        if (guiPreview) {
-            definition = guiPreviewDefinition;
-        } else {
-            if (minecraft.gameSettings.thirdPersonView == 0) return;
-            CosmeticPlayerData currentData = playerData;
-            if (currentData == null) return;
-            String equippedId = currentData.getEquippedId(CosmeticType.CAPE);
-            definition = registry.get(equippedId);
-        }
+        CosmeticDefinition definition = getActiveCape(minecraft);
+        if (definition != null && definition.has3DModel()) event.renderCape = false;
+    }
+
+    private CosmeticDefinition getActiveCape(Minecraft minecraft) {
+        if (guiPreviewRendering) return guiPreviewDefinition;
+        if (minecraft == null || minecraft.theWorld == null
+                || minecraft.gameSettings.thirdPersonView == 0) return null;
+        CosmeticPlayerData currentData = playerData;
+        if (currentData == null) return null;
+        return registry.get(currentData.getEquippedId(CosmeticType.CAPE));
+    }
+
+    private void renderCapeLayer(EntityPlayer player, RenderPlayer renderer) {
+        Minecraft minecraft = Minecraft.getMinecraft();
+        if (minecraft == null || minecraft.thePlayer == null || player == null
+                || player.isInvisible()
+                || !minecraft.thePlayer.getUniqueID().equals(player.getUniqueID())) return;
+
+        CosmeticDefinition definition = getActiveCape(minecraft);
         if (definition == null || !definition.has3DModel()) return;
 
         CosmeticModelDefinition modelDefinition = definition.getModel();
         CosmeticObjModel model = getModel(modelDefinition.getModelResource(), minecraft);
-        if (model == null) return;
+        if (model != null) renderCape(renderer, minecraft, modelDefinition, model);
+    }
 
-        // Keep vanilla helmet and held-item rendering intact, but replace its cape.
-        event.renderCape = false;
-        renderCape(event, minecraft, modelDefinition, model);
+    private final class CosmeticCapeLayer implements LayerRenderer<EntityPlayer> {
+        private final RenderPlayer renderer;
+
+        private CosmeticCapeLayer(RenderPlayer renderer) {
+            this.renderer = renderer;
+        }
+
+        @Override
+        public void doRenderLayer(EntityPlayer player, float limbSwing, float limbSwingAmount,
+                                  float partialTicks, float ageInTicks, float netHeadYaw,
+                                  float headPitch, float scale) {
+            renderCapeLayer(player, renderer);
+        }
+
+        @Override
+        public boolean shouldCombineTextures() {
+            return false;
+        }
     }
 
     private CosmeticObjModel getModel(String resource, Minecraft minecraft) {
@@ -239,11 +287,11 @@ public final class CosmeticsRuntime {
         }
     }
 
-    private void renderCape(RenderPlayerEvent.Specials.Pre event, Minecraft minecraft,
+    private void renderCape(RenderPlayer renderer, Minecraft minecraft,
                             CosmeticModelDefinition definition, CosmeticObjModel model) {
-        if (!(event.renderer.getMainModel() instanceof ModelBiped)) return;
+        if (renderer == null || !(renderer.getMainModel() instanceof ModelBiped)) return;
 
-        ModelBiped playerModel = (ModelBiped) event.renderer.getMainModel();
+        ModelBiped playerModel = (ModelBiped) renderer.getMainModel();
 
         boolean blendEnabled = GL11.glIsEnabled(GL11.GL_BLEND);
         boolean cullEnabled = GL11.glIsEnabled(GL11.GL_CULL_FACE);
