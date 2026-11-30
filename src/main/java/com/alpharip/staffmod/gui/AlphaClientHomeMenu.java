@@ -16,6 +16,9 @@ public final class AlphaClientHomeMenu extends HudEditorGui {
     private static final int MODS = 900;
     private static final int CLANS = 901;
     private static final int RECORDING_STUDIO = 902;
+    private static final int COSMETICS = 903;
+    private static final ResourceLocation COSMETICS_ICON =
+            new ResourceLocation("alphastaffmod", "textures/gui/cosmetics_menu_icon.png");
     private static final ResourceLocation LOGO =
             new ResourceLocation("alphastaffmod", "textures/gui/alpha_client_logo.png");
     private static final int ACCENT = 0xFFFFD866;
@@ -38,11 +41,12 @@ public final class AlphaClientHomeMenu extends HudEditorGui {
         modsX = (width - modsWidth) / 2;
         modsY = Math.max(84, height / 2 - 4);
         buttonList.add(new AlphaButton(MODS, modsX, modsY, modsWidth, modsHeight, "MODS", true));
-        int clanX = (width - 38) / 2;
+        int iconStartX = (width - 62) / 2;
         int iconY = modsY + modsHeight + 7;
-        buttonList.add(new ClanIconButton(CLANS, clanX, iconY));
-        // Keep the Recording Studio shortcut visible beside AlphaClans.
-        buttonList.add(new RecordingStudioIconButton(RECORDING_STUDIO, clanX + 22, iconY));
+        buttonList.add(new ClanIconButton(CLANS, iconStartX, iconY));
+        // Keep the Recording Studio and Cosmetics shortcuts together beside AlphaClans.
+        buttonList.add(new RecordingStudioIconButton(RECORDING_STUDIO, iconStartX + 22, iconY));
+        buttonList.add(new CosmeticsIconButton(COSMETICS, iconStartX + 44, iconY));
     }
 
     @Override
@@ -136,6 +140,32 @@ public final class AlphaClientHomeMenu extends HudEditorGui {
         }
     }
 
+    /** Small texture-backed shortcut for the Cosmetics menu. */
+    private static final class CosmeticsIconButton extends GuiButton {
+        CosmeticsIconButton(int id, int x, int y) {
+            super(id, x, y, 18, 18, "");
+        }
+
+        @Override
+        public void drawButton(Minecraft mc, int mouseX, int mouseY) {
+            if (!visible) return;
+            hovered = mouseX >= xPosition && mouseY >= yPosition
+                    && mouseX < xPosition + width && mouseY < yPosition + height;
+            if (hovered) {
+                drawRect(xPosition, yPosition, xPosition + width,
+                        yPosition + height, 0x552A2D35);
+            }
+
+            mc.getTextureManager().bindTexture(COSMETICS_ICON);
+            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.enableBlend();
+            // Preserve the source image's 2728:1280 aspect ratio inside the 18px hit area.
+            drawScaledCustomSizeModalRect(xPosition + 1, yPosition + 5,
+                    0.0F, 0.0F, 2728, 1280, 16, 8, 2728.0F, 1280.0F);
+            GlStateManager.disableBlend();
+        }
+    }
+
     @Override
     protected void actionPerformed(GuiButton button) throws IOException {
         if (button != null && button.id == MODS) {
@@ -149,6 +179,10 @@ public final class AlphaClientHomeMenu extends HudEditorGui {
         }
         if (button != null && button.id == RECORDING_STUDIO) {
             RecordingStudioAddonBridge.open(Minecraft.getMinecraft());
+            return;
+        }
+        if (button != null && button.id == COSMETICS) {
+            Minecraft.getMinecraft().displayGuiScreen(new CosmeticsMenuGui(this));
             return;
         }
         super.actionPerformed(button);
