@@ -32,7 +32,7 @@ public final class CosmeticsRuntime {
     private static final ResourceLocation CATALOG =
             new ResourceLocation("alphastaffmod", "cosmetics/catalog.json");
     private static final long ACCOUNT_REFRESH_INTERVAL_MS = 10000L;
-    private static final FloatBuffer COLOR_BUFFER = org.lwjgl.BufferUtils.createFloatBuffer(4);
+    private static final FloatBuffer COLOR_BUFFER = org.lwjgl.BufferUtils.createFloatBuffer(16);
 
     private volatile CosmeticRegistry registry = new CosmeticRegistry();
     private volatile CosmeticPlayerData playerData;
