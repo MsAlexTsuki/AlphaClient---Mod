@@ -56,13 +56,14 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
     @Override
     public void initGui() {
         buttonList.clear();
-        panelWidth = Math.min(460, Math.max(280, width - 20));
-        panelHeight = Math.min(300, Math.max(210, height - 24));
+        panelWidth = Math.min(620, Math.max(280, width - 20));
+        panelHeight = Math.min(390, Math.max(210, height - 24));
         panelLeft = (width - panelWidth) / 2;
         panelTop = (height - panelHeight) / 2;
         sidebarWidth = 70;
         contentLeft = panelLeft + sidebarWidth + 10;
-        contentRight = panelLeft + panelWidth - 160;
+        int previewWidth = Math.max(150, Math.min(220, (int) (panelWidth * 0.36F)));
+        contentRight = panelLeft + panelWidth - previewWidth - 16;
         previewLeft = contentRight + 8;
 
         buttonList.add(new AlphaMenuButton(BACK, panelLeft + panelWidth - 23,
@@ -84,20 +85,25 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
         }
 
         refreshVisibleCosmetics();
-        int listWidth = Math.max(80, contentRight - contentLeft - 12);
-        int rowHeight = panelHeight < 250 ? 30 : 38;
+        int listGap = 8;
+        int cardWidth = Math.max(80, (contentRight - contentLeft - 16) / 2);
+        int rowHeight = 78;
         int rowY = panelTop + 42;
         for (int i = 0; i < visibleCosmetics.size() && i < 6; i++) {
+            int column = i % 2;
+            int row = i / 2;
+            int cardX = contentLeft + 4 + column * (cardWidth + listGap);
+            int cardY = rowY + row * (rowHeight + listGap);
             CosmeticDefinition definition = visibleCosmetics.get(i);
-            buttonList.add(new AlphaMenuButton(ITEM_BASE + i, contentLeft + 4, rowY,
-                    listWidth, rowHeight, truncate(definition.getDisplayName(), 18),
+            buttonList.add(new AlphaMenuButton(ITEM_BASE + i, cardX, cardY,
+                    cardWidth, rowHeight, "",
                     definition.getId().equals(selectedCosmeticId)));
-            rowY += rowHeight + 4;
         }
-        buttonList.add(new AlphaMenuButton(EQUIP, previewLeft + 10, panelTop + panelHeight - 54,
-                Math.max(70, panelLeft + panelWidth - previewLeft - 28), 18, "EQUIP"));
-        buttonList.add(new AlphaMenuButton(UNEQUIP, previewLeft + 10, panelTop + panelHeight - 31,
-                Math.max(70, panelLeft + panelWidth - previewLeft - 28), 18, "UNEQUIP"));
+        int previewButtonWidth = Math.max(70, panelLeft + panelWidth - previewLeft - 28);
+        buttonList.add(new AlphaMenuButton(EQUIP, previewLeft + 10, panelTop + panelHeight - 57,
+                previewButtonWidth, 22, "EQUIP"));
+        buttonList.add(new AlphaMenuButton(UNEQUIP, previewLeft + 10, panelTop + panelHeight - 30,
+                previewButtonWidth, 22, "UNEQUIP"));
 
         if (loading && accountService == null) loadAccount();
     }
@@ -289,7 +295,7 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
             boolean equipped = owned && selected.getId().equals(playerData.getEquippedId(selected.getType()));
             String state = loading ? "CHECKING..." : equipped ? "EQUIPPED" : owned ? "OWNED" : "LOCKED";
             drawCenteredString(fontRendererObj, state,
-                    previewLeft + (right - previewLeft - 9) / 2, bottom - 68,
+                    previewLeft + (right - previewLeft - 9) / 2, bottom - 86,
                     owned ? 0xFF9CE2AC : 0xFFFF9A9A);
         }
 
@@ -314,40 +320,56 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
         }
         super.drawScreen(mouseX, mouseY, partialTicks);
 
-        // Each inventory row displays the real OBJ mesh and its registered texture.
-        int rowHeight = panelHeight < 250 ? 30 : 38;
+        // Two-column cosmetic cards show a larger, face-on OBJ thumbnail beside each name.
+        int rowHeight = 78;
+        int listGap = 8;
+        int cardWidth = Math.max(80, (contentRight - contentLeft - 16) / 2);
         int rowY = panelTop + 42;
         for (int i = 0; i < visibleCosmetics.size() && i < 6; i++) {
             CosmeticDefinition definition = visibleCosmetics.get(i);
+            int column = i % 2;
+            int row = i / 2;
+            int cardX = contentLeft + 4 + column * (cardWidth + listGap);
+            int cardY = rowY + row * (rowHeight + listGap);
+            drawString(fontRendererObj, truncate(definition.getDisplayName(), 12),
+                    cardX + 9, cardY + (rowHeight - fontRendererObj.FONT_HEIGHT) / 2,
+                    definition.getId().equals(selectedCosmeticId) ? ACCENT : 0xFFF0F1F4);
             if (definition.has3DModel()) {
-                int thumbnailX = contentRight - 25;
-                int thumbnailY = rowY + rowHeight / 2;
+                int thumbnailX = cardX + cardWidth - 22;
+                int thumbnailY = cardY + rowHeight / 2;
                 GL11.glPushMatrix();
                 try {
                     GL11.glTranslatef(thumbnailX, thumbnailY, 0F);
-                    GL11.glRotatef(18F, 1F, 0F, 0F);
-                    GL11.glRotatef(-22F, 0F, 1F, 0F);
-                    GL11.glScalef(1.35F, -1.35F, 1.35F);
+                    GL11.glRotatef(8F, 1F, 0F, 0F);
+                    GL11.glScalef(2.0F, -2.0F, 2.0F);
                     CosmeticsRuntime.getInstance().renderStandalonePreview(definition);
                 } finally {
                     GL11.glPopMatrix();
                 }
             }
-            rowY += rowHeight + 4;
         }
 
         // Draw the actual local Minecraft player (MsAlexTsuki's loaded skin) with
         // a temporary cosmetic override. The override exists only during this draw.
         if (selected != null && selected.has3DModel() && mc.thePlayer != null) {
             int previewCenterX = previewLeft + (right - previewLeft) / 2;
-            int previewBottomY = bottom - 64;
+            int previewBottomY = bottom - 112;
             CosmeticsRuntime runtime = CosmeticsRuntime.getInstance();
-            runtime.beginGuiPreview(selected);
+            GL11.glPushMatrix();
             try {
-                GuiInventory.drawEntityOnScreen(previewCenterX, previewBottomY, 42,
-                        previewCenterX - mouseX, panelTop + 125 - mouseY, mc.thePlayer);
+                // Rotate around the preview anchor so cape cosmetics are viewed from behind.
+                GL11.glTranslatef(previewCenterX, previewBottomY, 0F);
+                GL11.glRotatef(180F, 0F, 1F, 0F);
+                GL11.glTranslatef(-previewCenterX, -previewBottomY, 0F);
+                runtime.beginGuiPreview(selected);
+                try {
+                    GuiInventory.drawEntityOnScreen(previewCenterX, previewBottomY, 54,
+                            previewCenterX - mouseX, panelTop + 145 - mouseY, mc.thePlayer);
+                } finally {
+                    runtime.endGuiPreview();
+                }
             } finally {
-                runtime.endGuiPreview();
+                GL11.glPopMatrix();
             }
         }
     }
