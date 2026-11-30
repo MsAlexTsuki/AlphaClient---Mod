@@ -156,7 +156,7 @@ public final class WorldEditSchematicStore {
     }
 
     private static String stateToString(IBlockState state) throws IOException {
-        ResourceLocation id = state.getBlock().getRegistryName();
+        String id = state.getBlock().getRegistryName();
         if (id == null) throw new IOException("A block has no registry name and cannot be saved as .schem.");
         StringBuilder value = new StringBuilder(id.toString());
         Map<String, String> properties = new TreeMap<String, String>();
