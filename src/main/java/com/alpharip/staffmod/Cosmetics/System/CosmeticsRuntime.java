@@ -39,6 +39,8 @@ public final class CosmeticsRuntime {
     private volatile String loadedAccountId;
     private volatile boolean loadingAccount;
     private volatile long lastAccountRefresh;
+    private volatile CosmeticDefinition guiPreviewDefinition;
+    private volatile boolean guiPreviewRendering;
     private final Map<String, CosmeticObjModel> modelCache = new HashMap<String, CosmeticObjModel>();
     private final Set<String> failedModels = new HashSet<String>();
 
@@ -60,6 +62,63 @@ public final class CosmeticsRuntime {
         loadedAccountId = accountId;
         playerData = data;
         lastAccountRefresh = System.currentTimeMillis();
+    }
+
+    /** Enables the selected cosmetic override only while the GUI renders the local player model. */
+    public void beginGuiPreview(CosmeticDefinition definition) {
+        guiPreviewDefinition = definition;
+        guiPreviewRendering = definition != null;
+    }
+
+    /** Clears the temporary GUI-only cosmetic override. */
+    public void endGuiPreview() {
+        guiPreviewRendering = false;
+        guiPreviewDefinition = null;
+    }
+
+    /** Renders a registered cosmetic's actual 3D mesh and texture as a standalone GUI thumbnail. */
+    public void renderStandalonePreview(CosmeticDefinition definition) {
+        if (definition == null || !definition.has3DModel()) return;
+        Minecraft minecraft = Minecraft.getMinecraft();
+        if (minecraft == null || minecraft.getResourceManager() == null) return;
+        CosmeticModelDefinition modelDefinition = definition.getModel();
+        CosmeticObjModel model = getModel(modelDefinition.getModelResource(), minecraft);
+        if (model == null) return;
+
+        boolean blendEnabled = GL11.glIsEnabled(GL11.GL_BLEND);
+        boolean cullEnabled = GL11.glIsEnabled(GL11.GL_CULL_FACE);
+        boolean textureEnabled = GL11.glIsEnabled(GL11.GL_TEXTURE_2D);
+        boolean depthEnabled = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
+        int blendSrcRgb = GL11.glGetInteger(GL14.GL_BLEND_SRC_RGB);
+        int blendDstRgb = GL11.glGetInteger(GL14.GL_BLEND_DST_RGB);
+        int blendSrcAlpha = GL11.glGetInteger(GL14.GL_BLEND_SRC_ALPHA);
+        int blendDstAlpha = GL11.glGetInteger(GL14.GL_BLEND_DST_ALPHA);
+
+        COLOR_BUFFER.clear();
+        GL11.glGetFloat(GL11.GL_CURRENT_COLOR, COLOR_BUFFER);
+        float red = COLOR_BUFFER.get(0);
+        float green = COLOR_BUFFER.get(1);
+        float blue = COLOR_BUFFER.get(2);
+        float alpha = COLOR_BUFFER.get(3);
+
+        try {
+            GlStateManager.enableTexture2D();
+            GlStateManager.enableBlend();
+            GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
+            GlStateManager.disableCull();
+            GlStateManager.disableDepth();
+            GlStateManager.color(1F, 1F, 1F, 1F);
+            minecraft.getTextureManager().bindTexture(new ResourceLocation(modelDefinition.getTextureResource()));
+            CosmeticObjModelRenderer.render(model);
+        } finally {
+            if (depthEnabled) GlStateManager.enableDepth();
+            else GlStateManager.disableDepth();
+            GlStateManager.tryBlendFuncSeparate(blendSrcRgb, blendDstRgb, blendSrcAlpha, blendDstAlpha);
+            restoreCapability(GL11.GL_BLEND, blendEnabled);
+            restoreCapability(GL11.GL_CULL_FACE, cullEnabled);
+            restoreCapability(GL11.GL_TEXTURE_2D, textureEnabled);
+            GlStateManager.color(red, green, blue, alpha);
+        }
     }
 
     /** Loads the static catalog and registers this runtime on the Forge event bus. */
@@ -135,14 +194,19 @@ public final class CosmeticsRuntime {
                 || event == null || event.entityPlayer == null) return;
 
         EntityPlayer player = event.entityPlayer;
-        if (!minecraft.thePlayer.getUniqueID().equals(player.getUniqueID())
-                || player.isInvisible() || minecraft.gameSettings.thirdPersonView == 0) return;
+        if (!minecraft.thePlayer.getUniqueID().equals(player.getUniqueID()) || player.isInvisible()) return;
 
-        CosmeticPlayerData currentData = playerData;
-        if (currentData == null) return;
-
-        String equippedId = currentData.getEquippedId(CosmeticType.CAPE);
-        CosmeticDefinition definition = registry.get(equippedId);
+        boolean guiPreview = guiPreviewRendering;
+        CosmeticDefinition definition;
+        if (guiPreview) {
+            definition = guiPreviewDefinition;
+        } else {
+            if (minecraft.gameSettings.thirdPersonView == 0) return;
+            CosmeticPlayerData currentData = playerData;
+            if (currentData == null) return;
+            String equippedId = currentData.getEquippedId(CosmeticType.CAPE);
+            definition = registry.get(equippedId);
+        }
         if (definition == null || !definition.has3DModel()) return;
 
         CosmeticModelDefinition modelDefinition = definition.getModel();
