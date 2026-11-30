@@ -143,7 +143,7 @@ public final class AlphaClientHomeMenu extends HudEditorGui {
     /** Small texture-backed shortcut for the Cosmetics menu. */
     private static final class CosmeticsIconButton extends GuiButton {
         CosmeticsIconButton(int id, int x, int y) {
-            super(id, x, y, 18, 18, "");
+            super(id, x + 1, y + 1, 15, 15, "");
         }
 
         @Override
