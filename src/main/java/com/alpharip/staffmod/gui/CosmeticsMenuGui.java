@@ -62,7 +62,7 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
         panelTop = (height - panelHeight) / 2;
         sidebarWidth = 70;
         contentLeft = panelLeft + sidebarWidth + 10;
-        contentRight = panelLeft + panelWidth - 190;
+        contentRight = panelLeft + panelWidth - 160;
         previewLeft = contentRight + 8;
 
         buttonList.add(new AlphaMenuButton(BACK, panelLeft + panelWidth - 23,
