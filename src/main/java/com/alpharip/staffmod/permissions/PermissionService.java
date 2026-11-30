@@ -20,6 +20,7 @@ import java.util.Set;
 public final class PermissionService {
     public enum Rank {
         PUBLIC,
+        ANY_NON_MEMBER,
         BETA,
         SCOUT,
         ROGUE,
@@ -286,6 +287,12 @@ public final class PermissionService {
         Set<Rank> ranks = isOfflineTestSession()
                 ? Collections.singleton(Rank.FOUNDER)
                 : (onlineRankVerified ? verifiedOnlineRanks : Collections.singleton(Rank.PUBLIC));
+        if (required == Rank.ANY_NON_MEMBER) {
+            for (Rank actual : ranks) {
+                if (actual != null && rankPriority(actual) > rankPriority(Rank.PUBLIC)) return true;
+            }
+            return false;
+        }
         if (required == Rank.FOUNDER) return ranks.contains(Rank.FOUNDER);
         if (ranks.contains(Rank.FOUNDER) || ranks.contains(Rank.OWNER)) return true;
         if (required == Rank.PUBLIC) return true;
