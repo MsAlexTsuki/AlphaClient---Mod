@@ -362,10 +362,22 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
                 GL11.glRotatef(180F, 0F, 1F, 0F);
                 GL11.glTranslatef(-previewCenterX, -previewBottomY, 0F);
                 runtime.beginGuiPreview(selected);
+                boolean depthEnabled = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
+                boolean depthMask = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
                 try {
+                    // The 2D panel backgrounds have already written to the depth buffer.
+                    // Clear it so the 3D player preview is not hidden behind the GUI.
+                    GlStateManager.depthMask(true);
+                    GL11.glClear(GL11.GL_DEPTH_BUFFER_BIT);
+                    GlStateManager.enableDepth();
+
+                    // Keep the player upright; horizontal mouse movement still rotates the preview.
                     GuiInventory.drawEntityOnScreen(previewCenterX, previewBottomY, 54,
-                            previewCenterX - mouseX, panelTop + 145 - mouseY, mc.thePlayer);
+                            previewCenterX - mouseX, 0, mc.thePlayer);
                 } finally {
+                    GlStateManager.depthMask(depthMask);
+                    if (depthEnabled) GlStateManager.enableDepth();
+                    else GlStateManager.disableDepth();
                     runtime.endGuiPreview();
                 }
             } finally {
