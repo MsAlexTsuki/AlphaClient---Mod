@@ -1,9 +1,10 @@
 # AlphaClient shared cape mesh
 # Model units match ModelPlayer cape coordinates (1/16 block per unit).
-# The mesh starts at the cape attachment point and extends down the player's back.
-# Both visible sides share the exact same plane; the cape has no geometric thickness.
+# The mesh has a minimal 0.15-pixel edge depth so the top and side texture regions are visible.
+# The front and back retain the existing curved cape profile.
 o alpha_cape
 
+# Front surface vertices.
 v -5.0 0.0 -0.05
 v 0.0 0.0 -0.05
 v 5.0 0.0 -0.05
@@ -14,19 +15,18 @@ v -5.8 16.0 -0.90
 v 0.0 16.0 -0.90
 v 5.8 16.0 -0.90
 
-# Reverse-facing vertices occupy the exact same positions to keep the cape flat.
-v -5.0 0.0 -0.05
-v 0.0 0.0 -0.05
-v 5.0 0.0 -0.05
-v -5.3 8.0 -0.40
-v 0.0 8.0 -0.40
-v 5.3 8.0 -0.40
-v -5.8 16.0 -0.90
-v 0.0 16.0 -0.90
-v 5.8 16.0 -0.90
+# Back surface vertices, offset by only 0.15 model pixels to expose the edge faces.
+v -5.0 0.0 0.10
+v 0.0 0.0 0.10
+v 5.0 0.0 0.10
+v -5.3 8.0 -0.25
+v 0.0 8.0 -0.25
+v 5.3 8.0 -0.25
+v -5.8 16.0 -0.75
+v 0.0 16.0 -0.75
+v 5.8 16.0 -0.75
 
-# Front panel UVs: only the 10 x 16 cape face, excluding the top and side texture strips.
-# The 1024 x 512 atlas is scaled at 16 pixels per vanilla cape texture pixel.
+# Front panel UVs (10 x 16 vanilla cape face, scaled 16x).
 vt 0.015625 0.031250
 vt 0.093750 0.031250
 vt 0.171875 0.031250
@@ -37,7 +37,7 @@ vt 0.015625 0.531250
 vt 0.093750 0.531250
 vt 0.171875 0.531250
 
-# Back panel UVs: matching 10 x 16 face in the adjacent atlas panel.
+# Back panel UVs.
 vt 0.187500 0.031250
 vt 0.265625 0.031250
 vt 0.343750 0.031250
@@ -48,14 +48,58 @@ vt 0.187500 0.531250
 vt 0.265625 0.531250
 vt 0.343750 0.531250
 
-# One side uses the back texture panel.
+# Top face UVs: left half of the top atlas strip.
+vt 0.015625 0.000000
+vt 0.093750 0.000000
+vt 0.171875 0.000000
+vt 0.015625 0.031250
+vt 0.093750 0.031250
+vt 0.171875 0.031250
+
+# Bottom face UVs: right half of the top atlas strip.
+vt 0.187500 0.000000
+vt 0.265625 0.000000
+vt 0.343750 0.000000
+vt 0.187500 0.031250
+vt 0.265625 0.031250
+vt 0.343750 0.031250
+
+# Left side UVs: narrow strip immediately left of the front panel.
+vt 0.000000 0.031250
+vt 0.015625 0.031250
+vt 0.000000 0.281250
+vt 0.015625 0.281250
+vt 0.000000 0.531250
+vt 0.015625 0.531250
+
+# Right side UVs: narrow strip between the front and back panels.
+vt 0.171875 0.031250
+vt 0.187500 0.031250
+vt 0.171875 0.281250
+vt 0.187500 0.281250
+vt 0.171875 0.531250
+vt 0.187500 0.531250
+
+# Front and back surfaces retain their existing panel assignments.
 f 1/10 2/11 5/14 4/13
 f 2/11 3/12 6/15 5/14
 f 4/13 5/14 8/17 7/16
 f 5/14 6/15 9/18 8/17
-
-# The reverse-facing side uses the front texture panel on the same plane.
 f 13/4 14/5 11/2 10/1
 f 14/5 15/6 12/3 11/2
 f 16/7 17/8 14/5 13/4
 f 17/8 18/9 15/6 14/5
+
+# Top edge: the left half of the strip is mapped to the upper cape edge.
+f 1/22 2/23 11/20 10/19
+f 2/23 3/24 12/21 11/20
+
+# Bottom edge: the right half of the strip is mapped to the lower cape edge.
+f 7/31 16/28 17/29 8/32
+f 8/32 17/29 18/30 9/33
+
+# Left and right side edges use their dedicated narrow texture strips.
+f 1/34 10/35 13/38 4/37
+f 4/37 13/38 16/40 7/39
+f 3/41 6/43 15/44 12/42
+f 6/43 9/45 18/46 15/44
