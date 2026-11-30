@@ -49,6 +49,19 @@ public final class CosmeticsRuntime {
         return INSTANCE;
     }
 
+    public CosmeticRegistry getRegistry() {
+        return registry;
+    }
+
+    /** Publishes an account profile loaded or changed by the Cosmetics screen. */
+    public void setPlayerData(CosmeticPlayerData data, String accountId) {
+        String currentAccountId = SupabaseCommunityService.getSignedInUserId();
+        if (accountId == null || !accountId.equals(currentAccountId)) return;
+        loadedAccountId = accountId;
+        playerData = data;
+        lastAccountRefresh = System.currentTimeMillis();
+    }
+
     /** Loads the static catalog and registers this runtime on the Forge event bus. */
     public void initialize() {
         Minecraft minecraft = Minecraft.getMinecraft();
