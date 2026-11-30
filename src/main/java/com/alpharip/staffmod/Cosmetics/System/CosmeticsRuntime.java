@@ -137,7 +137,7 @@ public final class CosmeticsRuntime {
         if (model == null) return;
 
         // Keep vanilla helmet and held-item rendering intact, but replace its cape.
-        event.setRenderCape(false);
+        event.renderCape = false;
         renderCape(event, minecraft, modelDefinition, model);
     }
 
