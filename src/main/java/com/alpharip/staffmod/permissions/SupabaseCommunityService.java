@@ -559,7 +559,6 @@ public final class SupabaseCommunityService {
     }
 
     public static boolean isSignedIn() { return accessToken != null; }
-    public static String getSignedInUserId() { return accessToken == null ? null : signedInUserId; }
     public static String getClanAccessToken() { return accessToken; }
 
     public static JsonArray clanRequestArray(String method, String path) throws Exception {
@@ -931,9 +930,6 @@ public final class SupabaseCommunityService {
         JsonElement definitions = result.get("definitions");
         return definitions != null && definitions.isJsonArray() ? definitions.getAsJsonArray() : new JsonArray();
     }
-
-    /** True only when the authenticated Alpha community profile has verified Founder status. */
-    public static boolean isSignedInFounder() { return accessToken != null && signedInFounder; }
 
     /** Staff Operations is available to authenticated Manager, Owner, and Founder accounts. */
     public static boolean hasStaffOperationsAccess() {
