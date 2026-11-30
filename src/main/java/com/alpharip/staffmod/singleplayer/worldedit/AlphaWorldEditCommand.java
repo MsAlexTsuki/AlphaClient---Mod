@@ -856,13 +856,13 @@ public final class AlphaWorldEditCommand extends CommandBase {
                 return;
             }
             if ("save".equals(action)) {
-                if (args.length!=4) {
-                    reply(sender,"Usage: //acwe schematic save <name> <acwe|schematic|schem>");
+                if (args.length!=3 && args.length!=4) {
+                    reply(sender,"Usage: //acwe schematic save <name> [acwe|schematic|schem]");
                     return;
                 }
                 if(!CLIPBOARD.hasBlocks()){reply(sender,"Copy a region before saving a schematic.");return;}
                 String name=args[2];
-                String format=args[3].toLowerCase(Locale.ROOT);
+                String format=args.length==4?args[3].toLowerCase(Locale.ROOT):"acwe";
                 try {
                     WorldEditSchematicStore.save(name,CLIPBOARD.getBlocks(),format);
                     reply(sender,"Schematic saved: "+name+"."+format);
@@ -872,7 +872,7 @@ public final class AlphaWorldEditCommand extends CommandBase {
                 return;
             }
             if (args.length!=3) {
-                reply(sender,"Usage: //acwe schematic <load|delete> <name> or //acwe schematic save <name> <acwe|schematic|schem>");
+                reply(sender,"Usage: //acwe schematic <load|delete> <name> or //acwe schematic save <name> [acwe|schematic|schem]");
                 return;
             }
             String name=args[2];
@@ -1344,11 +1344,11 @@ public final class AlphaWorldEditCommand extends CommandBase {
             else values=new String[0];
             for(String value:values)if(value.startsWith(args[1].toLowerCase(Locale.ROOT)))result.add(value);
         }
-        else if(args!=null&&args.length==3
+        else if(args!=null&&args.length==4
                 &&("schematic".equalsIgnoreCase(args[0])||"schem".equalsIgnoreCase(args[0]))
                 &&"save".equalsIgnoreCase(args[1])) {
             String[] formats={"acwe","schematic","schem"};
-            for(String format:formats)if(format.startsWith(args[2].toLowerCase(Locale.ROOT)))result.add(format);
+            for(String format:formats)if(format.startsWith(args[3].toLowerCase(Locale.ROOT)))result.add(format);
         }
         return result;
     }
