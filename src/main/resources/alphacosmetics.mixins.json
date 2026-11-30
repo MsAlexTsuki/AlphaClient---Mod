@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.7.11",
+  "package": "com.alpharip.staffmod.cosmetics.mixin",
+  "refmap": "alphacosmetics.refmap.json",
+  "compatibilityLevel": "JAVA_8",
+  "client": [],
+  "mixins": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
