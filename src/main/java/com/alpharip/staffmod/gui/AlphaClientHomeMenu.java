@@ -143,7 +143,7 @@ public final class AlphaClientHomeMenu extends HudEditorGui {
     /** Small texture-backed shortcut for the Cosmetics menu. */
     private static final class CosmeticsIconButton extends GuiButton {
         CosmeticsIconButton(int id, int x, int y) {
-            super(id, x + 1, y + 1, 15, 15, "");
+            super(id, x, y, 18, 18, "");
         }
 
         @Override
@@ -159,9 +159,9 @@ public final class AlphaClientHomeMenu extends HudEditorGui {
             mc.getTextureManager().bindTexture(COSMETICS_ICON);
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateManager.enableBlend();
-            // Match the neighboring shortcut icons' visual footprint.
-            drawScaledCustomSizeModalRect(xPosition + 2, yPosition + 2,
-                    0.0F, 0.0F, 2728, 1280, 14, 14, 2728.0F, 1280.0F);
+            // Render the hanger icon at the same 18x18 footprint as the neighboring shortcuts.
+            drawScaledCustomSizeModalRect(xPosition, yPosition,
+                    0.0F, 0.0F, 32, 32, 18, 18, 32.0F, 32.0F);
             GlStateManager.disableBlend();
         }
     }
