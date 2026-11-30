@@ -190,13 +190,15 @@ public final class CosmeticsRuntime {
     @SubscribeEvent
     public void onRenderPlayerSpecials(RenderPlayerEvent.Specials.Pre event) {
         Minecraft minecraft = Minecraft.getMinecraft();
-        if (minecraft == null || minecraft.thePlayer == null || minecraft.theWorld == null
+        if (minecraft == null || minecraft.thePlayer == null
                 || event == null || event.entityPlayer == null) return;
+
+        boolean guiPreview = guiPreviewRendering;
+        if (!guiPreview && minecraft.theWorld == null) return;
 
         EntityPlayer player = event.entityPlayer;
         if (!minecraft.thePlayer.getUniqueID().equals(player.getUniqueID()) || player.isInvisible()) return;
 
-        boolean guiPreview = guiPreviewRendering;
         CosmeticDefinition definition;
         if (guiPreview) {
             definition = guiPreviewDefinition;
