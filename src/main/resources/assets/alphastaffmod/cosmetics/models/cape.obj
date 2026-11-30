@@ -1,8 +1,7 @@
 # AlphaClient shared cape mesh
 # Model units match ModelPlayer cape coordinates (1/16 block per unit).
 # The mesh starts at the cape attachment point and extends down the player's back.
-# Negative local Z is rotated into the back-facing direction by the vanilla cape transform.
-# The texture atlas contains separate front and back panels in its upper-left area.
+# Both visible sides share the exact same plane; the cape has no geometric thickness.
 o alpha_cape
 
 v -5.0 0.0 -0.05
@@ -15,16 +14,16 @@ v -5.8 16.0 -0.90
 v 0.0 16.0 -0.90
 v 5.8 16.0 -0.90
 
-# Back surface vertices are offset slightly behind the front surface to prevent coplanar overlap.
-v -5.0 0.0 -0.10
-v 0.0 0.0 -0.10
-v 5.0 0.0 -0.10
-v -5.3 8.0 -0.45
-v 0.0 8.0 -0.45
-v 5.3 8.0 -0.45
-v -5.8 16.0 -0.95
-v 0.0 16.0 -0.95
-v 5.8 16.0 -0.95
+# Reverse-facing vertices occupy the exact same positions to keep the cape flat.
+v -5.0 0.0 -0.05
+v 0.0 0.0 -0.05
+v 5.0 0.0 -0.05
+v -5.3 8.0 -0.40
+v 0.0 8.0 -0.40
+v 5.3 8.0 -0.40
+v -5.8 16.0 -0.90
+v 0.0 16.0 -0.90
+v 5.8 16.0 -0.90
 
 # Front panel UVs: left texture-atlas panel (176 x 272 in a 1024 x 512 image).
 vt 0.000000 0.000000
@@ -48,15 +47,13 @@ vt 0.171875 0.531250
 vt 0.257813 0.531250
 vt 0.343750 0.531250
 
-# The camera-facing outer surface uses the front texture panel.
-# The inner surface uses the back texture panel.
+# One side uses the back texture panel.
 f 1/10 2/11 5/14 4/13
 f 2/11 3/12 6/15 5/14
 f 4/13 5/14 8/17 7/16
 f 5/14 6/15 9/18 8/17
 
-# Outer/back-side geometry uses the front panel UVs because the vanilla 180-degree
-# cape transform makes this surface camera-facing in the player preview.
+# The reverse-facing side uses the front texture panel on the same plane.
 f 13/4 14/5 11/2 10/1
 f 14/5 15/6 12/3 11/2
 f 16/7 17/8 14/5 13/4
