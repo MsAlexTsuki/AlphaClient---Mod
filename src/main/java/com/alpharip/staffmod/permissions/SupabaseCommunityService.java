@@ -155,9 +155,10 @@ public final class SupabaseCommunityService {
 
     /** True only when the authenticated Alpha Account has a verified Founder assignment. */
     public static boolean isSignedInFounder() {
-        return accessToken != null && !accessToken.trim().isEmpty()
-                && PermissionService.isOnlineRankVerified()
-                && PermissionService.getVerifiedOnlineRanks().contains(PermissionService.Rank.FOUNDER);
+        if (accessToken == null || accessToken.trim().isEmpty()
+                || !PermissionService.isOnlineRankVerified()) return false;
+        Set<PermissionService.Rank> verifiedRanks = PermissionService.getVerifiedOnlineRanks();
+        return verifiedRanks != null && verifiedRanks.contains(PermissionService.Rank.FOUNDER);
     }
 
     /** Loads the signed-in Alpha Account's cosmetic ownership. Ownership grants are server-managed. */
@@ -178,7 +179,7 @@ public final class SupabaseCommunityService {
         return requestArray("GET", path, token);
     }
 
-    /** Equips an already-owned cosmetic. Database RLS and the foreign key enforce ownership. */
+    /** Equips an owned cosmetic or a cosmetic granted by the verified Founder entitlement. Database RLS enforces this rule. */
     public static synchronized void equipMyCosmetic(String expectedUserId, String cosmeticType, String cosmeticId) throws Exception {
         String token = requireCosmeticSession(expectedUserId);
         String userId = signedInUserId;
