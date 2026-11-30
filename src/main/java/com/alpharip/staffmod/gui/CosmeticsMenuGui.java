@@ -343,8 +343,7 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
                     GL11.glPushMatrix();
                     try {
                         GL11.glTranslatef(thumbnailX, thumbnailY, 0F);
-                        // Turn the mesh around so the front panel faces the GUI camera.
-                        GL11.glRotatef(180F, 0F, 1F, 0F);
+                        // The positive-Z surface is the front panel and faces the GUI camera.
                         GL11.glRotatef(8F, 1F, 0F, 0F);
                         GL11.glScalef(3.0F, -3.0F, 3.0F);
                         CosmeticsRuntime.getInstance().renderStandalonePreview(definition);
