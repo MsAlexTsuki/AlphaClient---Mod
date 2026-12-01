@@ -13,10 +13,17 @@ buildscript {
 
     dependencies {
         classpath 'net.minecraftforge.gradle:ForgeGradle:2.1-SNAPSHOT'
+        classpath 'org.spongepowered:mixingradle:0.6-SNAPSHOT'
     }
 }
 
+configurations {
+    embed
+    compile.extendsFrom(embed)
+}
+
 apply plugin: 'net.minecraftforge.gradle.forge'
+apply plugin: 'org.spongepowered.mixin'
 apply plugin: 'idea'
 
 /*
@@ -103,6 +110,20 @@ repositories {
     maven {
         name = "sponge"
         url = "https://repo.spongepowered.org/maven/"
+    }
+}
+
+mixin {
+    defaultObfuscationEnv = "searge"
+    add sourceSets.main, "alphacosmetics.refmap.json"
+}
+
+dependencies {
+    embed('org.spongepowered:mixin:0.7.11-SNAPSHOT') {
+        exclude module: 'launchwrapper'
+        exclude module: 'guava'
+        exclude module: 'gson'
+        exclude module: 'commons-io'
     }
 }
 
@@ -216,11 +237,16 @@ processResources {
  */
 
 jar {
+    dependsOn configurations.embed
+    from(configurations.embed.collect { it.isDirectory() ? it : zipTree(it) }) {
+        exclude 'META-INF/*.RSA', 'META-INF/*.SF', 'META-INF/*.DSA'
+    }
     manifest {
         attributes(
             'FMLCorePlugin': 'com.alpharip.staffmod.pvp.LegacyPvpCorePlugin',
             'FMLCorePluginContainsFMLMod': 'true',
-            'TweakOrder': '0'
+            'TweakOrder': '0',
+            'MixinConfigs': 'alphacosmetics.mixins.json'
         )
     }
 }
