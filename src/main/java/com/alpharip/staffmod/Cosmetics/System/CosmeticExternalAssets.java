@@ -66,8 +66,7 @@ public final class CosmeticExternalAssets {
             cacheDirectory = root;
             catalogFile = downloadedCatalog;
             ready = true;
-            System.out.println("[AlphaClient] External cosmetics cache ready: "
-                    + objectPaths.size() + " referenced assets.");
+            System.out.println("[AlphaClient] External cosmetics catalog metadata is ready.");
             return true;
         } catch (Exception exception) {
             ready = false;
