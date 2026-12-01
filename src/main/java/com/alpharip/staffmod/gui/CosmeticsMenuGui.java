@@ -371,16 +371,21 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
             drawCenteredString(fontRendererObj, "Select a cosmetic",
                     previewLeft + (right - previewLeft - 9) / 2, panelTop + 112, 0xFF8F96A3);
         } else {
-            drawCenteredString(fontRendererObj, selected.getDisplayName(),
-                    previewLeft + (right - previewLeft - 9) / 2, panelTop + 43, 0xFFF0F1F4);
-            drawCenteredString(fontRendererObj, "Preview on MsAlexTsuki",
-                    previewLeft + (right - previewLeft - 9) / 2, panelTop + 57, 0xFFB8BDC8);
+            boolean isEmotePreview = selected.getType() == CosmeticType.EMOTE;
+            if (!isEmotePreview) {
+                drawCenteredString(fontRendererObj, selected.getDisplayName(),
+                        previewLeft + (right - previewLeft - 9) / 2, panelTop + 43, 0xFFF0F1F4);
+                drawCenteredString(fontRendererObj, "Preview on MsAlexTsuki",
+                        previewLeft + (right - previewLeft - 9) / 2, panelTop + 57, 0xFFB8BDC8);
+            }
             boolean owned = playerData != null && playerData.owns(selected.getId());
             boolean equipped = owned && selected.getId().equals(playerData.getEquippedId(selected.getType()));
             String state = loading ? "CHECKING..." : equipped ? "EQUIPPED" : owned ? "OWNED" : "LOCKED";
-            drawCenteredString(fontRendererObj, state,
-                    previewLeft + (right - previewLeft - 9) / 2, bottom - 86,
-                    owned ? 0xFF9CE2AC : 0xFFFF9A9A);
+            if (!isEmotePreview) {
+                drawCenteredString(fontRendererObj, state,
+                        previewLeft + (right - previewLeft - 9) / 2, bottom - 86,
+                        owned ? 0xFF9CE2AC : 0xFFFF9A9A);
+            }
         }
 
         String emptyMessage = "";
@@ -517,18 +522,22 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
             previewPlayer.prevDistanceWalkedModified = previewPlayer.distanceWalkedModified = 0F;
             previewPlayer.prevCameraYaw = previewPlayer.cameraYaw = 0F;
 
+            boolean isEmotePreview = selected.getType() == CosmeticType.EMOTE;
             int previewCenterX = previewLeft + (right - previewLeft) / 2;
-            int previewBottomY = bottom - 112;
+            // Leave room beneath the animated player model for the emote name and ownership state.
+            int previewBottomY = bottom - (isEmotePreview ? 128 : 112);
             CosmeticsRuntime runtime = CosmeticsRuntime.getInstance();
             if (selected.getType() == CosmeticType.EMOTE) {
                 EmoteController.beginPreview(previewPlayer, selected.getId());
             }
             GL11.glPushMatrix();
             try {
-                // Rotate around the preview anchor so cape cosmetics are viewed from behind.
-                GL11.glTranslatef(previewCenterX, previewBottomY, 0F);
-                GL11.glRotatef(180F, 0F, 1F, 0F);
-                GL11.glTranslatef(-previewCenterX, -previewBottomY, 0F);
+                // Capes are previewed from behind; emotes face the viewer so the gesture is visible.
+                if (!isEmotePreview) {
+                    GL11.glTranslatef(previewCenterX, previewBottomY, 0F);
+                    GL11.glRotatef(180F, 0F, 1F, 0F);
+                    GL11.glTranslatef(-previewCenterX, -previewBottomY, 0F);
+                }
                 runtime.beginGuiPreview(selected);
                 boolean depthEnabled = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
                 boolean depthMask = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
@@ -550,6 +559,17 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
                 }
             } finally {
                 GL11.glPopMatrix();
+            }
+            if (isEmotePreview) {
+                int previewTextCenter = previewCenterX;
+                drawCenteredString(fontRendererObj, selected.getDisplayName(),
+                        previewTextCenter, bottom - 108, 0xFFF0F1F4);
+                boolean owned = playerData != null && playerData.owns(selected.getId());
+                boolean equipped = owned && selected.getId().equals(playerData.getEquippedId(selected.getType()));
+                String state = loading ? "CHECKING..." : equipped ? "EQUIPPED" : owned ? "OWNED" : "LOCKED";
+                drawCenteredString(fontRendererObj, state,
+                        previewTextCenter, bottom - 91,
+                        owned ? 0xFF9CE2AC : 0xFFFF9A9A);
             }
         }
     }
