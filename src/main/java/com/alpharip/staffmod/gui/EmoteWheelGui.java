@@ -9,6 +9,8 @@ import com.alpharip.staffmod.Cosmetics.System.EmoteWheelConfig;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.client.renderer.GlStateManager;
+import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
 
 import java.io.IOException;
@@ -53,9 +55,24 @@ public final class EmoteWheelGui extends GuiScreen {
 
     @Override
     public void updateScreen() {
-        if (holdKey == null || !holdKey.isKeyDown()) {
+        if (!isHoldKeyPhysicallyDown()) {
             mc.displayGuiScreen(null);
         }
+    }
+
+    /**
+     * Minecraft clears KeyBinding's pressed state when opening a GUI.
+     * Read the physical input state instead so the wheel remains open until
+     * the user actually releases the configured keyboard or mouse button.
+     */
+    private boolean isHoldKeyPhysicallyDown() {
+        if (holdKey == null) return false;
+
+        int keyCode = holdKey.getKeyCode();
+        if (keyCode < 0) {
+            return Mouse.isButtonDown(keyCode + 100);
+        }
+        return keyCode > 0 && Keyboard.isKeyDown(keyCode);
     }
 
     private int getSlotRadius() {
