@@ -7,6 +7,8 @@ import net.minecraft.client.resources.IResourceManager;
 import net.minecraft.util.ResourceLocation;
 
 import java.io.DataInputStream;
+import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.zip.InflaterInputStream;
@@ -22,6 +24,7 @@ public final class CosmeticPackedAnimationTexture {
 
     private final ResourceLocation packLocation;
     private final IResourceManager resourceManager;
+    private final File packFile;
     private final int width;
     private final int height;
     private final int frameCount;
@@ -41,6 +44,7 @@ public final class CosmeticPackedAnimationTexture {
         }
         this.packLocation = new ResourceLocation(packResource);
         this.resourceManager = resourceManager;
+        this.packFile = null;
 
         IResource resource = resourceManager.getResource(packLocation);
         InputStream raw = resource.getInputStream();
@@ -80,6 +84,43 @@ public final class CosmeticPackedAnimationTexture {
         decoder.start();
     }
 
+    /** Loads a packed animation from the external cosmetics disk cache. */
+    public CosmeticPackedAnimationTexture(File packFile, int expectedFrameCount,
+                                           TextureManager textureManager) throws IOException {
+        if (packFile == null || !packFile.isFile() || textureManager == null) {
+            throw new IllegalArgumentException("External cape pack file or texture manager is unavailable.");
+        }
+        this.packFile = packFile;
+        this.packLocation = null;
+        this.resourceManager = null;
+        try (InputStream raw = new FileInputStream(packFile)) {
+            DataInputStream header = new DataInputStream(raw);
+            int magic = header.readInt();
+            int version = header.readInt();
+            int packWidth = header.readInt();
+            int packHeight = header.readInt();
+            int packFrameCount = header.readInt();
+            if (magic != MAGIC || version != VERSION || packWidth < 1 || packHeight < 1
+                    || packWidth > 4096 || packHeight > 4096 || packFrameCount != expectedFrameCount) {
+                throw new IOException("Invalid external Alpha cape pack header or catalog frame count: " + packFile);
+            }
+            long decodedBytes = (long) packWidth * (long) packHeight * (long) packFrameCount * 4L;
+            if (decodedBytes > MAX_DECODED_BYTES) {
+                throw new IOException("External cape animation exceeds the decoded memory limit: " + packFile);
+            }
+            this.width = packWidth;
+            this.height = packHeight;
+            this.frameCount = packFrameCount;
+        }
+        this.frameTexture = new DynamicTexture(width, height);
+        String textureName = "alphaclient_external_cape_pack_" + packFile.getName().replaceAll("[^a-zA-Z0-9_]", "_");
+        this.textureLocation = textureManager.getDynamicTextureLocation(textureName, frameTexture);
+        Thread decoder = new Thread(new Runnable() {
+            @Override public void run() { decodeAnimation(); }
+        }, "AlphaClient-CapeDecoder");
+        decoder.setDaemon(true);
+        decoder.start();
+    }
     /**
      * Binds a pre-decoded frame. This method never decompresses data or waits
      * for the worker; a not-yet-ready animation is skipped briefly.
@@ -102,8 +143,9 @@ public final class CosmeticPackedAnimationTexture {
 
     private void decodeAnimation() {
         try {
-            IResource resource = resourceManager.getResource(packLocation);
-            InputStream raw = resource.getInputStream();
+            InputStream raw = packFile != null
+                    ? new FileInputStream(packFile)
+                    : resourceManager.getResource(packLocation).getInputStream();
             try {
                 DataInputStream header = new DataInputStream(raw);
                 header.readInt(); // magic, validated on the render thread before the worker starts
@@ -144,7 +186,7 @@ public final class CosmeticPackedAnimationTexture {
             if (!disposed && !loadFailed) {
                 loadFailed = true;
                 System.err.println("[AlphaClient] Could not decode cape animation pack "
-                        + packLocation + ": " + exception.getMessage());
+                        + (packFile != null ? packFile : packLocation) + ": " + exception.getMessage());
             }
         }
     }
