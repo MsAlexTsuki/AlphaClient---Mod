@@ -24,9 +24,9 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 /**
- * Downloads the published cosmetic catalog and every asset referenced by it.
- * Network work is performed by the caller's background thread. Files are
- * written atomically into the Minecraft game directory and remain cached locally.
+ * Downloads the published cosmetic catalog and only the assets owned by the
+ * active Alpha account. Network work runs on a background thread, and files
+ * are written atomically into account-scoped local cache directories.
  */
 public final class CosmeticExternalAssets {
     private static final String PUBLIC_BUCKET_URL =
