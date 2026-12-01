@@ -41,13 +41,17 @@ public final class CosmeticCatalogLoader {
      *       "texture": "alphastaffmod:cosmetics/textures/example_hat.png",
        "animation": {
          "frameDurationMs": 100,
-         "frames": ["alphastaffmod:cosmetics/textures/example_hat_00.png"]
+         "frames": [
+           "alphastaffmod:cosmetics/textures/example_hat_00.png",
+           "alphastaffmod:cosmetics/textures/example_hat_01.png"
+         ]
        }
      *     }
      *   ]
      * }
      *
      * Every catalog entry must reference a 3D OBJ model and a PNG texture.
+     * Optional animations provide at least two full PNG frame resources and a frame duration in milliseconds.
      */
     public static CosmeticRegistry load(ResourceLocation catalogResource,
                                         IResourceManager resourceManager) throws IOException {
