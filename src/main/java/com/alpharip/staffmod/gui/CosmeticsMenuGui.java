@@ -14,6 +14,7 @@ import net.minecraft.client.entity.EntityOtherPlayerMP;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.ResourceLocation;
+import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
 
 import java.io.IOException;
@@ -49,6 +50,7 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
     private int contentLeft;
     private int contentRight;
     private int previewLeft;
+    private int cosmeticScrollRow;
     private EntityOtherPlayerMP previewPlayer;
 
     public CosmeticsMenuGui(GuiScreen parent) {
@@ -91,13 +93,16 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
         int cardWidth = Math.max(80, (contentRight - contentLeft - 16) / 2);
         int rowHeight = 78;
         int rowY = panelTop + 42;
-        for (int i = 0; i < visibleCosmetics.size() && i < 6; i++) {
-            int column = i % 2;
-            int row = i / 2;
+        int visibleRows = getVisibleRowCount();
+        int visibleSlots = visibleRows * 2;
+        int firstIndex = cosmeticScrollRow * 2;
+        for (int slot = 0; slot < visibleSlots && firstIndex + slot < visibleCosmetics.size(); slot++) {
+            int column = slot % 2;
+            int row = slot / 2;
             int cardX = contentLeft + 4 + column * (cardWidth + listGap);
             int cardY = rowY + row * (rowHeight + listGap);
-            CosmeticDefinition definition = visibleCosmetics.get(i);
-            buttonList.add(new AlphaMenuButton(ITEM_BASE + i, cardX, cardY,
+            CosmeticDefinition definition = visibleCosmetics.get(firstIndex + slot);
+            buttonList.add(new AlphaMenuButton(ITEM_BASE + slot, cardX, cardY,
                     cardWidth, rowHeight, "",
                     definition.getId().equals(selectedCosmeticId)));
         }
@@ -117,6 +122,36 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
         Collection<CosmeticDefinition> definitions = selectedType == null
                 ? registry.getAll() : registry.getByType(selectedType);
         visibleCosmetics.addAll(definitions);
+        cosmeticScrollRow = Math.min(cosmeticScrollRow, getMaximumScrollRow());
+    }
+
+    private int getVisibleRowCount() {
+        return Math.max(1, Math.min(3, (panelHeight - 82) / 86));
+    }
+
+    private int getMaximumScrollRow() {
+        int totalRows = (visibleCosmetics.size() + 1) / 2;
+        return Math.max(0, totalRows - getVisibleRowCount());
+    }
+
+    @Override
+    public void handleMouseInput() throws IOException {
+        super.handleMouseInput();
+        int wheel = Mouse.getEventDWheel();
+        if (wheel == 0) return;
+
+        int mouseX = Mouse.getEventX() * width / mc.displayWidth;
+        int mouseY = height - Mouse.getEventY() * height / mc.displayHeight - 1;
+        int right = panelLeft + panelWidth;
+        int bottom = panelTop + panelHeight;
+        boolean overGrid = mouseX >= contentLeft && mouseX <= contentRight
+                && mouseY >= panelTop + 29 && mouseY <= bottom - 28;
+        if (!overGrid) return;
+
+        int previousRow = cosmeticScrollRow;
+        cosmeticScrollRow += wheel > 0 ? -1 : 1;
+        cosmeticScrollRow = Math.max(0, Math.min(cosmeticScrollRow, getMaximumScrollRow()));
+        if (cosmeticScrollRow != previousRow) initGui();
     }
 
     private static String getTypeLabel(CosmeticType type) {
@@ -246,8 +281,9 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
             initGui();
             return;
         }
-        if (button.id >= ITEM_BASE && button.id < ITEM_BASE + 6) {
-            int index = button.id - ITEM_BASE;
+        int visibleSlots = getVisibleRowCount() * 2;
+        if (button.id >= ITEM_BASE && button.id < ITEM_BASE + visibleSlots) {
+            int index = cosmeticScrollRow * 2 + button.id - ITEM_BASE;
             if (index < visibleCosmetics.size()) {
                 selectedCosmeticId = visibleCosmetics.get(index).getId();
                 status = loading ? "Ownership is still loading." : "Cosmetic selected.";
@@ -327,10 +363,13 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
         int listGap = 8;
         int cardWidth = Math.max(80, (contentRight - contentLeft - 16) / 2);
         int rowY = panelTop + 42;
-        for (int i = 0; i < visibleCosmetics.size() && i < 6; i++) {
-            CosmeticDefinition definition = visibleCosmetics.get(i);
-            int column = i % 2;
-            int row = i / 2;
+        int visibleRows = getVisibleRowCount();
+        int visibleSlots = visibleRows * 2;
+        int firstIndex = cosmeticScrollRow * 2;
+        for (int slot = 0; slot < visibleSlots && firstIndex + slot < visibleCosmetics.size(); slot++) {
+            CosmeticDefinition definition = visibleCosmetics.get(firstIndex + slot);
+            int column = slot % 2;
+            int row = slot / 2;
             int cardX = contentLeft + 4 + column * (cardWidth + listGap);
             int cardY = rowY + row * (rowHeight + listGap);
             boolean isCape = definition.getType() == CosmeticType.CAPE;
