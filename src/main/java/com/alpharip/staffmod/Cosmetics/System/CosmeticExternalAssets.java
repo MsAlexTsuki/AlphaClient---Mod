@@ -82,6 +82,7 @@ public final class CosmeticExternalAssets {
                                                              Set<String> ownedCosmeticIds) {
         if (!isReady() || minecraft == null || minecraft.mcDataDir == null
                 || accountId == null || accountId.trim().isEmpty() || ownedCosmeticIds == null) return false;
+        cacheDirectory = null;
         String accountKey = accountId.replaceAll("[^a-zA-Z0-9_-]", "_");
         File accountRoot = new File(minecraft.mcDataDir, "alphaclient/cosmetics/accounts/" + accountKey);
         if (!accountRoot.exists() && !accountRoot.mkdirs()) return false;
@@ -260,7 +261,13 @@ public final class CosmeticExternalAssets {
             if (!fileName.endsWith(".acape")) continue;
             String packName = fileName.substring(0, fileName.length() - 6);
             int frameCount = animation.get("frameCount").getAsInt();
-            File packFile = safeChild(root, "textures/animated_packs/" + fileName);
+            int resourceSeparator = packResource.indexOf(':');
+            String resourcePath = resourceSeparator >= 0
+                    ? packResource.substring(resourceSeparator + 1) : packResource;
+            if (!resourcePath.startsWith("cosmetics/")) {
+                throw new IOException("Invalid external animation pack path: " + packResource);
+            }
+            File packFile = safeChild(root, resourcePath.substring("cosmetics/".length()));
             if (packFile.isFile() && packFile.length() > 0L) continue;
 
             File frameDirectory = safeChild(root, "textures/infinite_capes_pack/" + packName);
