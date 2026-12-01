@@ -470,16 +470,8 @@ public final class CosmeticsRuntime {
                 }
             }
             if (activeAnimationPack == null) return false;
-            try {
-                activeAnimationPack.bindFrame(animation.getFrameIndex(now), minecraft.getTextureManager());
-                return true;
-            } catch (IOException exception) {
-                failedAnimationPacks.add(packResource);
-                System.err.println("[AlphaClient] Could not decode cape animation pack "
-                        + packResource + ": " + exception.getMessage());
-                clearActiveAnimationPack(minecraft);
-                return false;
-            }
+            return activeAnimationPack.bindFrame(
+                    animation.getFrameIndex(now), minecraft.getTextureManager());
         }
 
         clearActiveAnimationPack(minecraft);
