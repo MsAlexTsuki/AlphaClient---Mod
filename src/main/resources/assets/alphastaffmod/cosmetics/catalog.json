@@ -9,6 +9,43 @@
       "texture": "alphastaffmod:cosmetics/textures/aurora-cape-hd-1024x512.png"
     },
     {
+      "id": "animated_aurora_cape",
+      "name": "Animated Aurora",
+      "type": "CAPE",
+      "description": "A looping animated version of the Aurora Cape.",
+      "model": "alphastaffmod:cosmetics/models/cape.obj",
+      "texture": "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_00.png",
+      "animation": {
+        "frameDurationMs": 100,
+        "frames": [
+            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_00.png",
+            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_01.png",
+            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_02.png",
+            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_03.png",
+            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_04.png",
+            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_05.png",
+            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_06.png",
+            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_07.png",
+            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_08.png",
+            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_09.png",
+            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_10.png",
+            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_11.png",
+            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_12.png",
+            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_13.png",
+            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_14.png",
+            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_15.png",
+            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_16.png",
+            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_17.png",
+            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_18.png",
+            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_19.png",
+            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_20.png",
+            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_21.png",
+            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_22.png",
+            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_23.png"
+        ]
+      }
+    },
+    {
       "id": "ember_cape",
       "name": "Ember Cape",
       "type": "CAPE",
