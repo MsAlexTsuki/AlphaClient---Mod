@@ -177,6 +177,51 @@
           "alphastaffmod:cosmetics/textures/infinite_capes_pack/starfield/frame_31.png"
         ]
       }
+    },
+    {
+      "id": "sakura_cape",
+      "name": "Sakura Cape",
+      "type": "CAPE",
+      "description": "A looping sakura-themed cape.",
+      "model": "alphastaffmod:cosmetics/models/cape.obj",
+      "texture": "alphastaffmod:cosmetics/textures/infinite_capes_pack/sakura/frame_00.png",
+      "animation": {
+        "frameDurationMs": 100,
+        "frames": [
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/sakura/frame_00.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/sakura/frame_01.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/sakura/frame_02.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/sakura/frame_03.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/sakura/frame_04.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/sakura/frame_05.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/sakura/frame_06.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/sakura/frame_07.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/sakura/frame_08.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/sakura/frame_09.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/sakura/frame_10.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/sakura/frame_11.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/sakura/frame_12.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/sakura/frame_13.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/sakura/frame_14.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/sakura/frame_15.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/sakura/frame_16.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/sakura/frame_17.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/sakura/frame_18.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/sakura/frame_19.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/sakura/frame_20.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/sakura/frame_21.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/sakura/frame_22.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/sakura/frame_23.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/sakura/frame_24.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/sakura/frame_25.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/sakura/frame_26.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/sakura/frame_27.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/sakura/frame_28.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/sakura/frame_29.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/sakura/frame_30.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/sakura/frame_31.png"
+        ]
+      }
     }
   ]
 }
