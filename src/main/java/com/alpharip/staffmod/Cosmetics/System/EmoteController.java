@@ -14,7 +14,7 @@ public final class EmoteController {
             0L, 350L, 600L, 850L, 1100L, 1350L, 1600L, 1850L, 2100L, 2400L
     };
     private static final float[] RIGHT_ARM_Z_DEGREES = {
-            0F, -125F, -148F, -105F, -148F, -105F, -148F, -110F, -60F, 0F
+            0F, 125F, 148F, 105F, 148F, 105F, 148F, 110F, 60F, 0F
     };
 
     private static volatile boolean playing;
