@@ -222,6 +222,51 @@
           "alphastaffmod:cosmetics/textures/infinite_capes_pack/sakura/frame_31.png"
         ]
       }
+    },
+    {
+      "id": "aurora_infinite_cape",
+      "name": "Aurora Infinite Cape",
+      "type": "CAPE",
+      "description": "A looping aurora-themed cape.",
+      "model": "alphastaffmod:cosmetics/models/cape.obj",
+      "texture": "alphastaffmod:cosmetics/textures/infinite_capes_pack/aurora/frame_00.png",
+      "animation": {
+        "frameDurationMs": 100,
+        "frames": [
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/aurora/frame_00.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/aurora/frame_01.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/aurora/frame_02.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/aurora/frame_03.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/aurora/frame_04.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/aurora/frame_05.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/aurora/frame_06.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/aurora/frame_07.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/aurora/frame_08.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/aurora/frame_09.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/aurora/frame_10.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/aurora/frame_11.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/aurora/frame_12.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/aurora/frame_13.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/aurora/frame_14.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/aurora/frame_15.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/aurora/frame_16.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/aurora/frame_17.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/aurora/frame_18.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/aurora/frame_19.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/aurora/frame_20.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/aurora/frame_21.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/aurora/frame_22.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/aurora/frame_23.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/aurora/frame_24.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/aurora/frame_25.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/aurora/frame_26.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/aurora/frame_27.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/aurora/frame_28.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/aurora/frame_29.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/aurora/frame_30.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/aurora/frame_31.png"
+        ]
+      }
     }
   ]
 }
