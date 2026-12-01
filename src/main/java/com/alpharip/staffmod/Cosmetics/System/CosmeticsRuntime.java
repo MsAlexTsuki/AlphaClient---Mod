@@ -384,9 +384,18 @@ public final class CosmeticsRuntime {
 
             try {
                 File externalModel = CosmeticExternalAssets.getAssetFile(resource);
-                CosmeticObjModel loaded = externalModel != null
-                        ? CosmeticObjModelLoader.load(externalModel)
-                        : CosmeticObjModelLoader.load(resource, minecraft.getResourceManager());
+                CosmeticObjModel loaded;
+                if (externalModel != null) {
+                    try {
+                        loaded = CosmeticObjModelLoader.load(externalModel);
+                    } catch (IOException externalException) {
+                        System.err.println("[AlphaClient] External cosmetic model failed; using bundled model: "
+                                + externalException.getMessage());
+                        loaded = CosmeticObjModelLoader.load(resource, minecraft.getResourceManager());
+                    }
+                } else {
+                    loaded = CosmeticObjModelLoader.load(resource, minecraft.getResourceManager());
+                }
                 modelCache.put(resource, loaded);
                 return loaded;
             } catch (IOException exception) {
