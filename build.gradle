@@ -236,21 +236,6 @@ processResources {
  * resulting reobfuscated production artifact.
  */
 
-jar {
-    dependsOn configurations.embed
-    exclude 'org/spongepowered/asm/launch/AlphasBootStrapTweaker.class'
-    from(configurations.embed.collect { it.isDirectory() ? it : zipTree(it) }) {
-        exclude 'META-INF/*.RSA', 'META-INF/*.SF', 'META-INF/*.DSA'
-    }
-    manifest {
-        attributes(
-            'FMLCorePlugin': 'com.alpharip.staffmod.pvp.LegacyPvpCorePlugin',
-            'FMLCorePluginContainsFMLMod': 'true',
-            'TweakOrder': '0'
-        )
-    }
-}
-
 // The production bootstrap is a separate internal dependency. It deliberately
 // contains only AlphaClient's custom tweaker; Mixin itself is supplied by the
 // internal AlphaClient JAR on the launch classpath.
@@ -260,6 +245,26 @@ task alphaBootstrapJar(type: Jar) {
     include 'org/spongepowered/asm/launch/AlphasBootStrapTweaker.class'
     destinationDir = file("$buildDir/libs")
     archiveName = "AlphaBootstrap.jar"
+}
+
+jar {
+    dependsOn configurations.embed, alphaBootstrapJar
+    exclude 'org/spongepowered/asm/launch/AlphasBootStrapTweaker.class'
+    from(configurations.embed.collect { it.isDirectory() ? it : zipTree(it) }) {
+        exclude 'META-INF/*.RSA', 'META-INF/*.SF', 'META-INF/*.DSA'
+    }
+    // Ship the standalone bootstrap as a nested internal resource. The
+    // Launcher extracts it to its managed internal directory at install time.
+    from(alphaBootstrapJar.archivePath) {
+        into 'META-INF/alphaclient'
+    }
+    manifest {
+        attributes(
+            'FMLCorePlugin': 'com.alpharip.staffmod.pvp.LegacyPvpCorePlugin',
+            'FMLCorePluginContainsFMLMod': 'true',
+            'TweakOrder': '0'
+        )
+    }
 }
 
 assemble.dependsOn alphaBootstrapJar
