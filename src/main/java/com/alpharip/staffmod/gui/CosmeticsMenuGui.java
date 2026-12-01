@@ -343,9 +343,10 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
                     GL11.glPushMatrix();
                     try {
                         GL11.glTranslatef(thumbnailX, thumbnailY, 0F);
-                        // The positive-Z surface is the front panel and faces the GUI camera.
+                        // Present the cape as a freestanding 3D product tile, with its side
+                        // thickness clearly visible like the angled cloak previews in the Lunar Store.
                         GL11.glRotatef(10.8F, 1F, 0F, 0F);
-                        GL11.glRotatef(198F, 0F, 1F, 0F);
+                        GL11.glRotatef(210F, 0F, 1F, 0F);
                         GL11.glScalef(3.0F, 3.0F, 3.0F);
                         CosmeticsRuntime.getInstance().renderStandalonePreview(definition);
                     } finally {
