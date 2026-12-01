@@ -156,6 +156,13 @@ public final class CosmeticsRuntime {
             System.err.println("[AlphaClient] Could not load cosmetics catalog: " + exception.getMessage());
         }
 
+        // The first built-in emote is a player animation, not an OBJ attachment.
+        // Its arm pose is applied by ModelBipedEmoteMixin during local-player rendering.
+        if (!registry.contains("wave")) {
+            registry.register(new CosmeticDefinition("wave", "Wave", CosmeticType.EMOTE,
+                    "A one-shot 2.4-second player wave animation."));
+        }
+
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(this);
     }
 
