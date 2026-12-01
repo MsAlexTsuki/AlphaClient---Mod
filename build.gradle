@@ -196,33 +196,33 @@ idea {
 
 /*
  * ==========================================
- * GENERATED ANIMATED CAPE ATLASES
+ * GENERATED COMPRESSED CAPE ANIMATION PACKS
  * ==========================================
  *
- * Full-resolution source frames remain in GitHub. The build combines each
- * 32-frame sequence into one atlas; the runtime uploads only the visible frame.
+ * Full-resolution source frames remain in GitHub. The build stores frame-to-frame
+ * XOR deltas in one Deflate-compressed .acape resource per animated cape.
  */
 
-def capeAtlasDefinitions = [
+def capePackDefinitions = [
         [name: "starfield", directory: "starfield"],
         [name: "sakura", directory: "sakura"],
         [name: "aurora", directory: "aurora"]
 ]
-def capeAtlasSourceDir = file("src/main/resources/assets/alphastaffmod/cosmetics/textures/infinite_capes_pack")
-def capeAtlasOutputDir = file("$buildDir/generated/resources/cape-atlases")
+def capePackSourceDir = file("src/main/resources/assets/alphastaffmod/cosmetics/textures/infinite_capes_pack")
+def capePackOutputDir = file("$buildDir/generated/resources/cape-packs")
 
-task generateCapeAtlases {
-    inputs.files fileTree(capeAtlasSourceDir) {
+task generateCapeAnimationPacks {
+    inputs.files fileTree(capePackSourceDir) {
         include "starfield/frame_*.png"
         include "sakura/frame_*.png"
         include "aurora/frame_*.png"
     }
-    outputs.dir capeAtlasOutputDir
+    outputs.dir capePackOutputDir
 
     doLast {
-        capeAtlasDefinitions.each { cape ->
+        capePackDefinitions.each { cape ->
             def frameFiles = (0..<32).collect { frameIndex ->
-                new File(capeAtlasSourceDir,
+                new File(capePackSourceDir,
                         "${cape.directory}/frame_${String.format('%02d', frameIndex)}.png")
             }
             def missingFrame = frameFiles.find { !it.isFile() }
@@ -234,37 +234,55 @@ task generateCapeAtlases {
             if (firstFrame == null || firstFrame.width != 512 || firstFrame.height != 256) {
                 throw new GradleException("Cape frames must be valid 512x256 PNGs: " + frameFiles[0])
             }
-
             int frameWidth = firstFrame.width
             int frameHeight = firstFrame.height
-            def atlas = new java.awt.image.BufferedImage(
-                    frameWidth * 8, frameHeight * 4,
-                    java.awt.image.BufferedImage.TYPE_INT_ARGB)
-            def graphics = atlas.createGraphics()
+            int pixelCount = frameWidth * frameHeight
+
+            def output = new File(capePackOutputDir,
+                    "assets/alphastaffmod/cosmetics/textures/animated_packs/${cape.name}.acape")
+            output.parentFile.mkdirs()
+            long sourceBytes = frameFiles.collect { it.length() }.sum() as long
+
+            def rawOutput = new java.io.BufferedOutputStream(new java.io.FileOutputStream(output))
             try {
-                graphics.setComposite(java.awt.AlphaComposite.Src)
-                frameFiles.eachWithIndex { frameFile, frameIndex ->
+                def header = new java.io.DataOutputStream(rawOutput)
+                header.writeInt(0x41434150)
+                header.writeInt(1)
+                header.writeInt(frameWidth)
+                header.writeInt(frameHeight)
+                header.writeInt(frameFiles.size())
+                header.flush()
+
+                def compressed = new java.util.zip.DeflaterOutputStream(rawOutput)
+                def packedData = new java.io.DataOutputStream(compressed)
+                int[] previousPixels = null
+                frameFiles.each { frameFile ->
                     def frame = javax.imageio.ImageIO.read(frameFile)
                     if (frame == null || frame.width != frameWidth || frame.height != frameHeight) {
                         throw new GradleException("Cape frame dimensions do not match: " + frameFile)
                     }
-                    graphics.drawImage(frame,
-                            (frameIndex % 8) * frameWidth,
-                            (int) (frameIndex / 8) * frameHeight, null)
+                    int[] pixels = frame.getRGB(0, 0, frameWidth, frameHeight, null, 0, frameWidth)
+                    byte[] deltaBytes = new byte[pixelCount * 4]
+                    int offset = 0
+                    for (int pixelIndex = 0; pixelIndex < pixelCount; pixelIndex++) {
+                        int value = previousPixels == null ? pixels[pixelIndex] : (pixels[pixelIndex] ^ previousPixels[pixelIndex])
+                        deltaBytes[offset++] = (byte) (value >>> 24)
+                        deltaBytes[offset++] = (byte) (value >>> 16)
+                        deltaBytes[offset++] = (byte) (value >>> 8)
+                        deltaBytes[offset++] = (byte) value
+                    }
+                    packedData.write(deltaBytes)
+                    previousPixels = pixels
                 }
+                packedData.close()
             } finally {
-                graphics.dispose()
+                rawOutput.close()
             }
 
-            def output = new File(capeAtlasOutputDir,
-                    "assets/alphastaffmod/cosmetics/textures/animated_atlases/${cape.name}.png")
-            output.parentFile.mkdirs()
-            if (!javax.imageio.ImageIO.write(atlas, "png", output)) {
-                throw new GradleException("Could not write generated cape atlas: " + output)
+            if (output.length() >= sourceBytes) {
+                throw new GradleException("Compressed cape pack is not smaller than its source PNG frames: " + cape.name)
             }
-
-            long sourceBytes = frameFiles.collect { it.length() }.sum() as long
-            logger.lifecycle("Cape atlas ${cape.name}: ${sourceBytes} source bytes -> ${output.length()} atlas bytes")
+            logger.lifecycle("Cape pack ${cape.name}: ${sourceBytes} source bytes -> ${output.length()} packed bytes")
         }
     }
 }
@@ -279,8 +297,8 @@ task generateCapeAtlases {
  */
 
 processResources {
-    dependsOn generateCapeAtlases
-    from(capeAtlasOutputDir)
+    dependsOn generateCapeAnimationPacks
+    from(capePackOutputDir)
 
     inputs.property("version", project.version)
     inputs.property("mcversion", project.minecraft.version)
@@ -303,7 +321,7 @@ processResources {
         exclude "assets/alphastaffmod/cosmetics/textures/infinite_capes_pack/*.gif"
         exclude "assets/alphastaffmod/cosmetics/textures/infinite_capes_pack/*.png"
 
-        // These full-resolution source frames are replaced by generated atlases.
+        // These full-resolution source frames are replaced by generated compressed packs.
         exclude "assets/alphastaffmod/cosmetics/textures/infinite_capes_pack/starfield/*.png"
         exclude "assets/alphastaffmod/cosmetics/textures/infinite_capes_pack/sakura/*.png"
         exclude "assets/alphastaffmod/cosmetics/textures/infinite_capes_pack/aurora/*.png"

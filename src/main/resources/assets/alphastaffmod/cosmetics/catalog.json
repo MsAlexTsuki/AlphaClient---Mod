@@ -139,12 +139,10 @@
       "type": "CAPE",
       "description": "A looping starfield-themed cape.",
       "model": "alphastaffmod:cosmetics/models/cape.obj",
-      "texture": "alphastaffmod:cosmetics/textures/animated_atlases/starfield.png",
+      "texture": "alphastaffmod:cosmetics/textures/animated_packs/starfield.acape",
       "animation": {
         "frameDurationMs": 100,
-        "atlas": "alphastaffmod:cosmetics/textures/animated_atlases/starfield.png",
-        "columns": 8,
-        "rows": 4,
+        "pack": "alphastaffmod:cosmetics/textures/animated_packs/starfield.acape",
         "frameCount": 32
       }
     },
@@ -154,12 +152,10 @@
       "type": "CAPE",
       "description": "A looping sakura-themed cape.",
       "model": "alphastaffmod:cosmetics/models/cape.obj",
-      "texture": "alphastaffmod:cosmetics/textures/animated_atlases/sakura.png",
+      "texture": "alphastaffmod:cosmetics/textures/animated_packs/sakura.acape",
       "animation": {
         "frameDurationMs": 100,
-        "atlas": "alphastaffmod:cosmetics/textures/animated_atlases/sakura.png",
-        "columns": 8,
-        "rows": 4,
+        "pack": "alphastaffmod:cosmetics/textures/animated_packs/sakura.acape",
         "frameCount": 32
       }
     },
@@ -169,12 +165,10 @@
       "type": "CAPE",
       "description": "A looping aurora-themed cape.",
       "model": "alphastaffmod:cosmetics/models/cape.obj",
-      "texture": "alphastaffmod:cosmetics/textures/animated_atlases/aurora.png",
+      "texture": "alphastaffmod:cosmetics/textures/animated_packs/aurora.acape",
       "animation": {
         "frameDurationMs": 100,
-        "atlas": "alphastaffmod:cosmetics/textures/animated_atlases/aurora.png",
-        "columns": 8,
-        "rows": 4,
+        "pack": "alphastaffmod:cosmetics/textures/animated_packs/aurora.acape",
         "frameCount": 32
       }
     }

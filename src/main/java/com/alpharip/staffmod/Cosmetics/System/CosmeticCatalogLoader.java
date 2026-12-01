@@ -109,8 +109,11 @@ public final class CosmeticCatalogLoader {
                 if (!model.toLowerCase(Locale.ROOT).endsWith(".obj")) {
                     throw entryError(catalogResource, index, "'model' must reference a .obj file");
                 }
-                if (!texture.toLowerCase(Locale.ROOT).endsWith(".png")) {
-                    throw entryError(catalogResource, index, "'texture' must reference a .png file");
+                boolean pngTexture = texture.toLowerCase(Locale.ROOT).endsWith(".png");
+                boolean packedAnimationTexture = animation != null && animation.isPackedAnimation()
+                        && texture.equalsIgnoreCase(animation.getPackedResource());
+                if (!pngTexture && !packedAnimationTexture) {
+                    throw entryError(catalogResource, index, "'texture' must reference a .png file or its .acape animation pack");
                 }
 
                 try {
@@ -138,7 +141,6 @@ public final class CosmeticCatalogLoader {
                 || !durationElement.getAsJsonPrimitive().isNumber()) {
             throw entryError(resource, index, "'animation.frameDurationMs' must be a number");
         }
-
         int frameDurationMs;
         try {
             frameDurationMs = durationElement.getAsInt();
@@ -146,14 +148,12 @@ public final class CosmeticCatalogLoader {
             throw entryError(resource, index, "'animation.frameDurationMs' must be a whole number");
         }
 
-        JsonElement atlasElement = animation.get("atlas");
-        if (atlasElement != null && !atlasElement.isJsonNull()) {
-            String atlas = requiredString(animation, "atlas", resource, index);
-            int columns = requiredAnimationInt(animation, "columns", resource, index);
-            int rows = requiredAnimationInt(animation, "rows", resource, index);
+        JsonElement packElement = animation.get("pack");
+        if (packElement != null && !packElement.isJsonNull()) {
+            String pack = requiredString(animation, "pack", resource, index);
             int frameCount = requiredAnimationInt(animation, "frameCount", resource, index);
             try {
-                return new CosmeticAnimationDefinition(atlas, columns, rows, frameCount, frameDurationMs);
+                return new CosmeticAnimationDefinition(pack, frameCount, frameDurationMs);
             } catch (IllegalArgumentException exception) {
                 throw entryError(resource, index, exception.getMessage());
             }
@@ -161,7 +161,7 @@ public final class CosmeticCatalogLoader {
 
         JsonElement framesElement = animation.get("frames");
         if (framesElement == null || !framesElement.isJsonArray()) {
-            throw entryError(resource, index, "'animation.frames' must be an array or an atlas definition");
+            throw entryError(resource, index, "'animation.frames' must be an array or an Alpha cape pack");
         }
         List<String> frames = new ArrayList<String>();
         JsonArray frameArray = framesElement.getAsJsonArray();
