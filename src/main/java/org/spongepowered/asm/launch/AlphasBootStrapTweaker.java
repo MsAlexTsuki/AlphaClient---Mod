@@ -2,6 +2,7 @@ package org.spongepowered.asm.launch;
 
 import net.minecraft.launchwrapper.ITweaker;
 import net.minecraft.launchwrapper.LaunchClassLoader;
+import org.spongepowered.asm.launch.platform.MixinPlatformManager;
 import org.spongepowered.asm.mixin.Mixins;
 
 import java.io.File;
@@ -16,22 +17,24 @@ import java.util.List;
 public final class AlphasBootStrapTweaker implements ITweaker {
 
     public AlphasBootStrapTweaker() {
-        MixinBootstrap.init();
+        MixinBootstrap.start();
     }
 
     @Override
     public void acceptOptions(List<String> args, File gameDir, File assetsDir, String profile) {
+        MixinBootstrap.doInit(args);
         Mixins.addConfiguration("alphacosmetics.mixins.json");
     }
 
     @Override
     public void injectIntoClassLoader(LaunchClassLoader classLoader) {
-        // MixinBootstrap.init() performs the Mixin 0.7.11 initialization.
+        MixinBootstrap.inject();
     }
 
     @Override
     public String getLaunchTarget() {
-        return "net.minecraft.client.main.Main";
+        MixinPlatformManager platform = MixinBootstrap.getPlatform();
+        return platform.getLaunchTarget();
     }
 
     @Override
