@@ -182,7 +182,7 @@ public final class AlphaClientHomeMenu extends HudEditorGui {
             return;
         }
         if (button != null && button.id == COSMETICS) {
-            Minecraft.getMinecraft().displayGuiScreen(new CosmeticsMenuGui(this));
+            Minecraft.getMinecraft().displayGuiScreen(new CosmeticsHomeGui(this));
             return;
         }
         super.actionPerformed(button);
