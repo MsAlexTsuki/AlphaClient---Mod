@@ -26,7 +26,7 @@ public abstract class ModelBipedEmoteMixin {
             return;
         }
 
-        float[] rotation = EmoteController.getRightArmRotation();
+        float[] rotation = EmoteController.getRightArmRotation((EntityPlayer) entityIn);
         bipedRightArm.rotateAngleX = rotation[0];
         bipedRightArm.rotateAngleY = rotation[1];
         bipedRightArm.rotateAngleZ = rotation[2];
