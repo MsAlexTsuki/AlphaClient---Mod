@@ -101,6 +101,7 @@ public final class CosmeticsRuntime {
         boolean cullEnabled = GL11.glIsEnabled(GL11.GL_CULL_FACE);
         boolean textureEnabled = GL11.glIsEnabled(GL11.GL_TEXTURE_2D);
         boolean depthEnabled = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
+        boolean depthMask = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
         int blendSrcRgb = GL11.glGetInteger(GL14.GL_BLEND_SRC_RGB);
         int blendDstRgb = GL11.glGetInteger(GL14.GL_BLEND_DST_RGB);
         int blendSrcAlpha = GL11.glGetInteger(GL14.GL_BLEND_SRC_ALPHA);
@@ -118,11 +119,16 @@ public final class CosmeticsRuntime {
             GlStateManager.enableBlend();
             GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
             GlStateManager.disableCull();
-            GlStateManager.disableDepth();
+            // The six cape faces must depth-test against one another so the top and
+            // side surfaces wrap around the front/back panels instead of overlaying them.
+            GlStateManager.enableDepth();
+            GlStateManager.depthMask(true);
+            GL11.glClear(GL11.GL_DEPTH_BUFFER_BIT);
             GlStateManager.color(1F, 1F, 1F, 1F);
             minecraft.getTextureManager().bindTexture(new ResourceLocation(modelDefinition.getTextureResource()));
             CosmeticObjModelRenderer.render(model);
         } finally {
+            GlStateManager.depthMask(depthMask);
             if (depthEnabled) GlStateManager.enableDepth();
             else GlStateManager.disableDepth();
             GlStateManager.tryBlendFuncSeparate(blendSrcRgb, blendDstRgb, blendSrcAlpha, blendDstAlpha);
@@ -352,6 +358,7 @@ public final class CosmeticsRuntime {
         boolean blendEnabled = GL11.glIsEnabled(GL11.GL_BLEND);
         boolean cullEnabled = GL11.glIsEnabled(GL11.GL_CULL_FACE);
         boolean textureEnabled = GL11.glIsEnabled(GL11.GL_TEXTURE_2D);
+        boolean depthEnabled = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
         boolean depthMask = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
         int blendSrcRgb = GL11.glGetInteger(GL14.GL_BLEND_SRC_RGB);
         int blendDstRgb = GL11.glGetInteger(GL14.GL_BLEND_DST_RGB);
@@ -405,12 +412,16 @@ public final class CosmeticsRuntime {
             GlStateManager.enableBlend();
             GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
             GlStateManager.disableCull();
+            // Keep the cape's individual faces depth-tested in the player render pass.
+            GlStateManager.enableDepth();
             GlStateManager.depthMask(true);
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
             minecraft.getTextureManager().bindTexture(new ResourceLocation(definition.getTextureResource()));
             CosmeticObjModelRenderer.render(model);
         } finally {
             GlStateManager.depthMask(depthMask);
+            if (depthEnabled) GlStateManager.enableDepth();
+            else GlStateManager.disableDepth();
             GlStateManager.tryBlendFuncSeparate(blendSrcRgb, blendDstRgb, blendSrcAlpha, blendDstAlpha);
             restoreCapability(GL11.GL_BLEND, blendEnabled);
             restoreCapability(GL11.GL_CULL_FACE, cullEnabled);
