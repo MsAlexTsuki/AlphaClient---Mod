@@ -358,6 +358,9 @@ task alphaBootstrapJar(type: Jar) {
 }
 
 jar {
+    // Enforce the exclusion on the final archive as well as processResources.
+    // Cosmetic PNG/GIF/model/catalog files stay in the repository and Supabase, never in AlphaClient.jar.
+    exclude 'assets/alphastaffmod/cosmetics/**'
     dependsOn configurations.embed, alphaBootstrapJar
     exclude 'org/spongepowered/asm/launch/AlphasBootStrapTweaker.class'
     from(configurations.embed.collect { it.isDirectory() ? it : zipTree(it) }) {
