@@ -413,7 +413,13 @@ public final class CosmeticsRuntime {
             verticalSwing += MathHelper.sin((player.prevDistanceWalkedModified
                     + (player.distanceWalkedModified - player.prevDistanceWalkedModified) * partialTicks)
                     * 6.0F) * 32.0F * cameraYaw;
-            if (player.isSneaking()) verticalSwing += 25.0F;
+            if (player.isSneaking()) {
+                verticalSwing += 25.0F;
+                // Match vanilla LayerCape's sneaking offset so the cape follows
+                // the lowered upper-body attachment point instead of clipping
+                // through the back of the player's head.
+                GlStateManager.translate(0.0F, 0.142F, -0.0178F);
+            }
 
             GlStateManager.rotate(10.8F + forwardSwing / 2.0F + verticalSwing, 1.0F, 0.0F, 0.0F);
             GlStateManager.rotate(sidewaysSwing / 2.0F, 0.0F, 0.0F, 1.0F);
