@@ -72,6 +72,14 @@ public final class CosmeticExternalAssets {
                     byte[] asset = download(PUBLIC_BUCKET_URL + encodePath(objectPath), MAX_ASSET_BYTES);
                     writeAtomically(destination, asset);
                 }
+                for (String objectPath : objectPaths) {
+                    if (objectPath.endsWith(".acape")) {
+                        File generatedPack = safeChild(root, objectPath);
+                        if (generatedPack.isFile() && !generatedPack.delete()) {
+                            throw new IOException("Could not refresh generated cape pack: " + generatedPack);
+                        }
+                    }
+                }
                 generatePackedAnimations(parsed.getAsJsonObject(), root);
                 writeAtomically(downloadedCatalog, catalogBytes);
                 writeAtomically(marker, (catalogHash + "\n").getBytes(StandardCharsets.UTF_8));
