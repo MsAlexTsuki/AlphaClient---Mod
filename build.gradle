@@ -203,25 +203,39 @@ idea {
  * XOR deltas in one Deflate-compressed .acape resource per animated cape.
  */
 
-def capePackDefinitions = [
-        [name: "starfield", directory: "starfield"],
-        [name: "sakura", directory: "sakura"],
-        [name: "aurora", directory: "aurora"]
-]
 def capePackSourceDir = file("src/main/resources/assets/alphastaffmod/cosmetics/textures/infinite_capes_pack")
+def capeCatalogFile = file("src/main/resources/assets/alphastaffmod/cosmetics/catalog.json")
 def capePackOutputDir = file("$buildDir/generated/resources/cape-packs")
 
 task generateCapeAnimationPacks {
+    inputs.file capeCatalogFile
     inputs.files fileTree(capePackSourceDir) {
-        include "starfield/frame_*.png"
-        include "sakura/frame_*.png"
-        include "aurora/frame_*.png"
+        include "**/frame_*.png"
     }
     outputs.dir capePackOutputDir
 
     doLast {
+        def catalog = new groovy.json.JsonSlurper().parse(capeCatalogFile)
+        def capePackDefinitions = catalog.cosmetics.findAll {
+            it.animation instanceof Map && it.animation.pack
+        }.collect { cosmetic ->
+            String fileName = cosmetic.animation.pack.toString().substring(
+                    cosmetic.animation.pack.toString().lastIndexOf('/') + 1)
+            if (!fileName.endsWith(".acape")) {
+                throw new GradleException("Animated cape pack resource must end in .acape: " + fileName)
+            }
+            [
+                    name: fileName.substring(0, fileName.length() - 6),
+                    directory: fileName.substring(0, fileName.length() - 6),
+                    frameCount: cosmetic.animation.frameCount as int
+            ]
+        }.unique { it.name }
+
         capePackDefinitions.each { cape ->
-            def frameFiles = (0..<32).collect { frameIndex ->
+            if (cape.frameCount < 2) {
+                throw new GradleException("Animated cape must contain at least two frames: " + cape.name)
+            }
+            def frameFiles = (0..<cape.frameCount).collect { frameIndex ->
                 new File(capePackSourceDir,
                         "${cape.directory}/frame_${String.format('%02d', frameIndex)}.png")
             }
@@ -322,9 +336,7 @@ processResources {
         exclude "assets/alphastaffmod/cosmetics/textures/infinite_capes_pack/*.png"
 
         // These full-resolution source frames are replaced by generated compressed packs.
-        exclude "assets/alphastaffmod/cosmetics/textures/infinite_capes_pack/starfield/*.png"
-        exclude "assets/alphastaffmod/cosmetics/textures/infinite_capes_pack/sakura/*.png"
-        exclude "assets/alphastaffmod/cosmetics/textures/infinite_capes_pack/aurora/*.png"
+        exclude "assets/alphastaffmod/cosmetics/textures/infinite_capes_pack/*/frame_*.png"
     }
 }
 
