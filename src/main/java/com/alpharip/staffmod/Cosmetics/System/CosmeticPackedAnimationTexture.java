@@ -1,136 +1,152 @@
 package com.alpharip.staffmod.Cosmetics.System;
+
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.IResource;
 import net.minecraft.client.resources.IResourceManager;
 import net.minecraft.util.ResourceLocation;
+
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.zip.InflaterInputStream;
 
-/** Sequential decoder for Alpha's delta-compressed cape animation format. */
+/**
+ * Pre-decodes a packed cape animation on a daemon worker thread.
+ * OpenGL texture uploads remain on Minecraft's render thread.
+ */
 public final class CosmeticPackedAnimationTexture {
     private static final int MAGIC = 0x41434150; // "ACAP"
     private static final int VERSION = 1;
+    private static final long MAX_DECODED_BYTES = 64L * 1024L * 1024L;
+
     private final ResourceLocation packLocation;
     private final IResourceManager resourceManager;
-    private final int width;
-    private final int height;
-    private final int frameCount;
-    private final int[] decodedPixels;
-    private final byte[] frameBytes;
+    private final int expectedFrameCount;
     private final DynamicTexture frameTexture;
     private final ResourceLocation textureLocation;
-    private DataInputStream frameInput;
-    private int decodedFrame = -1;
+
+    private volatile int[][] decodedFrames;
+    private volatile boolean disposed;
+    private volatile boolean loadFailed;
     private int uploadedFrame = -1;
 
     public CosmeticPackedAnimationTexture(String packResource, int expectedFrameCount,
-                                           IResourceManager resourceManager, TextureManager textureManager)
-            throws IOException {
+                                           IResourceManager resourceManager, TextureManager textureManager) {
         if (packResource == null || resourceManager == null || textureManager == null) {
             throw new IllegalArgumentException("Cape pack resource managers cannot be null.");
         }
+        if (expectedFrameCount < 2) {
+            throw new IllegalArgumentException("Cape animation must contain at least two frames.");
+        }
+
         this.packLocation = new ResourceLocation(packResource);
         this.resourceManager = resourceManager;
-        DecoderState state = openDecoder();
-        if (state.frameCount != expectedFrameCount || state.width < 1 || state.height < 1
-                || state.width > 4096 || state.height > 4096) {
-            state.input.close();
-            throw new IOException("Cape pack header does not match catalog metadata: " + packResource);
-        }
-        this.width = state.width;
-        this.height = state.height;
-        this.frameCount = state.frameCount;
-        this.frameInput = state.input;
-        this.decodedPixels = new int[width * height];
-        this.frameBytes = new byte[width * height * 4];
-        this.frameTexture = new DynamicTexture(width, height);
+        this.expectedFrameCount = expectedFrameCount;
+        this.frameTexture = new DynamicTexture(1, 1);
         String textureName = "alphaclient_cape_pack_" + packResource.replaceAll("[^a-zA-Z0-9_]", "_");
         this.textureLocation = textureManager.getDynamicTextureLocation(textureName, frameTexture);
+
+        Thread decoder = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                decodeAnimation();
+            }
+        }, "AlphaClient-CapeDecoder");
+        decoder.setDaemon(true);
+        decoder.start();
     }
 
-    /** Decodes forward to the requested frame and binds the reusable texture. */
-    public void bindFrame(int requestedFrame, TextureManager textureManager) throws IOException {
-        int targetFrame = Math.floorMod(requestedFrame, frameCount);
-        if (targetFrame < decodedFrame) resetDecoder();
-        while (decodedFrame < targetFrame) {
-            frameInput.readFully(frameBytes);
-            for (int pixel = 0, offset = 0; pixel < decodedPixels.length; pixel++, offset += 4) {
-                int delta = ((frameBytes[offset] & 255) << 24)
-                        | ((frameBytes[offset + 1] & 255) << 16)
-                        | ((frameBytes[offset + 2] & 255) << 8)
-                        | (frameBytes[offset + 3] & 255);
-                if (decodedFrame < 0) decodedPixels[pixel] = delta;
-                else decodedPixels[pixel] ^= delta;
+    /**
+     * Binds the requested pre-decoded frame. This method never decompresses data
+     * and never waits for the worker; a not-yet-ready animation is skipped briefly.
+     */
+    public boolean bindFrame(int requestedFrame, TextureManager textureManager) {
+        int[][] frames = decodedFrames;
+        if (disposed || frames == null || frames.length == 0) return false;
+
+        int targetFrame = Math.floorMod(requestedFrame, frames.length);
+        if (uploadedFrame != targetFrame) {
+            int[] pixels = frames[targetFrame];
+            int[] textureData = frameTexture.getTextureData();
+            if (textureData.length != pixels.length) {
+                // Dimensions are fixed for a pack, so this is only needed when the
+                // initially allocated placeholder texture is replaced.
+                frameTexture = null;
+                return false;
             }
-            decodedFrame++;
-        }
-        if (uploadedFrame != decodedFrame) {
-            System.arraycopy(decodedPixels, 0, frameTexture.getTextureData(), 0, decodedPixels.length);
+            System.arraycopy(pixels, 0, textureData, 0, pixels.length);
             frameTexture.updateDynamicTexture();
-            uploadedFrame = decodedFrame;
+            uploadedFrame = targetFrame;
         }
+
         textureManager.bindTexture(textureLocation);
+        return true;
     }
 
-    private void resetDecoder() throws IOException {
-        closeDecoder();
-        DecoderState state = openDecoder();
-        frameInput = state.input;
-        decodedFrame = -1;
-        uploadedFrame = -1;
-        java.util.Arrays.fill(decodedPixels, 0);
-    }
-
-    private DecoderState openDecoder() throws IOException {
-        IResource resource = resourceManager.getResource(packLocation);
-        InputStream raw = resource.getInputStream();
+    private void decodeAnimation() {
         try {
-            DataInputStream header = new DataInputStream(raw);
-            int magic = header.readInt();
-            int version = header.readInt();
-            int packWidth = header.readInt();
-            int packHeight = header.readInt();
-            int packFrameCount = header.readInt();
-            if (magic != MAGIC || version != VERSION || packWidth < 1 || packHeight < 1
-                    || packFrameCount < 2 || packWidth > 4096 || packHeight > 4096) {
-                throw new IOException("Invalid Alpha cape pack header: " + packLocation);
-            }
-            return new DecoderState(new DataInputStream(new InflaterInputStream(raw)),
-                    packWidth, packHeight, packFrameCount);
-        } catch (IOException exception) {
-            raw.close();
-            throw exception;
-        }
-    }
-
-    private void closeDecoder() {
-        if (frameInput != null) {
+            IResource resource = resourceManager.getResource(packLocation);
+            InputStream raw = resource.getInputStream();
             try {
-                frameInput.close();
-            } catch (IOException ignored) {
+                DataInputStream header = new DataInputStream(raw);
+                int magic = header.readInt();
+                int version = header.readInt();
+                int width = header.readInt();
+                int height = header.readInt();
+                int frameCount = header.readInt();
+
+                if (magic != MAGIC || version != VERSION || width < 1 || height < 1
+                        || width > 4096 || height > 4096 || frameCount != expectedFrameCount) {
+                    throw new IOException("Invalid Alpha cape pack header or catalog frame count: " + packLocation);
+                }
+
+                long pixelCountLong = (long) width * (long) height;
+                long decodedBytes = pixelCountLong * (long) frameCount * 4L;
+                if (pixelCountLong > Integer.MAX_VALUE || decodedBytes > MAX_DECODED_BYTES) {
+                    throw new IOException("Cape animation exceeds the decoded memory limit: " + packLocation);
+                }
+
+                int pixelCount = (int) pixelCountLong;
+                byte[] frameBytes = new byte[pixelCount * 4];
+                int[][] frames = new int[frameCount][];
+                int[] previousPixels = null;
+
+                DataInputStream compressed = new DataInputStream(new InflaterInputStream(raw));
+                for (int frame = 0; frame < frameCount; frame++) {
+                    if (disposed) return;
+                    compressed.readFully(frameBytes);
+
+                    int[] pixels = previousPixels == null
+                            ? new int[pixelCount] : previousPixels.clone();
+                    for (int pixel = 0, offset = 0; pixel < pixelCount; pixel++, offset += 4) {
+                        int delta = ((frameBytes[offset] & 255) << 24)
+                                | ((frameBytes[offset + 1] & 255) << 16)
+                                | ((frameBytes[offset + 2] & 255) << 8)
+                                | (frameBytes[offset + 3] & 255);
+                        if (previousPixels == null) pixels[pixel] = delta;
+                        else pixels[pixel] ^= delta;
+                    }
+                    frames[frame] = pixels;
+                    previousPixels = pixels;
+                }
+
+                if (!disposed) decodedFrames = frames;
+            } finally {
+                raw.close();
             }
-            frameInput = null;
+        } catch (Exception exception) {
+            if (!disposed && !loadFailed) {
+                loadFailed = true;
+                System.err.println("[AlphaClient] Could not decode cape animation pack "
+                        + packLocation + ": " + exception.getMessage());
+            }
         }
     }
 
     public void dispose(TextureManager textureManager) {
-        closeDecoder();
+        disposed = true;
+        decodedFrames = null;
         if (textureManager != null) textureManager.deleteTexture(textureLocation);
-    }
-
-    private static final class DecoderState {
-        private final DataInputStream input;
-        private final int width;
-        private final int height;
-        private final int frameCount;
-        private DecoderState(DataInputStream input, int width, int height, int frameCount) {
-            this.input = input;
-            this.width = width;
-            this.height = height;
-            this.frameCount = frameCount;
-        }
     }
 }
