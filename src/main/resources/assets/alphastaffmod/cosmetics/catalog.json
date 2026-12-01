@@ -18,30 +18,30 @@
       "animation": {
         "frameDurationMs": 100,
         "frames": [
-            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_00.png",
-            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_01.png",
-            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_02.png",
-            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_03.png",
-            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_04.png",
-            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_05.png",
-            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_06.png",
-            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_07.png",
-            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_08.png",
-            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_09.png",
-            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_10.png",
-            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_11.png",
-            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_12.png",
-            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_13.png",
-            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_14.png",
-            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_15.png",
-            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_16.png",
-            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_17.png",
-            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_18.png",
-            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_19.png",
-            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_20.png",
-            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_21.png",
-            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_22.png",
-            "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_23.png"
+          "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_00.png",
+          "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_01.png",
+          "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_02.png",
+          "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_03.png",
+          "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_04.png",
+          "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_05.png",
+          "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_06.png",
+          "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_07.png",
+          "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_08.png",
+          "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_09.png",
+          "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_10.png",
+          "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_11.png",
+          "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_12.png",
+          "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_13.png",
+          "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_14.png",
+          "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_15.png",
+          "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_16.png",
+          "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_17.png",
+          "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_18.png",
+          "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_19.png",
+          "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_20.png",
+          "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_21.png",
+          "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_22.png",
+          "alphastaffmod:cosmetics/textures/aurora-animated-capes/frames/aurora_cape_23.png"
         ]
       }
     },
@@ -59,7 +59,7 @@
       "type": "CAPE",
       "description": "A cyberhex-themed cape.",
       "model": "alphastaffmod:cosmetics/models/cape.obj",
-      "texture": "alphastaffmod:cosmetics/textures/Cyberhex.png"
+      "texture": "alphastaffmod:cosmetics/textures/cyberhex.png"
     },
     {
       "id": "ice_crystal_cape",
@@ -67,7 +67,7 @@
       "type": "CAPE",
       "description": "A ice crystal-themed cape.",
       "model": "alphastaffmod:cosmetics/models/cape.obj",
-      "texture": "alphastaffmod:cosmetics/textures/Ice Crystal.png"
+      "texture": "alphastaffmod:cosmetics/textures/ice-crystal.png"
     },
     {
       "id": "inferno_cape",
@@ -75,7 +75,7 @@
       "type": "CAPE",
       "description": "A inferno-themed cape.",
       "model": "alphastaffmod:cosmetics/models/cape.obj",
-      "texture": "alphastaffmod:cosmetics/textures/Inferno.png"
+      "texture": "alphastaffmod:cosmetics/textures/inferno.png"
     },
     {
       "id": "matrix_glitch_cape",
@@ -83,7 +83,7 @@
       "type": "CAPE",
       "description": "A matrix glitch-themed cape.",
       "model": "alphastaffmod:cosmetics/models/cape.obj",
-      "texture": "alphastaffmod:cosmetics/textures/Matrix Glitch.png"
+      "texture": "alphastaffmod:cosmetics/textures/matrix-glitch.png"
     },
     {
       "id": "royal_gold_cape",
@@ -91,7 +91,7 @@
       "type": "CAPE",
       "description": "A royal gold-themed cape.",
       "model": "alphastaffmod:cosmetics/models/cape.obj",
-      "texture": "alphastaffmod:cosmetics/textures/Royal gold.png"
+      "texture": "alphastaffmod:cosmetics/textures/royal-gold.png"
     },
     {
       "id": "sakura_night_cape",
@@ -99,7 +99,7 @@
       "type": "CAPE",
       "description": "A sakura night-themed cape.",
       "model": "alphastaffmod:cosmetics/models/cape.obj",
-      "texture": "alphastaffmod:cosmetics/textures/Sakura Night.png"
+      "texture": "alphastaffmod:cosmetics/textures/sakura-night.png"
     },
     {
       "id": "solar_eclipse_cape",
@@ -107,7 +107,7 @@
       "type": "CAPE",
       "description": "A solar eclipse-themed cape.",
       "model": "alphastaffmod:cosmetics/models/cape.obj",
-      "texture": "alphastaffmod:cosmetics/textures/Solar Eclipse.png"
+      "texture": "alphastaffmod:cosmetics/textures/solar-eclipse.png"
     },
     {
       "id": "synthwave_cape",
@@ -115,7 +115,7 @@
       "type": "CAPE",
       "description": "A synthwave-themed cape.",
       "model": "alphastaffmod:cosmetics/models/cape.obj",
-      "texture": "alphastaffmod:cosmetics/textures/Synthwave.png"
+      "texture": "alphastaffmod:cosmetics/textures/synthwave.png"
     },
     {
       "id": "cosmic_nebula_cape",
@@ -123,7 +123,7 @@
       "type": "CAPE",
       "description": "A cosmic nebula-themed cape.",
       "model": "alphastaffmod:cosmetics/models/cape.obj",
-      "texture": "alphastaffmod:cosmetics/textures/cosmic nebula.png"
+      "texture": "alphastaffmod:cosmetics/textures/cosmic-nebula.png"
     },
     {
       "id": "deep_ocean_cape",
@@ -131,7 +131,7 @@
       "type": "CAPE",
       "description": "A deep ocean-themed cape.",
       "model": "alphastaffmod:cosmetics/models/cape.obj",
-      "texture": "alphastaffmod:cosmetics/textures/deep ocean.png"
+      "texture": "alphastaffmod:cosmetics/textures/deep-ocean.png"
     }
   ]
 }
