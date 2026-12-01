@@ -22,7 +22,9 @@ public final class CosmeticPackedAnimationTexture {
 
     private final ResourceLocation packLocation;
     private final IResourceManager resourceManager;
-    private final int expectedFrameCount;
+    private final int width;
+    private final int height;
+    private final int frameCount;
     private final DynamicTexture frameTexture;
     private final ResourceLocation textureLocation;
 
@@ -32,18 +34,39 @@ public final class CosmeticPackedAnimationTexture {
     private int uploadedFrame = -1;
 
     public CosmeticPackedAnimationTexture(String packResource, int expectedFrameCount,
-                                           IResourceManager resourceManager, TextureManager textureManager) {
+                                           IResourceManager resourceManager, TextureManager textureManager)
+            throws IOException {
         if (packResource == null || resourceManager == null || textureManager == null) {
             throw new IllegalArgumentException("Cape pack resource managers cannot be null.");
         }
-        if (expectedFrameCount < 2) {
-            throw new IllegalArgumentException("Cape animation must contain at least two frames.");
-        }
-
         this.packLocation = new ResourceLocation(packResource);
         this.resourceManager = resourceManager;
-        this.expectedFrameCount = expectedFrameCount;
-        this.frameTexture = new DynamicTexture(1, 1);
+
+        IResource resource = resourceManager.getResource(packLocation);
+        InputStream raw = resource.getInputStream();
+        try {
+            DataInputStream header = new DataInputStream(raw);
+            int magic = header.readInt();
+            int version = header.readInt();
+            int packWidth = header.readInt();
+            int packHeight = header.readInt();
+            int packFrameCount = header.readInt();
+            if (magic != MAGIC || version != VERSION || packWidth < 1 || packHeight < 1
+                    || packWidth > 4096 || packHeight > 4096 || packFrameCount != expectedFrameCount) {
+                throw new IOException("Invalid Alpha cape pack header or catalog frame count: " + packResource);
+            }
+            long decodedBytes = (long) packWidth * (long) packHeight * (long) packFrameCount * 4L;
+            if (decodedBytes > MAX_DECODED_BYTES) {
+                throw new IOException("Cape animation exceeds the decoded memory limit: " + packResource);
+            }
+            this.width = packWidth;
+            this.height = packHeight;
+            this.frameCount = packFrameCount;
+        } finally {
+            raw.close();
+        }
+
+        this.frameTexture = new DynamicTexture(width, height);
         String textureName = "alphaclient_cape_pack_" + packResource.replaceAll("[^a-zA-Z0-9_]", "_");
         this.textureLocation = textureManager.getDynamicTextureLocation(textureName, frameTexture);
 
@@ -58,24 +81,17 @@ public final class CosmeticPackedAnimationTexture {
     }
 
     /**
-     * Binds the requested pre-decoded frame. This method never decompresses data
-     * and never waits for the worker; a not-yet-ready animation is skipped briefly.
+     * Binds a pre-decoded frame. This method never decompresses data or waits
+     * for the worker; a not-yet-ready animation is skipped briefly.
      */
     public boolean bindFrame(int requestedFrame, TextureManager textureManager) {
         int[][] frames = decodedFrames;
-        if (disposed || frames == null || frames.length == 0) return false;
+        if (disposed || frames == null) return false;
 
-        int targetFrame = Math.floorMod(requestedFrame, frames.length);
+        int targetFrame = Math.floorMod(requestedFrame, frameCount);
         if (uploadedFrame != targetFrame) {
             int[] pixels = frames[targetFrame];
-            int[] textureData = frameTexture.getTextureData();
-            if (textureData.length != pixels.length) {
-                // Dimensions are fixed for a pack, so this is only needed when the
-                // initially allocated placeholder texture is replaced.
-                frameTexture = null;
-                return false;
-            }
-            System.arraycopy(pixels, 0, textureData, 0, pixels.length);
+            System.arraycopy(pixels, 0, frameTexture.getTextureData(), 0, pixels.length);
             frameTexture.updateDynamicTexture();
             uploadedFrame = targetFrame;
         }
@@ -90,29 +106,14 @@ public final class CosmeticPackedAnimationTexture {
             InputStream raw = resource.getInputStream();
             try {
                 DataInputStream header = new DataInputStream(raw);
-                int magic = header.readInt();
-                int version = header.readInt();
-                int width = header.readInt();
-                int height = header.readInt();
-                int frameCount = header.readInt();
+                header.skipBytes(20);
+                DataInputStream compressed = new DataInputStream(new InflaterInputStream(raw));
 
-                if (magic != MAGIC || version != VERSION || width < 1 || height < 1
-                        || width > 4096 || height > 4096 || frameCount != expectedFrameCount) {
-                    throw new IOException("Invalid Alpha cape pack header or catalog frame count: " + packLocation);
-                }
-
-                long pixelCountLong = (long) width * (long) height;
-                long decodedBytes = pixelCountLong * (long) frameCount * 4L;
-                if (pixelCountLong > Integer.MAX_VALUE || decodedBytes > MAX_DECODED_BYTES) {
-                    throw new IOException("Cape animation exceeds the decoded memory limit: " + packLocation);
-                }
-
-                int pixelCount = (int) pixelCountLong;
+                int pixelCount = width * height;
                 byte[] frameBytes = new byte[pixelCount * 4];
                 int[][] frames = new int[frameCount][];
                 int[] previousPixels = null;
 
-                DataInputStream compressed = new DataInputStream(new InflaterInputStream(raw));
                 for (int frame = 0; frame < frameCount; frame++) {
                     if (disposed) return;
                     compressed.readFully(frameBytes);
