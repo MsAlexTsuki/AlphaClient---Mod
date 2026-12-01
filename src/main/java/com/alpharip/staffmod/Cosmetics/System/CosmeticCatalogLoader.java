@@ -17,10 +17,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Reads the cosmetic catalog bundled in Minecraft resources.
+ * Parses cosmetic metadata from the external catalog cache.
  *
- * The catalog contains metadata only. OBJ meshes and PNG textures remain
- * separate resource files and are loaded on demand by CosmeticObjModelLoader.
+ * OBJ meshes and PNG textures are separate account-owned assets and are
+ * loaded on demand from the active account's local cache.
  */
 public final class CosmeticCatalogLoader {
     private CosmeticCatalogLoader() {
@@ -50,8 +50,9 @@ public final class CosmeticCatalogLoader {
      *   ]
      * }
      *
-     * Every catalog entry must reference a 3D OBJ model and a PNG texture.
-     * Optional animations provide at least two full PNG frame resources and a frame duration in milliseconds.
+     * A 3D OBJ model and PNG texture are optional for metadata-only cosmetics,
+     * but must be provided together. Animated cosmetics require a 3D model.
+     * Optional animations provide PNG frames or a packed animation and a frame duration.
      */
     public static CosmeticRegistry load(ResourceLocation catalogResource,
                                         IResourceManager resourceManager) throws IOException {
