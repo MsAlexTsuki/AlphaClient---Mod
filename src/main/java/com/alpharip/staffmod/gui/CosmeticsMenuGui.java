@@ -309,7 +309,6 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
         if (ownershipRefreshPending) {
             ownershipRefreshPending = false;
             initGui();
-            return;
         }
         drawRect(0, 0, width, height, 0x18000000);
         int right = panelLeft + panelWidth;
