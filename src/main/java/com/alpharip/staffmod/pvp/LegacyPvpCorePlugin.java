@@ -12,11 +12,6 @@ import java.util.Map;
 @IFMLLoadingPlugin.MCVersion("1.8.9")
 @IFMLLoadingPlugin.SortingIndex(1001)
 public final class LegacyPvpCorePlugin implements IFMLLoadingPlugin {
-    static {
-        org.spongepowered.asm.launch.MixinBootstrap.init();
-        org.spongepowered.asm.mixin.Mixins.addConfiguration("alphacosmetics.mixins.json");
-    }
-
     @Override
     public String[] getASMTransformerClass() {
         return new String[] {
