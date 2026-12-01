@@ -58,6 +58,10 @@ public final class EmoteWheelGui extends GuiScreen {
         }
     }
 
+    private int getSlotRadius() {
+        return wheelEmotes.size() > 8 ? 24 : SLOT_RADIUS;
+    }
+
     private int getSlotX(int index) {
         double angle = -Math.PI / 2D + (Math.PI * 2D * index / Math.max(1, wheelEmotes.size()));
         return centerX + (int) Math.round(Math.cos(angle) * WHEEL_RADIUS);
@@ -74,7 +78,8 @@ public final class EmoteWheelGui extends GuiScreen {
         for (int i = 0; i < wheelEmotes.size(); i++) {
             int dx = mouseX - getSlotX(i);
             int dy = mouseY - getSlotY(i);
-            if (dx * dx + dy * dy <= SLOT_RADIUS * SLOT_RADIUS) {
+            int radius = getSlotRadius();
+            if (dx * dx + dy * dy <= radius * radius) {
                 if (EmoteController.startEmote(wheelEmotes.get(i).getId())) {
                     mc.displayGuiScreen(null);
                 }
@@ -103,7 +108,7 @@ public final class EmoteWheelGui extends GuiScreen {
                 int dx = mouseX - slotX;
                 int dy = mouseY - slotY;
                 boolean hovered = dx * dx + dy * dy <= SLOT_RADIUS * SLOT_RADIUS;
-                int radius = wheelEmotes.size() > 8 ? 24 : SLOT_RADIUS;
+                int radius = getSlotRadius();
                 drawCircle(slotX, slotY, radius, hovered ? 0xFFFFC83D : 0xE52A3445,
                         GL11.GL_TRIANGLE_FAN);
                 drawCircle(slotX, slotY, radius, 0xFFFFC83D, GL11.GL_LINE_LOOP);
