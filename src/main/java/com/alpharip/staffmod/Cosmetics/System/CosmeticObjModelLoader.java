@@ -4,7 +4,9 @@ import net.minecraft.client.resources.IResource;
 import net.minecraft.client.resources.IResourceManager;
 import net.minecraft.util.ResourceLocation;
 
-import java.io.BufferedReader;\nimport java.io.File;\nimport java.io.FileInputStream;
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -78,7 +80,8 @@ public final class CosmeticObjModelLoader {
 
     /** Clears cached meshes after a resource-pack reload. */
     public static synchronized void clearCache() {
-        CACHE.clear();\n        FILE_CACHE.clear();
+        CACHE.clear();
+        FILE_CACHE.clear();
     }
 
     static CosmeticObjModel parse(InputStream input, String sourceName) throws IOException {
