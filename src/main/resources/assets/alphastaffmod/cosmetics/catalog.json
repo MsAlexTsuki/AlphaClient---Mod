@@ -15,6 +15,86 @@
       "description": "A warm ember-themed cape.",
       "model": "alphastaffmod:cosmetics/models/cape.obj",
       "texture": "alphastaffmod:cosmetics/textures/ember-cape.png"
+    },
+    {
+      "id": "cyberhex_cape",
+      "name": "Cyberhex Cape",
+      "type": "CAPE",
+      "description": "A cyberhex-themed cape.",
+      "model": "alphastaffmod:cosmetics/models/cape.obj",
+      "texture": "alphastaffmod:cosmetics/textures/Cyberhex.png"
+    },
+    {
+      "id": "ice_crystal_cape",
+      "name": "Ice Crystal Cape",
+      "type": "CAPE",
+      "description": "A ice crystal-themed cape.",
+      "model": "alphastaffmod:cosmetics/models/cape.obj",
+      "texture": "alphastaffmod:cosmetics/textures/Ice Crystal.png"
+    },
+    {
+      "id": "inferno_cape",
+      "name": "Inferno Cape",
+      "type": "CAPE",
+      "description": "A inferno-themed cape.",
+      "model": "alphastaffmod:cosmetics/models/cape.obj",
+      "texture": "alphastaffmod:cosmetics/textures/Inferno.png"
+    },
+    {
+      "id": "matrix_glitch_cape",
+      "name": "Matrix Glitch Cape",
+      "type": "CAPE",
+      "description": "A matrix glitch-themed cape.",
+      "model": "alphastaffmod:cosmetics/models/cape.obj",
+      "texture": "alphastaffmod:cosmetics/textures/Matrix Glitch.png"
+    },
+    {
+      "id": "royal_gold_cape",
+      "name": "Royal Gold Cape",
+      "type": "CAPE",
+      "description": "A royal gold-themed cape.",
+      "model": "alphastaffmod:cosmetics/models/cape.obj",
+      "texture": "alphastaffmod:cosmetics/textures/Royal gold.png"
+    },
+    {
+      "id": "sakura_night_cape",
+      "name": "Sakura Night Cape",
+      "type": "CAPE",
+      "description": "A sakura night-themed cape.",
+      "model": "alphastaffmod:cosmetics/models/cape.obj",
+      "texture": "alphastaffmod:cosmetics/textures/Sakura Night.png"
+    },
+    {
+      "id": "solar_eclipse_cape",
+      "name": "Solar Eclipse Cape",
+      "type": "CAPE",
+      "description": "A solar eclipse-themed cape.",
+      "model": "alphastaffmod:cosmetics/models/cape.obj",
+      "texture": "alphastaffmod:cosmetics/textures/Solar Eclipse.png"
+    },
+    {
+      "id": "synthwave_cape",
+      "name": "Synthwave Cape",
+      "type": "CAPE",
+      "description": "A synthwave-themed cape.",
+      "model": "alphastaffmod:cosmetics/models/cape.obj",
+      "texture": "alphastaffmod:cosmetics/textures/Synthwave.png"
+    },
+    {
+      "id": "cosmic_nebula_cape",
+      "name": "Cosmic Nebula Cape",
+      "type": "CAPE",
+      "description": "A cosmic nebula-themed cape.",
+      "model": "alphastaffmod:cosmetics/models/cape.obj",
+      "texture": "alphastaffmod:cosmetics/textures/cosmic nebula.png"
+    },
+    {
+      "id": "deep_ocean_cape",
+      "name": "Deep Ocean Cape",
+      "type": "CAPE",
+      "description": "A deep ocean-themed cape.",
+      "model": "alphastaffmod:cosmetics/models/cape.obj",
+      "texture": "alphastaffmod:cosmetics/textures/deep ocean.png"
     }
   ]
 }
