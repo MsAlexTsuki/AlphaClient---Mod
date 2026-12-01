@@ -238,6 +238,7 @@ processResources {
 
 jar {
     dependsOn configurations.embed
+    exclude 'org/spongepowered/asm/launch/AlphasBootStrapTweaker.class'
     from(configurations.embed.collect { it.isDirectory() ? it : zipTree(it) }) {
         exclude 'META-INF/*.RSA', 'META-INF/*.SF', 'META-INF/*.DSA'
     }
@@ -245,15 +246,28 @@ jar {
         attributes(
             'FMLCorePlugin': 'com.alpharip.staffmod.pvp.LegacyPvpCorePlugin',
             'FMLCorePluginContainsFMLMod': 'true',
-            'TweakOrder': '0',
-            'MixinConfigs': 'alphacosmetics.mixins.json'
+            'TweakOrder': '0'
         )
     }
 }
 
+// The production bootstrap is a separate internal dependency. It deliberately
+// contains only AlphaClient's custom tweaker; Mixin itself is supplied by the
+// internal AlphaClient JAR on the launch classpath.
+task alphaBootstrapJar(type: Jar) {
+    dependsOn compileJava
+    from sourceSets.main.output
+    include 'org/spongepowered/asm/launch/AlphasBootStrapTweaker.class'
+    destinationDir = file("$buildDir/libs")
+    archiveName = "AlphaBootstrap.jar"
+}
+
+assemble.dependsOn alphaBootstrapJar
+
 // Load AlphaClient's core transformers during ForgeGradle development runs.
 runClient {
     jvmArgs '-Dfml.coreMods.load=com.alpharip.staffmod.pvp.LegacyPvpCorePlugin'
+    args '--tweakClass', 'org.spongepowered.asm.launch.AlphasBootStrapTweaker'
 }
 
 jar.finalizedBy('reobfJar')
