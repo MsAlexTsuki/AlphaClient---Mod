@@ -4,7 +4,9 @@
   "package": "com.alpharip.staffmod.cosmetics.mixin",
   "refmap": "alphacosmetics.refmap.json",
   "compatibilityLevel": "JAVA_8",
-  "client": [],
+  "client": [
+    "ModelBipedEmoteMixin"
+  ],
   "mixins": [],
   "injectors": {
     "defaultRequire": 1
