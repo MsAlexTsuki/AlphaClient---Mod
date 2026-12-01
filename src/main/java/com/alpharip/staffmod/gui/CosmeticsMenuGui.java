@@ -34,7 +34,9 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
     private static final int ACCENT = 0xFFFFD866;
 
     private final GuiScreen parent;
+    private final boolean ownedOnly;
     private final List<CosmeticDefinition> visibleCosmetics = new ArrayList<CosmeticDefinition>();
+    private volatile boolean ownershipRefreshPending;
     private CosmeticType selectedType;
     private String selectedCosmeticId;
     private volatile CosmeticPlayerData playerData;
@@ -54,7 +56,12 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
     private EntityOtherPlayerMP previewPlayer;
 
     public CosmeticsMenuGui(GuiScreen parent) {
+        this(parent, false);
+    }
+
+    public CosmeticsMenuGui(GuiScreen parent, boolean ownedOnly) {
         this.parent = parent;
+        this.ownedOnly = ownedOnly;
     }
 
     @Override
@@ -121,7 +128,11 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
         if (registry == null) return;
         Collection<CosmeticDefinition> definitions = selectedType == null
                 ? registry.getAll() : registry.getByType(selectedType);
-        visibleCosmetics.addAll(definitions);
+        for (CosmeticDefinition definition : definitions) {
+            if (!ownedOnly || (playerData != null && playerData.owns(definition.getId()))) {
+                visibleCosmetics.add(definition);
+            }
+        }
         cosmeticScrollRow = Math.min(cosmeticScrollRow, getMaximumScrollRow());
     }
 
@@ -194,6 +205,7 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
                     status = "Ownership unavailable: " + safeMessage(exception);
                 } finally {
                     loading = false;
+                    ownershipRefreshPending = true;
                 }
             }
         }, "AlphaClient-Cosmetics-Ownership");
@@ -294,6 +306,11 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
 
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+        if (ownershipRefreshPending) {
+            ownershipRefreshPending = false;
+            initGui();
+            return;
+        }
         drawRect(0, 0, width, height, 0x18000000);
         int right = panelLeft + panelWidth;
         int bottom = panelTop + panelHeight;
@@ -316,7 +333,8 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
                 panelTop + 45, 0xFFF0F1F4);
         drawString(fontRendererObj, "COSMETIC TYPES", panelLeft + 10, panelTop + 58, 0xFFB8BDC8);
 
-        String categoryTitle = selectedType == null ? "All cosmetics" : getTypeLabel(selectedType);
+        String categoryTitle = selectedType == null
+                ? (ownedOnly ? "Owned cosmetics" : "All cosmetics") : getTypeLabel(selectedType);
         drawString(fontRendererObj, categoryTitle, contentLeft + 4, panelTop + 10, ACCENT);
         drawString(fontRendererObj, "PREVIEW", previewLeft + 8, panelTop + 10, 0xFFB8BDC8);
 
@@ -337,10 +355,23 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
                     owned ? 0xFF9CE2AC : 0xFFFF9A9A);
         }
 
-        String emptyMessage = visibleCosmetics.isEmpty()
-                ? (selectedType == null ? "No cosmetics registered yet."
-                : "No " + getTypeLabel(selectedType).toLowerCase(java.util.Locale.ROOT) + " registered yet.")
-                : "";
+        String emptyMessage = "";
+        if (visibleCosmetics.isEmpty()) {
+            if (ownedOnly) {
+                if (loading) emptyMessage = "Loading owned cosmetics...";
+                else if (status.startsWith("Ownership unavailable:")) {
+                    emptyMessage = "Owned cosmetics could not be loaded.";
+                } else if (playerData == null) {
+                    emptyMessage = "Sign in to view owned cosmetics.";
+                } else {
+                    emptyMessage = "You do not own any cosmetics yet.";
+                }
+            } else {
+                emptyMessage = selectedType == null ? "No cosmetics registered yet."
+                        : "No " + getTypeLabel(selectedType).toLowerCase(java.util.Locale.ROOT)
+                        + " registered yet.";
+            }
+        }
         if (!emptyMessage.isEmpty()) drawCenteredString(fontRendererObj, emptyMessage,
                 contentLeft + (contentRight - contentLeft - 2) / 2, panelTop + 94, 0xFFE6E8ED);
 
