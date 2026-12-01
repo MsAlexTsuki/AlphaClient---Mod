@@ -54,6 +54,7 @@ public final class CosmeticsRuntime {
     private volatile boolean guiPreviewRendering;
     private final Map<String, CosmeticObjModel> modelCache = new HashMap<String, CosmeticObjModel>();
     private final Set<String> failedModels = new HashSet<String>();
+    private final Set<String> missingModelWarnings = new HashSet<String>();
     private final Set<String> failedAnimationPacks = new HashSet<String>();
     private final Map<String, ResourceLocation> externalTextureCache = new HashMap<String, ResourceLocation>();
     private CosmeticPackedAnimationTexture activeAnimationPack;
@@ -228,8 +229,11 @@ public final class CosmeticsRuntime {
                     CosmeticPlayerData loaded = accountService.load();
                     if (requestedAccountId.equals(SupabaseCommunityService.getSignedInUserId())
                             && requestedAccountId.equals(loadedAccountId)) {
-                        CosmeticExternalAssets.downloadOwnedAssets(
-                                Minecraft.getMinecraft(), requestedAccountId, loaded.getOwnedCosmeticIds());
+                        if (!CosmeticExternalAssets.downloadOwnedAssets(
+                                Minecraft.getMinecraft(), requestedAccountId, loaded.getOwnedCosmeticIds())) {
+                            throw new IOException("One or more owned cosmetic assets could not be downloaded. "
+                                    + "The account cosmetics will be retried.");
+                        }
                         playerData = loaded;
                     }
                 } catch (Exception exception) {
@@ -379,17 +383,23 @@ public final class CosmeticsRuntime {
             if (cached != null) return cached;
             if (failedModels.contains(resource)) return null;
 
-            try {
-                File externalModel = CosmeticExternalAssets.getAssetFile(resource);
-                if (externalModel == null) {
-                    throw new IOException("Cosmetic model is not cached for the active account: " + resource);
+            File externalModel = CosmeticExternalAssets.getAssetFile(resource);
+            if (externalModel == null) {
+                if (missingModelWarnings.add(resource)) {
+                    System.err.println("[AlphaClient] Cosmetic model is not cached yet; it will be retried: "
+                            + resource);
                 }
+                return null;
+            }
+
+            try {
                 CosmeticObjModel loaded = CosmeticObjModelLoader.load(externalModel);
                 modelCache.put(resource, loaded);
+                missingModelWarnings.remove(resource);
                 return loaded;
             } catch (IOException exception) {
                 failedModels.add(resource);
-                System.err.println("[AlphaClient] Could not load cosmetic model " + resource
+                System.err.println("[AlphaClient] Could not parse cosmetic model " + resource
                         + ": " + exception.getMessage());
                 return null;
             }
