@@ -173,6 +173,11 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
             case PARTICLE: return "PARTICLES";
             case AURA: return "AURAS";
             case TRAIL: return "TRAILS";
+            case EMOTE: return "EMOTES";
+            case NAMETAG: return "NAMETAGS";
+            case CHAT_BADGE: return "CHAT BADGES";
+            case UI: return "UI";
+            case OTHER: return "OTHER";
             default: return type.name();
         }
     }
