@@ -19,6 +19,9 @@ public final class EmoteController {
 
     private static volatile boolean playing;
     private static volatile long startedAt;
+    private static volatile EntityPlayer previewPlayer;
+    private static volatile String previewEmoteId;
+    private static volatile long previewStartedAt;
     private static int originalCameraMode = -1;
 
     private EmoteController() { }
@@ -65,18 +68,51 @@ public final class EmoteController {
         return playing && System.currentTimeMillis() - startedAt < DURATION_MS;
     }
 
+    /** Starts or maintains a looping animation on the isolated Cosmetics preview player. */
+    public static synchronized void beginPreview(EntityPlayer entity, String emoteId) {
+        if (entity == null || emoteId == null || !"wave".equalsIgnoreCase(emoteId.trim())) {
+            clearPreview();
+            return;
+        }
+        if (previewPlayer != entity || !emoteId.equalsIgnoreCase(previewEmoteId)) {
+            previewStartedAt = System.currentTimeMillis();
+        }
+        previewPlayer = entity;
+        previewEmoteId = emoteId;
+    }
+
+    /** Clears the temporary Cosmetics preview animation without affecting live playback. */
+    public static synchronized void clearPreview() {
+        previewPlayer = null;
+        previewEmoteId = null;
+        previewStartedAt = 0L;
+    }
+
     public static boolean isPlayingLocal(EntityPlayer entity) {
+        if (entity == null) return false;
+        if (entity == previewPlayer && "wave".equalsIgnoreCase(previewEmoteId)) return true;
+
         Minecraft minecraft = Minecraft.getMinecraft();
         return isPlaying() && minecraft != null && minecraft.thePlayer != null
-                && entity != null
                 && minecraft.thePlayer.getUniqueID().equals(entity.getUniqueID());
     }
 
-    /** Returns the wave's right-arm Euler rotation in radians for the current frame. */
-    public static float[] getRightArmRotation() {
-        long elapsed = Math.max(0L, Math.min(DURATION_MS, System.currentTimeMillis() - startedAt));
+    /** Returns the right-arm Euler rotation in radians for the current live or preview frame. */
+    public static float[] getRightArmRotation(EntityPlayer entity) {
+        long now = System.currentTimeMillis();
+        long elapsed;
+        if (entity != null && entity == previewPlayer) {
+            elapsed = Math.max(0L, now - previewStartedAt) % DURATION_MS;
+        } else {
+            elapsed = Math.max(0L, Math.min(DURATION_MS, now - startedAt));
+        }
         float angle = sampleCatmullRom(elapsed);
         return new float[] { 0F, 0F, (float) Math.toRadians(angle) };
+    }
+
+    /** Backwards-compatible accessor for callers that need the live emote frame. */
+    public static float[] getRightArmRotation() {
+        return getRightArmRotation(null);
     }
 
     private static float sampleCatmullRom(long timeMs) {
