@@ -220,7 +220,7 @@ public final class CustomEnchantmentHandler {
     public void onPlayerClone(PlayerEvent.Clone event) {
         Minecraft minecraft = Minecraft.getMinecraft();
         if (event == null || event.original == null || event.entityPlayer == null
-                || !event.wasDeath || minecraft == null || !minecraft.isSingleplayer()) return;
+                || !event.wasDeath || minecraft == null || !CustomEnchantmentAccess.isAvailable()) return;
         NBTTagCompound data = event.original.getEntityData();
         if (!data.hasKey(SOULBOUND_KEY)) return;
         NBTTagCompound saved = data.getCompoundTag(SOULBOUND_KEY);
