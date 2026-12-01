@@ -4,7 +4,6 @@ import com.alpharip.staffmod.Cosmetics.System.EmoteController;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.client.renderer.GlStateManager;
-import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
 
 import java.io.IOException;
@@ -45,17 +44,7 @@ public final class EmoteWheelGui extends GuiScreen {
             if (EmoteController.startWave()) mc.displayGuiScreen(null);
             return;
         }
-        // Clicking outside the available emote cancels the wheel without playing anything.
-        mc.displayGuiScreen(null);
-    }
-
-    @Override
-    protected void keyTyped(char typedChar, int keyCode) throws IOException {
-        if (keyCode == Keyboard.KEY_ESCAPE) {
-            mc.displayGuiScreen(null);
-            return;
-        }
-        super.keyTyped(typedChar, keyCode);
+        // The wheel remains open while the hold key is down; release the key to close it.
     }
 
     @Override
