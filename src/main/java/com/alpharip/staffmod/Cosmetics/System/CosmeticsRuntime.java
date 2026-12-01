@@ -33,7 +33,7 @@ import java.util.Collections;
 import java.util.WeakHashMap;
 
 /**
- * Loads the bundled cosmetic catalog, refreshes the signed-in account's equipped
+ * Loads the external cosmetic catalog, refreshes the signed-in account's equipped
  * cosmetics off the render thread, and attaches equipped 3D cosmetics to players.
  *
  * The current account API exposes only the signed-in account's inventory. Until
