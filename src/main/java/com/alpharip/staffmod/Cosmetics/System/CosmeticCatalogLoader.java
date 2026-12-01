@@ -140,7 +140,7 @@ public final class CosmeticCatalogLoader {
     }
 
     private static CosmeticAnimationDefinition optionalAnimation(JsonObject item,
-                                                                      ResourceLocation resource,
+                                                                      String resource,
                                                                       int index) throws IOException {
         JsonElement animationElement = item.get("animation");
         if (animationElement == null || animationElement.isJsonNull()) return null;
@@ -196,7 +196,7 @@ public final class CosmeticCatalogLoader {
     }
 
     private static int requiredAnimationInt(JsonObject animation, String key,
-                                            ResourceLocation resource, int index) throws IOException {
+                                            String resource, int index) throws IOException {
         JsonElement element = animation.get(key);
         if (element == null || !element.isJsonPrimitive()
                 || !element.getAsJsonPrimitive().isNumber()) {
@@ -210,7 +210,7 @@ public final class CosmeticCatalogLoader {
     }
 
     private static String requiredString(JsonObject item, String key,
-                                         ResourceLocation resource, int index) throws IOException {
+                                         String resource, int index) throws IOException {
         JsonElement element = item.get(key);
         if (element == null || element.isJsonNull() || !element.isJsonPrimitive()
                 || !element.getAsJsonPrimitive().isString()) {
@@ -222,7 +222,7 @@ public final class CosmeticCatalogLoader {
     }
 
     private static String optionalString(JsonObject item, String key,
-                                         ResourceLocation resource, int index) throws IOException {
+                                         String resource, int index) throws IOException {
         JsonElement element = item.get(key);
         if (element == null || element.isJsonNull()) return "";
         if (!element.isJsonPrimitive() || !element.getAsJsonPrimitive().isString()) {
@@ -231,7 +231,7 @@ public final class CosmeticCatalogLoader {
         return element.getAsString().trim();
     }
 
-    private static IOException entryError(ResourceLocation resource, int index, String message) {
+    private static IOException entryError(String resource, int index, String message) {
         return new IOException("Invalid cosmetic catalog " + resource + " entry " + index + ": " + message);
     }
 }
