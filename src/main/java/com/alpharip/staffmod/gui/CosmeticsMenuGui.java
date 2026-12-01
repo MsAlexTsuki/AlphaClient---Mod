@@ -364,6 +364,9 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
         drawString(fontRendererObj, "PREVIEW", previewLeft + 8, panelTop + 10, 0xFFB8BDC8);
 
         CosmeticDefinition selected = getSelectedDefinition();
+        if (selected == null || selected.getType() != CosmeticType.EMOTE) {
+            EmoteController.clearPreview();
+        }
         if (selected == null) {
             drawCenteredString(fontRendererObj, "Select a cosmetic",
                     previewLeft + (right - previewLeft - 9) / 2, panelTop + 112, 0xFF8F96A3);
@@ -484,7 +487,8 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
 
         // Render a separate player entity with the local profile/skin but an empty inventory.
         // This keeps the preview independent from the armor and held items in the live world.
-        if (selected != null && selected.has3DModel()
+        if (selected != null && (selected.has3DModel()
+                || selected.getType() == CosmeticType.EMOTE)
                 && mc.thePlayer != null && mc.theWorld != null) {
             if (previewPlayer == null || previewPlayer.worldObj != mc.theWorld
                     || !previewPlayer.getUniqueID().equals(mc.thePlayer.getUniqueID())) {
@@ -516,6 +520,9 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
             int previewCenterX = previewLeft + (right - previewLeft) / 2;
             int previewBottomY = bottom - 112;
             CosmeticsRuntime runtime = CosmeticsRuntime.getInstance();
+            if (selected.getType() == CosmeticType.EMOTE) {
+                EmoteController.beginPreview(previewPlayer, selected.getId());
+            }
             GL11.glPushMatrix();
             try {
                 // Rotate around the preview anchor so cape cosmetics are viewed from behind.
@@ -545,6 +552,12 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
                 GL11.glPopMatrix();
             }
         }
+    }
+
+    @Override
+    public void onGuiClosed() {
+        EmoteController.clearPreview();
+        super.onGuiClosed();
     }
 
     @Override
