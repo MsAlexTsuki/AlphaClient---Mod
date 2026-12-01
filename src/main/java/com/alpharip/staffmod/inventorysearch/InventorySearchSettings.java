@@ -38,7 +38,7 @@ public final class InventorySearchSettings {
     private static boolean loaded;
     private static Mode mode = Mode.ALL;
     private static File getFile() {
-        File gameDirectory = FMLClientHandler.instance().getSavesDirectory();
+        File gameDirectory = FMLClientHandler.instance().getClient().mcDataDir;
         if (gameDirectory == null) {
             gameDirectory = new File(".");
         }
