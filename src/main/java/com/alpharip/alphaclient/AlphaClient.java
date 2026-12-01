@@ -78,6 +78,8 @@ import com.alpharip.staffmod.singleplayer.privatevault.AlphaPrivateVaultCommand;
 import com.alpharip.staffmod.winlosetracker.WinLossTrackerRuntime;
 import com.alpharip.staffmod.BlockPlacementPreview.BlockPlacementPreview;
 import com.alpharip.staffmod.Cosmetics.System.CosmeticsRuntime;
+import com.alpharip.staffmod.Cosmetics.System.EmoteController;
+import com.alpharip.staffmod.gui.EmoteWheelGui;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
@@ -122,6 +124,7 @@ public final class AlphaClient {
     private KeyBinding openFullscreenMinimapKey;
     private KeyBinding createQuickWaypointKey;
     private KeyBinding openPixelGardenKey;
+    private KeyBinding openEmoteWheelKey;
     private int partnerAutoConnectTicks = -1;
     private int presenceHeartbeatTicks = 0;
     private long lastStaffInputAt = System.currentTimeMillis();
@@ -248,6 +251,9 @@ public final class AlphaClient {
         openPixelGardenKey = new KeyBinding("AlphaClient: Open Pixel Garden",
                 AlphaKeyBindingSettings.getKeyCode("openPixelGarden", Keyboard.KEY_NONE), "AlphaClient");
         ClientRegistry.registerKeyBinding(openPixelGardenKey);
+        openEmoteWheelKey = new KeyBinding("AlphaClient: Emote Wheel",
+                AlphaKeyBindingSettings.getKeyCode("openEmoteWheel", Keyboard.KEY_G), "AlphaClient");
+        ClientRegistry.registerKeyBinding(openEmoteWheelKey);
         syncBhopKeyBindingVisibility();
         System.out.println("[AlphaClient] Core initialized. Access: " + PermissionService.getStatusText());
     }
@@ -294,6 +300,11 @@ public final class AlphaClient {
     public void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         Minecraft guiMinecraft = Minecraft.getMinecraft();
+        EmoteController.tick(guiMinecraft);
+        if (guiMinecraft != null && openEmoteWheelKey != null && openEmoteWheelKey.isKeyDown()
+                && guiMinecraft.currentScreen == null && !EmoteController.isPlaying()) {
+            guiMinecraft.displayGuiScreen(new EmoteWheelGui(openEmoteWheelKey));
+        }
         if (PermissionService.isOnlineRankVerified() && !PermissionService.hasPixelGardenRankAccess()
                 && PixelGardenModuleSettings.getInstance().isEnabled()) {
             PixelGardenModuleSettings.getInstance().setEnabled(false);
@@ -365,6 +376,7 @@ public final class AlphaClient {
 
     @SubscribeEvent
     public void onClientDisconnect(FMLNetworkEvent.ClientDisconnectionFromServerEvent event) {
+        EmoteController.stopAndRestoreCamera(Minecraft.getMinecraft());
         if (!SupabaseCommunityService.isSignedIn()) return;
         Thread thread = new Thread(new Runnable() {
             @Override public void run() {
@@ -430,7 +442,8 @@ public final class AlphaClient {
                         "openMinimapSettings",
                         "openFullscreenMinimap",
                         "createQuickWaypoint",
-                        "openPixelGarden"
+                        "openPixelGarden",
+                        "openEmoteWheel"
                 },
                 new KeyBinding[] {
                         openModMenuKey,
@@ -439,7 +452,8 @@ public final class AlphaClient {
                         openMinimapSettingsKey,
                         openFullscreenMinimapKey,
                         createQuickWaypointKey,
-                        openPixelGardenKey
+                        openPixelGardenKey,
+                        openEmoteWheelKey
                 }
         );
     }
