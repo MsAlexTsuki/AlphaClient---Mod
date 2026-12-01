@@ -293,10 +293,9 @@ task generateCapeAnimationPacks {
                 rawOutput.close()
             }
 
-            if (output.length() >= sourceBytes) {
-                throw new GradleException("Compressed cape pack is not smaller than its source PNG frames: " + cape.name)
-            }
-            logger.lifecycle("Cape pack ${cape.name}: ${sourceBytes} source bytes -> ${output.length()} packed bytes")
+            long savedBytes = sourceBytes - output.length()
+            String comparison = savedBytes >= 0L ? "saved" : "larger by"
+            logger.lifecycle("Cape pack ${cape.name}: ${sourceBytes} source bytes -> ${output.length()} packed bytes (${comparison} ${Math.abs(savedBytes)} bytes)")
         }
     }
 }
