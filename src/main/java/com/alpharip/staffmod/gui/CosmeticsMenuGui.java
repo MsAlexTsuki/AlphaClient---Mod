@@ -433,6 +433,42 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
         }
         super.drawScreen(mouseX, mouseY, partialTicks);
 
+        // Prepare one isolated player model for the emote thumbnails in the middle grid.
+        boolean hasVisibleEmotes = false;
+        for (CosmeticDefinition definition : visibleCosmetics) {
+            if (definition.getType() == CosmeticType.EMOTE) {
+                hasVisibleEmotes = true;
+                break;
+            }
+        }
+        if (hasVisibleEmotes && mc.thePlayer != null && mc.theWorld != null) {
+            if (previewPlayer == null || previewPlayer.worldObj != mc.theWorld
+                    || !previewPlayer.getUniqueID().equals(mc.thePlayer.getUniqueID())) {
+                previewPlayer = new EntityOtherPlayerMP(mc.theWorld, mc.thePlayer.getGameProfile()) {
+                    @Override
+                    public ResourceLocation getLocationCape() {
+                        return null;
+                    }
+                };
+            }
+            previewPlayer.copyLocationAndAnglesFrom(mc.thePlayer);
+            previewPlayer.setSneaking(false);
+            previewPlayer.rotationYawHead = 0F;
+            previewPlayer.renderYawOffset = 0F;
+            previewPlayer.rotationYaw = 0F;
+            previewPlayer.prevRotationYaw = 0F;
+            previewPlayer.prevRotationYawHead = 0F;
+            previewPlayer.prevRenderYawOffset = 0F;
+            previewPlayer.prevPosX = previewPlayer.posX;
+            previewPlayer.prevPosY = previewPlayer.posY;
+            previewPlayer.prevPosZ = previewPlayer.posZ;
+            previewPlayer.prevChasingPosX = previewPlayer.chasingPosX = previewPlayer.posX;
+            previewPlayer.prevChasingPosY = previewPlayer.chasingPosY = previewPlayer.posY;
+            previewPlayer.prevChasingPosZ = previewPlayer.chasingPosZ = previewPlayer.posZ;
+            previewPlayer.prevDistanceWalkedModified = previewPlayer.distanceWalkedModified = 0F;
+            previewPlayer.prevCameraYaw = previewPlayer.cameraYaw = 0F;
+        }
+
         // Two-column cosmetic cards show a larger, face-on OBJ thumbnail beside each name.
         int rowHeight = 78;
         int listGap = 8;
@@ -448,8 +484,37 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
             int cardX = contentLeft + 4 + column * (cardWidth + listGap);
             int cardY = rowY + row * (rowHeight + listGap);
             boolean isCape = definition.getType() == CosmeticType.CAPE;
+            boolean isEmote = definition.getType() == CosmeticType.EMOTE;
             int nameColor = definition.getId().equals(selectedCosmeticId) ? ACCENT : 0xFFF0F1F4;
-            if (isCape) {
+            if (isEmote) {
+                // Emote cards use the same centered animated player preview as the main panel.
+                if (previewPlayer != null) {
+                    EmoteController.beginPreview(previewPlayer, definition.getId());
+                    int thumbnailX = cardX + cardWidth / 2;
+                    int thumbnailY = cardY + 53;
+                    GL11.glPushMatrix();
+                    try {
+                        boolean depthEnabled = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
+                        boolean depthMask = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
+                        try {
+                            GlStateManager.depthMask(true);
+                            GL11.glClear(GL11.GL_DEPTH_BUFFER_BIT);
+                            GlStateManager.enableDepth();
+                            GuiInventory.drawEntityOnScreen(thumbnailX, thumbnailY, 18,
+                                    thumbnailX - mouseX, 0, previewPlayer);
+                        } finally {
+                            GlStateManager.depthMask(depthMask);
+                            if (depthEnabled) GlStateManager.enableDepth();
+                            else GlStateManager.disableDepth();
+                        }
+                    } finally {
+                        GL11.glPopMatrix();
+                    }
+                }
+                drawCenteredString(fontRendererObj, truncate(definition.getDisplayName(), 18),
+                        cardX + cardWidth / 2, cardY + rowHeight - fontRendererObj.FONT_HEIGHT - 5,
+                        nameColor);
+            } else if (isCape) {
                 // Cape thumbnails are centered in their card, with the name directly underneath.
                 if (definition.has3DModel()) {
                     int thumbnailX = cardX + cardWidth / 2;
