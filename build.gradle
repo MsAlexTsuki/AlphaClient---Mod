@@ -218,6 +218,13 @@ processResources {
 
     from(sourceSets.main.resources.srcDirs) {
         exclude "mcmod.info"
+
+        // Keep cape source previews, GIF references and sprite sheets in the
+        // repository, but do not package root-level source files in the client JAR.
+        // Per-cape subdirectories (including their individual animation frames)
+        // remain included and are packaged when referenced by the cosmetic catalog.
+        exclude "assets/alphastaffmod/cosmetics/textures/infinite_capes_pack/*.gif"
+        exclude "assets/alphastaffmod/cosmetics/textures/infinite_capes_pack/*.png"
     }
 }
 
