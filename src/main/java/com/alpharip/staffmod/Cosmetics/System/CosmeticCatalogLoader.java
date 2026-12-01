@@ -130,9 +130,7 @@ public final class CosmeticCatalogLoader {
                                                                       int index) throws IOException {
         JsonElement animationElement = item.get("animation");
         if (animationElement == null || animationElement.isJsonNull()) return null;
-        if (!animationElement.isJsonObject()) {
-            throw entryError(resource, index, "'animation' must be an object");
-        }
+        if (!animationElement.isJsonObject()) throw entryError(resource, index, "'animation' must be an object");
 
         JsonObject animation = animationElement.getAsJsonObject();
         JsonElement durationElement = animation.get("frameDurationMs");
@@ -148,11 +146,23 @@ public final class CosmeticCatalogLoader {
             throw entryError(resource, index, "'animation.frameDurationMs' must be a whole number");
         }
 
-        JsonElement framesElement = animation.get("frames");
-        if (framesElement == null || !framesElement.isJsonArray()) {
-            throw entryError(resource, index, "'animation.frames' must be an array");
+        JsonElement atlasElement = animation.get("atlas");
+        if (atlasElement != null && !atlasElement.isJsonNull()) {
+            String atlas = requiredString(animation, "atlas", resource, index);
+            int columns = requiredAnimationInt(animation, "columns", resource, index);
+            int rows = requiredAnimationInt(animation, "rows", resource, index);
+            int frameCount = requiredAnimationInt(animation, "frameCount", resource, index);
+            try {
+                return new CosmeticAnimationDefinition(atlas, columns, rows, frameCount, frameDurationMs);
+            } catch (IllegalArgumentException exception) {
+                throw entryError(resource, index, exception.getMessage());
+            }
         }
 
+        JsonElement framesElement = animation.get("frames");
+        if (framesElement == null || !framesElement.isJsonArray()) {
+            throw entryError(resource, index, "'animation.frames' must be an array or an atlas definition");
+        }
         List<String> frames = new ArrayList<String>();
         JsonArray frameArray = framesElement.getAsJsonArray();
         for (int frameIndex = 0; frameIndex < frameArray.size(); frameIndex++) {
@@ -167,11 +177,24 @@ public final class CosmeticCatalogLoader {
             }
             frames.add(frame);
         }
-
         try {
             return new CosmeticAnimationDefinition(frames, frameDurationMs);
         } catch (IllegalArgumentException exception) {
             throw entryError(resource, index, exception.getMessage());
+        }
+    }
+
+    private static int requiredAnimationInt(JsonObject animation, String key,
+                                            ResourceLocation resource, int index) throws IOException {
+        JsonElement element = animation.get(key);
+        if (element == null || !element.isJsonPrimitive()
+                || !element.getAsJsonPrimitive().isNumber()) {
+            throw entryError(resource, index, "'animation." + key + "' must be a number");
+        }
+        try {
+            return element.getAsInt();
+        } catch (RuntimeException exception) {
+            throw entryError(resource, index, "'animation." + key + "' must be a whole number");
         }
     }
 

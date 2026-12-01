@@ -53,6 +53,9 @@ public final class CosmeticsRuntime {
     private volatile boolean guiPreviewRendering;
     private final Map<String, CosmeticObjModel> modelCache = new HashMap<String, CosmeticObjModel>();
     private final Set<String> failedModels = new HashSet<String>();
+    private final Set<String> failedAtlases = new HashSet<String>();
+    private CosmeticAtlasTexture activeAtlasTexture;
+    private String activeAtlasKey;
     private final Map<RenderPlayer, Boolean> capeLayers = Collections.synchronizedMap(
             new WeakHashMap<RenderPlayer, Boolean>());
 
@@ -125,9 +128,11 @@ public final class CosmeticsRuntime {
             GlStateManager.depthMask(true);
             GL11.glClear(GL11.GL_DEPTH_BUFFER_BIT);
             GlStateManager.color(1F, 1F, 1F, 1F);
-            minecraft.getTextureManager().bindTexture(
-                    new ResourceLocation(definition.getTextureResource(System.currentTimeMillis())));
-            CosmeticObjModelRenderer.render(model);
+            float[] uvBounds = bindCosmeticTexture(definition, minecraft, System.currentTimeMillis());
+            if (uvBounds != null) {
+                CosmeticObjModelRenderer.render(model,
+                        uvBounds[0], uvBounds[1], uvBounds[2], uvBounds[3]);
+            }
         } finally {
             GlStateManager.depthMask(depthMask);
             if (depthEnabled) GlStateManager.enableDepth();
@@ -426,9 +431,12 @@ public final class CosmeticsRuntime {
             GlStateManager.enableDepth();
             GlStateManager.depthMask(true);
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-            minecraft.getTextureManager().bindTexture(
-                    new ResourceLocation(cosmeticDefinition.getTextureResource(System.currentTimeMillis())));
-            CosmeticObjModelRenderer.render(model);
+            float[] uvBounds = bindCosmeticTexture(
+                    cosmeticDefinition, minecraft, System.currentTimeMillis());
+            if (uvBounds != null) {
+                CosmeticObjModelRenderer.render(model,
+                        uvBounds[0], uvBounds[1], uvBounds[2], uvBounds[3]);
+            }
         } finally {
             GlStateManager.depthMask(depthMask);
             if (depthEnabled) GlStateManager.enableDepth();
@@ -440,6 +448,52 @@ public final class CosmeticsRuntime {
             GlStateManager.color(red, green, blue, alpha);
             GlStateManager.popMatrix();
         }
+    }
+
+
+    /**
+     * Binds a static/legacy frame texture or the reusable texture for one atlas frame.
+     * Atlas memory is limited to the currently rendered cape.
+     */
+    private float[] bindCosmeticTexture(CosmeticDefinition definition, Minecraft minecraft, long now) {
+        CosmeticAnimationDefinition animation = definition.getAnimation();
+        if (animation != null && animation.isAtlasAnimation()) {
+            String atlasResource = animation.getAtlasResource();
+            if (!atlasResource.equals(activeAtlasKey)) {
+                clearActiveAtlasTexture(minecraft);
+                activeAtlasKey = atlasResource;
+                if (!failedAtlases.contains(atlasResource)) {
+                    try {
+                        activeAtlasTexture = new CosmeticAtlasTexture(
+                                atlasResource, animation.getColumns(), animation.getRows(),
+                                animation.getFrameCount(), minecraft.getResourceManager(),
+                                minecraft.getTextureManager());
+                    } catch (IOException exception) {
+                        failedAtlases.add(atlasResource);
+                        System.err.println("[AlphaClient] Could not load cosmetic atlas "
+                                + atlasResource + ": " + exception.getMessage());
+                    }
+                }
+            }
+            if (activeAtlasTexture == null) return null;
+            int frameIndex = animation.getFrameIndex(now);
+            activeAtlasTexture.bindFrame(frameIndex, minecraft.getTextureManager());
+            return activeAtlasTexture.getUvBounds(frameIndex);
+        }
+
+        clearActiveAtlasTexture(minecraft);
+        String textureResource = definition.getTextureResource(now);
+        if (textureResource == null) return null;
+        minecraft.getTextureManager().bindTexture(new ResourceLocation(textureResource));
+        return new float[] { 0.0F, 1.0F, 0.0F, 1.0F };
+    }
+
+    private void clearActiveAtlasTexture(Minecraft minecraft) {
+        if (activeAtlasTexture != null) {
+            activeAtlasTexture.dispose(minecraft == null ? null : minecraft.getTextureManager());
+        }
+        activeAtlasTexture = null;
+        activeAtlasKey = null;
     }
 
     private static void restoreCapability(int capability, boolean enabled) {

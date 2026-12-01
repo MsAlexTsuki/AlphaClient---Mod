@@ -196,6 +196,81 @@ idea {
 
 /*
  * ==========================================
+ * GENERATED ANIMATED CAPE ATLASES
+ * ==========================================
+ *
+ * Full-resolution source frames remain in GitHub. The build combines each
+ * 32-frame sequence into one atlas; the runtime uploads only the visible frame.
+ */
+
+def capeAtlasDefinitions = [
+        [name: "starfield", directory: "starfield"],
+        [name: "sakura", directory: "sakura"],
+        [name: "aurora", directory: "aurora"]
+]
+def capeAtlasSourceDir = file("src/main/resources/assets/alphastaffmod/cosmetics/textures/infinite_capes_pack")
+def capeAtlasOutputDir = file("$buildDir/generated/resources/cape-atlases")
+
+task generateCapeAtlases {
+    inputs.files fileTree(capeAtlasSourceDir) {
+        include "starfield/frame_*.png"
+        include "sakura/frame_*.png"
+        include "aurora/frame_*.png"
+    }
+    outputs.dir capeAtlasOutputDir
+
+    doLast {
+        capeAtlasDefinitions.each { cape ->
+            def frameFiles = (0..<32).collect { frameIndex ->
+                new File(capeAtlasSourceDir,
+                        "${cape.directory}/frame_${String.format('%02d', frameIndex)}.png")
+            }
+            def missingFrame = frameFiles.find { !it.isFile() }
+            if (missingFrame != null) {
+                throw new GradleException("Missing animated cape source frame: " + missingFrame)
+            }
+
+            def firstFrame = javax.imageio.ImageIO.read(frameFiles[0])
+            if (firstFrame == null || firstFrame.width != 512 || firstFrame.height != 256) {
+                throw new GradleException("Cape frames must be valid 512x256 PNGs: " + frameFiles[0])
+            }
+
+            int frameWidth = firstFrame.width
+            int frameHeight = firstFrame.height
+            def atlas = new java.awt.image.BufferedImage(
+                    frameWidth * 8, frameHeight * 4,
+                    java.awt.image.BufferedImage.TYPE_INT_ARGB)
+            def graphics = atlas.createGraphics()
+            try {
+                graphics.setComposite(java.awt.AlphaComposite.Src)
+                frameFiles.eachWithIndex { frameFile, frameIndex ->
+                    def frame = javax.imageio.ImageIO.read(frameFile)
+                    if (frame == null || frame.width != frameWidth || frame.height != frameHeight) {
+                        throw new GradleException("Cape frame dimensions do not match: " + frameFile)
+                    }
+                    graphics.drawImage(frame,
+                            (frameIndex % 8) * frameWidth,
+                            (int) (frameIndex / 8) * frameHeight, null)
+                }
+            } finally {
+                graphics.dispose()
+            }
+
+            def output = new File(capeAtlasOutputDir,
+                    "assets/alphastaffmod/cosmetics/textures/animated_atlases/${cape.name}.png")
+            output.parentFile.mkdirs()
+            if (!javax.imageio.ImageIO.write(atlas, "png", output)) {
+                throw new GradleException("Could not write generated cape atlas: " + output)
+            }
+
+            long sourceBytes = frameFiles.collect { it.length() }.sum() as long
+            logger.lifecycle("Cape atlas ${cape.name}: ${sourceBytes} source bytes -> ${output.length()} atlas bytes")
+        }
+    }
+}
+
+/*
+ * ==========================================
  * PROCESS RESOURCES
  * ==========================================
  *
@@ -204,6 +279,9 @@ idea {
  */
 
 processResources {
+    dependsOn generateCapeAtlases
+    from(capeAtlasOutputDir)
+
     inputs.property("version", project.version)
     inputs.property("mcversion", project.minecraft.version)
 
@@ -221,10 +299,14 @@ processResources {
 
         // Keep cape source previews, GIF references and sprite sheets in the
         // repository, but do not package root-level source files in the client JAR.
-        // Per-cape subdirectories (including their individual animation frames)
-        // remain included and are packaged when referenced by the cosmetic catalog.
+        // Source previews and sprite sheets stay in GitHub but are not packaged.
         exclude "assets/alphastaffmod/cosmetics/textures/infinite_capes_pack/*.gif"
         exclude "assets/alphastaffmod/cosmetics/textures/infinite_capes_pack/*.png"
+
+        // These full-resolution source frames are replaced by generated atlases.
+        exclude "assets/alphastaffmod/cosmetics/textures/infinite_capes_pack/starfield/*.png"
+        exclude "assets/alphastaffmod/cosmetics/textures/infinite_capes_pack/sakura/*.png"
+        exclude "assets/alphastaffmod/cosmetics/textures/infinite_capes_pack/aurora/*.png"
     }
 }
 
