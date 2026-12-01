@@ -1,6 +1,6 @@
 package com.alpharip.staffmod.inventorysearch;
 
-import net.minecraft.client.Minecraft;
+import net.minecraftforge.fml.client.FMLClientHandler;
 import com.alpharip.staffmod.modules.AlphaModuleFeature;
 import com.alpharip.staffmod.modules.AlphaModuleRegistry;
 
@@ -37,10 +37,13 @@ public final class InventorySearchSettings {
     private static boolean enabled;
     private static boolean loaded;
     private static Mode mode = Mode.ALL;
-    private static final File FILE = new File(
-            new File(Minecraft.getMinecraft().mcDataDir, "config/alphaclient"),
-            "inventorysearch.properties"
-    );
+    private static File getFile() {
+        File gameDirectory = FMLClientHandler.instance().getSavesDirectory();
+        if (gameDirectory == null) {
+            gameDirectory = new File(".");
+        }
+        return new File(new File(gameDirectory, "config/alphaclient"), "inventorysearch.properties");
+    }
 
     private InventorySearchSettings() {
     }
@@ -75,12 +78,13 @@ public final class InventorySearchSettings {
         }
 
         loaded = true;
-        if (!FILE.isFile()) {
+        File file = getFile();
+        if (!file.isFile()) {
             return;
         }
 
         Properties properties = new Properties();
-        try (FileInputStream input = new FileInputStream(FILE)) {
+        try (FileInputStream input = new FileInputStream(file)) {
             properties.load(input);
             enabled = Boolean.parseBoolean(properties.getProperty("enabled", "false"));
             try {
@@ -103,7 +107,8 @@ public final class InventorySearchSettings {
     }
 
     private static void save() {
-        File parent = FILE.getParentFile();
+        File file = getFile();
+        File parent = file.getParentFile();
         if (!parent.exists() && !parent.mkdirs()) {
             return;
         }
@@ -111,7 +116,7 @@ public final class InventorySearchSettings {
         Properties properties = new Properties();
         properties.setProperty("enabled", Boolean.toString(enabled));
         properties.setProperty("mode", mode.name());
-        try (FileOutputStream output = new FileOutputStream(FILE)) {
+        try (FileOutputStream output = new FileOutputStream(file)) {
             properties.store(output, "AlphaClient InventorySearch");
         } catch (IOException ignored) {
             // Keep the in-memory settings if the local configuration cannot be written.
