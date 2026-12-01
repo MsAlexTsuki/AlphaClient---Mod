@@ -13,6 +13,8 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Reads the cosmetic catalog bundled in Minecraft resources.
@@ -36,7 +38,11 @@ public final class CosmeticCatalogLoader {
      *       "type": "HAT",
      *       "description": "Optional description",
      *       "model": "alphastaffmod:cosmetics/models/example_hat.obj",
-     *       "texture": "alphastaffmod:cosmetics/textures/example_hat.png"
+     *       "texture": "alphastaffmod:cosmetics/textures/example_hat.png",
+       "animation": {
+         "frameDurationMs": 100,
+         "frames": ["alphastaffmod:cosmetics/textures/example_hat_00.png"]
+       }
      *     }
      *   ]
      * }
@@ -87,6 +93,7 @@ public final class CosmeticCatalogLoader {
                 String model = requiredString(item, "model", catalogResource, index);
                 String texture = requiredString(item, "texture", catalogResource, index);
                 String description = optionalString(item, "description", catalogResource, index);
+                CosmeticAnimationDefinition animation = optionalAnimation(item, catalogResource, index);
 
                 CosmeticType type;
                 try {
@@ -104,13 +111,63 @@ public final class CosmeticCatalogLoader {
 
                 try {
                     CosmeticModelDefinition modelDefinition = new CosmeticModelDefinition(model, texture);
-                    registry.register(new CosmeticDefinition(id, name, type, description, modelDefinition));
+                    registry.register(new CosmeticDefinition(id, name, type, description, modelDefinition, animation));
                 } catch (IllegalArgumentException exception) {
                     throw entryError(catalogResource, index, exception.getMessage());
                 }
             }
 
             return registry;
+        }
+    }
+
+    private static CosmeticAnimationDefinition optionalAnimation(JsonObject item,
+                                                                      ResourceLocation resource,
+                                                                      int index) throws IOException {
+        JsonElement animationElement = item.get("animation");
+        if (animationElement == null || animationElement.isJsonNull()) return null;
+        if (!animationElement.isJsonObject()) {
+            throw entryError(resource, index, "'animation' must be an object");
+        }
+
+        JsonObject animation = animationElement.getAsJsonObject();
+        JsonElement durationElement = animation.get("frameDurationMs");
+        if (durationElement == null || !durationElement.isJsonPrimitive()
+                || !durationElement.getAsJsonPrimitive().isNumber()) {
+            throw entryError(resource, index, "'animation.frameDurationMs' must be a number");
+        }
+
+        int frameDurationMs;
+        try {
+            frameDurationMs = durationElement.getAsInt();
+        } catch (RuntimeException exception) {
+            throw entryError(resource, index, "'animation.frameDurationMs' must be a whole number");
+        }
+
+        JsonElement framesElement = animation.get("frames");
+        if (framesElement == null || !framesElement.isJsonArray()) {
+            throw entryError(resource, index, "'animation.frames' must be an array");
+        }
+
+        List<String> frames = new ArrayList<String>();
+        JsonArray frameArray = framesElement.getAsJsonArray();
+        for (int frameIndex = 0; frameIndex < frameArray.size(); frameIndex++) {
+            JsonElement frameElement = frameArray.get(frameIndex);
+            if (frameElement == null || !frameElement.isJsonPrimitive()
+                    || !frameElement.getAsJsonPrimitive().isString()) {
+                throw entryError(resource, index, "'animation.frames' entries must be strings");
+            }
+            String frame = frameElement.getAsString().trim();
+            if (frame.isEmpty() || !frame.toLowerCase(Locale.ROOT).endsWith(".png")) {
+                throw entryError(resource, index, "animation frames must reference .png files");
+            }
+            frames.add(frame);
+        }
+
+        try {
+            return new CosmeticAnimationDefinition(frames, frameDurationMs);
+        } catch (IllegalArgumentException exception) {
+            throw entryError(resource, index, exception.getMessage());
         }
     }
 
