@@ -42,8 +42,6 @@ import java.util.WeakHashMap;
  */
 public final class CosmeticsRuntime {
     private static final CosmeticsRuntime INSTANCE = new CosmeticsRuntime();
-    private static final ResourceLocation CATALOG =
-            new ResourceLocation("alphastaffmod", "cosmetics/catalog.json");
     private static final long ACCOUNT_REFRESH_INTERVAL_MS = 10000L;
     private static final FloatBuffer COLOR_BUFFER = org.lwjgl.BufferUtils.createFloatBuffer(16);
 
@@ -147,29 +145,26 @@ public final class CosmeticsRuntime {
         }
     }
 
-    /** Loads the bundled catalog immediately, then replaces it with the external catalog when its cache is ready. */
+    /** Loads cosmetic metadata exclusively from the external cosmetics catalog. */
     public void initialize() {
         Minecraft minecraft = Minecraft.getMinecraft();
-        if (minecraft == null || minecraft.getResourceManager() == null) {
-            System.err.println("[AlphaClient] Cosmetics could not access the Minecraft resource manager.");
+        if (minecraft == null || minecraft.mcDataDir == null) {
+            System.err.println("[AlphaClient] Cosmetics could not access the Minecraft game directory.");
             return;
         }
 
-        try {
-            registry = CosmeticCatalogLoader.load(CATALOG, minecraft.getResourceManager());
-            registerBuiltInEmotes(registry);
-            System.out.println("[AlphaClient] Loaded " + registry.size() + " bundled cosmetic definitions.");
-        } catch (IOException exception) {
-            registry = new CosmeticRegistry();
-            registerBuiltInEmotes(registry);
-            System.err.println("[AlphaClient] Could not load bundled cosmetics catalog: " + exception.getMessage());
-        }
+        registry = new CosmeticRegistry();
+        registerBuiltInEmotes(registry);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(this);
 
         final Minecraft client = minecraft;
         Thread externalLoader = new Thread(new Runnable() {
             @Override
             public void run() {
-                if (!CosmeticExternalAssets.downloadCatalogAndAssets(client)) return;
+                if (!CosmeticExternalAssets.downloadCatalogAndAssets(client)) {
+                    System.err.println("[AlphaClient] External cosmetics catalog is unavailable; no bundled cosmetic fallback is configured.");
+                    return;
+                }
                 try {
                     CosmeticRegistry externalRegistry =
                             CosmeticCatalogLoader.load(CosmeticExternalAssets.getCatalogFile());
@@ -181,15 +176,13 @@ public final class CosmeticsRuntime {
                     System.out.println("[AlphaClient] Activated " + registry.size()
                             + " externally loaded cosmetic definitions.");
                 } catch (IOException exception) {
-                    System.err.println("[AlphaClient] External cosmetic catalog was rejected; bundled cosmetics remain active: "
+                    System.err.println("[AlphaClient] External cosmetics catalog was rejected: "
                             + exception.getMessage());
                 }
             }
         }, "AlphaClient-ExternalCosmetics");
         externalLoader.setDaemon(true);
         externalLoader.start();
-
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(this);
     }
 
     private static void registerBuiltInEmotes(CosmeticRegistry target) {
@@ -218,6 +211,8 @@ public final class CosmeticsRuntime {
             playerData = null;
             lastAccountRefresh = 0L;
         }
+
+        if (!CosmeticExternalAssets.isReady()) return;
 
         long now = System.currentTimeMillis();
         if (loadingAccount || now - lastAccountRefresh < ACCOUNT_REFRESH_INTERVAL_MS) return;
@@ -386,18 +381,10 @@ public final class CosmeticsRuntime {
 
             try {
                 File externalModel = CosmeticExternalAssets.getAssetFile(resource);
-                CosmeticObjModel loaded;
-                if (externalModel != null) {
-                    try {
-                        loaded = CosmeticObjModelLoader.load(externalModel);
-                    } catch (IOException externalException) {
-                        System.err.println("[AlphaClient] External cosmetic model failed; using bundled model: "
-                                + externalException.getMessage());
-                        loaded = CosmeticObjModelLoader.load(resource, minecraft.getResourceManager());
-                    }
-                } else {
-                    loaded = CosmeticObjModelLoader.load(resource, minecraft.getResourceManager());
+                if (externalModel == null) {
+                    throw new IOException("Cosmetic model is not cached for the active account: " + resource);
                 }
+                CosmeticObjModel loaded = CosmeticObjModelLoader.load(externalModel);
                 modelCache.put(resource, loaded);
                 return loaded;
             } catch (IOException exception) {
@@ -512,28 +499,16 @@ public final class CosmeticsRuntime {
                 if (!failedAnimationPacks.contains(packResource)) {
                     try {
                         File externalPack = CosmeticExternalAssets.getAssetFile(packResource);
-                        activeAnimationPack = externalPack != null
-                                ? new CosmeticPackedAnimationTexture(externalPack, animation.getFrameCount(),
-                                        minecraft.getTextureManager())
-                                : new CosmeticPackedAnimationTexture(packResource, animation.getFrameCount(),
-                                        minecraft.getResourceManager(), minecraft.getTextureManager());
-                    } catch (IOException exception) {
-                        File externalPackFallback = CosmeticExternalAssets.getAssetFile(packResource);
-                        if (externalPackFallback != null) {
-                            try {
-                                activeAnimationPack = new CosmeticPackedAnimationTexture(
-                                        packResource, animation.getFrameCount(), minecraft.getResourceManager(),
-                                        minecraft.getTextureManager());
-                            } catch (IOException bundledException) {
-                                failedAnimationPacks.add(packResource);
-                                System.err.println("[AlphaClient] Could not load external or bundled cape animation pack "
-                                        + packResource + ": " + bundledException.getMessage());
-                            }
-                        } else {
-                            failedAnimationPacks.add(packResource);
-                            System.err.println("[AlphaClient] Could not load cape animation pack "
-                                    + packResource + ": " + exception.getMessage());
+                        if (externalPack == null) {
+                            throw new IOException("Cosmetic animation pack is not cached for the active account: "
+                                    + packResource);
                         }
+                        activeAnimationPack = new CosmeticPackedAnimationTexture(
+                                externalPack, animation.getFrameCount(), minecraft.getTextureManager());
+                    } catch (IOException exception) {
+                        failedAnimationPacks.add(packResource);
+                        System.err.println("[AlphaClient] Could not load external cape animation pack "
+                                + packResource + ": " + exception.getMessage());
                     }
                 }
             }
@@ -546,28 +521,28 @@ public final class CosmeticsRuntime {
         String textureResource = definition.getTextureResource(now);
         if (textureResource == null) return false;
         File externalTexture = CosmeticExternalAssets.getAssetFile(textureResource);
-        if (externalTexture != null) {
-            ResourceLocation cachedTexture = externalTextureCache.get(textureResource);
-            if (cachedTexture == null) {
-                try {
-                    java.awt.image.BufferedImage image = ImageIO.read(externalTexture);
-                    if (image == null) throw new IOException("Unsupported external cosmetic image: " + externalTexture);
-                    DynamicTexture dynamicTexture = new DynamicTexture(image);
-                    cachedTexture = minecraft.getTextureManager().getDynamicTextureLocation(
-                            "alphaclient_external_cosmetic_" + textureResource.replaceAll("[^a-zA-Z0-9_]", "_"),
-                            dynamicTexture);
-                    externalTextureCache.put(textureResource, cachedTexture);
-                } catch (IOException exception) {
-                    System.err.println("[AlphaClient] Could not load external cosmetic texture "
-                            + externalTexture + ": " + exception.getMessage());
-                    minecraft.getTextureManager().bindTexture(new ResourceLocation(textureResource));
-                    return true;
-                }
-            }
-            minecraft.getTextureManager().bindTexture(cachedTexture);
-            return true;
+        if (externalTexture == null) {
+            System.err.println("[AlphaClient] Cosmetic texture is not cached for the active account: "
+                    + textureResource);
+            return false;
         }
-        minecraft.getTextureManager().bindTexture(new ResourceLocation(textureResource));
+        ResourceLocation cachedTexture = externalTextureCache.get(textureResource);
+        if (cachedTexture == null) {
+            try {
+                java.awt.image.BufferedImage image = ImageIO.read(externalTexture);
+                if (image == null) throw new IOException("Unsupported external cosmetic image: " + externalTexture);
+                DynamicTexture dynamicTexture = new DynamicTexture(image);
+                cachedTexture = minecraft.getTextureManager().getDynamicTextureLocation(
+                        "alphaclient_external_cosmetic_" + textureResource.replaceAll("[^a-zA-Z0-9_]", "_"),
+                        dynamicTexture);
+                externalTextureCache.put(textureResource, cachedTexture);
+            } catch (IOException exception) {
+                System.err.println("[AlphaClient] Could not load external cosmetic texture "
+                        + externalTexture + ": " + exception.getMessage());
+                return false;
+            }
+        }
+        minecraft.getTextureManager().bindTexture(cachedTexture);
         return true;
     }
 
