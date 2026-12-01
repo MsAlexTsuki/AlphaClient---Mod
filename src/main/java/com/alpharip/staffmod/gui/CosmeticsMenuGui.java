@@ -7,6 +7,7 @@ import com.alpharip.staffmod.Cosmetics.System.CosmeticPlayerData;
 import com.alpharip.staffmod.Cosmetics.System.CosmeticRegistry;
 import com.alpharip.staffmod.Cosmetics.System.CosmeticType;
 import com.alpharip.staffmod.Cosmetics.System.EmoteWheelConfig;
+import com.alpharip.staffmod.Cosmetics.System.EmoteController;
 import com.alpharip.staffmod.Cosmetics.System.CosmeticsRuntime;
 import com.alpharip.staffmod.permissions.SupabaseCommunityService;
 import net.minecraft.client.gui.GuiButton;
