@@ -339,7 +339,7 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
                 // Cape thumbnails are centered in their card, with the name directly underneath.
                 if (definition.has3DModel()) {
                     int thumbnailX = cardX + cardWidth / 2;
-                    int thumbnailY = cardY + 23;
+                    int thumbnailY = cardY + 8;
                     GL11.glPushMatrix();
                     try {
                         GL11.glTranslatef(thumbnailX, thumbnailY, 0F);
