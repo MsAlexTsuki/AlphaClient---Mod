@@ -12,6 +12,7 @@ import com.alpharip.staffmod.singleplayer.inventorysorter.InventorySorterGui;
 import com.alpharip.staffmod.singleplayer.mobstacker.MobStackerGui;
 import com.alpharip.staffmod.singleplayer.treeexcavate.TreeExcavateSettings;
 import com.alpharip.staffmod.singleplayer.autoreplant.AutoReplantSettings;
+import com.alpharip.staffmod.singleplayer.customenchantments.CustomEnchantmentAccess;
 import com.alpharip.staffmod.modules.AlphaModule;
 import com.alpharip.staffmod.modules.AlphaModuleFeature;
 import com.alpharip.staffmod.modules.AlphaModuleRegistry;
@@ -29,6 +30,7 @@ public final class SingleplayerGui extends AlphaGuiScreen {
     private static final int AUTO_REPLANT = 7;
     private static final int INVENTORY_SORTER = 8;
     private static final int MOB_STACKER = 9;
+    private static final int CUSTOM_ENCHANTMENTS = 10;
     private static final int ACCENT = 0xFFFFD866;
 
     private final GuiScreen parent;
@@ -101,6 +103,12 @@ public final class SingleplayerGui extends AlphaGuiScreen {
                 firstTileX + (tileWidth + gap) * 3, tileY + tileHeight + gap,
                 tileWidth, tileHeight, "Mob Stacker", "◆",
                 mobStackerStatus, mobStackerEnabled, mobStackerAvailable));
+
+        boolean customEnchantmentsEnabled = CustomEnchantmentAccess.isEnabled();
+        buttonList.add(new RoundedFeatureTileButton(CUSTOM_ENCHANTMENTS, firstTileX,
+                tileY + (tileHeight + gap) * 2, tileWidth, tileHeight,
+                "Custom Enchantments", "◆",
+                customEnchantmentsEnabled ? "ON" : "OFF", customEnchantmentsEnabled, true));
     }
 
     @Override
@@ -133,6 +141,8 @@ public final class SingleplayerGui extends AlphaGuiScreen {
                 if (mobStacker != null && mobStacker.isAvailable()) {
                     mobStacker.setEnabled(!mobStacker.isEnabled());
                 }
+            } else if (button.id == CUSTOM_ENCHANTMENTS) {
+                CustomEnchantmentAccess.setEnabled(!CustomEnchantmentAccess.isEnabled());
             }
             initGui();
             return;
