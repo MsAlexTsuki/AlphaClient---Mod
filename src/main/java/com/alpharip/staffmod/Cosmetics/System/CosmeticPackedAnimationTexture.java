@@ -106,7 +106,11 @@ public final class CosmeticPackedAnimationTexture {
             InputStream raw = resource.getInputStream();
             try {
                 DataInputStream header = new DataInputStream(raw);
-                header.skipBytes(20);
+                header.readInt(); // magic, validated on the render thread before the worker starts
+                header.readInt(); // format version
+                header.readInt(); // width
+                header.readInt(); // height
+                header.readInt(); // frame count
                 DataInputStream compressed = new DataInputStream(new InflaterInputStream(raw));
 
                 int pixelCount = width * height;
