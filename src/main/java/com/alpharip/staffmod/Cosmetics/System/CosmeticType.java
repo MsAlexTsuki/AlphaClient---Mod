@@ -7,5 +7,10 @@ public enum CosmeticType {
     HAT,
     PARTICLE,
     AURA,
-    TRAIL
+    TRAIL,
+    EMOTE,
+    NAMETAG,
+    CHAT_BADGE,
+    UI,
+    OTHER
 }
