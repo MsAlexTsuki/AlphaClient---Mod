@@ -516,9 +516,22 @@ public final class CosmeticsRuntime {
                                 : new CosmeticPackedAnimationTexture(packResource, animation.getFrameCount(),
                                         minecraft.getResourceManager(), minecraft.getTextureManager());
                     } catch (IOException exception) {
-                        failedAnimationPacks.add(packResource);
-                        System.err.println("[AlphaClient] Could not load cape animation pack "
-                                + packResource + ": " + exception.getMessage());
+                        File externalPackFallback = CosmeticExternalAssets.getAssetFile(packResource);
+                        if (externalPackFallback != null) {
+                            try {
+                                activeAnimationPack = new CosmeticPackedAnimationTexture(
+                                        packResource, animation.getFrameCount(), minecraft.getResourceManager(),
+                                        minecraft.getTextureManager());
+                            } catch (IOException bundledException) {
+                                failedAnimationPacks.add(packResource);
+                                System.err.println("[AlphaClient] Could not load external or bundled cape animation pack "
+                                        + packResource + ": " + bundledException.getMessage());
+                            }
+                        } else {
+                            failedAnimationPacks.add(packResource);
+                            System.err.println("[AlphaClient] Could not load cape animation pack "
+                                    + packResource + ": " + exception.getMessage());
+                        }
                     }
                 }
             }
