@@ -60,41 +60,9 @@ public final class CosmeticExternalAssets {
                 throw new IOException("Remote cosmetics catalog is not a JSON object.");
             }
 
-            Set<String> objectPaths = collectAssetPaths(parsed.getAsJsonObject());
-            boolean refresh = !downloadedCatalog.isFile() || !marker.isFile()
-                    || !catalogHash.equals(readText(marker).split("\\n", 2)[0])
-                    || System.currentTimeMillis() - marker.lastModified() > CACHE_MAX_AGE_MS;
-
-            if (refresh) {
-                for (String objectPath : objectPaths) {
-                    if (objectPath.endsWith(".acape")) continue;
-                    File destination = safeChild(root, objectPath);
-                    byte[] asset = download(PUBLIC_BUCKET_URL + encodePath(objectPath), MAX_ASSET_BYTES);
-                    writeAtomically(destination, asset);
-                }
-                for (String objectPath : objectPaths) {
-                    if (objectPath.endsWith(".acape")) {
-                        File generatedPack = safeChild(root, objectPath);
-                        if (generatedPack.isFile() && !generatedPack.delete()) {
-                            throw new IOException("Could not refresh generated cape pack: " + generatedPack);
-                        }
-                    }
-                }
-                generatePackedAnimations(parsed.getAsJsonObject(), root);
-                writeAtomically(downloadedCatalog, catalogBytes);
-                writeAtomically(marker, (catalogHash + "\n").getBytes(StandardCharsets.UTF_8));
-            } else {
-                for (String objectPath : objectPaths) {
-                    if (objectPath.endsWith(".acape")) continue;
-                    File destination = safeChild(root, objectPath);
-                    if (!destination.isFile() || destination.length() == 0L) {
-                        byte[] asset = download(PUBLIC_BUCKET_URL + encodePath(objectPath), MAX_ASSET_BYTES);
-                        writeAtomically(destination, asset);
-                    }
-                }
-                generatePackedAnimations(parsed.getAsJsonObject(), root);
-            }
-
+            // Catalog metadata is cached separately; cosmetic binaries are downloaded
+            // only after the signed-in account's ownership has been verified.
+            writeAtomically(downloadedCatalog, catalogBytes);
             cacheDirectory = root;
             catalogFile = downloadedCatalog;
             ready = true;
@@ -109,6 +77,86 @@ public final class CosmeticExternalAssets {
         }
     }
 
+    /** Downloads only assets owned by the currently authenticated Alpha account. */
+    public static synchronized boolean downloadOwnedAssets(Minecraft minecraft, String accountId,
+                                                             Set<String> ownedCosmeticIds) {
+        if (!isReady() || minecraft == null || minecraft.mcDataDir == null
+                || accountId == null || accountId.trim().isEmpty() || ownedCosmeticIds == null) return false;
+        String accountKey = accountId.replaceAll("[^a-zA-Z0-9_-]", "_");
+        File accountRoot = new File(minecraft.mcDataDir, "alphaclient/cosmetics/accounts/" + accountKey);
+        if (!accountRoot.exists() && !accountRoot.mkdirs()) return false;
+        try {
+            JsonElement parsed = new JsonParser().parse(readText(catalogFile));
+            if (parsed == null || !parsed.isJsonObject()) throw new IOException("Invalid cosmetics catalog.");
+            JsonArray entries = parsed.getAsJsonObject().getAsJsonArray("cosmetics");
+            Set<String> owned = new LinkedHashSet<String>();
+            for (String id : ownedCosmeticIds) if (id != null) owned.add(id.trim().toLowerCase(java.util.Locale.ROOT));
+            Set<String> paths = new LinkedHashSet<String>();
+            JsonArray ownedEntries = new JsonArray();
+            for (JsonElement element : entries) {
+                if (!element.isJsonObject()) continue;
+                JsonObject item = element.getAsJsonObject();
+                JsonElement idElement = item.get("id");
+                if (idElement == null || !owned.contains(idElement.getAsString().trim().toLowerCase(java.util.Locale.ROOT))) continue;
+                ownedEntries.add(item);
+                addResourcePath(paths, item.get("model"));
+                addResourcePath(paths, item.get("texture"));
+                JsonElement animationElement = item.get("animation");
+                if (animationElement != null && animationElement.isJsonObject()) {
+                    JsonObject animation = animationElement.getAsJsonObject();
+                    JsonElement packElement = animation.get("pack");
+                    addResourcePath(paths, packElement);
+                    if (packElement != null && packElement.isJsonPrimitive()) {
+                        String packPath = packElement.getAsString();
+                        String fileName = packPath.substring(packPath.lastIndexOf('/') + 1);
+                        if (fileName.endsWith(".acape")) {
+                            String packName = fileName.substring(0, fileName.length() - 6);
+                            int count = animation.get("frameCount").getAsInt();
+                            for (int frame = 0; frame < count; frame++) paths.add(
+                                    "textures/infinite_capes_pack/" + packName + "/frame_"
+                                    + String.format(java.util.Locale.ROOT, "%02d", frame) + ".png");
+                        }
+                    }
+                    JsonElement frames = animation.get("frames");
+                    if (frames != null && frames.isJsonArray())
+                        for (JsonElement frame : frames.getAsJsonArray()) addResourcePath(paths, frame);
+                }
+            }
+            // Remove stale files from this account's cache if ownership was revoked.
+            purgeUnownedFiles(accountRoot, accountRoot, paths);
+            for (String objectPath : paths) {
+                if (objectPath.endsWith(".acape")) continue;
+                File destination = safeChild(accountRoot, objectPath);
+                if (!destination.isFile() || destination.length() == 0L) {
+                    byte[] bytes = download(PUBLIC_BUCKET_URL + encodePath(objectPath), MAX_ASSET_BYTES);
+                    writeAtomically(destination, bytes);
+                }
+            }
+            JsonObject ownedCatalog = new JsonObject();
+            ownedCatalog.add("cosmetics", ownedEntries);
+            generatePackedAnimations(ownedCatalog, accountRoot);
+            cacheDirectory = accountRoot;
+            return true;
+        } catch (Exception exception) {
+            System.err.println("[AlphaClient] Could not download owned cosmetic assets: " + exception.getMessage());
+            return false;
+        }
+    }
+
+    private static void purgeUnownedFiles(File root, File current, Set<String> ownedPaths) {
+        File[] children = current.listFiles();
+        if (children == null) return;
+        for (File child : children) {
+            if (child.isDirectory()) {
+                purgeUnownedFiles(root, child, ownedPaths);
+                File[] remaining = child.listFiles();
+                if (remaining != null && remaining.length == 0) child.delete();
+            } else {
+                String relative = root.toURI().relativize(child.toURI()).getPath();
+                if (!ownedPaths.contains(relative)) child.delete();
+            }
+        }
+    }
     public static boolean isReady() {
         return ready && catalogFile != null && catalogFile.isFile();
     }
