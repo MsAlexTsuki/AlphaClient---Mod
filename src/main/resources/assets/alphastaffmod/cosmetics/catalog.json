@@ -132,6 +132,51 @@
       "description": "A deep ocean-themed cape.",
       "model": "alphastaffmod:cosmetics/models/cape.obj",
       "texture": "alphastaffmod:cosmetics/textures/deep-ocean.png"
+    },
+    {
+      "id": "starfield_cape",
+      "name": "Starfield Cape",
+      "type": "CAPE",
+      "description": "A looping starfield-themed cape.",
+      "model": "alphastaffmod:cosmetics/models/cape.obj",
+      "texture": "alphastaffmod:cosmetics/textures/infinite_capes_pack/starfield/frame_00.png",
+      "animation": {
+        "frameDurationMs": 100,
+        "frames": [
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/starfield/frame_00.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/starfield/frame_01.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/starfield/frame_02.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/starfield/frame_03.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/starfield/frame_04.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/starfield/frame_05.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/starfield/frame_06.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/starfield/frame_07.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/starfield/frame_08.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/starfield/frame_09.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/starfield/frame_10.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/starfield/frame_11.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/starfield/frame_12.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/starfield/frame_13.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/starfield/frame_14.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/starfield/frame_15.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/starfield/frame_16.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/starfield/frame_17.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/starfield/frame_18.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/starfield/frame_19.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/starfield/frame_20.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/starfield/frame_21.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/starfield/frame_22.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/starfield/frame_23.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/starfield/frame_24.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/starfield/frame_25.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/starfield/frame_26.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/starfield/frame_27.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/starfield/frame_28.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/starfield/frame_29.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/starfield/frame_30.png",
+          "alphastaffmod:cosmetics/textures/infinite_capes_pack/starfield/frame_31.png"
+        ]
+      }
     }
   ]
 }
