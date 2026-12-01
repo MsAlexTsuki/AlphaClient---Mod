@@ -108,12 +108,6 @@ repositories {
 
 /*
  * ==========================================
- * DEPENDENCIES
- * ==========================================
- */
-
-/*
- * ==========================================
  * GENERATED BUILD INFO
  * ==========================================
  *
@@ -226,7 +220,7 @@ jar {
         attributes(
             'FMLCorePlugin': 'com.alpharip.staffmod.pvp.LegacyPvpCorePlugin',
             'FMLCorePluginContainsFMLMod': 'true',
-            'TweakOrder': '0',
+            'TweakOrder': '0'
         )
     }
 }
