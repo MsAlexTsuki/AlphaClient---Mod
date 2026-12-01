@@ -395,7 +395,7 @@ public final class CosmeticsRuntime {
                     * 6.0F) * 32.0F * cameraYaw;
             if (player.isSneaking()) verticalSwing += 25.0F;
 
-            GlStateManager.rotate(6.0F + forwardSwing / 2.0F + verticalSwing, 1.0F, 0.0F, 0.0F);
+            GlStateManager.rotate(10.8F + forwardSwing / 2.0F + verticalSwing, 1.0F, 0.0F, 0.0F);
             GlStateManager.rotate(sidewaysSwing / 2.0F, 0.0F, 0.0F, 1.0F);
             GlStateManager.rotate(-sidewaysSwing / 2.0F, 0.0F, 1.0F, 0.0F);
             GlStateManager.rotate(180.0F, 0.0F, 1.0F, 0.0F);
