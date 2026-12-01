@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.entity.RenderPlayer;
 import net.minecraft.client.renderer.entity.RendererLivingEntity;
 import net.minecraft.client.renderer.entity.layers.LayerCape;
 import net.minecraft.client.renderer.entity.layers.LayerRenderer;
+import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
@@ -20,6 +21,8 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL14;
 
 import java.io.IOException;
+import java.io.File;
+import javax.imageio.ImageIO;
 import java.nio.FloatBuffer;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -54,6 +57,7 @@ public final class CosmeticsRuntime {
     private final Map<String, CosmeticObjModel> modelCache = new HashMap<String, CosmeticObjModel>();
     private final Set<String> failedModels = new HashSet<String>();
     private final Set<String> failedAnimationPacks = new HashSet<String>();
+    private final Map<String, ResourceLocation> externalTextureCache = new HashMap<String, ResourceLocation>();
     private CosmeticPackedAnimationTexture activeAnimationPack;
     private String activeAnimationPackKey;
     private final Map<RenderPlayer, Boolean> capeLayers = Collections.synchronizedMap(
@@ -143,7 +147,7 @@ public final class CosmeticsRuntime {
         }
     }
 
-    /** Loads the static catalog and registers this runtime on the Forge event bus. */
+    /** Loads the bundled catalog immediately, then replaces it with the external catalog when its cache is ready. */
     public void initialize() {
         Minecraft minecraft = Minecraft.getMinecraft();
         if (minecraft == null || minecraft.getResourceManager() == null) {
@@ -153,20 +157,48 @@ public final class CosmeticsRuntime {
 
         try {
             registry = CosmeticCatalogLoader.load(CATALOG, minecraft.getResourceManager());
-            System.out.println("[AlphaClient] Loaded " + registry.size() + " cosmetic definitions.");
+            registerBuiltInEmotes(registry);
+            System.out.println("[AlphaClient] Loaded " + registry.size() + " bundled cosmetic definitions.");
         } catch (IOException exception) {
             registry = new CosmeticRegistry();
-            System.err.println("[AlphaClient] Could not load cosmetics catalog: " + exception.getMessage());
+            registerBuiltInEmotes(registry);
+            System.err.println("[AlphaClient] Could not load bundled cosmetics catalog: " + exception.getMessage());
         }
 
-        // The first built-in emote is a player animation, not an OBJ attachment.
-        // Its arm pose is applied by ModelBipedEmoteMixin during local-player rendering.
-        if (!registry.contains("wave")) {
-            registry.register(new CosmeticDefinition("wave", "Wave", CosmeticType.EMOTE,
-                    "A one-shot 2.4-second player wave animation."));
-        }
+        final Minecraft client = minecraft;
+        Thread externalLoader = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                if (!CosmeticExternalAssets.downloadCatalogAndAssets(client)) return;
+                try {
+                    CosmeticRegistry externalRegistry =
+                            CosmeticCatalogLoader.load(CosmeticExternalAssets.getCatalogFile());
+                    registerBuiltInEmotes(externalRegistry);
+                    registry = externalRegistry;
+                    loadedAccountId = null;
+                    playerData = null;
+                    lastAccountRefresh = 0L;
+                    System.out.println("[AlphaClient] Activated " + registry.size()
+                            + " externally loaded cosmetic definitions.");
+                } catch (IOException exception) {
+                    System.err.println("[AlphaClient] External cosmetic catalog was rejected; bundled cosmetics remain active: "
+                            + exception.getMessage());
+                }
+            }
+        }, "AlphaClient-ExternalCosmetics");
+        externalLoader.setDaemon(true);
+        externalLoader.start();
 
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(this);
+    }
+
+    private static void registerBuiltInEmotes(CosmeticRegistry target) {
+        // The first built-in emote is a player animation, not an OBJ attachment.
+        // Its arm pose is applied by ModelBipedEmoteMixin during local-player rendering.
+        if (!target.contains("wave")) {
+            target.register(new CosmeticDefinition("wave", "Wave", CosmeticType.EMOTE,
+                    "A one-shot 2.4-second player wave animation."));
+        }
     }
 
     @SubscribeEvent
@@ -351,7 +383,10 @@ public final class CosmeticsRuntime {
             if (failedModels.contains(resource)) return null;
 
             try {
-                CosmeticObjModel loaded = CosmeticObjModelLoader.load(resource, minecraft.getResourceManager());
+                File externalModel = CosmeticExternalAssets.getAssetFile(resource);
+                CosmeticObjModel loaded = externalModel != null
+                        ? CosmeticObjModelLoader.load(externalModel)
+                        : CosmeticObjModelLoader.load(resource, minecraft.getResourceManager());
                 modelCache.put(resource, loaded);
                 return loaded;
             } catch (IOException exception) {
@@ -465,9 +500,12 @@ public final class CosmeticsRuntime {
                 activeAnimationPackKey = packResource;
                 if (!failedAnimationPacks.contains(packResource)) {
                     try {
-                        activeAnimationPack = new CosmeticPackedAnimationTexture(
-                                packResource, animation.getFrameCount(), minecraft.getResourceManager(),
-                                minecraft.getTextureManager());
+                        File externalPack = CosmeticExternalAssets.getAssetFile(packResource);
+                        activeAnimationPack = externalPack != null
+                                ? new CosmeticPackedAnimationTexture(externalPack, animation.getFrameCount(),
+                                        minecraft.getTextureManager())
+                                : new CosmeticPackedAnimationTexture(packResource, animation.getFrameCount(),
+                                        minecraft.getResourceManager(), minecraft.getTextureManager());
                     } catch (IOException exception) {
                         failedAnimationPacks.add(packResource);
                         System.err.println("[AlphaClient] Could not load cape animation pack "
@@ -483,6 +521,28 @@ public final class CosmeticsRuntime {
         clearActiveAnimationPack(minecraft);
         String textureResource = definition.getTextureResource(now);
         if (textureResource == null) return false;
+        File externalTexture = CosmeticExternalAssets.getAssetFile(textureResource);
+        if (externalTexture != null) {
+            ResourceLocation cachedTexture = externalTextureCache.get(textureResource);
+            if (cachedTexture == null) {
+                try {
+                    java.awt.image.BufferedImage image = ImageIO.read(externalTexture);
+                    if (image == null) throw new IOException("Unsupported external cosmetic image: " + externalTexture);
+                    DynamicTexture dynamicTexture = new DynamicTexture(image);
+                    cachedTexture = minecraft.getTextureManager().getDynamicTextureLocation(
+                            "alphaclient_external_cosmetic_" + textureResource.replaceAll("[^a-zA-Z0-9_]", "_"),
+                            dynamicTexture);
+                    externalTextureCache.put(textureResource, cachedTexture);
+                } catch (IOException exception) {
+                    System.err.println("[AlphaClient] Could not load external cosmetic texture "
+                            + externalTexture + ": " + exception.getMessage());
+                    minecraft.getTextureManager().bindTexture(new ResourceLocation(textureResource));
+                    return true;
+                }
+            }
+            minecraft.getTextureManager().bindTexture(cachedTexture);
+            return true;
+        }
         minecraft.getTextureManager().bindTexture(new ResourceLocation(textureResource));
         return true;
     }
