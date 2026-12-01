@@ -4,7 +4,7 @@ import net.minecraft.client.resources.IResource;
 import net.minecraft.client.resources.IResourceManager;
 import net.minecraft.util.ResourceLocation;
 
-import java.io.BufferedReader;
+import java.io.BufferedReader;\nimport java.io.File;\nimport java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -58,9 +58,25 @@ public final class CosmeticObjModelLoader {
         }
     }
 
+    /** Loads and caches an OBJ mesh from the external cosmetics disk cache. */
+    public static synchronized CosmeticObjModel load(File modelFile) throws IOException {
+        if (modelFile == null || !modelFile.isFile()
+                || !modelFile.getName().toLowerCase(Locale.ROOT).endsWith(".obj")) {
+            throw new IOException("External cosmetic OBJ file is missing or invalid: " + modelFile);
+        }
+        String key = modelFile.getCanonicalPath() + ":" + modelFile.lastModified() + ":" + modelFile.length();
+        CosmeticObjModel cached = FILE_CACHE.get(key);
+        if (cached != null) return cached;
+        try (InputStream input = new FileInputStream(modelFile)) {
+            CosmeticObjModel model = parse(input, modelFile.getAbsolutePath());
+            FILE_CACHE.put(key, model);
+            return model;
+        }
+    }
+
     /** Clears cached meshes after a resource-pack reload. */
     public static synchronized void clearCache() {
-        CACHE.clear();
+        CACHE.clear();\n        FILE_CACHE.clear();
     }
 
     static CosmeticObjModel parse(InputStream input, String sourceName) throws IOException {
