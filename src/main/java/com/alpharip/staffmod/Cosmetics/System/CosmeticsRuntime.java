@@ -125,7 +125,8 @@ public final class CosmeticsRuntime {
             GlStateManager.depthMask(true);
             GL11.glClear(GL11.GL_DEPTH_BUFFER_BIT);
             GlStateManager.color(1F, 1F, 1F, 1F);
-            minecraft.getTextureManager().bindTexture(new ResourceLocation(modelDefinition.getTextureResource()));
+            minecraft.getTextureManager().bindTexture(
+                    new ResourceLocation(definition.getTextureResource(System.currentTimeMillis())));
             CosmeticObjModelRenderer.render(model);
         } finally {
             GlStateManager.depthMask(depthMask);
@@ -308,7 +309,8 @@ public final class CosmeticsRuntime {
         CosmeticModelDefinition modelDefinition = definition.getModel();
         CosmeticObjModel model = getModel(modelDefinition.getModelResource(), minecraft);
         if (model != null && player instanceof AbstractClientPlayer) {
-            renderCape(renderer, (AbstractClientPlayer) player, partialTicks, minecraft, modelDefinition, model);
+            renderCape(renderer, (AbstractClientPlayer) player, partialTicks, minecraft,
+                    definition, modelDefinition, model);
         }
     }
 
@@ -352,7 +354,8 @@ public final class CosmeticsRuntime {
     }
 
     private void renderCape(RenderPlayer renderer, AbstractClientPlayer player, float partialTicks,
-                            Minecraft minecraft, CosmeticModelDefinition definition, CosmeticObjModel model) {
+                            Minecraft minecraft, CosmeticDefinition cosmeticDefinition,
+                            CosmeticModelDefinition definition, CosmeticObjModel model) {
         if (renderer == null || !(renderer.getMainModel() instanceof ModelBiped)) return;
 
         boolean blendEnabled = GL11.glIsEnabled(GL11.GL_BLEND);
@@ -416,7 +419,8 @@ public final class CosmeticsRuntime {
             GlStateManager.enableDepth();
             GlStateManager.depthMask(true);
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-            minecraft.getTextureManager().bindTexture(new ResourceLocation(definition.getTextureResource()));
+            minecraft.getTextureManager().bindTexture(
+                    new ResourceLocation(cosmeticDefinition.getTextureResource(System.currentTimeMillis())));
             CosmeticObjModelRenderer.render(model);
         } finally {
             GlStateManager.depthMask(depthMask);
