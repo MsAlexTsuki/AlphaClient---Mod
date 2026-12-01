@@ -104,8 +104,8 @@ public final class CosmeticCatalogLoader {
                 String id = requiredString(item, "id", sourceName, index);
                 String name = requiredString(item, "name", sourceName, index);
                 String typeName = requiredString(item, "type", sourceName, index);
-                String model = requiredString(item, "model", sourceName, index);
-                String texture = requiredString(item, "texture", sourceName, index);
+                String model = optionalString(item, "model", sourceName, index);
+                String texture = optionalString(item, "texture", sourceName, index);
                 String description = optionalString(item, "description", sourceName, index);
                 CosmeticAnimationDefinition animation = optionalAnimation(item, sourceName, index);
 
@@ -116,18 +116,30 @@ public final class CosmeticCatalogLoader {
                     throw entryError(sourceName, index, "unsupported cosmetic type '" + typeName + "'");
                 }
 
-                if (!model.toLowerCase(Locale.ROOT).endsWith(".obj")) {
-                    throw entryError(sourceName, index, "'model' must reference a .obj file");
+                boolean hasModel = !model.isEmpty();
+                boolean hasTexture = !texture.isEmpty();
+                if (hasModel != hasTexture) {
+                    throw entryError(sourceName, index, "'model' and 'texture' must either both be provided or both be omitted");
                 }
-                boolean pngTexture = texture.toLowerCase(Locale.ROOT).endsWith(".png");
-                boolean packedAnimationTexture = animation != null && animation.isPackedAnimation()
-                        && texture.equalsIgnoreCase(animation.getPackedResource());
-                if (!pngTexture && !packedAnimationTexture) {
-                    throw entryError(sourceName, index, "'texture' must reference a .png file or its .acape animation pack");
+                if (animation != null && !hasModel) {
+                    throw entryError(sourceName, index, "animated cosmetics must provide a 3D model and texture");
+                }
+
+                CosmeticModelDefinition modelDefinition = null;
+                if (hasModel) {
+                    if (!model.toLowerCase(Locale.ROOT).endsWith(".obj")) {
+                        throw entryError(sourceName, index, "'model' must reference a .obj file");
+                    }
+                    boolean pngTexture = texture.toLowerCase(Locale.ROOT).endsWith(".png");
+                    boolean packedAnimationTexture = animation != null && animation.isPackedAnimation()
+                            && texture.equalsIgnoreCase(animation.getPackedResource());
+                    if (!pngTexture && !packedAnimationTexture) {
+                        throw entryError(sourceName, index, "'texture' must reference a .png file or its .acape animation pack");
+                    }
+                    modelDefinition = new CosmeticModelDefinition(model, texture);
                 }
 
                 try {
-                    CosmeticModelDefinition modelDefinition = new CosmeticModelDefinition(model, texture);
                     registry.register(new CosmeticDefinition(id, name, type, description, modelDefinition, animation));
                 } catch (IllegalArgumentException exception) {
                     throw entryError(sourceName, index, exception.getMessage());
