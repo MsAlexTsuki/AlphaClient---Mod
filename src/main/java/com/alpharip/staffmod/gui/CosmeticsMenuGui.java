@@ -6,6 +6,7 @@ import com.alpharip.staffmod.Cosmetics.System.CosmeticDefinition;
 import com.alpharip.staffmod.Cosmetics.System.CosmeticPlayerData;
 import com.alpharip.staffmod.Cosmetics.System.CosmeticRegistry;
 import com.alpharip.staffmod.Cosmetics.System.CosmeticType;
+import com.alpharip.staffmod.Cosmetics.System.EmoteWheelConfig;
 import com.alpharip.staffmod.Cosmetics.System.CosmeticsRuntime;
 import com.alpharip.staffmod.permissions.SupabaseCommunityService;
 import net.minecraft.client.gui.GuiButton;
@@ -29,6 +30,7 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
     private static final int ITEM_BASE = 100;
     private static final int EQUIP = 200;
     private static final int UNEQUIP = 201;
+    private static final int WHEEL_TOGGLE = 202;
     private static final ResourceLocation ALPHA_LOGO =
             new ResourceLocation("alphastaffmod", "textures/gui/alpha_client_logo.png");
     private static final int ACCENT = 0xFFFFD866;
@@ -118,6 +120,8 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
                 previewButtonWidth, 22, "EQUIP"));
         buttonList.add(new AlphaMenuButton(UNEQUIP, previewLeft + 10, panelTop + panelHeight - 30,
                 previewButtonWidth, 22, "UNEQUIP"));
+        buttonList.add(new AlphaMenuButton(WHEEL_TOGGLE, previewLeft + 10,
+                panelTop + panelHeight - 43, previewButtonWidth, 22, "ADD TO WHEEL"));
 
         if (loading && accountService == null) loadAccount();
     }
@@ -286,6 +290,23 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
             updateEquipment(false);
             return;
         }
+        if (button.id == WHEEL_TOGGLE) {
+            CosmeticDefinition selected = getSelectedDefinition();
+            if (!ownedOnly || selected == null || selected.getType() != CosmeticType.EMOTE
+                    || playerData == null || !playerData.owns(selected.getId())) {
+                status = "Select an owned emote in the Owned tab first.";
+                return;
+            }
+            if (EmoteWheelConfig.contains(selected.getId())) {
+                EmoteWheelConfig.remove(selected.getId());
+                status = selected.getDisplayName() + " removed from the Emote Wheel.";
+            } else {
+                EmoteWheelConfig.add(selected.getId());
+                status = selected.getDisplayName() + " added to the Emote Wheel.";
+            }
+            initGui();
+            return;
+        }
         if (button.id == CATEGORY_BASE) {
             selectedType = null;
             selectedCosmeticId = null;
@@ -380,15 +401,26 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
                 contentLeft + (contentRight - contentLeft - 2) / 2, panelTop + 94, 0xFFE6E8ED);
 
         drawString(fontRendererObj, status, contentLeft + 4, bottom - 20, 0xFFB8BDC8);
+        boolean selectedOwnedEmote = ownedOnly && selected != null
+                && selected.getType() == CosmeticType.EMOTE
+                && playerData != null && playerData.owns(selected.getId());
         for (Object value : buttonList) {
             GuiButton button = (GuiButton) value;
-            if (button.id == EQUIP) button.enabled = !loading && !saving && selected != null
-                    && playerData != null && playerData.owns(selected.getId());
-            else if (button.id == UNEQUIP) {
+            if (button.id == EQUIP) {
+                button.visible = !selectedOwnedEmote;
+                button.enabled = !loading && !saving && selected != null
+                        && playerData != null && playerData.owns(selected.getId());
+            } else if (button.id == UNEQUIP) {
+                button.visible = !selectedOwnedEmote;
                 CosmeticType type = selected != null ? selected.getType() : selectedType;
                 if (type == null) type = CosmeticType.CAPE;
                 button.enabled = !loading && !saving && playerData != null
                         && playerData.getEquippedId(type) != null;
+            } else if (button.id == WHEEL_TOGGLE) {
+                button.visible = selectedOwnedEmote;
+                button.enabled = !loading && !saving && selectedOwnedEmote;
+                button.displayString = selected != null && EmoteWheelConfig.contains(selected.getId())
+                        ? "REMOVE FROM WHEEL" : "ADD TO WHEEL";
             }
         }
         super.drawScreen(mouseX, mouseY, partialTicks);
