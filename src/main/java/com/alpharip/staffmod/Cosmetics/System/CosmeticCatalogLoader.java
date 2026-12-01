@@ -55,31 +55,41 @@ public final class CosmeticCatalogLoader {
      */
     public static CosmeticRegistry load(ResourceLocation catalogResource,
                                         IResourceManager resourceManager) throws IOException {
-        if (catalogResource == null) {
-            throw new IllegalArgumentException("Cosmetic catalog resource cannot be null.");
-        }
-        if (resourceManager == null) {
-            throw new IllegalArgumentException("Minecraft resource manager cannot be null.");
-        }
-
+        if (catalogResource == null) throw new IllegalArgumentException("Cosmetic catalog resource cannot be null.");
+        if (resourceManager == null) throw new IllegalArgumentException("Minecraft resource manager cannot be null.");
         IResource resource = resourceManager.getResource(catalogResource);
-        try (InputStream input = resource.getInputStream();
-             InputStreamReader reader = new InputStreamReader(input, StandardCharsets.UTF_8)) {
+        try (InputStream input = resource.getInputStream()) {
+            return load(input, catalogResource.toString());
+        }
+    }
+
+    /** Loads the same catalog format from the external on-disk cosmetics cache. */
+    public static CosmeticRegistry load(java.io.File catalogFile) throws IOException {
+        if (catalogFile == null || !catalogFile.isFile()) {
+            throw new IOException("External cosmetic catalog does not exist: " + catalogFile);
+        }
+        try (InputStream input = new java.io.FileInputStream(catalogFile)) {
+            return load(input, catalogFile.getAbsolutePath());
+        }
+    }
+
+    private static CosmeticRegistry load(InputStream input, String sourceName) throws IOException {
+        try (InputStreamReader reader = new InputStreamReader(input, StandardCharsets.UTF_8)) {
             JsonElement rootElement;
             try {
                 rootElement = new JsonParser().parse(reader);
             } catch (RuntimeException exception) {
-                throw new IOException("Invalid cosmetic catalog JSON: " + catalogResource, exception);
+                throw new IOException("Invalid cosmetic catalog JSON: " + sourceName, exception);
             }
 
             if (rootElement == null || !rootElement.isJsonObject()) {
-                throw new IOException("Cosmetic catalog must contain a JSON object: " + catalogResource);
+                throw new IOException("Cosmetic catalog must contain a JSON object: " + sourceName);
             }
 
             JsonObject root = rootElement.getAsJsonObject();
             JsonElement cosmeticsElement = root.get("cosmetics");
             if (cosmeticsElement == null || !cosmeticsElement.isJsonArray()) {
-                throw new IOException("Cosmetic catalog must contain a 'cosmetics' array: " + catalogResource);
+                throw new IOException("Cosmetic catalog must contain a 'cosmetics' array: " + sourceName);
             }
 
             CosmeticRegistry registry = new CosmeticRegistry();
@@ -87,45 +97,46 @@ public final class CosmeticCatalogLoader {
             for (int index = 0; index < cosmetics.size(); index++) {
                 JsonElement element = cosmetics.get(index);
                 if (element == null || !element.isJsonObject()) {
-                    throw entryError(catalogResource, index, "entry must be a JSON object");
+                    throw entryError(sourceName, index, "entry must be a JSON object");
                 }
 
                 JsonObject item = element.getAsJsonObject();
-                String id = requiredString(item, "id", catalogResource, index);
-                String name = requiredString(item, "name", catalogResource, index);
-                String typeName = requiredString(item, "type", catalogResource, index);
-                String model = requiredString(item, "model", catalogResource, index);
-                String texture = requiredString(item, "texture", catalogResource, index);
-                String description = optionalString(item, "description", catalogResource, index);
-                CosmeticAnimationDefinition animation = optionalAnimation(item, catalogResource, index);
+                String id = requiredString(item, "id", sourceName, index);
+                String name = requiredString(item, "name", sourceName, index);
+                String typeName = requiredString(item, "type", sourceName, index);
+                String model = requiredString(item, "model", sourceName, index);
+                String texture = requiredString(item, "texture", sourceName, index);
+                String description = optionalString(item, "description", sourceName, index);
+                CosmeticAnimationDefinition animation = optionalAnimation(item, sourceName, index);
 
                 CosmeticType type;
                 try {
                     type = CosmeticType.valueOf(typeName.trim().toUpperCase(Locale.ROOT));
                 } catch (IllegalArgumentException exception) {
-                    throw entryError(catalogResource, index, "unsupported cosmetic type '" + typeName + "'");
+                    throw entryError(sourceName, index, "unsupported cosmetic type '" + typeName + "'");
                 }
 
                 if (!model.toLowerCase(Locale.ROOT).endsWith(".obj")) {
-                    throw entryError(catalogResource, index, "'model' must reference a .obj file");
+                    throw entryError(sourceName, index, "'model' must reference a .obj file");
                 }
                 boolean pngTexture = texture.toLowerCase(Locale.ROOT).endsWith(".png");
                 boolean packedAnimationTexture = animation != null && animation.isPackedAnimation()
                         && texture.equalsIgnoreCase(animation.getPackedResource());
                 if (!pngTexture && !packedAnimationTexture) {
-                    throw entryError(catalogResource, index, "'texture' must reference a .png file or its .acape animation pack");
+                    throw entryError(sourceName, index, "'texture' must reference a .png file or its .acape animation pack");
                 }
 
                 try {
                     CosmeticModelDefinition modelDefinition = new CosmeticModelDefinition(model, texture);
                     registry.register(new CosmeticDefinition(id, name, type, description, modelDefinition, animation));
                 } catch (IllegalArgumentException exception) {
-                    throw entryError(catalogResource, index, exception.getMessage());
+                    throw entryError(sourceName, index, exception.getMessage());
                 }
             }
 
             return registry;
-        }
+    }
+
     }
 
     private static CosmeticAnimationDefinition optionalAnimation(JsonObject item,
