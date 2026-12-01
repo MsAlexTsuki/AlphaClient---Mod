@@ -24,6 +24,12 @@ public final class EmoteController {
     private EmoteController() { }
 
     public static synchronized boolean startWave() {
+        return startEmote("wave");
+    }
+
+    /** Starts a registered emote supported by the local animation controller. */
+    public static synchronized boolean startEmote(String emoteId) {
+        if (emoteId == null || !"wave".equalsIgnoreCase(emoteId.trim())) return false;
         Minecraft minecraft = Minecraft.getMinecraft();
         if (playing || minecraft == null || minecraft.thePlayer == null || minecraft.theWorld == null) {
             return false;
