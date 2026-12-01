@@ -93,9 +93,9 @@ public final class CosmeticsHomeGui extends AlphaGuiScreen {
         int cardsLeft = panelLeft + (panelWidth - cardsWidth) / 2;
         int cardsTop = panelTop + 112;
 
-        drawCenteredString(fontRendererObj, "Browse every cosmetic in AlphaClient",
+        drawCenteredString(fontRendererObj, "Every available cosmetic",
                 cardsLeft + cardWidth / 2, cardsTop + 68, 0xFFB8BDC8);
-        drawCenteredString(fontRendererObj, "Only cosmetics owned by your Alpha Account",
+        drawCenteredString(fontRendererObj, "Only items you own",
                 cardsLeft + cardWidth + gap + cardWidth / 2, cardsTop + 68, 0xFFB8BDC8);
 
         super.drawScreen(mouseX, mouseY, partialTicks);
