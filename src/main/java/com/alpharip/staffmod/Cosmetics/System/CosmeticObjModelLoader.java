@@ -25,6 +25,8 @@ import java.util.Map;
 public final class CosmeticObjModelLoader {
     private static final Map<ResourceLocation, CosmeticObjModel> CACHE =
             new HashMap<ResourceLocation, CosmeticObjModel>();
+    private static final Map<String, CosmeticObjModel> FILE_CACHE =
+            new HashMap<String, CosmeticObjModel>();
 
     private CosmeticObjModelLoader() {
     }
