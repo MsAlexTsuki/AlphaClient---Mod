@@ -233,6 +233,8 @@ public final class CosmeticsRuntime {
                     CosmeticPlayerData loaded = accountService.load();
                     if (requestedAccountId.equals(SupabaseCommunityService.getSignedInUserId())
                             && requestedAccountId.equals(loadedAccountId)) {
+                        CosmeticExternalAssets.downloadOwnedAssets(
+                                Minecraft.getMinecraft(), requestedAccountId, loaded.getOwnedCosmeticIds());
                         playerData = loaded;
                     }
                 } catch (Exception exception) {
