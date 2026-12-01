@@ -70,7 +70,7 @@ public final class CosmeticExternalAssets {
             return true;
         } catch (Exception exception) {
             ready = false;
-            System.err.println("[AlphaClient] External cosmetics download failed; bundled cosmetics remain active: "
+            System.err.println("[AlphaClient] External cosmetics catalog download failed; cosmetic assets remain unavailable: "
                     + exception.getMessage());
             return false;
         }
