@@ -86,13 +86,11 @@ public final class CosmeticExternalAssets {
             Set<String> owned = new LinkedHashSet<String>();
             for (String id : ownedCosmeticIds) if (id != null) owned.add(id.trim().toLowerCase(java.util.Locale.ROOT));
             Set<String> paths = new LinkedHashSet<String>();
-            JsonArray ownedEntries = new JsonArray();
             for (JsonElement element : entries) {
                 if (!element.isJsonObject()) continue;
                 JsonObject item = element.getAsJsonObject();
                 JsonElement idElement = item.get("id");
                 if (idElement == null || !owned.contains(idElement.getAsString().trim().toLowerCase(java.util.Locale.ROOT))) continue;
-                ownedEntries.add(item);
                 addResourcePath(paths, item.get("model"));
                 addResourcePath(paths, item.get("texture"));
                 JsonElement animationElement = item.get("animation");
