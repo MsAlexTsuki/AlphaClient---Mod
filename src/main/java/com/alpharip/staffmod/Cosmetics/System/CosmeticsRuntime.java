@@ -55,10 +55,7 @@ public final class CosmeticsRuntime {
     private final Map<String, CosmeticObjModel> modelCache = new HashMap<String, CosmeticObjModel>();
     private final Set<String> failedModels = new HashSet<String>();
     private final Set<String> missingModelWarnings = new HashSet<String>();
-    private final Set<String> failedAnimationPacks = Collections.synchronizedSet(new HashSet<String>());
     private final Map<String, ResourceLocation> externalTextureCache = new HashMap<String, ResourceLocation>();
-    private CosmeticPackedAnimationTexture activeAnimationPack;
-    private String activeAnimationPackKey;
     private final Map<RenderPlayer, Boolean> capeLayers = Collections.synchronizedMap(
             new WeakHashMap<RenderPlayer, Boolean>());
 
@@ -71,11 +68,6 @@ public final class CosmeticsRuntime {
 
     public CosmeticRegistry getRegistry() {
         return registry;
-    }
-
-    /** Allows a previously unavailable or invalid external animation pack to be retried after cache refresh. */
-    public void onOwnedAssetsRefreshed() {
-        failedAnimationPacks.clear();
     }
 
     /** Publishes an account profile loaded or changed by the Cosmetics screen. */
@@ -500,41 +492,6 @@ public final class CosmeticsRuntime {
     }
 
 
-    /**
-     * Binds a static/legacy frame texture or decodes the requested frame from a packed animation.
-     * Only the currently rendered packed cape is retained in memory.
-     */
-    private boolean bindCosmeticTexture(CosmeticDefinition definition, Minecraft minecraft, long now) {
-        CosmeticAnimationDefinition animation = definition.getAnimation();
-        if (animation != null && animation.isPackedAnimation()) {
-            String packResource = animation.getPackedResource();
-            if (!packResource.equals(activeAnimationPackKey)) {
-                clearActiveAnimationPack(minecraft);
-                activeAnimationPackKey = packResource;
-            }
-            // The owned-asset download can finish after the cape first becomes active.
-            // A missing file is therefore temporary and must not permanently poison this pack.
-            if (activeAnimationPack == null && !failedAnimationPacks.contains(packResource)) {
-                File externalPack = CosmeticExternalAssets.getAssetFile(packResource);
-                if (externalPack == null) return false;
-                try {
-                    activeAnimationPack = new CosmeticPackedAnimationTexture(
-                            externalPack, animation.getFrameCount(), minecraft.getTextureManager());
-                } catch (IOException exception) {
-                    failedAnimationPacks.add(packResource);
-                    // Packs are generated locally from the downloaded PNG frames. Remove a
-                    // malformed generated pack so the next successful cache refresh rebuilds it.
-                    if (externalPack.isFile()) externalPack.delete();
-                    System.err.println("[AlphaClient] Could not load external cape animation pack "
-                            + packResource + ": " + exception.getMessage());
-                }
-            }
-            if (activeAnimationPack == null) return false;
-            return activeAnimationPack.bindFrame(
-                    animation.getFrameIndex(now), minecraft.getTextureManager());
-        }
-
-        clearActiveAnimationPack(minecraft);
         String textureResource = definition.getTextureResource(now);
         if (textureResource == null) return false;
         File externalTexture = CosmeticExternalAssets.getAssetFile(textureResource);
@@ -561,14 +518,6 @@ public final class CosmeticsRuntime {
         }
         minecraft.getTextureManager().bindTexture(cachedTexture);
         return true;
-    }
-
-    private void clearActiveAnimationPack(Minecraft minecraft) {
-        if (activeAnimationPack != null) {
-            activeAnimationPack.dispose(minecraft == null ? null : minecraft.getTextureManager());
-        }
-        activeAnimationPack = null;
-        activeAnimationPackKey = null;
     }
 
     private static void restoreCapability(int capability, boolean enabled) {

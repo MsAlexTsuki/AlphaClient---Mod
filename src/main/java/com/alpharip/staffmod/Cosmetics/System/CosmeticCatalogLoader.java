@@ -131,11 +131,8 @@ public final class CosmeticCatalogLoader {
                     if (!model.toLowerCase(Locale.ROOT).endsWith(".obj")) {
                         throw entryError(sourceName, index, "'model' must reference a .obj file");
                     }
-                    boolean pngTexture = texture.toLowerCase(Locale.ROOT).endsWith(".png");
-                    boolean packedAnimationTexture = animation != null && animation.isPackedAnimation()
-                            && texture.equalsIgnoreCase(animation.getPackedResource());
-                    if (!pngTexture && !packedAnimationTexture) {
-                        throw entryError(sourceName, index, "'texture' must reference a .png file or its .acape animation pack");
+                    if (!texture.toLowerCase(Locale.ROOT).endsWith(".png")) {
+                        throw entryError(sourceName, index, "'texture' must reference a .png file");
                     }
                     modelDefinition = new CosmeticModelDefinition(model, texture);
                 }
@@ -172,20 +169,9 @@ public final class CosmeticCatalogLoader {
             throw entryError(resource, index, "'animation.frameDurationMs' must be a whole number");
         }
 
-        JsonElement packElement = animation.get("pack");
-        if (packElement != null && !packElement.isJsonNull()) {
-            String pack = requiredString(animation, "pack", resource, index);
-            int frameCount = requiredAnimationInt(animation, "frameCount", resource, index);
-            try {
-                return new CosmeticAnimationDefinition(pack, frameCount, frameDurationMs);
-            } catch (IllegalArgumentException exception) {
-                throw entryError(resource, index, exception.getMessage());
-            }
-        }
-
         JsonElement framesElement = animation.get("frames");
         if (framesElement == null || !framesElement.isJsonArray()) {
-            throw entryError(resource, index, "'animation.frames' must be an array or an Alpha cape pack");
+            throw entryError(resource, index, "'animation.frames' must be an array");
         }
         List<String> frames = new ArrayList<String>();
         JsonArray frameArray = framesElement.getAsJsonArray();

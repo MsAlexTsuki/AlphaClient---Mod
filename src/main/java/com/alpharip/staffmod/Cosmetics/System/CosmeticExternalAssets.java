@@ -7,11 +7,6 @@ import com.google.gson.JsonParser;
 import net.minecraft.client.Minecraft;
 
 import java.io.ByteArrayOutputStream;
-import java.io.BufferedOutputStream;
-import java.io.DataOutputStream;
-import java.awt.image.BufferedImage;
-import javax.imageio.ImageIO;
-import java.util.zip.DeflaterOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -103,19 +98,6 @@ public final class CosmeticExternalAssets {
                 JsonElement animationElement = item.get("animation");
                 if (animationElement != null && animationElement.isJsonObject()) {
                     JsonObject animation = animationElement.getAsJsonObject();
-                    JsonElement packElement = animation.get("pack");
-                    addResourcePath(paths, packElement);
-                    if (packElement != null && packElement.isJsonPrimitive()) {
-                        String packPath = packElement.getAsString();
-                        String fileName = packPath.substring(packPath.lastIndexOf('/') + 1);
-                        if (fileName.endsWith(".acape")) {
-                            String packName = fileName.substring(0, fileName.length() - 6);
-                            int count = animation.get("frameCount").getAsInt();
-                            for (int frame = 0; frame < count; frame++) paths.add(
-                                    "textures/infinite_capes_pack/" + packName + "/frame_"
-                                    + String.format(java.util.Locale.ROOT, "%02d", frame) + ".png");
-                        }
-                    }
                     JsonElement frames = animation.get("frames");
                     if (frames != null && frames.isJsonArray())
                         for (JsonElement frame : frames.getAsJsonArray()) addResourcePath(paths, frame);
@@ -124,18 +106,13 @@ public final class CosmeticExternalAssets {
             // Remove stale files from this account's cache if ownership was revoked.
             purgeUnownedFiles(accountRoot, accountRoot, paths);
             for (String objectPath : paths) {
-                if (objectPath.endsWith(".acape")) continue;
                 File destination = safeChild(accountRoot, objectPath);
                 if (!destination.isFile() || destination.length() == 0L) {
                     byte[] bytes = download(PUBLIC_BUCKET_URL + encodePath(objectPath), MAX_ASSET_BYTES);
                     writeAtomically(destination, bytes);
                 }
             }
-            JsonObject ownedCatalog = new JsonObject();
-            ownedCatalog.add("cosmetics", ownedEntries);
-            generatePackedAnimations(ownedCatalog, accountRoot);
             cacheDirectory = accountRoot;
-            CosmeticsRuntime.getInstance().onOwnedAssetsRefreshed();
             return true;
         } catch (Exception exception) {
             System.err.println("[AlphaClient] Could not download owned cosmetic assets: " + exception.getMessage());
@@ -181,49 +158,6 @@ public final class CosmeticExternalAssets {
         }
     }
 
-    private static Set<String> collectAssetPaths(JsonObject catalog) throws IOException {
-        JsonElement entriesElement = catalog.get("cosmetics");
-        if (entriesElement == null || !entriesElement.isJsonArray()) {
-            throw new IOException("Remote cosmetics catalog has no cosmetics array.");
-        }
-        Set<String> paths = new LinkedHashSet<String>();
-        JsonArray entries = entriesElement.getAsJsonArray();
-        for (JsonElement entryElement : entries) {
-            if (entryElement == null || !entryElement.isJsonObject()) continue;
-            JsonObject entry = entryElement.getAsJsonObject();
-            addResourcePath(paths, entry.get("model"));
-            addResourcePath(paths, entry.get("texture"));
-            JsonElement animationElement = entry.get("animation");
-            if (animationElement == null || !animationElement.isJsonObject()) continue;
-            JsonObject animation = animationElement.getAsJsonObject();
-            JsonElement packElement = animation.get("pack");
-            addResourcePath(paths, packElement);
-            if (packElement != null && packElement.isJsonPrimitive()
-                    && packElement.getAsJsonPrimitive().isString()) {
-                String packResource = packElement.getAsString();
-                int separator = packResource.indexOf(':');
-                String packPath = separator >= 0 ? packResource.substring(separator + 1) : "";
-                String packName = packPath.substring(packPath.lastIndexOf('/') + 1);
-                if (packName.endsWith(".acape")) {
-                    packName = packName.substring(0, packName.length() - 6);
-                    int frameCount = animation.has("frameCount") ? animation.get("frameCount").getAsInt() : 0;
-                    if (frameCount < 2 || frameCount > 256) {
-                        throw new IOException("Invalid frame count for external cape pack: " + packResource);
-                    }
-                    for (int frame = 0; frame < frameCount; frame++) {
-                        paths.add("textures/infinite_capes_pack/" + packName + "/frame_"
-                                + String.format(java.util.Locale.ROOT, "%02d", frame) + ".png");
-                    }
-                }
-            }
-            JsonElement framesElement = animation.get("frames");
-            if (framesElement != null && framesElement.isJsonArray()) {
-                for (JsonElement frame : framesElement.getAsJsonArray()) addResourcePath(paths, frame);
-            }
-        }
-        return paths;
-    }
-
     private static void addResourcePath(Set<String> paths, JsonElement element) throws IOException {
         if (element == null || !element.isJsonPrimitive() || !element.getAsJsonPrimitive().isString()) return;
         String value = element.getAsString().trim();
@@ -239,79 +173,6 @@ public final class CosmeticExternalAssets {
             throw new IOException("Unsafe cosmetic resource path: " + value);
         }
         paths.add(objectPath);
-    }
-
-    /**
-     * Rebuild generated .acape packs from the original PNG frames uploaded from
-     * the repository. Gradle-generated pack files are not in the source upload.
-     */
-    private static void generatePackedAnimations(JsonObject catalog, File root) throws IOException {
-        JsonArray entries = catalog.getAsJsonArray("cosmetics");
-        for (JsonElement entryElement : entries) {
-            if (!entryElement.isJsonObject()) continue;
-            JsonObject entry = entryElement.getAsJsonObject();
-            JsonElement animationElement = entry.get("animation");
-            if (animationElement == null || !animationElement.isJsonObject()) continue;
-            JsonObject animation = animationElement.getAsJsonObject();
-            JsonElement packElement = animation.get("pack");
-            if (packElement == null || !packElement.isJsonPrimitive()) continue;
-            String packResource = packElement.getAsString();
-            String fileName = packResource.substring(packResource.lastIndexOf('/') + 1);
-            if (!fileName.endsWith(".acape")) continue;
-            String packName = fileName.substring(0, fileName.length() - 6);
-            int frameCount = animation.get("frameCount").getAsInt();
-            int resourceSeparator = packResource.indexOf(':');
-            String resourcePath = resourceSeparator >= 0
-                    ? packResource.substring(resourceSeparator + 1) : packResource;
-            if (!resourcePath.startsWith("cosmetics/")) {
-                throw new IOException("Invalid external animation pack path: " + packResource);
-            }
-            File packFile = safeChild(root, resourcePath.substring("cosmetics/".length()));
-            if (packFile.isFile() && packFile.length() > 0L) continue;
-
-            File frameDirectory = safeChild(root, "textures/infinite_capes_pack/" + packName);
-            File firstFrameFile = new File(frameDirectory, "frame_00.png");
-            BufferedImage firstFrame = ImageIO.read(firstFrameFile);
-            if (firstFrame == null || firstFrame.getWidth() != 512 || firstFrame.getHeight() != 256) {
-                throw new IOException("Invalid first frame for external cape pack: " + firstFrameFile);
-            }
-            int width = firstFrame.getWidth();
-            int height = firstFrame.getHeight();
-            int pixelCount = width * height;
-            File parent = packFile.getParentFile();
-            if (!parent.exists() && !parent.mkdirs()) throw new IOException("Could not create " + parent);
-            File temporary = new File(parent, packFile.getName() + ".download");
-            try (BufferedOutputStream raw = new BufferedOutputStream(new FileOutputStream(temporary))) {
-                DataOutputStream header = new DataOutputStream(raw);
-                header.writeInt(0x41434150);
-                header.writeInt(1);
-                header.writeInt(width);
-                header.writeInt(height);
-                header.writeInt(frameCount);
-                header.flush();
-
-                DeflaterOutputStream compressed = new DeflaterOutputStream(raw);
-                DataOutputStream packed = new DataOutputStream(compressed);
-                int[] previousPixels = null;
-                for (int frameIndex = 0; frameIndex < frameCount; frameIndex++) {
-                    File frameFile = new File(frameDirectory,
-                            "frame_" + String.format(java.util.Locale.ROOT, "%02d", frameIndex) + ".png");
-                    BufferedImage frame = ImageIO.read(frameFile);
-                    if (frame == null || frame.getWidth() != width || frame.getHeight() != height) {
-                        throw new IOException("Cape frame dimensions do not match: " + frameFile);
-                    }
-                    int[] pixels = frame.getRGB(0, 0, width, height, null, 0, width);
-                    for (int pixel = 0; pixel < pixelCount; pixel++) {
-                        int value = previousPixels == null ? pixels[pixel] : pixels[pixel] ^ previousPixels[pixel];
-                        packed.writeInt(value);
-                    }
-                    previousPixels = pixels;
-                }
-                packed.close();
-            }
-            if (packFile.exists() && !packFile.delete()) throw new IOException("Could not replace " + packFile);
-            if (!temporary.renameTo(packFile)) throw new IOException("Could not finalize " + packFile);
-        }
     }
 
     private static byte[] download(String address, long maximumBytes) throws IOException {

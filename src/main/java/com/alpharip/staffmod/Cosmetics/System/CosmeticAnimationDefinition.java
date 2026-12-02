@@ -8,10 +8,8 @@ import java.util.Locale;
 public final class CosmeticAnimationDefinition {
     private final List<String> frameTextures;
     private final int frameDurationMs;
-    private final String packedResource;
-    private final int frameCount;
 
-    /** Backwards-compatible animation definition using individual PNG frames. */
+    /** Animation definition using individual PNG frames. */
     public CosmeticAnimationDefinition(List<String> frameTextures, int frameDurationMs) {
         if (frameTextures == null || frameTextures.size() < 2) throw new IllegalArgumentException("A cosmetic animation requires at least two PNG frames.");
         validateFrameDuration(frameDurationMs);
@@ -19,36 +17,6 @@ public final class CosmeticAnimationDefinition {
         for (String frame : frameTextures) normalizedFrames.add(normalizeResource(frame, "animation frame", ".png"));
         this.frameTextures = Collections.unmodifiableList(normalizedFrames);
         this.frameDurationMs = frameDurationMs;
-        this.packedResource = null;
-        this.frameCount = normalizedFrames.size();
-    }
-
-    /** Animation definition backed by one delta-compressed Alpha cape pack. */
-    public CosmeticAnimationDefinition(String packedResource, int frameCount, int frameDurationMs) {
-        validateFrameDuration(frameDurationMs);
-        if (frameCount < 2) throw new IllegalArgumentException("A packed cosmetic animation requires at least two frames.");
-        this.frameTextures = Collections.emptyList();
-        this.frameDurationMs = frameDurationMs;
-        this.packedResource = normalizeResource(packedResource, "animation pack", ".acape");
-        this.frameCount = frameCount;
-    }
-
-    public List<String> getFrameTextures() { return frameTextures; }
-    public int getFrameDurationMs() { return frameDurationMs; }
-    public boolean isPackedAnimation() { return packedResource != null; }
-    public String getPackedResource() { return packedResource; }
-    public int getFrameCount() { return frameCount; }
-
-    /** Returns the current looping frame index using the supplied clock time. */
-    public int getFrameIndex(long currentTimeMillis) {
-        long frameNumber = Math.max(0L, currentTimeMillis) / frameDurationMs;
-        return (int) (frameNumber % frameCount);
-    }
-
-    /** Returns the current frame resource for legacy animations, or the packed resource. */
-    public String getFrameTextureResource(long currentTimeMillis) {
-        if (isPackedAnimation()) return packedResource;
-        return frameTextures.get(getFrameIndex(currentTimeMillis));
     }
 
     private static void validateFrameDuration(int frameDurationMs) {
