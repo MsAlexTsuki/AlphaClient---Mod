@@ -13,44 +13,49 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * Adapts Forge 1.8.9's existing splash render thread to AlphaClient's 16:9
  * background while retaining Forge's real ProgressManager bars and lifecycle.
  */
-@Mixin(targets = "net.minecraftforge.fml.client.SplashProgress$3")
+@Mixin(targets = "net.minecraftforge.fml.client.SplashProgress$3", remap = false)
 public abstract class SplashProgressThreadMixin {
 
-    @Redirect(method = "run",
+    @Redirect(method = "run()V", remap = false,
             at = @At(value = "INVOKE",
-                    target = "Lorg/lwjgl/opengl/GL11;glVertex2f(FF)V", ordinal = 0))
+                    target = "Lorg/lwjgl/opengl/GL11;glVertex2f(FF)V",
+                    ordinal = 0, remap = false))
     private void alphaclient$backgroundTopLeft(float x, float y) {
         GL11.glVertex2f(320.0F - Display.getWidth() / 2.0F,
                 240.0F - Display.getHeight() / 2.0F);
     }
 
-    @Redirect(method = "run",
+    @Redirect(method = "run()V", remap = false,
             at = @At(value = "INVOKE",
-                    target = "Lorg/lwjgl/opengl/GL11;glVertex2f(FF)V", ordinal = 1))
+                    target = "Lorg/lwjgl/opengl/GL11;glVertex2f(FF)V",
+                    ordinal = 1, remap = false))
     private void alphaclient$backgroundBottomLeft(float x, float y) {
         GL11.glVertex2f(320.0F - Display.getWidth() / 2.0F,
                 240.0F + Display.getHeight() / 2.0F);
     }
 
-    @Redirect(method = "run",
+    @Redirect(method = "run()V", remap = false,
             at = @At(value = "INVOKE",
-                    target = "Lorg/lwjgl/opengl/GL11;glVertex2f(FF)V", ordinal = 2))
+                    target = "Lorg/lwjgl/opengl/GL11;glVertex2f(FF)V",
+                    ordinal = 2, remap = false))
     private void alphaclient$backgroundBottomRight(float x, float y) {
         GL11.glVertex2f(320.0F + Display.getWidth() / 2.0F,
                 240.0F + Display.getHeight() / 2.0F);
     }
 
-    @Redirect(method = "run",
+    @Redirect(method = "run()V", remap = false,
             at = @At(value = "INVOKE",
-                    target = "Lorg/lwjgl/opengl/GL11;glVertex2f(FF)V", ordinal = 3))
+                    target = "Lorg/lwjgl/opengl/GL11;glVertex2f(FF)V",
+                    ordinal = 3, remap = false))
     private void alphaclient$backgroundTopRight(float x, float y) {
         GL11.glVertex2f(320.0F + Display.getWidth() / 2.0F,
                 240.0F - Display.getHeight() / 2.0F);
     }
 
-
-    @Inject(method = "run",
-            at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/Display;update()V"))
+    @Inject(method = "run()V", remap = false,
+            at = @At(value = "INVOKE",
+                    target = "Lorg/lwjgl/opengl/Display;update()V",
+                    remap = false))
     private void alphaclient$drawRamUsage(CallbackInfo callbackInfo) {
         AlphaLoadingScreenRenderer.drawRamUsage();
     }

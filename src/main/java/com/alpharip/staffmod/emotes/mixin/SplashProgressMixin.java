@@ -8,9 +8,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** Prepares AlphaClient's startup background before Forge loads its splash resources. */
-@Mixin(SplashProgress.class)
+@Mixin(value = SplashProgress.class, remap = false)
 public abstract class SplashProgressMixin {
-    @Inject(method = "start", at = @At("HEAD"))
+    @Inject(method = "start", at = @At("HEAD"), remap = false)
     private static void alphaclient$prepareStartupScreen(CallbackInfo callbackInfo) {
         AlphaLoadingScreenAssets.prepare();
     }
