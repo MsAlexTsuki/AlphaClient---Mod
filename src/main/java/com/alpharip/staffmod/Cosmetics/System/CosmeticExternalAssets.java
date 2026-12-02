@@ -81,7 +81,6 @@ public final class CosmeticExternalAssets {
                                                              Set<String> ownedCosmeticIds) {
         if (!isReady() || minecraft == null || minecraft.mcDataDir == null
                 || accountId == null || accountId.trim().isEmpty() || ownedCosmeticIds == null) return false;
-        cacheDirectory = null;
         String accountKey = accountId.replaceAll("[^a-zA-Z0-9_-]", "_");
         File accountRoot = new File(minecraft.mcDataDir, "alphaclient/cosmetics/accounts/" + accountKey);
         if (!accountRoot.exists() && !accountRoot.mkdirs()) return false;
@@ -136,6 +135,7 @@ public final class CosmeticExternalAssets {
             ownedCatalog.add("cosmetics", ownedEntries);
             generatePackedAnimations(ownedCatalog, accountRoot);
             cacheDirectory = accountRoot;
+            CosmeticsRuntime.getInstance().onOwnedAssetsRefreshed();
             return true;
         } catch (Exception exception) {
             System.err.println("[AlphaClient] Could not download owned cosmetic assets: " + exception.getMessage());
