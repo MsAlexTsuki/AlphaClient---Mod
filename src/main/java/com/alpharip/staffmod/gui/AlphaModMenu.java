@@ -11,6 +11,7 @@ import com.alpharip.staffmod.founderfun.PixelGardenGUI;
 import com.alpharip.staffmod.waypoints.WaypointsGui;
 import com.alpharip.staffmod.singleplayer.worldedit.WorldEditCheatSettings;
 import com.alpharip.staffmod.singleplayer.privatevault.AlphaPrivateVaultsGui;
+import com.alpharip.staffmod.singleplayer.customenchantments.CustomEnchantmentAccess;
 import com.alpharip.staffmod.profile.ModuleProfileManager;
 import com.alpharip.staffmod.fps.FpsMod;
 import com.alpharip.staffmod.ping.PingMod;
@@ -622,6 +623,7 @@ public final class AlphaModMenu extends AlphaGuiScreen {
             if ("auto-replant".equals(id)) return com.alpharip.staffmod.singleplayer.autoreplant.AutoReplantSettings.isEnabled();
             if ("inventory-sorter".equals(id) || "mob-stacker".equals(id)) {                AlphaModuleFeature f=AlphaModuleRegistry.findFeature(id); return f!=null && f.isEnabled();
             }
+            if ("custom-enchantments".equals(id)) return CustomEnchantmentAccess.isEnabled();
             return false;
         }
         String getStatus() {
@@ -650,6 +652,8 @@ public final class AlphaModMenu extends AlphaGuiScreen {
             else if ("auto-replant".equals(id)) com.alpharip.staffmod.singleplayer.autoreplant.AutoReplantSettings.setEnabled(next);
             else if ("inventory-sorter".equals(id) || "mob-stacker".equals(id)) {
                 AlphaModuleFeature f=AlphaModuleRegistry.findFeature(id); if(f!=null)f.setEnabled(next);
+            } else if ("custom-enchantments".equals(id)) {
+                CustomEnchantmentAccess.setEnabled(next);
             }
         }
     }
@@ -684,6 +688,7 @@ public final class AlphaModMenu extends AlphaGuiScreen {
             items.add(new FolderItem("auto-replant","Auto Replant","Toggle automatic replanting.",true,true));
             items.add(new FolderItem("inventory-sorter","Inventory Sorter","Manually grab and sort chest contents and inventory.",true,true));
             items.add(new FolderItem("mob-stacker","Mob Stacker","Combine nearby mobs of the same type into stacks.",true,true));
+            items.add(new FolderItem("custom-enchantments","Custom Enchantments","Enable or disable AlphaClient custom enchantments in Singleplayer.",true,true));
         }
         String query=searchField==null?"":searchField.getText().trim().toLowerCase(Locale.ROOT);
         if(query.isEmpty())return items;
