@@ -6,7 +6,6 @@ import org.lwjgl.opengl.GL11;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
@@ -49,10 +48,6 @@ public abstract class SplashProgressThreadMixin {
                 240.0F - Display.getHeight() / 2.0F);
     }
 
-    @ModifyConstant(method = "run", constant = @org.spongepowered.asm.mixin.injection.Constant(floatValue = 310.0F))
-    private float alphaclient$moveProgressBarsToLowerArea(float original) {
-        return 500.0F;
-    }
 
     @Inject(method = "run",
             at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/Display;update()V"))
