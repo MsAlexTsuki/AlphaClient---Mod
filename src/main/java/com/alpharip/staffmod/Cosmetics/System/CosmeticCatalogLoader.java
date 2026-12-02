@@ -52,7 +52,7 @@ public final class CosmeticCatalogLoader {
      *
      * A 3D OBJ model and PNG texture are optional for metadata-only cosmetics,
      * but must be provided together. Animated cosmetics require a 3D model.
-     * Optional animations provide PNG frames or a packed animation and a frame duration.
+     * Optional animations provide a list of PNG frames and a frame duration.
      */
     public static CosmeticRegistry load(ResourceLocation catalogResource,
                                         IResourceManager resourceManager) throws IOException {
