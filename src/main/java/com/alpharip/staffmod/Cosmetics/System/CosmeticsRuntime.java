@@ -55,7 +55,7 @@ public final class CosmeticsRuntime {
     private final Map<String, CosmeticObjModel> modelCache = new HashMap<String, CosmeticObjModel>();
     private final Set<String> failedModels = new HashSet<String>();
     private final Set<String> missingModelWarnings = new HashSet<String>();
-    private final Set<String> failedAnimationPacks = new HashSet<String>();
+    private final Set<String> failedAnimationPacks = Collections.synchronizedSet(new HashSet<String>());
     private final Map<String, ResourceLocation> externalTextureCache = new HashMap<String, ResourceLocation>();
     private CosmeticPackedAnimationTexture activeAnimationPack;
     private String activeAnimationPackKey;
@@ -71,6 +71,11 @@ public final class CosmeticsRuntime {
 
     public CosmeticRegistry getRegistry() {
         return registry;
+    }
+
+    /** Allows a previously unavailable or invalid external animation pack to be retried after cache refresh. */
+    public void onOwnedAssetsRefreshed() {
+        failedAnimationPacks.clear();
     }
 
     /** Publishes an account profile loaded or changed by the Cosmetics screen. */
@@ -506,20 +511,22 @@ public final class CosmeticsRuntime {
             if (!packResource.equals(activeAnimationPackKey)) {
                 clearActiveAnimationPack(minecraft);
                 activeAnimationPackKey = packResource;
-                if (!failedAnimationPacks.contains(packResource)) {
-                    try {
-                        File externalPack = CosmeticExternalAssets.getAssetFile(packResource);
-                        if (externalPack == null) {
-                            throw new IOException("Cosmetic animation pack is not cached for the active account: "
-                                    + packResource);
-                        }
-                        activeAnimationPack = new CosmeticPackedAnimationTexture(
-                                externalPack, animation.getFrameCount(), minecraft.getTextureManager());
-                    } catch (IOException exception) {
-                        failedAnimationPacks.add(packResource);
-                        System.err.println("[AlphaClient] Could not load external cape animation pack "
-                                + packResource + ": " + exception.getMessage());
-                    }
+            }
+            // The owned-asset download can finish after the cape first becomes active.
+            // A missing file is therefore temporary and must not permanently poison this pack.
+            if (activeAnimationPack == null && !failedAnimationPacks.contains(packResource)) {
+                File externalPack = CosmeticExternalAssets.getAssetFile(packResource);
+                if (externalPack == null) return false;
+                try {
+                    activeAnimationPack = new CosmeticPackedAnimationTexture(
+                            externalPack, animation.getFrameCount(), minecraft.getTextureManager());
+                } catch (IOException exception) {
+                    failedAnimationPacks.add(packResource);
+                    // Packs are generated locally from the downloaded PNG frames. Remove a
+                    // malformed generated pack so the next successful cache refresh rebuilds it.
+                    if (externalPack.isFile()) externalPack.delete();
+                    System.err.println("[AlphaClient] Could not load external cape animation pack "
+                            + packResource + ": " + exception.getMessage());
                 }
             }
             if (activeAnimationPack == null) return false;
