@@ -153,6 +153,18 @@ public final class CosmeticsRuntime {
 
         registry = new CosmeticRegistry();
         registerBuiltInEmotes(registry);
+        try {
+            CosmeticRegistry bundledRegistry = CosmeticCatalogLoader.load(
+                    new ResourceLocation("alphastaffmod:cosmetics/catalog.json"),
+                    minecraft.getResourceManager());
+            registerBuiltInEmotes(bundledRegistry);
+            registry = bundledRegistry;
+            System.out.println("[AlphaClient] Activated " + registry.size()
+                    + " bundled cosmetic definitions as the initial catalog.");
+        } catch (IOException exception) {
+            System.err.println("[AlphaClient] Could not load the bundled cosmetics catalog: "
+                    + exception.getMessage());
+        }
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(this);
 
         final Minecraft client = minecraft;
@@ -160,7 +172,7 @@ public final class CosmeticsRuntime {
             @Override
             public void run() {
                 if (!CosmeticExternalAssets.downloadCatalogAndAssets(client)) {
-                    System.err.println("[AlphaClient] External cosmetics catalog is unavailable; no bundled cosmetic fallback is configured.");
+                    System.err.println("[AlphaClient] External cosmetics catalog is unavailable; keeping the bundled cosmetics catalog.");
                     return;
                 }
                 try {
@@ -174,7 +186,7 @@ public final class CosmeticsRuntime {
                     System.out.println("[AlphaClient] Activated " + registry.size()
                             + " externally loaded cosmetic definitions.");
                 } catch (IOException exception) {
-                    System.err.println("[AlphaClient] External cosmetics catalog was rejected: "
+                    System.err.println("[AlphaClient] External cosmetics catalog was rejected; keeping the bundled catalog: "
                             + exception.getMessage());
                 }
             }
@@ -210,8 +222,6 @@ public final class CosmeticsRuntime {
             lastAccountRefresh = 0L;
         }
 
-        if (!CosmeticExternalAssets.isReady()) return;
-
         long now = System.currentTimeMillis();
         if (loadingAccount || now - lastAccountRefresh < ACCOUNT_REFRESH_INTERVAL_MS) return;
 
@@ -226,8 +236,10 @@ public final class CosmeticsRuntime {
                     CosmeticPlayerData loaded = accountService.load();
                     if (requestedAccountId.equals(SupabaseCommunityService.getSignedInUserId())
                             && requestedAccountId.equals(loadedAccountId)) {
-                        if (!CosmeticExternalAssets.downloadOwnedAssets(
-                                Minecraft.getMinecraft(), requestedAccountId, loaded.getOwnedCosmeticIds())) {
+                        if (CosmeticExternalAssets.isReady()
+                                && !CosmeticExternalAssets.downloadOwnedAssets(
+                                        Minecraft.getMinecraft(), requestedAccountId,
+                                        loaded.getOwnedCosmeticIds())) {
                             throw new IOException("One or more owned cosmetic assets could not be downloaded. "
                                     + "The account cosmetics will be retried.");
                         }
@@ -381,23 +393,27 @@ public final class CosmeticsRuntime {
             if (failedModels.contains(resource)) return null;
 
             File externalModel = CosmeticExternalAssets.getAssetFile(resource);
-            if (externalModel == null) {
-                if (missingModelWarnings.add(resource)) {
-                    System.err.println("[AlphaClient] Cosmetic model is not cached yet; it will be retried: "
-                            + resource);
-                }
-                return null;
-            }
-
             try {
-                CosmeticObjModel loaded = CosmeticObjModelLoader.load(externalModel);
+                CosmeticObjModel loaded;
+                if (externalModel != null) {
+                    loaded = CosmeticObjModelLoader.load(externalModel);
+                } else {
+                    loaded = CosmeticObjModelLoader.load(resource, minecraft.getResourceManager());
+                }
                 modelCache.put(resource, loaded);
                 missingModelWarnings.remove(resource);
                 return loaded;
             } catch (IOException exception) {
-                failedModels.add(resource);
-                System.err.println("[AlphaClient] Could not parse cosmetic model " + resource
-                        + ": " + exception.getMessage());
+                if (externalModel == null) {
+                    if (missingModelWarnings.add(resource)) {
+                        System.err.println("[AlphaClient] Cosmetic model is not available in the local resources or account cache yet: "
+                                + resource);
+                    }
+                } else {
+                    failedModels.add(resource);
+                    System.err.println("[AlphaClient] Could not parse cosmetic model " + resource
+                            + ": " + exception.getMessage());
+                }
                 return null;
             }
         }
@@ -501,9 +517,14 @@ public final class CosmeticsRuntime {
         if (textureResource == null) return false;
         File externalTexture = CosmeticExternalAssets.getAssetFile(textureResource);
         if (externalTexture == null) {
-            System.err.println("[AlphaClient] Cosmetic texture is not cached for the active account: "
-                    + textureResource);
-            return false;
+            try {
+                minecraft.getTextureManager().bindTexture(new ResourceLocation(textureResource));
+                return true;
+            } catch (RuntimeException exception) {
+                System.err.println("[AlphaClient] Cosmetic texture is unavailable in local resources and the account cache: "
+                        + textureResource);
+                return false;
+            }
         }
         ResourceLocation cachedTexture = externalTextureCache.get(textureResource);
         if (cachedTexture == null) {
