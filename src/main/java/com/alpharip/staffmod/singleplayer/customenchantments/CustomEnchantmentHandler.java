@@ -36,10 +36,12 @@ import net.minecraft.world.World;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.DamageSource;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.PlayerDropsEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerPickupXpEvent;
+import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import java.util.Random;
@@ -51,6 +53,21 @@ public final class CustomEnchantmentHandler {
     private static final ThreadLocal<Boolean> BULK_BREAK = new ThreadLocal<Boolean>() {
         @Override protected Boolean initialValue() { return Boolean.FALSE; }
     };
+
+    @SubscribeEvent
+    public void onItemTooltip(ItemTooltipEvent event) {
+        if (event == null || event.itemStack == null || CustomEnchantmentAccess.isEnabled()) return;
+        for (CustomEnchantment enchantment : CustomEnchantments.getAll()) {
+            if (enchantment == null) continue;
+            int enchantmentLevel = EnchantmentHelper.getEnchantmentLevel(
+                    enchantment.effectId, event.itemStack);
+            if (enchantmentLevel <= 0) continue;
+            String enchantmentName = enchantment.getTranslatedName(enchantmentLevel);
+            String formattedName = EnumChatFormatting.GRAY + enchantmentName;
+            event.toolTip.removeIf(line -> line != null
+                    && (line.equals(enchantmentName) || line.equals(formattedName)));
+        }
+    }
 
     @SubscribeEvent
     public void onLivingHurt(LivingHurtEvent event) {
