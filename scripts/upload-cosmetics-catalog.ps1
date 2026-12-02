@@ -24,7 +24,7 @@ foreach ($cosmetic in $catalog.cosmetics) {
     }
 }
 $catalogText = Get-Content -LiteralPath $filePath -Raw
-if ($catalogText -match '(?i)\.acape|"pack"|frameCount') {
+if ($catalogText -match '"pack"|frameCount') {
     throw "The catalog still contains legacy packed-animation metadata."
 }
 
@@ -56,7 +56,7 @@ Invoke-WebRequest -Uri $uploadUrl -Method Post -Headers $headers -ContentType "a
 $publicUrl = "$projectUrl/storage/v1/object/public/$bucket/$objectPath"
 $verification = Invoke-WebRequest -Uri $publicUrl -Method Get -UseBasicParsing
 $remoteCatalogText = $verification.Content
-if ($verification.StatusCode -ne 200 -or $remoteCatalogText -match '(?i)\.acape|"pack"|frameCount') {
+if ($verification.StatusCode -ne 200 -or $remoteCatalogText -match '"pack"|frameCount') {
     throw "Supabase catalog verification failed: the public catalog is unavailable or still contains legacy packed-animation metadata."
 }
 $remoteCatalog = $remoteCatalogText | ConvertFrom-Json

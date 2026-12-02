@@ -492,6 +492,11 @@ public final class CosmeticsRuntime {
     }
 
 
+    /**
+     * Binds the static texture or the current PNG frame of an animated cosmetic.
+     * Every cape uses the same external PNG texture path.
+     */
+    private boolean bindCosmeticTexture(CosmeticDefinition definition, Minecraft minecraft, long now) {
         String textureResource = definition.getTextureResource(now);
         if (textureResource == null) return false;
         File externalTexture = CosmeticExternalAssets.getAssetFile(textureResource);
