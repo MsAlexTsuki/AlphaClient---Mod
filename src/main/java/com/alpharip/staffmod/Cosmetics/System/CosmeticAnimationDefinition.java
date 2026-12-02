@@ -19,6 +19,17 @@ public final class CosmeticAnimationDefinition {
         this.frameDurationMs = frameDurationMs;
     }
 
+    /** Returns the current frame index, looping through the PNG sequence. */
+    public int getFrameIndex(long currentTimeMillis) {
+        long elapsedMillis = Math.max(0L, currentTimeMillis);
+        return (int) ((elapsedMillis / frameDurationMs) % frameTextures.size());
+    }
+
+    /** Returns the resource location for the current PNG animation frame. */
+    public String getFrameTextureResource(long currentTimeMillis) {
+        return frameTextures.get(getFrameIndex(currentTimeMillis));
+    }
+
     private static void validateFrameDuration(int frameDurationMs) {
         if (frameDurationMs < 1 || frameDurationMs > 60000) throw new IllegalArgumentException("Cosmetic animation frame duration must be between 1 and 60000 ms.");
     }
