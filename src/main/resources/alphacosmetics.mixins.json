@@ -5,7 +5,9 @@
   "refmap": "alphacosmetics.refmap.json",
   "compatibilityLevel": "JAVA_8",
   "client": [
-    "ModelBipedEmoteMixin"
+    "ModelBipedEmoteMixin",
+    "SplashProgressMixin",
+    "SplashProgressThreadMixin"
   ],
   "mixins": [],
   "injectors": {
