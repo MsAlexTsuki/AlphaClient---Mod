@@ -10,7 +10,7 @@ import java.util.Properties;
 
 /** Installs the bundled splash background into Forge's configured misc resource pack. */
 public final class AlphaLoadingScreenAssets {
-    private static final String RESOURCE_NAME = "alphaclient/alpha-loading-background.jpg";
+    private static final String RESOURCE_NAME = "alphaclient:alpha-loading-background.jpg";
     private static final String BUNDLED_RESOURCE =
             "assets/alphastaffmod/loading/alpha-loading-background.jpg";
 
@@ -32,7 +32,8 @@ public final class AlphaLoadingScreenAssets {
 
         String resourcePackPath = properties.getProperty("resourcePackPath", "resources");
         File resourcePackDirectory = new File(gameDirectory, resourcePackPath);
-        File backgroundFile = new File(resourcePackDirectory, RESOURCE_NAME);
+        File backgroundFile = new File(resourcePackDirectory,
+                "assets/" + RESOURCE_NAME.replace(':', '/'));
 
         try {
             File parent = backgroundFile.getParentFile();
