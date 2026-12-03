@@ -34,7 +34,10 @@ public final class DailyChallengeManager {
         if (profileId == null || profileId.trim().isEmpty()) return;
         String normalized = profileId.trim();
         if (loaded && normalized.equals(activeProfileId)) return;
-        if (loaded) save();
+        if (loaded) {
+            save();
+            if (!wasLastSaveSuccessful()) return;
+        }
         File legacyFile = new File(new File(configDirectory, "daily-challenges"), safeFileName(normalized) + ".properties");
         coinsCore.activateProfile(normalized, configDirectory, legacyFile);
         if (!coinsCore.isLoaded() || !normalized.equals(coinsCore.getActiveProfileId())) return;
