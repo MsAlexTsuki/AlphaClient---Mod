@@ -6,6 +6,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 import net.minecraft.client.Minecraft;
 import java.util.UUID;
 import java.io.BufferedReader;
@@ -195,7 +196,7 @@ public final class SupabaseCommunityService {
         for (String value : minecraftUuids) {
             if (value == null || value.trim().isEmpty()) continue;
             try {
-                targetUuids.add(UUID.fromString(value.trim()).toString());
+                targetUuids.add(new JsonPrimitive(UUID.fromString(value.trim()).toString()));
             } catch (IllegalArgumentException invalidUuid) {
                 throw new IllegalArgumentException("Invalid Minecraft player UUID: " + value, invalidUuid);
             }
