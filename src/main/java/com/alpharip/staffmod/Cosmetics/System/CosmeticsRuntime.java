@@ -245,6 +245,13 @@ public final class CosmeticsRuntime {
                     CosmeticPlayerData loaded = accountService.load();
                     if (requestedAccountId.equals(SupabaseCommunityService.getSignedInUserId())
                             && requestedAccountId.equals(loadedAccountId)) {
+                        if (CosmeticExternalAssets.isReady()
+                                && !CosmeticExternalAssets.downloadOwnedAssets(
+                                        Minecraft.getMinecraft(), requestedAccountId,
+                                        loaded.getOwnedCosmeticIds())) {
+                            throw new IOException("One or more owned non-cape cosmetic assets could not be downloaded. "
+                                    + "The account cosmetics will be retried.");
+                        }
                         playerData = loaded;
                     }
                 } catch (Exception exception) {
