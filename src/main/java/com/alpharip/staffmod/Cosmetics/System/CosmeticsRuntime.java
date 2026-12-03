@@ -219,6 +219,7 @@ public final class CosmeticsRuntime {
             lastAccountRefresh = 0L;
             remoteEquippedCapes = Collections.emptyMap();
             lastRemoteCapeRefresh = 0L;
+            refreshRemoteCapeSelections(Minecraft.getMinecraft(), null, System.currentTimeMillis());
             return;
         }
 
@@ -321,7 +322,9 @@ public final class CosmeticsRuntime {
                             refreshed.put(uuid, definition.getId());
                         }
                     }
-                    if (requestedAccountId.equals(SupabaseCommunityService.getSignedInUserId())) {
+                    String activeAccountId = SupabaseCommunityService.getSignedInUserId();
+                    if ((requestedAccountId == null && activeAccountId == null)
+                            || (requestedAccountId != null && requestedAccountId.equals(activeAccountId))) {
                         remoteEquippedCapes = Collections.unmodifiableMap(refreshed);
                     }
                 } catch (Exception exception) {
