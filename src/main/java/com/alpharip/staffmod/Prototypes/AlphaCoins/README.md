@@ -59,8 +59,8 @@ A keyed reward can safely be retried after a reward-state save failure without c
 ## System entry point
 
 - `engine/AlphaCoinsEngine.java` — activates the shared wallet, challenge engine, leaderboard service and new playtime reward engine for one profile.
+- The entry point automatically registers the initial Weekly and Monthly challenge chains.
 - Use the engine's `getChallenges()`, `getLeaderboards()` and `getPlaytime()` services rather than creating duplicate wallets or reward trackers.
-- Register weekly/monthly definitions with `getChallenges().register(...)` before relying on those periods.
 
 ## Existing commands — preserved
 
