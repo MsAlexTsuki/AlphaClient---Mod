@@ -92,7 +92,11 @@ public final class ChallengeEngine {
         if (!leaderboards.record(ChallengePeriod.LIFETIME, "lifetime", progress.getDefinition().getReward(), transactionKey + ":lifetime")) return false;
         progress.markClaimed();
         lastSaveSuccessful = saveAll();
-        return lastSaveSuccessful;
+        if (!lastSaveSuccessful) {
+            progress.restore(progress.getProgress(), false);
+            return false;
+        }
+        return true;
     }
 
     public synchronized List<ChallengeProgress> getChallenges(ChallengePeriod period) {
