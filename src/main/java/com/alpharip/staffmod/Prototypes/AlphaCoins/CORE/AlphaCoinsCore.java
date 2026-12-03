@@ -38,7 +38,7 @@ public final class AlphaCoinsCore {
 
     /** Credits once per stable key; useful for crash-safe challenge and playtime reward retries. */
     public synchronized boolean addCoins(long amount, String reason, String idempotencyKey) {
-        if (!loaded || amount <= 0L || (idempotencyKey != null && wallet.hasProcessed(idempotencyKey))) return false;
+        if (!loaded || amount <= 0L) return false;\n        if (idempotencyKey != null && wallet.hasProcessed(idempotencyKey)) return true;
         long beforeBalance = wallet.getBalance();
         List<AlphaCoinTransaction> beforeHistory = wallet.getHistory();
         Set<String> beforeKeys = wallet.getProcessedKeys();
