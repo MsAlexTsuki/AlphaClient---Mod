@@ -13,9 +13,9 @@ The existing command handler is preserved. Its balance, challenges, account look
 
 - `AlphaCoinsCommands.java` — preserved command parser and permission/rate-limit rules.
 - `CORE/` — profile wallet, transaction ledger, currency service and versioned persistence.
-- `AlphaCoinsDailyChallenges/` — existing daily GUI/model API; `DailyChallengeManager` now delegates to the new period engine.
+- `AlphaCoinsDailyChallenges/` — existing daily GUI/model API; `DailyChallengeManager` delegates to the period engine.
 - `alphacoinsplaytime/` — compatibility API and Forge tick adapter; the API delegates to the new playtime engine.
-- `engine/` — new period-aware economy and progression engine.
+- `engine/` — period-aware economy and progression engine.
 
 ## CORE overhaul
 
@@ -35,12 +35,12 @@ A keyed reward can safely be retried after a reward-state save failure without c
 - `engine/ChallengeDefinition.java` — challenge tier definition; tiers can share a chain ID and metric.
 - `engine/ChallengeProgress.java` — persisted progress and claim state for one tier and period key.
 - `engine/ChallengeEngine.java` — separate Daily, Weekly and Monthly progress files, automatic period rollover, metric updates and idempotent claims.
-- `engine/TimedChallengeCatalog.java` — registered Weekly and Monthly challenge chains.
-- The daily engine imports the existing deterministic four-category rotation from `DailyChallengeCatalog`.
-- Weekly and Monthly challenges use one visible entry per chain. Each tier has an incremental target and resets to 0 after claiming: the weekly Zombie Hunter chain requires 10 kills, then 15 more, then 15 more. The player only completes the difference for each next milestone.
-- Weekly and Monthly currently include Zombie Hunter, Hostile Hunter, Block Breaker, Crafter and Active Player chains, each with three milestones and configured AlphaCoin rewards.
-- Zombie kills are tracked separately from the existing hostile-mob metric. The event adapter counts a zombie only when the local active player is the recorded killer.
-- `AlphaCoinsDailyChallenges/DailyChallengeManager.java` is a compatibility facade. The existing Daily Challenges GUI and command handler continue to use its API while daily progress is stored by the new engine.
+- `engine/TimedChallengeCatalog.java` — intentionally contains no registered Weekly or Monthly challenges.
+- `AlphaCoinsDailyChallenges/DailyChallengeCatalog.java` — intentionally contains no registered Daily challenges.
+- The Daily, Weekly and Monthly challenge catalogs are currently empty. No challenge definitions are active.
+- `AlphaCoinsDailyChallenges/DailyChallengeManager.java` remains as a compatibility facade for the existing Daily Challenges GUI and command handler. With the catalogs empty, it exposes no active challenges.
+
+The challenge engine, progress models, persistence, claim handling and period clock remain available for a future challenge redesign. Existing locally persisted challenge progress files are not deleted by clearing the catalogs; they are inactive because no definitions are registered.
 
 ## Leaderboards
 
@@ -59,7 +59,7 @@ A keyed reward can safely be retried after a reward-state save failure without c
 ## System entry point
 
 - `engine/AlphaCoinsEngine.java` — activates the shared wallet, challenge engine, leaderboard service and new playtime reward engine for one profile.
-- The entry point automatically registers the initial Weekly and Monthly challenge chains.
+- The entry point calls the now-empty `TimedChallengeCatalog.register()`; no Weekly or Monthly challenge definitions are registered.
 - Use the engine's `getChallenges()`, `getLeaderboards()` and `getPlaytime()` services rather than creating duplicate wallets or reward trackers.
 
 ## Existing commands — preserved
