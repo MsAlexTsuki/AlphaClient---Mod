@@ -47,7 +47,7 @@ public final class AlphaCoinsPlaytime {
     }
 
     public synchronized long getTotalPlaytimeMillis() { return engine.getTotalActiveMillis(); }
-    public synchronized String getActiveProfileId() { return null; }
+    public synchronized String getActiveProfileId() { return engine.getActiveProfileId(); }
     public synchronized boolean isLoaded() { return engine.isLoaded(); }
     public synchronized boolean wasLastSaveSuccessful() { return engine.wasLastSaveSuccessful(); }
     public synchronized void save() { engine.save(); }
