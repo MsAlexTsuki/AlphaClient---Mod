@@ -16,6 +16,7 @@ public final class AlphaCoinsEngine {
         if (configDirectory == null) throw new IllegalArgumentException("Config directory is required.");
         this.configDirectory = configDirectory;
         challenges = new ChallengeEngine(configDirectory);
+        TimedChallengeCatalog.register(challenges);
         leaderboards = new LeaderboardService(configDirectory);
         playtime = new PlaytimeRewardEngine(configDirectory);
     }
