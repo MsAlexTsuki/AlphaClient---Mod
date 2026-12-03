@@ -179,6 +179,36 @@ public final class SupabaseCommunityService {
         return requestArray("GET", path, token);
     }
 
+    /**
+     * Reads the currently equipped public cape for the supplied Minecraft players.
+     * The database RPC only returns active AlphaClient sessions and never exposes ownership data.
+     */
+    public static JsonArray getActivePlayerCapes(Set<String> minecraftUuids) throws Exception {
+        String token = accessToken;
+        if (token == null || token.trim().isEmpty()
+                || signedInUserId == null || signedInUserId.trim().isEmpty()) {
+            throw new IllegalStateException("Sign in to your Alpha Account to view other players' Alpha capes.");
+        }
+        JsonArray targetUuids = new JsonArray();
+        if (minecraftUuids == null || minecraftUuids.isEmpty()) return new JsonArray();
+        if (minecraftUuids.size() > 128) {
+            throw new IllegalArgumentException("Too many Minecraft player UUIDs were requested.");
+        }
+        for (String value : minecraftUuids) {
+            if (value == null || value.trim().isEmpty()) continue;
+            try {
+                targetUuids.add(UUID.fromString(value.trim()).toString());
+            } catch (IllegalArgumentException invalidUuid) {
+                throw new IllegalArgumentException("Invalid Minecraft player UUID: " + value, invalidUuid);
+            }
+        }
+        if (targetUuids.size() == 0) return new JsonArray();
+
+        JsonObject payload = new JsonObject();
+        payload.add("target_uuids", targetUuids);
+        return requestArray("POST", "/rest/v1/rpc/get_active_player_capes", token, payload.toString());
+    }
+
     /** Equips an owned cosmetic or a cosmetic granted by the verified Founder entitlement. Database RLS enforces this rule. */
     public static synchronized void equipMyCosmetic(String expectedUserId, String cosmeticType, String cosmeticId) throws Exception {
         String token = requireCosmeticSession(expectedUserId);
