@@ -60,6 +60,11 @@ public final class PlaytimeRewardEngine {
     public synchronized boolean isLoaded() { return loaded; }
     public synchronized boolean wasLastSaveSuccessful() { return lastSaveSuccessful; }
     public synchronized long getDailyProgressMillis() { return totalMillis % DAY; }
+    public synchronized long getDailyIntervalsAwarded() { return dailyPaid; }
+    public synchronized long getTenDayIntervalsAwarded() { return tenDayPaid; }
+    public synchronized boolean isMilestoneClaimed(long days) {
+        return Boolean.parseBoolean(read().getProperty("milestone." + days, "false"));
+    }
     public synchronized long getTenDayProgressMillis() { return totalMillis % TEN_DAYS; }
 
     private boolean processRewards() {
