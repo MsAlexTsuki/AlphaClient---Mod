@@ -2649,3 +2649,13 @@ AlphaCoins is a standalone currency/economy prototype intended to become the sha
 - `alphacoinsplaytime/AlphaCoinsPlaytime.java` now acts as a compatibility facade for the existing Forge tick adapter/module and delegates rewards to `engine/PlaytimeRewardEngine.java`; the old `PlaytimeRewardStorage.java` remains unused legacy source.
 - The preserved command handler is not registered with Minecraft. Its ordinary give limiter remains in-memory.
 - Source updates have been committed to `mod-ideas`; compilation and runtime behavior have not been verified.
+
+
+### AlphaCoins period interface
+
+- The existing `DailyChallengesGui` now provides Daily, Weekly and Monthly challenge tabs and Daily, Weekly, Monthly and Lifetime leaderboard views.
+- `DailyChallengeManager` exposes period-aware challenge registration, progress retrieval, claims, reset-time information and leaderboard queries.
+- Repeated profile activation from the Forge tick handler no longer reloads the same profile on every tick.
+- A profile switch is blocked if the current challenge or wallet state cannot be saved.
+- Weekly and Monthly GUI tabs are ready to display registered definitions, but their catalogs are still empty. Their targets and rewards remain to be specified; no values were invented.
+- Leaderboard entries remain local to the current installation.
