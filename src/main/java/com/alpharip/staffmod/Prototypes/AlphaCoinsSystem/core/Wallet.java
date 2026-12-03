@@ -23,6 +23,7 @@ public final class Wallet {
     public synchronized CoinAmount available() { return balance.minus(reserved); }
     public synchronized List<WalletTransaction> journal() { return Collections.unmodifiableList(new ArrayList<WalletTransaction>(journal)); }
     public synchronized boolean hasProcessed(String requestId) { return processedRequests.contains(requestId); }
+    public synchronized Set<String> processedRequests() { return Collections.unmodifiableSet(new HashSet<String>(processedRequests)); }
     public synchronized void markProcessed(String requestId) { processedRequests.add(requestId); }
     public synchronized void apply(WalletTransaction transaction) {
         if (!accountId.equals(transaction.accountId())) throw new IllegalArgumentException("Transaction belongs to another wallet");
