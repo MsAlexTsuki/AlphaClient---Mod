@@ -37,7 +37,7 @@ A keyed reward can safely be retried after a reward-state save failure without c
 - `engine/ChallengeEngine.java` — separate Daily, Weekly and Monthly progress files, automatic period rollover, metric updates and idempotent claims.
 - `engine/TimedChallengeCatalog.java` — registered Weekly and Monthly challenge chains.
 - The daily engine imports the existing deterministic four-category rotation from `DailyChallengeCatalog`.
-- Weekly and Monthly challenges use one visible entry per chain. Targets are cumulative milestones: after claiming 10/10 zombie kills, the same challenge continues at 10/25, then 25/40. Progress is carried into the next tier and does not reset.
+- Weekly and Monthly challenges use one visible entry per chain. Each tier has an incremental target and resets to 0 after claiming: the weekly Zombie Hunter chain requires 10 kills, then 15 more, then 15 more. The player only completes the difference for each next milestone.
 - Weekly and Monthly currently include Zombie Hunter, Hostile Hunter, Block Breaker, Crafter and Active Player chains, each with three milestones and configured AlphaCoin rewards.
 - Zombie kills are tracked separately from the existing hostile-mob metric. The event adapter counts a zombie only when the local active player is the recorded killer.
 - `AlphaCoinsDailyChallenges/DailyChallengeManager.java` is a compatibility facade. The existing Daily Challenges GUI and command handler continue to use its API while daily progress is stored by the new engine.
