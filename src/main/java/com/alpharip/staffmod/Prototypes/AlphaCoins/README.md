@@ -14,7 +14,7 @@ The existing command handler is preserved. Its balance, challenges, account look
 - `AlphaCoinsCommands.java` — preserved command parser and permission/rate-limit rules.
 - `CORE/` — profile wallet, transaction ledger, currency service and versioned persistence.
 - `AlphaCoinsDailyChallenges/` — existing daily GUI/model API; `DailyChallengeManager` now delegates to the new period engine.
-- `alphacoinsplaytime/` — previous playtime prototype retained for compatibility/reference; do not activate it alongside the new engine.
+- `alphacoinsplaytime/` — compatibility API and Forge tick adapter; the API delegates to the new playtime engine.
 - `engine/` — new period-aware economy and progression engine.
 
 ## CORE overhaul
@@ -51,7 +51,7 @@ A keyed reward can safely be retried after a reward-state save failure without c
 - `engine/PlaytimeRewardEngine.java` tracks active in-world time and uses the shared CORE wallet.
 - Existing reward amounts are retained: 5 coins per completed 24 active hours; 50 coins per completed 10 active days; one-time milestones at 30/90/180/270/365 active days award 100/300/800/1,200/2,400 coins.
 - Stable transaction keys prevent duplicate wallet credits when reward markers need to be retried.
-- The previous `alphacoinsplaytime/` implementation remains in the tree for compatibility/reference. Do not register both playtime systems at once.
+- `AlphaCoinsPlaytime.java` is now a compatibility facade used by the existing Forge event handler/module; reward calculation and wallet credits are delegated to `engine/PlaytimeRewardEngine.java`. The old `PlaytimeRewardStorage.java` remains as unused legacy source.
 
 ## System entry point
 
