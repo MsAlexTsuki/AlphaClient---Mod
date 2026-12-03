@@ -2646,6 +2646,6 @@ AlphaCoins is a standalone currency/economy prototype intended to become the sha
 - Weekly/monthly challenge engine support is implemented, but no new weekly/monthly task values or reward amounts have been invented; definitions must be registered.
 - Leaderboards are local to profiles recorded on one installation, not global or cross-device.
 - No account backend, Supabase, Launcher, Client development branch or Store integration.
-- The previous `alphacoinsplaytime/` implementation remains in the tree for compatibility/reference and must not be activated alongside the new playtime engine.
+- `alphacoinsplaytime/AlphaCoinsPlaytime.java` now acts as a compatibility facade for the existing Forge tick adapter/module and delegates rewards to `engine/PlaytimeRewardEngine.java`; the old `PlaytimeRewardStorage.java` remains unused legacy source.
 - The preserved command handler is not registered with Minecraft. Its ordinary give limiter remains in-memory.
 - Source updates have been committed to `mod-ideas`; compilation and runtime behavior have not been verified.
