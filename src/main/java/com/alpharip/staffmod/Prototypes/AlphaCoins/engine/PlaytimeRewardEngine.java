@@ -37,6 +37,7 @@ public final class PlaytimeRewardEngine {
         if (profile == null || profile.trim().isEmpty()) return false;
         if (loaded && !save()) return false;
         profileId = profile.trim();
+        leaderboards.activateProfile(profileId);
         file = new File(directory, safe(profileId) + ".properties");
         Properties p = read();
         totalMillis = parse(p.getProperty("totalMillis"), 0L);
@@ -85,7 +86,15 @@ public final class PlaytimeRewardEngine {
     }
 
     private boolean credit(String key, long amount, String reason) {
-        return coins.getService().addCoins(amount, "Playtime reward: " + reason, key);
+        if (!coins.getService().addCoins(amount, "Playtime reward: " + reason, key)) return false;
+        java.time.ZonedDateTime now = java.time.ZonedDateTime.now(ChallengePeriodClock.ZONE);
+        String daily = periodClock.key(ChallengePeriod.DAILY, now);
+        String weekly = periodClock.key(ChallengePeriod.WEEKLY, now);
+        String monthly = periodClock.key(ChallengePeriod.MONTHLY, now);
+        return leaderboards.record(ChallengePeriod.DAILY, daily, amount, key + ":daily")
+                && leaderboards.record(ChallengePeriod.WEEKLY, weekly, amount, key + ":weekly")
+                && leaderboards.record(ChallengePeriod.MONTHLY, monthly, amount, key + ":monthly")
+                && leaderboards.record(ChallengePeriod.LIFETIME, "lifetime", amount, key + ":lifetime");
     }
 
     private Properties read() {
