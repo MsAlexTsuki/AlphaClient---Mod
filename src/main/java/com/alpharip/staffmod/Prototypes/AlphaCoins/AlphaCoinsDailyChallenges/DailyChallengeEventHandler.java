@@ -2,6 +2,7 @@ package com.alpharip.staffmod.AlphaCoins.AlphaCoinsDailyChallenges;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.monster.EntityZombie;
 import net.minecraft.entity.monster.IMob;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
@@ -56,9 +57,13 @@ final class DailyChallengeEventHandler {
     @SubscribeEvent
     public void onLivingDeath(LivingDeathEvent event) {
         Entity killer = event.source == null ? null : event.source.getEntity();
-        if (killer instanceof EntityPlayer && event.entityLiving instanceof IMob
-                && isActivePlayer((EntityPlayer) killer)) {
+        if (!(killer instanceof EntityPlayer) || !isActivePlayer((EntityPlayer) killer)) return;
+
+        if (event.entityLiving instanceof IMob) {
             module.getManager().record(ChallengeMetric.HOSTILE_MOBS_KILLED, 1);
+        }
+        if (event.entityLiving instanceof EntityZombie) {
+            module.getManager().record(ChallengeMetric.ZOMBIES_KILLED, 1);
         }
     }
 
