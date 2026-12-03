@@ -2607,3 +2607,45 @@ The original `staffops/ideas/BlockGuideWithHardnessToolsAndDrops.java` was remov
 
 ---
 
+
+
+## AlphaCoins overhaul — `Prototypes/AlphaCoins/`
+
+Branch: `mod-ideas`
+
+AlphaCoins is a standalone currency/economy prototype intended to become the shared Alpha currency for gameplay rewards and later purchases. No AlphaClient `development`, Alpha Launcher, Cosmetics Store, or Supabase integration is included in this prototype.
+
+### Files and responsibilities
+
+- `Prototypes/AlphaCoins/AlphaCoinsCommands.java` — preserved command parser, aliases, balance/challenge/account operations, Owner/Founder give/take restrictions and ordinary give rate limit. Command registration remains outside this prototype.
+- `Prototypes/AlphaCoins/CORE/AlphaCoin.java` — currency metadata and positive amount validation.
+- `Prototypes/AlphaCoins/CORE/AlphaCoinTransaction.java` — immutable wallet ledger entry, including optional idempotency key.
+- `Prototypes/AlphaCoins/CORE/AlphaCoinWallet.java` — balance, recent transaction history and persisted processed-reward keys.
+- `Prototypes/AlphaCoins/CORE/AlphaCoinStorage.java` — version 2 atomic wallet persistence and migration from the earlier version 1 wallet data.
+- `Prototypes/AlphaCoins/CORE/AlphaCoinService.java` — shared balance, transaction, credit and spending API; keyed credits are retry-safe.
+- `Prototypes/AlphaCoins/CORE/AlphaCoinsCore.java` — active profile wallet lifecycle and transactional persistence.
+- `Prototypes/AlphaCoins/engine/ChallengePeriod.java` — Daily, Weekly, Monthly and Lifetime period identifiers.
+- `Prototypes/AlphaCoins/engine/ChallengePeriodClock.java` — period keys and reset boundaries in `Europe/Amsterdam`, including CET/CEST.
+- `Prototypes/AlphaCoins/engine/ChallengeDefinition.java` — immutable challenge templates.
+- `Prototypes/AlphaCoins/engine/ChallengeProgress.java` — per-period progress and claim state.
+- `Prototypes/AlphaCoins/engine/ChallengeEngine.java` — separate Daily/Weekly/Monthly progress, rollover, metric recording and idempotent reward claims. Daily definitions use the existing four-category rotation; weekly/monthly definitions are registerable and require configured targets/rewards.
+- `Prototypes/AlphaCoins/engine/LeaderboardService.java` — local Daily, Weekly, Monthly and Lifetime earned-coin rankings across profiles recorded on the same installation.
+- `Prototypes/AlphaCoins/engine/PlaytimeRewardEngine.java` — active playtime rewards using the shared wallet and idempotent reward keys. Existing reward amounts are retained.
+- `Prototypes/AlphaCoins/engine/AlphaCoinsEngine.java` — standalone entry point that activates CORE, challenges, leaderboards and the new playtime service.
+- `Prototypes/AlphaCoins/AlphaCoinsDailyChallenges/DailyChallengeManager.java` — compatibility facade so the existing daily GUI and command handler use the new period engine.
+
+### Retained reward rules
+
+- Every completed 24 hours of active playtime: 5 AlphaCoins.
+- Every completed 10 active days: 50 AlphaCoins.
+- One-time active-playtime milestones: 30 days = 100; 90 = 300; 180 = 800; 270 = 1,200; 365 = 2,400 AlphaCoins.
+- Existing daily challenge definitions and their current rewards remain the daily rotation source.
+
+### Current limitations
+
+- Weekly/monthly challenge engine support is implemented, but no new weekly/monthly task values or reward amounts have been invented; definitions must be registered.
+- Leaderboards are local to profiles recorded on one installation, not global or cross-device.
+- No account backend, Supabase, Launcher, Client development branch or Store integration.
+- The previous `alphacoinsplaytime/` implementation remains in the tree for compatibility/reference and must not be activated alongside the new playtime engine.
+- The preserved command handler is not registered with Minecraft. Its ordinary give limiter remains in-memory.
+- Source updates have been committed to `mod-ideas`; compilation and runtime behavior have not been verified.
