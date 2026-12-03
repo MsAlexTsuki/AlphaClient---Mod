@@ -25,7 +25,8 @@ public final class PlaytimeRewardEngine {
     private long totalMillis;
     private long dailyPaid;
     private long tenDayPaid;
-    private boolean loaded;\n    private boolean lastSaveSuccessful = true;
+    private boolean loaded;
+    private boolean lastSaveSuccessful = true;
 
     public PlaytimeRewardEngine(File configDirectory) {
         if (configDirectory == null) throw new IllegalArgumentException("Config directory is required.");
@@ -54,7 +55,10 @@ public final class PlaytimeRewardEngine {
         return processRewards();
     }
 
-    public synchronized long getTotalActiveMillis() { return totalMillis; }\n    public synchronized boolean isLoaded() { return loaded; }\n    public synchronized boolean wasLastSaveSuccessful() { return lastSaveSuccessful; }
+    public synchronized long getTotalActiveMillis() { return totalMillis; }
+    public synchronized String getActiveProfileId() { return profileId; }
+    public synchronized boolean isLoaded() { return loaded; }
+    public synchronized boolean wasLastSaveSuccessful() { return lastSaveSuccessful; }
     public synchronized long getDailyProgressMillis() { return totalMillis % DAY; }
     public synchronized long getTenDayProgressMillis() { return totalMillis % TEN_DAYS; }
 
