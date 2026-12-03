@@ -17,7 +17,7 @@ public final class PlaytimeRewardEngine {
     private static final long DAY = 24L * 60L * 60L * 1000L;
     private static final long TEN_DAYS = 10L * DAY;
     private final File directory;
-    private final AlphaCoinsCore coins = AlphaCoinsCore.getInstance();
+    private final AlphaCoinsCore coins = AlphaCoinsCore.getInstance();\n    private final LeaderboardService leaderboards;\n    private final ChallengePeriodClock periodClock = new ChallengePeriodClock();
     private String profileId;
     private File file;
     private long totalMillis;
@@ -27,7 +27,7 @@ public final class PlaytimeRewardEngine {
 
     public PlaytimeRewardEngine(File configDirectory) {
         if (configDirectory == null) throw new IllegalArgumentException("Config directory is required.");
-        directory = new File(configDirectory, "alphacoins/playtime-v2");
+        directory = new File(configDirectory, "alphacoins/playtime-v2");\n        leaderboards = new LeaderboardService(configDirectory);
     }
 
     public synchronized boolean activateProfile(String profile) {
