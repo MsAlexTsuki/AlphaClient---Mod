@@ -36,12 +36,9 @@ import java.util.Collections;
 import java.util.WeakHashMap;
 
 /**
- * Loads the external cosmetic catalog, refreshes the signed-in account's equipped
- * cosmetics off the render thread, and attaches equipped 3D cosmetics to players.
- *
- * The current account API exposes only the signed-in account's inventory. Until
- * a public Minecraft-UUID-to-Alpha-account lookup exists, this renderer deliberately
- * renders only the local player's equipped cosmetics.
+ * Loads the public cosmetic catalog, refreshes the signed-in account's equipment
+ * and active remote players' equipped capes off the render thread, then renders
+ * those cosmetics without using ownership as a visibility check.
  */
 public final class CosmeticsRuntime {
     private static final CosmeticsRuntime INSTANCE = new CosmeticsRuntime();
@@ -270,8 +267,12 @@ public final class CosmeticsRuntime {
     private void refreshRemoteCapeSelections(final Minecraft minecraft,
                                              final String requestedAccountId,
                                              long now) {
-        if (minecraft == null || minecraft.theWorld == null
-                || loadingRemoteCapes
+        if (minecraft == null || minecraft.theWorld == null) {
+            remoteEquippedCapes = Collections.emptyMap();
+            lastRemoteCapeRefresh = 0L;
+            return;
+        }
+        if (loadingRemoteCapes
                 || now - lastRemoteCapeRefresh < REMOTE_CAPE_REFRESH_INTERVAL_MS) return;
 
         Set<String> playerUuids = new HashSet<String>();
