@@ -184,11 +184,9 @@ public final class SupabaseCommunityService {
      * The database RPC only returns active AlphaClient sessions and never exposes ownership data.
      */
     public static JsonArray getActivePlayerCapes(Set<String> minecraftUuids) throws Exception {
-        String token = accessToken;
-        if (token == null || token.trim().isEmpty()
-                || signedInUserId == null || signedInUserId.trim().isEmpty()) {
-            throw new IllegalStateException("Sign in to your Alpha Account to view other players' Alpha capes.");
-        }
+        // Cape selections are public display data. An AlphaClient viewer does not
+        // need to sign in merely to see another active AlphaClient player's cape.
+        String token = signedInUserId == null ? null : accessToken;
         JsonArray targetUuids = new JsonArray();
         if (minecraftUuids == null || minecraftUuids.isEmpty()) return new JsonArray();
         if (minecraftUuids.size() > 128) {
