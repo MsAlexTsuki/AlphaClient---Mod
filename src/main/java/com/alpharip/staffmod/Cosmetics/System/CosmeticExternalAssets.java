@@ -29,6 +29,7 @@ public final class CosmeticExternalAssets {
     private static final long MAX_ASSET_BYTES = 50L * 1024L * 1024L;
 
     private static volatile File cacheDirectory;
+    private static volatile File accountCacheDirectory;
     private static volatile File catalogFile;
     private static volatile boolean ready;
 
@@ -103,6 +104,62 @@ public final class CosmeticExternalAssets {
         }
     }
 
+    /** Downloads non-cape assets only for cosmetics owned by the active Alpha account. */
+    public static synchronized boolean downloadOwnedAssets(Minecraft minecraft, String accountId,
+                                                             Set<String> ownedCosmeticIds) {
+        if (!isReady() || minecraft == null || minecraft.mcDataDir == null
+                || accountId == null || accountId.trim().isEmpty() || ownedCosmeticIds == null) return false;
+        String accountKey = accountId.replaceAll("[^a-zA-Z0-9_-]", "_");
+        File accountRoot = new File(minecraft.mcDataDir, "alphaclient/cosmetics/accounts/" + accountKey);
+        if (!accountRoot.exists() && !accountRoot.mkdirs()) return false;
+        try {
+            JsonElement parsed = new JsonParser().parse(readText(catalogFile));
+            if (parsed == null || !parsed.isJsonObject()) throw new IOException("Invalid cosmetics catalog.");
+            JsonArray entries = parsed.getAsJsonObject().getAsJsonArray("cosmetics");
+            Set<String> owned = new LinkedHashSet<String>();
+            for (String id : ownedCosmeticIds) {
+                if (id != null) owned.add(id.trim().toLowerCase(java.util.Locale.ROOT));
+            }
+
+            Set<String> paths = new LinkedHashSet<String>();
+            for (JsonElement element : entries) {
+                if (element == null || !element.isJsonObject()) continue;
+                JsonObject item = element.getAsJsonObject();
+                JsonElement type = item.get("type");
+                if (type != null && type.isJsonPrimitive()
+                        && "CAPE".equalsIgnoreCase(type.getAsString().trim())) continue;
+                JsonElement idElement = item.get("id");
+                if (idElement == null || !owned.contains(
+                        idElement.getAsString().trim().toLowerCase(java.util.Locale.ROOT))) continue;
+
+                addResourcePath(paths, item.get("model"));
+                addResourcePath(paths, item.get("texture"));
+                JsonElement animationElement = item.get("animation");
+                if (animationElement != null && animationElement.isJsonObject()) {
+                    JsonElement frames = animationElement.getAsJsonObject().get("frames");
+                    if (frames != null && frames.isJsonArray()) {
+                        for (JsonElement frame : frames.getAsJsonArray()) addResourcePath(paths, frame);
+                    }
+                }
+            }
+
+            purgeUnownedFiles(accountRoot, accountRoot, paths);
+            for (String objectPath : paths) {
+                File destination = safeChild(accountRoot, objectPath);
+                if (!destination.isFile() || destination.length() == 0L) {
+                    byte[] bytes = download(PUBLIC_BUCKET_URL + encodePath(objectPath), MAX_ASSET_BYTES);
+                    writeAtomically(destination, bytes);
+                }
+            }
+            accountCacheDirectory = accountRoot;
+            return true;
+        } catch (Exception exception) {
+            System.err.println("[AlphaClient] Could not download owned non-cape cosmetic assets: "
+                    + exception.getMessage());
+            return false;
+        }
+    }
+
     public static boolean isReady() {
         return ready && catalogFile != null && catalogFile.isFile();
     }
@@ -120,10 +177,39 @@ public final class CosmeticExternalAssets {
         if (!resourcePath.startsWith("cosmetics/")) return null;
         String objectPath = resourcePath.substring("cosmetics/".length());
         try {
-            File file = safeChild(root, objectPath);
-            return file.isFile() && file.length() > 0L ? file : null;
+            File sharedFile = safeChild(root, objectPath);
+            if (sharedFile.isFile() && sharedFile.length() > 0L) return sharedFile;
+            File accountRoot = accountCacheDirectory;
+            if (accountRoot == null) return null;
+            File ownedFile = safeChild(accountRoot, objectPath);
+            return ownedFile.isFile() && ownedFile.length() > 0L ? ownedFile : null;
         } catch (IOException exception) {
             return null;
+        }
+    }
+
+    private static void purgeUnownedFiles(File root, File current, Set<String> ownedPaths) {
+        File[] children = current.listFiles();
+        if (children == null) return;
+        for (File child : children) {
+            if (child.isDirectory()) {
+                purgeUnownedFiles(root, child, ownedPaths);
+                File[] remaining = child.listFiles();
+                if (remaining != null && remaining.length == 0) child.delete();
+            } else {
+                String relative = root.toURI().relativize(child.toURI()).getPath();
+                if (!ownedPaths.contains(relative)) child.delete();
+            }
+        }
+    }
+
+    private static String readText(File file) throws IOException {
+        try (InputStream input = new java.io.FileInputStream(file);
+             ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+            byte[] buffer = new byte[1024];
+            int read;
+            while ((read = input.read(buffer)) != -1) output.write(buffer, 0, read);
+            return new String(output.toByteArray(), StandardCharsets.UTF_8);
         }
     }
 
