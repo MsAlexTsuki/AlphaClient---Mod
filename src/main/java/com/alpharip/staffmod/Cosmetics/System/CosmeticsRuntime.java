@@ -59,6 +59,7 @@ public final class CosmeticsRuntime {
     private final Map<String, CosmeticObjModel> modelCache = new HashMap<String, CosmeticObjModel>();
     private final Set<String> failedModels = new HashSet<String>();
     private final Set<String> missingModelWarnings = new HashSet<String>();
+    private final Set<String> missingTextureWarnings = new HashSet<String>();
     private final Map<String, ResourceLocation> externalTextureCache = new HashMap<String, ResourceLocation>();
     private final Map<RenderPlayer, Boolean> capeLayers = Collections.synchronizedMap(
             new WeakHashMap<RenderPlayer, Boolean>());
@@ -605,11 +606,18 @@ public final class CosmeticsRuntime {
         File externalTexture = CosmeticExternalAssets.getAssetFile(textureResource);
         if (externalTexture == null) {
             try {
-                minecraft.getTextureManager().bindTexture(new ResourceLocation(textureResource));
+                ResourceLocation localResource = new ResourceLocation(textureResource);
+                // Confirm the resource exists before binding it; otherwise Minecraft binds
+                // its pink/black missing-texture image as if it were a valid cape texture.
+                minecraft.getResourceManager().getResource(localResource);
+                minecraft.getTextureManager().bindTexture(localResource);
+                missingTextureWarnings.remove(textureResource);
                 return true;
-            } catch (RuntimeException exception) {
-                System.err.println("[AlphaClient] Cosmetic texture is unavailable in local resources and the account cache: "
-                        + textureResource);
+            } catch (IOException | RuntimeException exception) {
+                if (missingTextureWarnings.add(textureResource)) {
+                    System.err.println("[AlphaClient] Cosmetic texture is not available in the shared cache, "
+                            + "account cache, or local resources: " + textureResource);
+                }
                 return false;
             }
         }
@@ -623,6 +631,7 @@ public final class CosmeticsRuntime {
                         "alphaclient_external_cosmetic_" + textureResource.replaceAll("[^a-zA-Z0-9_]", "_"),
                         dynamicTexture);
                 externalTextureCache.put(textureResource, cachedTexture);
+                missingTextureWarnings.remove(textureResource);
             } catch (IOException exception) {
                 System.err.println("[AlphaClient] Could not load external cosmetic texture "
                         + externalTexture + ": " + exception.getMessage());
