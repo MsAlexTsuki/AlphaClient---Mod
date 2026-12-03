@@ -13,8 +13,8 @@ public final class HoldService {
         w.reserve(amount);FundHold h=new FundHold(holdId,accountId,amount,purpose);holds.put(holdId,h);wallets.save(w);return h;
     }
     public synchronized WalletOperationResult capture(String accountId,String holdId,String requestId){
-        FundHold h=owned(accountId,holdId);if(h.state()!=FundHold.State.OPEN)return WalletOperationResult.of(WalletOperationResult.Status.REJECTED,"Hold is not open",null);
-        Wallet w=wallets.getOrCreate(accountId);CoinAmount next=w.balance().minus(h.amount());WalletTransaction tx=new WalletTransaction(accountId,WalletTransaction.Kind.HOLD,h.amount(),next,requestId,h.purpose());
+        FundHold h=owned(accountId,holdId);if(requestId==null||requestId.trim().isEmpty())return WalletOperationResult.of(WalletOperationResult.Status.REJECTED,"Request ID is required",null);Wallet w=wallets.getOrCreate(accountId);if(w.hasProcessed(requestId))return WalletOperationResult.of(WalletOperationResult.Status.DUPLICATE,"Request already processed",null);if(h.state()!=FundHold.State.OPEN)return WalletOperationResult.of(WalletOperationResult.Status.REJECTED,"Hold is not open",null);
+        CoinAmount next=w.balance().minus(h.amount());WalletTransaction tx=new WalletTransaction(accountId,WalletTransaction.Kind.HOLD,h.amount(),next,requestId,h.purpose());
         w.release(h.amount());w.apply(tx);w.markProcessed(requestId);h.setState(FundHold.State.CAPTURED);wallets.save(w);return WalletOperationResult.of(WalletOperationResult.Status.SUCCESS,"",tx);
     }
     public synchronized boolean release(String accountId,String holdId){FundHold h=owned(accountId,holdId);if(h.state()!=FundHold.State.OPEN)return false;Wallet w=wallets.getOrCreate(accountId);w.release(h.amount());h.setState(FundHold.State.RELEASED);wallets.save(w);return true;}
