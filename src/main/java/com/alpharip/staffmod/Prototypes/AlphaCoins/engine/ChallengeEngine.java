@@ -26,7 +26,8 @@ import java.util.Properties;
 public final class ChallengeEngine {
     private final File directory;
     private final ChallengePeriodClock clock = new ChallengePeriodClock();
-    private final AlphaCoinsCore coins = AlphaCoinsCore.getInstance();\n    private final LeaderboardService leaderboards;
+    private final AlphaCoinsCore coins = AlphaCoinsCore.getInstance();
+    private final LeaderboardService leaderboards;
     private final Map<String, ChallengeDefinition> definitions = new LinkedHashMap<String, ChallengeDefinition>();
     private final Map<String, ChallengeProgress> active = new LinkedHashMap<String, ChallengeProgress>();
     private String profileId;
@@ -35,7 +36,8 @@ public final class ChallengeEngine {
 
     public ChallengeEngine(File configDirectory) {
         if (configDirectory == null) throw new IllegalArgumentException("Config directory is required.");
-        this.directory = new File(configDirectory, "alphacoins/challenges");\n        this.leaderboards = new LeaderboardService(configDirectory);
+        this.directory = new File(configDirectory, "alphacoins/challenges");
+        this.leaderboards = new LeaderboardService(configDirectory);
     }
 
     public synchronized void register(ChallengeDefinition definition) {
@@ -101,7 +103,12 @@ public final class ChallengeEngine {
 
     public synchronized boolean isLoaded() { return loaded; }
     public synchronized boolean wasLastSaveSuccessful() { return lastSaveSuccessful; }
-    public synchronized void save() {\n        if (loaded) {\n            refreshPeriods(ZonedDateTime.now(ChallengePeriodClock.ZONE));\n            lastSaveSuccessful = saveAll();\n        }\n    }
+    public synchronized void save() {
+        if (loaded) {
+            refreshPeriods(ZonedDateTime.now(ChallengePeriodClock.ZONE));
+            lastSaveSuccessful = saveAll();
+        }
+    }
 
     private void refreshPeriods(ZonedDateTime now) {
         for (ChallengePeriod period : new ChallengePeriod[]{ChallengePeriod.DAILY, ChallengePeriod.WEEKLY, ChallengePeriod.MONTHLY}) {
