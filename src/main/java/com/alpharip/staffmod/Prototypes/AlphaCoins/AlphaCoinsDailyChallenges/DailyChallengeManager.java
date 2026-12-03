@@ -5,6 +5,7 @@ import com.alpharip.staffmod.AlphaCoins.engine.ChallengeEngine;
 import com.alpharip.staffmod.AlphaCoins.engine.ChallengePeriod;
 import com.alpharip.staffmod.AlphaCoins.engine.ChallengeProgress;
 import com.alpharip.staffmod.AlphaCoins.engine.ChallengePeriodClock;
+import com.alpharip.staffmod.AlphaCoins.engine.LeaderboardService;
 import java.io.File;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
@@ -53,6 +54,22 @@ public final class DailyChallengeManager {
             result.add(view);
         }
         return Collections.unmodifiableList(result);
+    }
+
+    public synchronized String getPeriodKey(ChallengePeriod period) {
+        return period == null ? null : new ChallengePeriodClock().key(
+                period, ZonedDateTime.now(ChallengePeriodClock.ZONE));
+    }
+
+    public synchronized ZonedDateTime getNextReset(ChallengePeriod period) {
+        return period == null || period == ChallengePeriod.LIFETIME ? null
+                : new ChallengePeriodClock().nextReset(period, ZonedDateTime.now(ChallengePeriodClock.ZONE));
+    }
+
+    public synchronized List<LeaderboardService.Entry> getLeaderboard(ChallengePeriod period) {
+        if (!loaded || period == null) return Collections.emptyList();
+        String key = period == ChallengePeriod.LIFETIME ? "lifetime" : getPeriodKey(period);
+        return new LeaderboardService(configDirectory).getLeaderboard(period, key);
     }
 
     public long getCoinBalance() { return coinsCore.getService().getBalance(); }
