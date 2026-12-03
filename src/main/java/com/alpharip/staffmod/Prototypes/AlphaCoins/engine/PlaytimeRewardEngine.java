@@ -32,6 +32,7 @@ public final class PlaytimeRewardEngine {
 
     public synchronized boolean activateProfile(String profile) {
         if (profile == null || profile.trim().isEmpty()) return false;
+        if (loaded && !save()) return false;
         profileId = profile.trim();
         file = new File(directory, safe(profileId) + ".properties");
         Properties p = read();
