@@ -7,6 +7,7 @@ import com.alpharip.staffmod.AlphaCoins.engine.ChallengeProgress;
 import com.alpharip.staffmod.AlphaCoins.engine.ChallengePeriodClock;
 import com.alpharip.staffmod.AlphaCoins.engine.ChallengeDefinition;
 import com.alpharip.staffmod.AlphaCoins.engine.LeaderboardService;
+import com.alpharip.staffmod.AlphaCoins.engine.TimedChallengeCatalog;
 import java.io.File;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
@@ -15,7 +16,7 @@ import java.util.List;
 
 /**
  * Compatibility facade for the existing Daily Challenges GUI and command handler.
- * All daily progress and claims are delegated to the new period-aware ChallengeEngine.
+ * All challenge periods are delegated to the period-aware ChallengeEngine.
  */
 public final class DailyChallengeManager {
     private final File configDirectory;
@@ -28,6 +29,7 @@ public final class DailyChallengeManager {
         if (configDirectory == null) throw new IllegalArgumentException("Config directory is required.");
         this.configDirectory = configDirectory;
         this.engine = new ChallengeEngine(configDirectory);
+        TimedChallengeCatalog.register(engine);
     }
 
     public synchronized void activateProfile(String profileId) {
