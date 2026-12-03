@@ -50,7 +50,10 @@ public final class ChallengeEngine {
 
     public synchronized boolean activateProfile(String id) {
         if (id == null || id.trim().isEmpty()) return false;
-        if (loaded) save();
+        if (loaded) {
+            save();
+            if (!lastSaveSuccessful) return false;
+        }
         profileId = id.trim();
         leaderboards.activateProfile(profileId);
         loaded = true;
