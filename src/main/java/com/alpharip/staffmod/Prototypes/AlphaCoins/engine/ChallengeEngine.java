@@ -13,6 +13,7 @@ import java.nio.file.StandardCopyOption;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -20,8 +21,8 @@ import java.util.Map;
 import java.util.Properties;
 
 /**
- * Period-aware challenge coordinator. Each period has its own key, progress file and claim state.
- * Register definitions explicitly; no unapproved reward amounts or rotations are invented here.
+ * Period-aware challenge coordinator. Tiers in one chain share cumulative progress;
+ * claiming a tier unlocks the next tier without resetting the metric counter.
  */
 public final class ChallengeEngine {
     private final File directory;
@@ -42,8 +43,25 @@ public final class ChallengeEngine {
 
     public synchronized void register(ChallengeDefinition definition) {
         if (definition == null) throw new IllegalArgumentException("Challenge definition is required.");
-        String key = definition.getPeriod().name() + ":" + definition.getId().toLowerCase(Locale.ROOT);
+        String key = key(definition.getPeriod(), definition.getId());
         if (definitions.containsKey(key)) throw new IllegalArgumentException("Duplicate challenge: " + key);
+        for (ChallengeDefinition existing : definitions.values()) {
+            if (existing.getPeriod() == definition.getPeriod()
+                    && existing.getChainId().equals(definition.getChainId())) {
+                if (existing.getStage() == definition.getStage()) {
+                    throw new IllegalArgumentException("Duplicate challenge chain stage: " + definition.getChainId());
+                }
+                if (!existing.getMetric().equals(definition.getMetric())) {
+                    throw new IllegalArgumentException("All tiers in a chain must use the same metric.");
+                }
+                if (existing.getStage() < definition.getStage()
+                        && existing.getTarget() >= definition.getTarget()
+                        || existing.getStage() > definition.getStage()
+                        && existing.getTarget() <= definition.getTarget()) {
+                    throw new IllegalArgumentException("Challenge chain targets must increase by stage.");
+                }
+            }
+        }
         definitions.put(key, definition);
         if (loaded) reloadPeriod(definition.getPeriod(), ZonedDateTime.now(ChallengePeriodClock.ZONE));
     }
@@ -70,11 +88,19 @@ public final class ChallengeEngine {
         if (!loaded || metric == null || metric.trim().isEmpty() || amount <= 0L || now == null) return false;
         refreshPeriods(now);
         String normalized = metric.trim().toUpperCase(Locale.ROOT);
-        boolean changed = false;
+        Map<String, ChallengeProgress> currentTiers = new LinkedHashMap<String, ChallengeProgress>();
         for (ChallengeProgress progress : active.values()) {
-            if (progress.getDefinition().getMetric().equals(normalized)) {
-                changed |= progress.add(amount) > 0L;
+            ChallengeDefinition definition = progress.getDefinition();
+            if (!definition.getMetric().equals(normalized) || progress.isClaimed()) continue;
+            String chainKey = definition.getPeriod().name() + ":" + definition.getChainId();
+            ChallengeProgress previous = currentTiers.get(chainKey);
+            if (previous == null || definition.getStage() < previous.getDefinition().getStage()) {
+                currentTiers.put(chainKey, progress);
             }
+        }
+        boolean changed = false;
+        for (ChallengeProgress progress : currentTiers.values()) {
+            changed |= progress.add(amount) > 0L;
         }
         if (changed) lastSaveSuccessful = saveAll();
         return changed && lastSaveSuccessful;
@@ -86,17 +112,21 @@ public final class ChallengeEngine {
         ChallengeProgress progress = active.get(key(period, challengeId));
         if (progress == null || !progress.isComplete() || progress.isClaimed()) return false;
 
-        // A stable transaction reference prevents duplicate credits if claim-state persistence fails.
         String transactionKey = "challenge:" + profileId + ":" + period.name() + ":"
                 + progress.getPeriodKey() + ":" + progress.getDefinition().getId();
         if (!coins.getService().addCoins(progress.getDefinition().getReward(),
                 "Challenge reward: " + progress.getDefinition().getTitle(), transactionKey)) return false;
         if (!leaderboards.record(period, progress.getPeriodKey(), progress.getDefinition().getReward(), transactionKey)) return false;
         if (!leaderboards.record(ChallengePeriod.LIFETIME, "lifetime", progress.getDefinition().getReward(), transactionKey + ":lifetime")) return false;
+
+        ChallengeProgress next = findNextTier(progress);
+        long carryOver = progress.getProgress();
         progress.markClaimed();
+        if (next != null) next.restore(carryOver, false);
         lastSaveSuccessful = saveAll();
         if (!lastSaveSuccessful) {
-            progress.restore(progress.getProgress(), false);
+            progress.restore(carryOver, false);
+            if (next != null) next.restore(0L, false);
             return false;
         }
         return true;
@@ -105,9 +135,29 @@ public final class ChallengeEngine {
     public synchronized List<ChallengeProgress> getChallenges(ChallengePeriod period) {
         if (!loaded || period == null || period == ChallengePeriod.LIFETIME) return Collections.emptyList();
         refreshPeriods(ZonedDateTime.now(ChallengePeriodClock.ZONE));
-        List<ChallengeProgress> result = new ArrayList<ChallengeProgress>();
+        Map<String, List<ChallengeProgress>> chains = new LinkedHashMap<String, List<ChallengeProgress>>();
         for (ChallengeProgress progress : active.values()) {
-            if (progress.getDefinition().getPeriod() == period) result.add(progress);
+            if (progress.getDefinition().getPeriod() != period) continue;
+            String chainId = progress.getDefinition().getChainId();
+            List<ChallengeProgress> tiers = chains.get(chainId);
+            if (tiers == null) {
+                tiers = new ArrayList<ChallengeProgress>();
+                chains.put(chainId, tiers);
+            }
+            tiers.add(progress);
+        }
+        List<ChallengeProgress> result = new ArrayList<ChallengeProgress>();
+        for (List<ChallengeProgress> tiers : chains.values()) {
+            Collections.sort(tiers, new Comparator<ChallengeProgress>() {
+                public int compare(ChallengeProgress a, ChallengeProgress b) {
+                    return Integer.compare(a.getDefinition().getStage(), b.getDefinition().getStage());
+                }
+            });
+            ChallengeProgress visible = tiers.get(tiers.size() - 1);
+            for (ChallengeProgress tier : tiers) {
+                if (!tier.isClaimed()) { visible = tier; break; }
+            }
+            result.add(visible);
         }
         return Collections.unmodifiableList(result);
     }
@@ -119,6 +169,17 @@ public final class ChallengeEngine {
             refreshPeriods(ZonedDateTime.now(ChallengePeriodClock.ZONE));
             lastSaveSuccessful = saveAll();
         }
+    }
+
+    private ChallengeProgress findNextTier(ChallengeProgress current) {
+        ChallengeDefinition definition = current.getDefinition();
+        for (ChallengeProgress candidate : active.values()) {
+            ChallengeDefinition next = candidate.getDefinition();
+            if (next.getPeriod() == definition.getPeriod()
+                    && next.getChainId().equals(definition.getChainId())
+                    && next.getStage() == definition.getStage() + 1) return candidate;
+        }
+        return null;
     }
 
     private void refreshPeriods(ZonedDateTime now) {
@@ -146,6 +207,19 @@ public final class ChallengeEngine {
             readProgress(period, periodKey, definition, progress);
             replacements.put(key(period, definition.getId()), progress);
         }
+        for (ChallengeProgress current : replacements.values()) {
+            ChallengeDefinition definition = current.getDefinition();
+            if (definition.getStage() <= 1 || current.getProgress() > 0L || current.isClaimed()) continue;
+            for (ChallengeProgress previous : replacements.values()) {
+                ChallengeDefinition previousDefinition = previous.getDefinition();
+                if (previousDefinition.getChainId().equals(definition.getChainId())
+                        && previousDefinition.getStage() == definition.getStage() - 1
+                        && previous.isClaimed()) {
+                    current.restore(previous.getProgress(), false);
+                    break;
+                }
+            }
+        }
         for (String old : new ArrayList<String>(active.keySet())) {
             ChallengeProgress progress = active.get(old);
             if (progress.getDefinition().getPeriod() == period) active.remove(old);
@@ -168,6 +242,7 @@ public final class ChallengeEngine {
             definitions.put(key(ChallengePeriod.DAILY, definition.getId()), definition);
         }
     }
+
     private void readProgress(ChallengePeriod period, String periodKey,
                               ChallengeDefinition definition, ChallengeProgress progress) {
         File file = periodFile(period, periodKey);
