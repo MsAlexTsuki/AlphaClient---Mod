@@ -1,88 +1,90 @@
 # AlphaCoins
 
-Location: `src/main/java/com/alpharip/staffmod/AlphaCoins/`  
+Location: `src/main/java/com/alpharip/staffmod/Prototypes/AlphaCoins/`  
 Branch: `mod-ideas`
 
-## Structure
+## Overhaul scope
 
-- `CORE/` — shared AlphaCoins currency, wallet, transaction ledger, service API, and local persistence.
-- `AlphaCoinsDailyChallenges/` — daily challenge definitions, rotation, event tracking, progress, and GUI.
-- `AlphaCoinsCommands.java` — standalone command-handler prototype for balance, challenge, and account coin operations.
-- `alphacoinsplaytime/` — playtime-based recurring rewards and one-time milestones.
+AlphaCoins is being rebuilt as the shared currency/economy foundation intended to support earning coins through gameplay and spending them on Alpha products later. This branch contains a standalone prototype only. It does not modify AlphaClient `development`, Alpha Launcher, Cosmetics Store, or Supabase.
 
-## CORE components
+The existing command handler is preserved. Its balance, challenges, account lookup, give/take, Owner/Founder limits, aliases, and test command remain in `AlphaCoinsCommands.java`.
 
-- `CORE/AlphaCoinsCore.java` — central singleton and profile lifecycle.
-- `CORE/AlphaCoin.java` — AlphaCoin currency metadata and validated amount value.
-- `CORE/AlphaCoinWallet.java` — balance, credit/debit ledger, and bounded history.
-- `CORE/AlphaCoinTransaction.java` — immutable transaction record.
-- `CORE/AlphaCoinService.java` — public API for adding, spending, and querying coins.
-- `CORE/AlphaCoinStorage.java` — versioned local wallet persistence and legacy wallet migration.
+## Current structure
 
-Other modules should use `AlphaCoinsCore.getInstance().getService()` rather than creating their own wallet.
+- `AlphaCoinsCommands.java` — preserved command parser and permission/rate-limit rules.
+- `CORE/` — profile wallet, transaction ledger, currency service and versioned persistence.
+- `AlphaCoinsDailyChallenges/` — existing daily GUI/model API; `DailyChallengeManager` now delegates to the new period engine.
+- `alphacoinsplaytime/` — previous playtime prototype retained for compatibility/reference; do not activate it alongside the new engine.
+- `engine/` — new period-aware economy and progression engine.
 
-## Daily Challenges
+## CORE overhaul
 
-Daily Challenges award AlphaCoins through the CORE service. Challenge progress and claimed-state remain in the Daily Challenges module. The current rotation contains four categories: playtime, block breaking, crafting, and hostile mobs. Initial rewards range from 10 to 35 AlphaCoins and are defined in `AlphaCoinsDailyChallenges/DailyChallengeCatalog.java`.
+- `CORE/AlphaCoinsCore.java` — one active profile wallet, guarded profile switching, transactional credit/debit persistence and service facade.
+- `CORE/AlphaCoinService.java` — shared API for balance, transactions, credits and spending. Keyed credits are idempotent.
+- `CORE/AlphaCoinWallet.java` — balance, bounded recent transaction history and persisted processed-reward keys.
+- `CORE/AlphaCoinTransaction.java` — immutable ledger entry with optional idempotency key.
+- `CORE/AlphaCoinStorage.java` — version 2 wallet format, atomic file replacement, processed-key persistence and version 1 wallet migration.
+- `CORE/AlphaCoin.java` — currency metadata and positive amount validation.
 
-## Commands prototype
+A keyed reward can safely be retried after a reward-state save failure without crediting the wallet twice. The recent transaction view is capped at 250 entries; processed keys are persisted separately from that bounded history.
 
-`AlphaCoinsCommands.java` contains the requested command parsing and validation:
+## Challenge engine
 
-- `/acoins`, `/alphacoins`, and `/alphaclient:Alphacoins` — show the active local wallet balance.
-- `/acoins challenges` and `/alphacoins challanges` — list the active daily challenges.
-- `check <alpha account>` — look up another account's balance.
-- `give <alpha account> <amount>` — ordinary transfers, limited to 200 coins per issuing account in a rolling 48-hour window.
-- `give OW <alpha account> <amount>` and `take OW <alpha account> <amount>` — Owner/Founder-only operations, limited to 1,200 coins per command.
-- `challengesc <task-id>` — test-completes the selected active challenge's remaining progress and checks whether the normal progress flow automatically claims its reward.
+- `engine/ChallengePeriod.java` — Daily, Weekly, Monthly and Lifetime period identifiers.
+- `engine/ChallengePeriodClock.java` — period keys and next-reset calculation using `Europe/Amsterdam`; Java timezone rules account for CET/CEST.
+- `engine/ChallengeDefinition.java` — reusable challenge definition with metric, period, target and reward.
+- `engine/ChallengeProgress.java` — independent progress and claim state for a definition and period key.
+- `engine/ChallengeEngine.java` — separate Daily, Weekly and Monthly progress files, automatic period rollover, metric updates and idempotent claims.
+- The daily engine imports the existing deterministic four-category rotation from `DailyChallengeCatalog`.
+- Weekly and Monthly definitions can be registered through `ChallengeEngine.register(ChallengeDefinition)`; their progress and claim state are stored separately. No new weekly/monthly reward amounts have been invented in this overhaul.
+- `AlphaCoinsDailyChallenges/DailyChallengeManager.java` is a compatibility facade. The existing Daily Challenges GUI and command handler continue to use its API while daily progress is stored by the new engine.
 
-The command class is not registered with Minecraft. Account lookup and remote-account mutations are exposed through an `AccountGateway` interface for later integration. The ordinary-give 48-hour ledger is currently in memory and resets when the command handler is recreated or the game restarts.
+## Leaderboards
 
-### Automatic-claim test result from code inspection
+- `engine/LeaderboardService.java` stores earned-coin totals by profile and period.
+- Daily, Weekly, Monthly and Lifetime rankings can be queried with `getLeaderboard(period, periodKey)`.
+- Challenge and new-engine playtime rewards update period and lifetime scores with idempotent score markers.
+- These rankings include profiles recorded on the same local installation only. They are not global or cross-device leaderboards; that requires the future account-backed service and is deliberately outside this prototype scope.
 
-The current `DailyChallengeManager.record()` method updates progress and saves it, but does not call `claim()`. Therefore, `challengesc` deliberately does not call `claim()`: it reports whether automatic claiming actually happened instead of simulating a successful auto-claim. Based on the current code, a challenge can become complete but will remain unclaimed through the normal `record()` flow.
+## Playtime rewards
 
-## Local data and limitations
+- `engine/PlaytimeRewardEngine.java` tracks active in-world time and uses the shared CORE wallet.
+- Existing reward amounts are retained: 5 coins per completed 24 active hours; 50 coins per completed 10 active days; one-time milestones at 30/90/180/270/365 active days award 100/300/800/1,200/2,400 coins.
+- Stable transaction keys prevent duplicate wallet credits when reward markers need to be retried.
+- The previous `alphacoinsplaytime/` implementation remains in the tree for compatibility/reference. Do not register both playtime systems at once.
 
-- CORE wallet files are stored under `config/alphaclient/alphacoins/<player-uuid>.properties`.
-- Daily challenge progress remains under `config/alphaclient/daily-challenges/<player-uuid>.properties`.
-- On first CORE activation, the previous wallet balance and transaction history are imported from the old Daily Challenges properties file when no CORE wallet file exists.
-- No Supabase, remote API, payment service, account entitlement, or cross-device synchronization is included.
-- The wallet is local prototype data, not proof of a Store purchase. Store integration is not connected.
-- The module and command prototype are not registered in `AlphaClient.java` or added to the live menu.
-- The existing CORE and Daily Challenges refactor has not been compiled or runtime-tested in the project environment. The command prototype has not been compiled or runtime-tested either.
+## System entry point
 
+- `engine/AlphaCoinsEngine.java` — activates the shared wallet, challenge engine, leaderboard service and new playtime reward engine for one profile.
+- Use the engine's `getChallenges()`, `getLeaderboards()` and `getPlaytime()` services rather than creating duplicate wallets or reward trackers.
+- Register weekly/monthly definitions with `getChallenges().register(...)` before relying on those periods.
 
-## Playtime Rewards
+## Existing commands — preserved
 
-The `alphacoinsplaytime/` package tracks active playtime for the current Alpha profile and credits rewards through the existing CORE service. It uses the CORE wallet; it does not create a second balance.
+`AlphaCoinsCommands.java` was not rewritten as part of the overhaul.
 
-| Playtime interval | Reward |
-|---|---:|
-| Every completed 24 hours | 5 AlphaCoins |
-| Every completed 10 days | 50 AlphaCoins |
-| 1 month (30 days) | 100 AlphaCoins |
-| 3 months (90 days) | 300 AlphaCoins |
-| 6 months (180 days) | 800 AlphaCoins |
-| 9 months (270 days) | 1,200 AlphaCoins |
-| 1 year (365 days) | 2,400 AlphaCoins |
+- `/acoins`, `/alphacoins`, and `/alphaclient:Alphacoins` — own balance.
+- `challenges` and the existing `challanges` spelling — active daily challenges.
+- `check <alpha account>` — account lookup through the existing gateway.
+- `give <alpha account> <amount>` — ordinary give, limited to 200 coins per issuer in a rolling 48-hour window.
+- `give OW <alpha account> <amount>` and `take OW <alpha account> <amount>` — Owner/Founder-only, maximum 1,200 coins per command.
+- `challengesc <task-id>` — existing challenge progress test command.
 
-The 24-hour and 10-day rewards repeat for each completed interval. The month/year milestones are one-time rewards per profile. All durations are active playtime, not calendar time.
+The command handler is still a prototype adapter and is not registered with Minecraft. Its `AccountGateway` remains an interface for future account-backed operations. The normal-give 48-hour limiter remains in-memory, as in the preserved implementation.
 
-### Files
+## Storage
 
-- `AlphaCoinsPlaytime.java` — profile-aware playtime and reward coordinator.
-- `PlaytimeRewardDefinition.java` — reward intervals and milestone amounts.
-- `PlaytimeRewardStatus.java` — immutable progress/status model for a future GUI.
-- `PlaytimeRewardStorage.java` — local versioned properties persistence for playtime and issued-reward markers.
-- `AlphaCoinsPlaytimeEventHandler.java` — explicit Forge client-tick adapter.
-- `AlphaCoinsPlaytimeModule.java` — explicit registration lifecycle wrapper.
+- Wallet: `config/alphaclient/alphacoins/<profile>.properties`
+- Period challenges: `config/alphaclient/alphacoins/challenges/<profile>/<period>-<period-key>.properties`
+- Leaderboards: `config/alphaclient/alphacoins/leaderboards/<profile>.properties`
+- New playtime rewards: `config/alphaclient/alphacoins/playtime-v2/<profile>.properties`
 
-### Storage and integration status
+The old wallet in the Daily Challenges properties file is still used as a one-time migration source when no CORE wallet exists. Old daily challenge progress is not migrated into the new period-specific challenge files.
 
-- Playtime state: `config/alphaclient/alphacoins/playtime/<player-uuid>.properties`.
-- Coin balances continue to use the existing CORE path: `config/alphaclient/alphacoins/<player-uuid>.properties`.
-- No Supabase or remote persistence is included.
-- The module is not registered from AlphaClient Core and has no live menu/GUI entry.
-- The original idea file under `staffops/ideas/` remains unchanged.
-- Compile/runtime behavior has not been verified. The wallet and reward-state files are separate, so crash-safe atomicity across a reward credit and its marker is not guaranteed.
+## Explicitly outside this prototype
+
+- No Supabase, remote API, account synchronization, cross-device wallet or global leaderboard.
+- No Launcher or AlphaClient `development` integration.
+- No Cosmetics Store purchase/debit integration.
+- No command registration or live AlphaClient menu integration.
+- No claim that this code has been compiled or runtime-tested. GitHub source updates were made; a project build has not been run in this environment.
