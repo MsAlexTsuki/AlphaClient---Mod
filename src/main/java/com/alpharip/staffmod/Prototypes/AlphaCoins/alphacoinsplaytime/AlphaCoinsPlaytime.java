@@ -35,12 +35,16 @@ public final class AlphaCoinsPlaytime {
             if (definition.isRecurring()) {
                 long intervals = total / threshold;
                 long progress = total % threshold;
+                boolean earned = definition == PlaytimeRewardDefinition.DAILY
+                        ? engine.getDailyIntervalsAwarded() >= intervals
+                        : engine.getTenDayIntervalsAwarded() >= intervals;
                 result.add(new PlaytimeRewardStatus(definition, progress, threshold - progress,
-                        intervals, intervals > 0L));
+                        intervals, intervals > 0L && earned));
             } else {
                 long progress = Math.min(total, threshold);
                 result.add(new PlaytimeRewardStatus(definition, progress,
-                        Math.max(0L, threshold - total), 0L, total >= threshold));
+                        Math.max(0L, threshold - total), 0L,
+                        engine.isMilestoneClaimed(threshold / (24L * 60L * 60L * 1000L))));
             }
         }
         return Collections.unmodifiableList(result);
