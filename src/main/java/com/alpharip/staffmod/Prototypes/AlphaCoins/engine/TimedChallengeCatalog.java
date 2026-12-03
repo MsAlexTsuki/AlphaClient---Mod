@@ -43,7 +43,7 @@ public final class TimedChallengeCatalog {
             int stage = i + 1;
             String id = chainId + "_tier_" + stage;
             String description = "Complete milestone " + stage + " of " + targets.length
-                    + ": reach " + targets[i] + " " + metricLabel(metric) + " this "
+                    + ": complete " + targets[i] + " " + metricLabel(metric) + " this 
                     + (period == ChallengePeriod.WEEKLY ? "week" : "month") + ".";
             engine.register(new ChallengeDefinition(id, chainId, stage, title, description,
                     metric, period, targets[i], rewards[i]));
