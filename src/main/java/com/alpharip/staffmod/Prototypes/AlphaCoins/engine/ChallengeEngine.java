@@ -50,7 +50,9 @@ public final class ChallengeEngine {
 
     public synchronized boolean activateProfile(String id) {
         if (id == null || id.trim().isEmpty()) return false;
+        if (loaded) save();
         profileId = id.trim();
+        leaderboards.activateProfile(profileId);
         loaded = true;
         active.clear();
         ZonedDateTime now = ZonedDateTime.now(ChallengePeriodClock.ZONE);
@@ -86,6 +88,8 @@ public final class ChallengeEngine {
                 + progress.getPeriodKey() + ":" + progress.getDefinition().getId();
         if (!coins.getService().addCoins(progress.getDefinition().getReward(),
                 "Challenge reward: " + progress.getDefinition().getTitle(), transactionKey)) return false;
+        if (!leaderboards.record(period, progress.getPeriodKey(), progress.getDefinition().getReward(), transactionKey)) return false;
+        if (!leaderboards.record(ChallengePeriod.LIFETIME, "lifetime", progress.getDefinition().getReward(), transactionKey + ":lifetime")) return false;
         progress.markClaimed();
         lastSaveSuccessful = saveAll();
         return lastSaveSuccessful;
