@@ -1,6 +1,8 @@
 package com.alpharip.staffmod.AlphaCoins.engine;
 
 import com.alpharip.staffmod.AlphaCoins.CORE.AlphaCoinsCore;
+import com.alpharip.staffmod.AlphaCoins.AlphaCoinsDailyChallenges.DailyChallengeCatalog;
+import com.alpharip.staffmod.AlphaCoins.AlphaCoinsDailyChallenges.DailyChallengeDefinition;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -50,6 +52,7 @@ public final class ChallengeEngine {
         loaded = true;
         active.clear();
         ZonedDateTime now = ZonedDateTime.now(ChallengePeriodClock.ZONE);
+        refreshDailyDefinitions(now);
         for (ChallengePeriod period : new ChallengePeriod[]{ChallengePeriod.DAILY, ChallengePeriod.WEEKLY, ChallengePeriod.MONTHLY}) {
             reloadPeriod(period, now);
         }
@@ -109,7 +112,10 @@ public final class ChallengeEngine {
                     stale = true; break;
                 }
             }
-            if (stale) reloadPeriod(period, now);
+            if (stale) {
+                if (period == ChallengePeriod.DAILY) refreshDailyDefinitions(now);
+                reloadPeriod(period, now);
+            }
         }
     }
 
@@ -130,6 +136,20 @@ public final class ChallengeEngine {
         lastSaveSuccessful = savePeriod(period, periodKey);
     }
 
+    private void refreshDailyDefinitions(ZonedDateTime now) {
+        List<String> oldKeys = new ArrayList<String>();
+        for (Map.Entry<String, ChallengeDefinition> entry : definitions.entrySet()) {
+            if (entry.getValue().getPeriod() == ChallengePeriod.DAILY) oldKeys.add(entry.getKey());
+        }
+        for (String oldKey : oldKeys) definitions.remove(oldKey);
+        java.time.LocalDate date = now.withZoneSameInstant(ChallengePeriodClock.ZONE).toLocalDate();
+        for (DailyChallengeDefinition legacy : DailyChallengeCatalog.forDate(date)) {
+            ChallengeDefinition definition = new ChallengeDefinition(legacy.getId(),
+                    legacy.getTitle(), legacy.getDescription(), legacy.getMetric().name(),
+                    ChallengePeriod.DAILY, legacy.getTarget(), legacy.getReward());
+            definitions.put(key(ChallengePeriod.DAILY, definition.getId()), definition);
+        }
+    }
     private void readProgress(ChallengePeriod period, String periodKey,
                               ChallengeDefinition definition, ChallengeProgress progress) {
         File file = periodFile(period, periodKey);
