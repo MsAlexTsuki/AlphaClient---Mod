@@ -214,11 +214,13 @@ public final class CosmeticsRuntime {
 
         String currentAccountId = SupabaseCommunityService.getSignedInUserId();
         if (currentAccountId == null || currentAccountId.trim().isEmpty()) {
-            loadedAccountId = null;
-            playerData = null;
-            lastAccountRefresh = 0L;
-            remoteEquippedCapes = Collections.emptyMap();
-            lastRemoteCapeRefresh = 0L;
+            if (loadedAccountId != null) {
+                loadedAccountId = null;
+                playerData = null;
+                lastAccountRefresh = 0L;
+                remoteEquippedCapes = Collections.emptyMap();
+                lastRemoteCapeRefresh = 0L;
+            }
             refreshRemoteCapeSelections(Minecraft.getMinecraft(), null, System.currentTimeMillis());
             return;
         }
