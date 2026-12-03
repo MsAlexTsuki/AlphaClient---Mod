@@ -2659,3 +2659,38 @@ AlphaCoins is a standalone currency/economy prototype intended to become the sha
 - A profile switch is blocked if the current challenge or wallet state cannot be saved.
 - Weekly and Monthly GUI tabs are ready to display registered definitions, but their catalogs are still empty. Their targets and rewards remain to be specified; no values were invented.
 - Leaderboard entries remain local to the current installation.
+
+
+## Alpha Level System
+
+Folder: `Prototypes/AlphaLevelSystem/`
+Branch: `mod-ideas`
+
+This prototype defines a separate, account-bound Alpha progression system for the future Alpha Launcher and AlphaClient experience. It is not the Pixel Garden progression system and is separate from the AlphaCoins challenge/reward engine.
+
+### Files and responsibilities
+
+- **AlphaLevelSystem.java** — Composes the supplied XP ledger, level curve, challenge service, and playtime tracker. It does not register itself with Minecraft or the Launcher.
+- **AccountLevelProfile.java** — Represents an Alpha account's stable account identifier and total XP.
+- **XpSource.java** and **XpAward.java** — Identify XP sources and represent uniquely identified XP transactions.
+- **XpLedger.java** and **InMemoryXpLedger.java** — Define the ledger boundary and provide a session-local implementation with duplicate-award protection. The in-memory implementation is for previews only.
+- **LevelCurve.java** and **ConfiguredLevelCurve.java** — Define the XP requirement for each next level. Requirements must be supplied by configuration; no level cap, XP curve, or XP values have been assumed.
+- **LevelSnapshot.java** and **LevelProgressionService.java** — Calculate the current level, total XP, progress within the level, and progress toward the next level.
+- **PlaytimeXpConfig.java** and **PlaytimeXpTracker.java** — Convert caller-confirmed active playtime intervals into idempotent XP awards. The caller must pass cumulative elapsed seconds for the same session ID; actual playtime event wiring and anti-idle rules are not included.
+- **ChallengeCategory.java**, **ChallengeCadence.java**, and **ChallengeDefinition.java** — Define configurable challenge categories, cadence, metric key, target, and XP reward. No challenge catalog or reward values are preselected.
+- **ChallengeProgress.java**, **ChallengeProgressStore.java**, and **InMemoryChallengeProgressStore.java** — Represent challenge completion and provide a session-local progress store.
+- **ChallengeService.java** — Applies metric events to configured challenges and awards XP once per completed challenge instance. Daily/weekly period keys and repeatable-instance keys must be supplied by the caller.
+- **AlphaLevelGui.java** — Provides an initial Minecraft 1.8.9 preview screen for the level summary and supplied challenge progress.
+
+### Prototype boundary and outstanding work
+
+- The intended product is shared Alpha account progression: AlphaClient supplies verified playtime/gameplay challenge events, while Alpha Launcher can display the same account's level and XP after an approved account-data integration.
+- This repository prototype contains only the Client-side Java model and preview GUI. **Alpha Launcher has not been inspected or changed as part of this prototype.**
+- No Supabase calls, schema, credentials, remote persistence, account synchronization, or production API have been added. The storage interfaces are boundaries only; the in-memory stores do not survive restart or synchronize between devices.
+- The stable Alpha account ID must be supplied by an approved account adapter. Minecraft usernames must not be used as the durable account identity.
+- Playtime must be counted by a trusted active-session source. AFK/idle detection, reconnect/session handling, offline accrual, and anti-abuse validation remain unspecified.
+- Challenge event adapters, the actual challenge catalog, daily/weekly reset clock and timezone, XP values, level curve, maximum level, rewards, and level-up presentation remain to be defined.
+- No rank, StaffMods permission, Founder/Owner behavior, or existing rank rule is modified by this prototype.
+- No production module registration, Launcher UI, menu entry, or Core/`development` integration is included.
+- Compilation and in-game behavior have not been verified. The branch does not expose a root Gradle build file in the inspected tree, so no build was run.
+
