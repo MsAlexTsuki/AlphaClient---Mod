@@ -5,6 +5,7 @@ import java.io.File;
 
 /** Standalone AlphaCoins system entry point for the mod-ideas prototype. */
 public final class AlphaCoinsEngine {
+    private final File configDirectory;
     private final AlphaCoinsCore core = AlphaCoinsCore.getInstance();
     private final ChallengeEngine challenges;
     private final LeaderboardService leaderboards;
@@ -13,6 +14,7 @@ public final class AlphaCoinsEngine {
 
     public AlphaCoinsEngine(File configDirectory) {
         if (configDirectory == null) throw new IllegalArgumentException("Config directory is required.");
+        this.configDirectory = configDirectory;
         challenges = new ChallengeEngine(configDirectory);
         leaderboards = new LeaderboardService(configDirectory);
         playtime = new PlaytimeRewardEngine(configDirectory);
@@ -20,16 +22,13 @@ public final class AlphaCoinsEngine {
 
     public synchronized boolean activateProfile(String profileId, File legacyDailyChallengeFile) {
         if (profileId == null || profileId.trim().isEmpty()) return false;
-        core.activateProfile(profileId, new File(legacyDailyChallengeFile == null
-                ? new File("config/alphaclient").getParentFile() : legacyDailyChallengeFile.getParentFile()),
-                legacyDailyChallengeFile);
-        // The supplied legacy file is retained for migration; the config root is supplied by the
-        // normal constructor path through activateProfileAtConfigRoot when integrating the module.
+        core.activateProfile(profileId, configDirectory, legacyDailyChallengeFile);
+        if (!core.isLoaded() || !profileId.trim().equals(core.getActiveProfileId())) return false;
         activeProfile = profileId.trim();
         leaderboards.activateProfile(activeProfile);
         boolean challengeReady = challenges.activateProfile(activeProfile);
         boolean playtimeReady = playtime.activateProfile(activeProfile);
-        return core.isLoaded() && challengeReady && playtimeReady;
+        return core.wasLastSaveSuccessful() && challengeReady && playtimeReady;
     }
 
     public ChallengeEngine getChallenges() { return challenges; }
