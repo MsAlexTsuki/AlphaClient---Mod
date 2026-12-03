@@ -5,6 +5,7 @@ import com.alpharip.staffmod.AlphaCoins.engine.ChallengeEngine;
 import com.alpharip.staffmod.AlphaCoins.engine.ChallengePeriod;
 import com.alpharip.staffmod.AlphaCoins.engine.ChallengeProgress;
 import com.alpharip.staffmod.AlphaCoins.engine.ChallengePeriodClock;
+import com.alpharip.staffmod.AlphaCoins.engine.ChallengeDefinition;
 import com.alpharip.staffmod.AlphaCoins.engine.LeaderboardService;
 import java.io.File;
 import java.time.ZonedDateTime;
@@ -32,6 +33,8 @@ public final class DailyChallengeManager {
     public synchronized void activateProfile(String profileId) {
         if (profileId == null || profileId.trim().isEmpty()) return;
         String normalized = profileId.trim();
+        if (loaded && normalized.equals(activeProfileId)) return;
+        if (loaded) save();
         File legacyFile = new File(new File(configDirectory, "daily-challenges"), safeFileName(normalized) + ".properties");
         coinsCore.activateProfile(normalized, configDirectory, legacyFile);
         if (!coinsCore.isLoaded() || !normalized.equals(coinsCore.getActiveProfileId())) return;
@@ -54,6 +57,19 @@ public final class DailyChallengeManager {
             result.add(view);
         }
         return Collections.unmodifiableList(result);
+    }
+
+    public synchronized void registerChallenge(ChallengeDefinition definition) {
+        engine.register(definition);
+    }
+
+    public synchronized List<ChallengeProgress> getChallenges(ChallengePeriod period) {
+        if (!loaded || period == null || period == ChallengePeriod.LIFETIME) return Collections.emptyList();
+        return engine.getChallenges(period);
+    }
+
+    public synchronized boolean claim(ChallengePeriod period, String challengeId) {
+        return loaded && engine.claim(period, challengeId);
     }
 
     public synchronized String getPeriodKey(ChallengePeriod period) {
