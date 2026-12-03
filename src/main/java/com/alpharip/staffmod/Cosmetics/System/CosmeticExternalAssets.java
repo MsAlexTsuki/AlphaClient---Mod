@@ -1,5 +1,6 @@
 package com.alpharip.staffmod.Cosmetics.System;
 
+import com.alpharip.staffmod.permissions.SupabaseCommunityService;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -30,6 +31,7 @@ public final class CosmeticExternalAssets {
 
     private static volatile File cacheDirectory;
     private static volatile File accountCacheDirectory;
+    private static volatile String accountCacheAccountId;
     private static volatile File catalogFile;
     private static volatile boolean ready;
 
@@ -152,6 +154,7 @@ public final class CosmeticExternalAssets {
                 }
             }
             accountCacheDirectory = accountRoot;
+            accountCacheAccountId = accountId;
             return true;
         } catch (Exception exception) {
             System.err.println("[AlphaClient] Could not download owned non-cape cosmetic assets: "
@@ -180,7 +183,9 @@ public final class CosmeticExternalAssets {
             File sharedFile = safeChild(root, objectPath);
             if (sharedFile.isFile() && sharedFile.length() > 0L) return sharedFile;
             File accountRoot = accountCacheDirectory;
-            if (accountRoot == null) return null;
+            String activeAccountId = SupabaseCommunityService.getSignedInUserId();
+            if (accountRoot == null || accountCacheAccountId == null
+                    || !accountCacheAccountId.equals(activeAccountId)) return null;
             File ownedFile = safeChild(accountRoot, objectPath);
             return ownedFile.isFile() && ownedFile.length() > 0L ? ownedFile : null;
         } catch (IOException exception) {
