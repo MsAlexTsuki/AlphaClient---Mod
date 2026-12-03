@@ -98,7 +98,7 @@ public final class LeaderboardService {
     }
 
     private static String safeFileName(String value) { return value.replaceAll("[^A-Za-z0-9._-]", "_"); }
-    private static String safeKey(String value) { return Integer.toHexString(value.hashCode()) + "." + value.length(); }
+    private static String safeKey(String value) {\n        return java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(value.getBytes(java.nio.charset.StandardCharsets.UTF_8));\n    }
     private static long parse(String value, long fallback) {
         try { return value == null ? fallback : Math.max(0L, Long.parseLong(value)); }
         catch (RuntimeException e) { return fallback; }
