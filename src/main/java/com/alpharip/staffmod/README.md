@@ -2609,57 +2609,42 @@ The original `staffops/ideas/BlockGuideWithHardnessToolsAndDrops.java` was remov
 
 
 
-## AlphaCoins overhaul — `Prototypes/AlphaCoins/`
+## AlphaCoins System
 
+Folder: `Prototypes/AlphaCoinsSystem/`
 Branch: `mod-ideas`
 
-AlphaCoins is a standalone currency/economy prototype intended to become the shared Alpha currency for gameplay rewards and later purchases. No AlphaClient `development`, Alpha Launcher, Cosmetics Store, or Supabase integration is included in this prototype.
+This is a new, standalone AlphaCoins design created from an empty prototype folder. The previous AlphaCoins feature set is not used as a requirements template. The system is designed around wallet operations, controlled allocation of funds, explicit reservations, peer transfers, policy evaluation, and merchant checkout.
 
 ### Files and responsibilities
 
-- `Prototypes/AlphaCoins/AlphaCoinsCommands.java` — preserved command parser, aliases, balance/challenge/account operations, Owner/Founder give/take restrictions and ordinary give rate limit. Command registration remains outside this prototype.
-- `Prototypes/AlphaCoins/CORE/AlphaCoin.java` — currency metadata and positive amount validation.
-- `Prototypes/AlphaCoins/CORE/AlphaCoinTransaction.java` — immutable wallet ledger entry, including optional idempotency key.
-- `Prototypes/AlphaCoins/CORE/AlphaCoinWallet.java` — balance, recent transaction history and persisted processed-reward keys.
-- `Prototypes/AlphaCoins/CORE/AlphaCoinStorage.java` — version 2 atomic wallet persistence and migration from the earlier version 1 wallet data.
-- `Prototypes/AlphaCoins/CORE/AlphaCoinService.java` — shared balance, transaction, credit and spending API; keyed credits are retry-safe.
-- `Prototypes/AlphaCoins/CORE/AlphaCoinsCore.java` — active profile wallet lifecycle and transactional persistence.
-- `Prototypes/AlphaCoins/engine/ChallengePeriod.java` — Daily, Weekly, Monthly and Lifetime period identifiers.
-- `Prototypes/AlphaCoins/engine/ChallengePeriodClock.java` — period keys and reset boundaries in `Europe/Amsterdam`, including CET/CEST.
-- `Prototypes/AlphaCoins/engine/ChallengeDefinition.java` — immutable challenge templates.
-- `Prototypes/AlphaCoins/engine/ChallengeProgress.java` — per-period progress and claim state.
-- `Prototypes/AlphaCoins/engine/ChallengeEngine.java` — separate Daily/Weekly/Monthly progress, rollover, metric recording and idempotent reward claims. Daily definitions use the existing four-category rotation; weekly/monthly definitions are registerable and require configured targets/rewards.
-- `Prototypes/AlphaCoins/engine/LeaderboardService.java` — local Daily, Weekly, Monthly and Lifetime earned-coin rankings across profiles recorded on the same installation.
-- `Prototypes/AlphaCoins/engine/PlaytimeRewardEngine.java` — active playtime rewards using the shared wallet and idempotent reward keys. Existing reward amounts are retained.
-- `Prototypes/AlphaCoins/engine/AlphaCoinsEngine.java` — standalone entry point that activates CORE, challenges, leaderboards and the new playtime service.
-- `Prototypes/AlphaCoins/AlphaCoinsDailyChallenges/DailyChallengeManager.java` — compatibility facade so the existing daily GUI and command handler use the new period engine.
+- **AlphaCoins.java** — Composition root. Creates the repository and wires wallet, vault, hold, transfer, checkout, and policy services. It does not register commands, menus, or event handlers.
+- **core/CoinAmount.java** — Immutable whole-coin amount with overflow-safe addition and guarded subtraction.
+- **core/Wallet.java** — Holds an account's liquid balance, reserved amount, available amount, transaction journal, and processed request identifiers.
+- **core/WalletTransaction.java** — Immutable journal entry with transaction kind, amount, resulting balance, reference, description, and timestamp.
+- **core/WalletRepository.java** and **core/InMemoryWalletRepository.java** — Define wallet storage and provide a session-local implementation. A durable repository adapter remains outstanding.
+- **core/WalletOperationResult.java** — Standardizes successful, rejected, duplicate, and not-found operation results.
+- **core/WalletService.java** — Provides idempotent wallet credits and debits with policy evaluation and available-balance checks.
+- **rules/WalletPolicy.java**, **rules/PolicyDecision.java**, and **rules/WalletPolicyEngine.java** — Define composable operation policies. The engine rejects an operation when any registered policy denies it; no economic limits or permission rules are invented by default.
+- **operations/Vault.java** and **operations/VaultService.java** — Let an account allocate wallet funds into separately labelled personal vaults and withdraw them later. Vault contents are separate from the liquid wallet balance.
+- **operations/FundHold.java** and **operations/HoldService.java** — Reserve part of a wallet's funds for a pending operation, then capture or release the reservation.
+- **operations/TransferService.java** — Moves funds between two account wallets and records paired outgoing/incoming journal entries under one transfer identifier.
+- **commerce/CheckoutQuote.java** and **commerce/Merchant.java** — Define an account-bound, expiring purchase quote and the merchant delivery adapter contract.
+- **commerce/CheckoutService.java** — Validates a quote, account, merchant, expiry, available funds, and policies before recording a checkout. Merchant delivery must be idempotent for a quote ID.
+- **gui/AlphaCoinsGui.java** — Read-only wallet preview showing balance, reserved funds, available funds, and recent journal activity. The caller must open it; no keybind or menu registration is installed.
 
-### Retained reward rules
+### Prototype boundaries and outstanding work
 
-- Every completed 24 hours of active playtime: 5 AlphaCoins.
-- Every completed 10 active days: 50 AlphaCoins.
-- One-time active-playtime milestones: 30 days = 100; 90 = 300; 180 = 800; 270 = 1,200; 365 = 2,400 AlphaCoins.
-- Existing daily challenge definitions and their current rewards remain the daily rotation source.
+- The implementation is new; no previous AlphaCoins Java implementation was available in this branch to reuse.
+- No Supabase, remote persistence, Alpha Launcher, Cosmetics Store, AlphaClient Core, or `development` integration is included.
+- The current repository implementation is in-memory. Balances, vaults, holds, and journals are not durable across a restart. A durable local repository and coordinated persistence/rollback behavior remain required.
+- Vault and hold state currently live in service memory rather than the wallet repository. They are prototype operations, not crash-safe financial records.
+- Merchant delivery is an adapter boundary. A real merchant must provide idempotent fulfilment and a recovery/reconciliation strategy before checkout can be treated as production-safe.
+- The GUI is read-only and has no approved menu entry, account identity provider, or command registration.
+- No starting balance, earning rate, spending limit, transfer fee, currency cap, or rank-based economy rule has been assumed.
+- Compilation and in-game behavior have not been verified. No build was run.
 
-### Current limitations
-
-- Weekly/monthly challenge engine support is implemented, but no new weekly/monthly task values or reward amounts have been invented; definitions must be registered.
-- Leaderboards are local to profiles recorded on one installation, not global or cross-device.
-- No account backend, Supabase, Launcher, Client development branch or Store integration.
-- `alphacoinsplaytime/AlphaCoinsPlaytime.java` now acts as a compatibility facade for the existing Forge tick adapter/module and delegates rewards to `engine/PlaytimeRewardEngine.java`; the old `PlaytimeRewardStorage.java` remains unused legacy source.
-- The preserved command handler is not registered with Minecraft. Its ordinary give limiter remains in-memory.
-- Source updates have been committed to `mod-ideas`; compilation and runtime behavior have not been verified.
-
-
-### AlphaCoins period interface
-
-- The existing `DailyChallengesGui` now provides Daily, Weekly and Monthly challenge tabs and Daily, Weekly, Monthly and Lifetime leaderboard views.
-- `DailyChallengeManager` exposes period-aware challenge registration, progress retrieval, claims, reset-time information and leaderboard queries.
-- Repeated profile activation from the Forge tick handler no longer reloads the same profile on every tick.
-- A profile switch is blocked if the current challenge or wallet state cannot be saved.
-- Weekly and Monthly GUI tabs are ready to display registered definitions, but their catalogs are still empty. Their targets and rewards remain to be specified; no values were invented.
-- Leaderboard entries remain local to the current installation.
-
+---
 
 ## Alpha Level System
 
