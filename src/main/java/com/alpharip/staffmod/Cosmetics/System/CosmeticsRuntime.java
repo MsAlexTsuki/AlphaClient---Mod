@@ -350,8 +350,8 @@ public final class CosmeticsRuntime {
         RenderPlayer renderer = event.renderer;
 
         // LayerCape is a normal player render layer; Specials.Pre does not disable it.
-        // Wrap it in place so only the local player's vanilla cape is skipped while
-        // an Alpha cape is active. Other players keep their normal Minecraft capes.
+        // Wrap it in place so each player's vanilla cape is skipped only when that
+        // player has an active Alpha cape. Players without one keep their vanilla cape.
         try {
             List<LayerRenderer> layers = (List<LayerRenderer>) (List<?>)
                     ObfuscationReflectionHelper.getPrivateValue(
