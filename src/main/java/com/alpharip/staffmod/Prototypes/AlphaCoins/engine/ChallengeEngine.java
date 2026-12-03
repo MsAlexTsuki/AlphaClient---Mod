@@ -21,8 +21,8 @@ import java.util.Map;
 import java.util.Properties;
 
 /**
- * Period-aware challenge coordinator. Tiers in one chain share cumulative progress;
- * claiming a tier unlocks the next tier without resetting the metric counter.
+ * Period-aware challenge coordinator. Tiers share one chain, but each tier has its own
+ * incremental target; claiming a tier resets visible progress to zero for the next tier.
  */
 public final class ChallengeEngine {
     private final File directory;
@@ -53,12 +53,6 @@ public final class ChallengeEngine {
                 }
                 if (!existing.getMetric().equals(definition.getMetric())) {
                     throw new IllegalArgumentException("All tiers in a chain must use the same metric.");
-                }
-                if (existing.getStage() < definition.getStage()
-                        && existing.getTarget() >= definition.getTarget()
-                        || existing.getStage() > definition.getStage()
-                        && existing.getTarget() <= definition.getTarget()) {
-                    throw new IllegalArgumentException("Challenge chain targets must increase by stage.");
                 }
             }
         }
@@ -120,13 +114,14 @@ public final class ChallengeEngine {
         if (!leaderboards.record(ChallengePeriod.LIFETIME, "lifetime", progress.getDefinition().getReward(), transactionKey + ":lifetime")) return false;
 
         ChallengeProgress next = findNextTier(progress);
-        long carryOver = progress.getProgress();
+        long completedProgress = progress.getProgress();
+        long previousNextProgress = next == null ? 0L : next.getProgress();
         progress.markClaimed();
-        if (next != null) next.restore(carryOver, false);
+        if (next != null) next.restore(0L, false);
         lastSaveSuccessful = saveAll();
         if (!lastSaveSuccessful) {
-            progress.restore(carryOver, false);
-            if (next != null) next.restore(0L, false);
+            progress.restore(completedProgress, false);
+            if (next != null) next.restore(previousNextProgress, false);
             return false;
         }
         return true;
@@ -206,19 +201,6 @@ public final class ChallengeEngine {
             ChallengeProgress progress = new ChallengeProgress(definition, periodKey);
             readProgress(period, periodKey, definition, progress);
             replacements.put(key(period, definition.getId()), progress);
-        }
-        for (ChallengeProgress current : replacements.values()) {
-            ChallengeDefinition definition = current.getDefinition();
-            if (definition.getStage() <= 1 || current.getProgress() > 0L || current.isClaimed()) continue;
-            for (ChallengeProgress previous : replacements.values()) {
-                ChallengeDefinition previousDefinition = previous.getDefinition();
-                if (previousDefinition.getChainId().equals(definition.getChainId())
-                        && previousDefinition.getStage() == definition.getStage() - 1
-                        && previous.isClaimed()) {
-                    current.restore(previous.getProgress(), false);
-                    break;
-                }
-            }
         }
         for (String old : new ArrayList<String>(active.keySet())) {
             ChallengeProgress progress = active.get(old);
