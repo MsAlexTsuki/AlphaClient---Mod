@@ -17,6 +17,9 @@ import net.minecraftforge.client.event.RenderPlayerEvent;
 import net.minecraftforge.fml.common.ObfuscationReflectionHelper;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL14;
 
@@ -43,6 +46,7 @@ import java.util.WeakHashMap;
 public final class CosmeticsRuntime {
     private static final CosmeticsRuntime INSTANCE = new CosmeticsRuntime();
     private static final long ACCOUNT_REFRESH_INTERVAL_MS = 10000L;
+    private static final long REMOTE_CAPE_REFRESH_INTERVAL_MS = 10000L;
     private static final FloatBuffer COLOR_BUFFER = org.lwjgl.BufferUtils.createFloatBuffer(16);
 
     private volatile CosmeticRegistry registry = new CosmeticRegistry();
@@ -50,6 +54,9 @@ public final class CosmeticsRuntime {
     private volatile String loadedAccountId;
     private volatile boolean loadingAccount;
     private volatile long lastAccountRefresh;
+    private volatile Map<String, String> remoteEquippedCapes = Collections.emptyMap();
+    private volatile boolean loadingRemoteCapes;
+    private volatile long lastRemoteCapeRefresh;
     private volatile CosmeticDefinition guiPreviewDefinition;
     private volatile boolean guiPreviewRendering;
     private final Map<String, CosmeticObjModel> modelCache = new HashMap<String, CosmeticObjModel>();
@@ -213,6 +220,8 @@ public final class CosmeticsRuntime {
             loadedAccountId = null;
             playerData = null;
             lastAccountRefresh = 0L;
+            remoteEquippedCapes = Collections.emptyMap();
+            lastRemoteCapeRefresh = 0L;
             return;
         }
 
@@ -220,9 +229,12 @@ public final class CosmeticsRuntime {
             loadedAccountId = currentAccountId;
             playerData = null;
             lastAccountRefresh = 0L;
+            remoteEquippedCapes = Collections.emptyMap();
+            lastRemoteCapeRefresh = 0L;
         }
 
         long now = System.currentTimeMillis();
+        refreshRemoteCapeSelections(Minecraft.getMinecraft(), currentAccountId, now);
         if (loadingAccount || now - lastAccountRefresh < ACCOUNT_REFRESH_INTERVAL_MS) return;
 
         loadingAccount = true;
@@ -236,13 +248,6 @@ public final class CosmeticsRuntime {
                     CosmeticPlayerData loaded = accountService.load();
                     if (requestedAccountId.equals(SupabaseCommunityService.getSignedInUserId())
                             && requestedAccountId.equals(loadedAccountId)) {
-                        if (CosmeticExternalAssets.isReady()
-                                && !CosmeticExternalAssets.downloadOwnedAssets(
-                                        Minecraft.getMinecraft(), requestedAccountId,
-                                        loaded.getOwnedCosmeticIds())) {
-                            throw new IOException("One or more owned cosmetic assets could not be downloaded. "
-                                    + "The account cosmetics will be retried.");
-                        }
                         playerData = loaded;
                     }
                 } catch (Exception exception) {
@@ -254,6 +259,71 @@ public final class CosmeticsRuntime {
                 }
             }
         }, "AlphaClient-Cosmetics-Account");
+        loader.setDaemon(true);
+        loader.start();
+    }
+
+    /**
+     * Refreshes the equipped cape IDs for other AlphaClient players in the current world.
+     * The request is batched and performed off the render thread; ownership is not queried.
+     */
+    private void refreshRemoteCapeSelections(final Minecraft minecraft,
+                                             final String requestedAccountId,
+                                             long now) {
+        if (minecraft == null || minecraft.theWorld == null
+                || loadingRemoteCapes
+                || now - lastRemoteCapeRefresh < REMOTE_CAPE_REFRESH_INTERVAL_MS) return;
+
+        Set<String> playerUuids = new HashSet<String>();
+        for (Object entity : minecraft.theWorld.playerEntities) {
+            if (!(entity instanceof EntityPlayer)) continue;
+            EntityPlayer player = (EntityPlayer) entity;
+            if (player.getUniqueID() == null) continue;
+            if (minecraft.thePlayer != null
+                    && minecraft.thePlayer.getUniqueID().equals(player.getUniqueID())) continue;
+            playerUuids.add(player.getUniqueID().toString());
+        }
+
+        lastRemoteCapeRefresh = now;
+        if (playerUuids.isEmpty()) {
+            remoteEquippedCapes = Collections.emptyMap();
+            return;
+        }
+
+        loadingRemoteCapes = true;
+        final Set<String> requestedUuids = new HashSet<String>(playerUuids);
+        Thread loader = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    JsonArray rows = SupabaseCommunityService.getActivePlayerCapes(requestedUuids);
+                    Map<String, String> refreshed = new HashMap<String, String>();
+                    for (JsonElement element : rows) {
+                        if (element == null || !element.isJsonObject()) continue;
+                        JsonObject row = element.getAsJsonObject();
+                        JsonElement uuidElement = row.get("mc_uuid");
+                        JsonElement cosmeticElement = row.get("cosmetic_id");
+                        if (uuidElement == null || uuidElement.isJsonNull()
+                                || cosmeticElement == null || cosmeticElement.isJsonNull()) continue;
+                        String uuid = uuidElement.getAsString();
+                        String cosmeticId = cosmeticElement.getAsString();
+                        CosmeticDefinition definition = registry.get(cosmeticId);
+                        if (definition != null && definition.getType() == CosmeticType.CAPE
+                                && definition.has3DModel()) {
+                            refreshed.put(uuid, definition.getId());
+                        }
+                    }
+                    if (requestedAccountId.equals(SupabaseCommunityService.getSignedInUserId())) {
+                        remoteEquippedCapes = Collections.unmodifiableMap(refreshed);
+                    }
+                } catch (Exception exception) {
+                    System.err.println("[AlphaClient] Could not refresh other players' equipped capes: "
+                            + exception.getMessage());
+                } finally {
+                    loadingRemoteCapes = false;
+                }
+            }
+        }, "AlphaClient-Remote-Capes");
         loader.setDaemon(true);
         loader.start();
     }
@@ -308,10 +378,7 @@ public final class CosmeticsRuntime {
                                   float partialTicks, float ageInTicks, float netHeadYaw,
                                   float headPitch, float scale) {
             Minecraft minecraft = Minecraft.getMinecraft();
-            boolean isLocalPlayer = minecraft != null && minecraft.thePlayer != null
-                    && player != null
-                    && minecraft.thePlayer.getUniqueID().equals(player.getUniqueID());
-            CosmeticDefinition activeCape = isLocalPlayer ? getActiveCape(minecraft) : null;
+            CosmeticDefinition activeCape = getActiveCape(minecraft, player);
             if (activeCape != null && activeCape.has3DModel()) return;
 
             vanillaLayer.doRenderLayer(player, limbSwing, limbSwingAmount, partialTicks,
@@ -334,28 +401,35 @@ public final class CosmeticsRuntime {
         if (minecraft == null || minecraft.thePlayer == null
                 || event == null || event.entityPlayer == null) return;
         EntityPlayer player = event.entityPlayer;
-        if (!minecraft.thePlayer.getUniqueID().equals(player.getUniqueID()) || player.isInvisible()) return;
+        if (player.isInvisible()) return;
 
-        CosmeticDefinition definition = getActiveCape(minecraft);
+        CosmeticDefinition definition = getActiveCape(minecraft, player);
         if (definition != null && definition.has3DModel()) event.renderCape = false;
     }
 
-    private CosmeticDefinition getActiveCape(Minecraft minecraft) {
-        if (guiPreviewRendering) return guiPreviewDefinition;
-        if (minecraft == null || minecraft.theWorld == null
-                || minecraft.gameSettings.thirdPersonView == 0) return null;
-        CosmeticPlayerData currentData = playerData;
-        if (currentData == null) return null;
-        return registry.get(currentData.getEquippedId(CosmeticType.CAPE));
+    private CosmeticDefinition getActiveCape(Minecraft minecraft, EntityPlayer player) {
+        if (minecraft == null || minecraft.theWorld == null || player == null) return null;
+
+        boolean isLocalPlayer = minecraft.thePlayer != null
+                && minecraft.thePlayer.getUniqueID().equals(player.getUniqueID());
+        if (guiPreviewRendering && isLocalPlayer) return guiPreviewDefinition;
+
+        if (isLocalPlayer) {
+            if (minecraft.gameSettings.thirdPersonView == 0) return null;
+            CosmeticPlayerData currentData = playerData;
+            if (currentData == null) return null;
+            return registry.get(currentData.getEquippedId(CosmeticType.CAPE));
+        }
+
+        String cosmeticId = remoteEquippedCapes.get(player.getUniqueID().toString());
+        return cosmeticId == null ? null : registry.get(cosmeticId);
     }
 
     private void renderCapeLayer(EntityPlayer player, RenderPlayer renderer, float partialTicks) {
         Minecraft minecraft = Minecraft.getMinecraft();
-        if (minecraft == null || minecraft.thePlayer == null || player == null
-                || player.isInvisible()
-                || !minecraft.thePlayer.getUniqueID().equals(player.getUniqueID())) return;
+        if (minecraft == null || player == null || player.isInvisible()) return;
 
-        CosmeticDefinition definition = getActiveCape(minecraft);
+        CosmeticDefinition definition = getActiveCape(minecraft, player);
         if (definition == null || !definition.has3DModel()) return;
 
         CosmeticModelDefinition modelDefinition = definition.getModel();
