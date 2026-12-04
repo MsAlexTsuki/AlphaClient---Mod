@@ -11,15 +11,35 @@ The previous repository-root `Prototypes/` directory has been moved into `src/ma
 This document is the implementation checklist for Java prototype source in `src/main/java/com/alpharip/staffmod/Prototypes/` on branch `mod-ideas`.
 
 - Scope inspected: the complete `src/main/java/com/alpharip/staffmod/Prototypes/` tree on `mod-ideas`.
-- Current verified inventory: **930 Java files across 78 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`. The package-root `StaffMod.java` is separate and is not included in this prototype count.
-- Current branch source inventory: **2,872 Java files** in total — 930 in `Prototypes/`, 1483 in `staffops/ideas/`, 458 in `staffops/done/`, and the separate root `StaffMod.java`.
+- Last recorded inventory: **930 Java files across 78 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`. This global total was not recalculated during the AlphaCoins integration update.
+- Last recorded branch source inventory: **2,872 Java files** in total — 930 in `Prototypes/`, 1483 in `staffops/ideas/`, 458 in `staffops/done/`, and the separate root `StaffMod.java`. This total was not recalculated during the AlphaCoins integration update.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
-- Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
-- Do not change Alpha Launcher as part of this work.
-- Do not add Supabase calls, schemas, migrations, credentials, or remote persistence. If a future design may need it, leave a clearly scoped comment only.
+- Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized. The AlphaCoins account adapter in `development` is a specific approved integration; it does not move this prototype folder into AlphaClient Core.
+- Do not change Alpha Launcher unless the user explicitly authorizes that exact scope. The AlphaCoins wallet integration is the current specifically approved exception.
+- Do not add Supabase calls, schemas, migrations, credentials, or remote persistence unless the user explicitly authorizes that exact scope. The AlphaCoins shared-wallet migration and its Launcher/Client adapters are the current specifically approved exception; the `mod-ideas` payment prototype remains local-only.
 - Keep existing features and the established Alpha rank/permission rules unchanged. Staff Dashboard screens must use the real staff authorization layer when that integration is separately approved; local prototype data must never grant permissions.
 - Target environment: Minecraft 1.8.9, Forge 11.15.1.2318, Java 8 / current project ForgeGradle setup. Confirm the actual build configuration before selecting APIs.
+
+## AlphaCoinsSystem — shared payment identity
+
+Prototype folder: `Prototypes/AlphaCoinsSystem/`
+
+- `AlphaCoinsSystem.java` — exposes the `alphacoins` payment-method ID and coordinates the payment service.
+- `AlphaCoinsBalanceProvider.java` — defines the balance, debit, and credit provider boundary.
+- `AlphaCoinsPaymentRequest.java`, `AlphaCoinsPaymentReceipt.java`, `AlphaCoinsPaymentResult.java`, and `AlphaCoinsPaymentStatus.java` — model a payment request and its outcome.
+- `AlphaCoinsPaymentService.java` — coordinates checkout and keeps request idempotency only within the service instance.
+- `InMemoryAlphaCoinsBalanceProvider.java` — local-only adapter; its balances and processed references are lost when the process ends.
+
+**Shared account identity:** `AlphaCoinsPaymentRequest.accountId` and `AccountLevelProfile.accountId` in `AlphaLevelSystem` must use the same stable Alpha Account ID: the Supabase Auth user UUID. Do not generate a separate AlphaCoins ID and do not use a Minecraft UUID for this link.
+
+**Approved shared integration:**
+- Supabase `alpha_coins_wallets` is keyed by `auth.users.id`; `alpha_coins_transactions` stores the transaction ledger.
+- The database provides own-wallet and own-transaction reads, an atomic/idempotent `spend_alpha_coins` purchase RPC, and a `grant_alpha_coins` RPC restricted to the Supabase `service_role`.
+- Alpha Launcher `src/lib/alphaCoins.ts` reads the shared wallet/history and exposes the spend API. `AlphaCoinsWallet.tsx` displays the balance and recent activity on the Store page.
+- AlphaClient `development` contains `alphacoins/AlphaCoinsAccountService.java`, which uses the authenticated Alpha Account UUID for wallet reads, transaction history, and atomic payments.
+
+**Not yet integrated / not verified:** The current Store still has no active checkout or product prices, so the spend API is not connected to a Store purchase button. Gameplay/challenge/playtime rewards are not yet wired to the trusted server-side grant path. The in-memory prototype provider remains separate from the shared production wallet. Build and runtime verification have not been performed.
 
 
 ## Safe Logout Advisor
@@ -1229,7 +1249,7 @@ The following counts are taken from the current `mod-ideas` Git tree. There are 
 | `Aim Pattern Library/` | 9 |
 | `AirHud/` | 7 |
 | `AlphaClans/` | 16 |
-| `AlphaCoins/` | 23 |
+| `AlphaCoinsSystem/` | 8 |
 | `AlphaCrashReporter/` | 33 |
 | `Analystics/` | 10 |
 | `animalbreedingcooldowntimer/` | 8 |
@@ -1434,7 +1454,18 @@ This manifest is retained as a historical snapshot and is not the current branch
 - `ClanService.java`
 - `FileClanRepository.java`
 
-### `AlphaCoins/`
+### `AlphaCoinsSystem/`
+
+- `AlphaCoinsBalanceProvider.java`
+- `AlphaCoinsPaymentReceipt.java`
+- `AlphaCoinsPaymentRequest.java`
+- `AlphaCoinsPaymentResult.java`
+- `AlphaCoinsPaymentService.java`
+- `AlphaCoinsPaymentStatus.java`
+- `AlphaCoinsSystem.java`
+- `InMemoryAlphaCoinsBalanceProvider.java`
+
+### Legacy AlphaCoins source inventory (not present in the current `Prototypes/` tree)
 
 - `AlphaCoin.java`
 - `AlphaCoinsCommands.java`
@@ -2253,9 +2284,9 @@ Folder: `AlphaCoins/alphacoinsplaytime/`
 
 **Reward rules:** 5 AlphaCoins for every completed 24 hours; 50 AlphaCoins for every completed 10-day interval; one-time milestone rewards of 100 (30 days), 300 (90 days), 800 (180 days), 1,200 (270 days), and 2,400 (365 days). Month and year durations are represented as fixed 30-day and 365-day playtime periods.
 
-**Current status:** The standalone service, reward definitions, progress model, local storage, Forge tick adapter, and explicit lifecycle wrapper are present on `mod-ideas`. The original `staffops/ideas/AlphaCoinsPlaytime.java` source file is retained unchanged. No AlphaClient Core, `development`, Alpha Launcher, or Supabase files were changed.
+**Status correction:** The legacy path `AlphaCoins/alphacoinsplaytime/` is not present in the current `Prototypes/` tree. The reward amounts above are retained as historical requirements for the AlphaCoins rebuild; the playtime implementation itself is missing from the current branch and is not connected to the shared wallet. The shared database has a trusted-server-only reward grant function, but no gameplay or playtime reward source currently calls it.
 
-**Still missing / not verified:** Registration from an approved AlphaClient integration point, a rendered GUI/menu entry, pause-menu behavior, compile verification, and runtime verification. Reward state and wallet state are stored in separate local files, so the prototype does not provide an atomic transaction across both files if the process crashes between wallet credit and reward-state persistence.
+**Still missing / not verified:** Reimplementation of the playtime tracker and reward state, trusted server-side reward delivery, approved client lifecycle integration, a rendered GUI/menu entry, pause-menu behavior, compile verification, and runtime verification.
 
 
 ## Case Escalation Timer
