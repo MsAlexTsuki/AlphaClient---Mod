@@ -8,18 +8,18 @@ public final class AlphaCoinsPaymentReceipt {
     private final String itemId;
     private final long amount;
     private final long balanceAfter;
-    private final long createdAtEpochMillis;
+    private final String createdAt;
 
     public AlphaCoinsPaymentReceipt(String paymentId, String requestId, String accountId,
                                     String itemId, long amount, long balanceAfter,
-                                    long createdAtEpochMillis) {
+                                    String createdAt) {
         this.paymentId = paymentId;
         this.requestId = requestId;
         this.accountId = accountId;
         this.itemId = itemId;
         this.amount = amount;
         this.balanceAfter = balanceAfter;
-        this.createdAtEpochMillis = createdAtEpochMillis;
+        this.createdAt = createdAt;
     }
 
     public String getPaymentId() { return paymentId; }
@@ -28,5 +28,5 @@ public final class AlphaCoinsPaymentReceipt {
     public String getItemId() { return itemId; }
     public long getAmount() { return amount; }
     public long getBalanceAfter() { return balanceAfter; }
-    public long getCreatedAtEpochMillis() { return createdAtEpochMillis; }
+    public String getCreatedAt() { return createdAt; }
 }
