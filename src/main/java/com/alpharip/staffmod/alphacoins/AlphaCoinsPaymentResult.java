@@ -28,7 +28,7 @@ public final class AlphaCoinsPaymentResult {
     }
 
     public static AlphaCoinsPaymentResult fromRemote(String status, String requestId,
-            String transactionId, String accountId, String itemId, long amount, long balance) {
+            String transactionId, String accountId, String itemId, long amount, long balance, String createdAt) {
         AlphaCoinsPaymentStatus mapped = "success".equals(status) || "already_processed".equals(status)
                 ? AlphaCoinsPaymentStatus.SUCCESS
                 : "insufficient_funds".equals(status) ? AlphaCoinsPaymentStatus.INSUFFICIENT_FUNDS
@@ -39,7 +39,7 @@ public final class AlphaCoinsPaymentResult {
                 : "The AlphaCoins payment failed.";
         AlphaCoinsPaymentReceipt receipt = mapped == AlphaCoinsPaymentStatus.SUCCESS
                 ? new AlphaCoinsPaymentReceipt(transactionId, requestId, accountId, itemId,
-                    amount, balance, System.currentTimeMillis())
+                    amount, balance, createdAt)
                 : null;
         return new AlphaCoinsPaymentResult(mapped, message, receipt, status, transactionId,
                 accountId, itemId, amount, balance);
