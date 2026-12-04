@@ -40,7 +40,9 @@ public final class AlphaModuleFeature {
         ModuleProfileManager.setSelectedModuleEnabled(id, enabled);
     }
     public boolean isAvailable() {
-        return implemented && PermissionService.hasAccess(requiredRank);
+        if (!implemented) return false;
+        Boolean explicit = PermissionService.getCommandPermissionOverride("feature." + id);
+        return explicit == null ? PermissionService.hasAccess(requiredRank) : explicit.booleanValue();
     }
     public String getStatusLabel() {
         if (!PermissionService.hasAccess(requiredRank)) return "LOCKED";
