@@ -28,7 +28,12 @@ public final class TreeExcavateCommand extends CommandBase {
     @Override
     public void processCommand(ICommandSender sender, String[] args) throws CommandException {
         
+        
         if (!com.alpharip.staffmod.permissions.PermissionService.hasCommandPermission("command.treeexcavate", true)) {
+            sender.addChatMessage(new net.minecraft.util.ChatComponentText("§6[AlphaClient] §fAccess denied: missing command.treeexcavate."));
+            return;
+        }
+if (!com.alpharip.staffmod.permissions.PermissionService.hasCommandPermission("command.treeexcavate", true)) {
             sender.addChatMessage(new net.minecraft.util.ChatComponentText("§6[AlphaClient] §fAccess denied: missing command.treeexcavate."));
             return;
         }
