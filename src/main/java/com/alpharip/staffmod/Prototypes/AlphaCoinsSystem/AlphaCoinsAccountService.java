@@ -1,6 +1,5 @@
 package com.alpharip.staffmod.alphacoins;
 
-import com.alpharip.staffmod.permissions.SupabaseCommunityService;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -28,13 +27,18 @@ public final class AlphaCoinsAccountService {
     private static final String SUPABASE_URL = "https://lescvpixttmmbnaluidd.supabase.co";
     private static final String PUBLISHABLE_KEY = "sb_publishable_DEeIl6IL4mPXiEx6SaJ3EQ_OvNhEPP8";
 
-    private AlphaCoinsAccountService() { }
+    private final AlphaCoinsSessionProvider sessionProvider;
 
-    public static String getAccountId() {
+    public AlphaCoinsAccountService(AlphaCoinsSessionProvider sessionProvider) {
+        if (sessionProvider == null) throw new IllegalArgumentException("sessionProvider is required");
+        this.sessionProvider = sessionProvider;
+    }
+
+    public String getAccountId() {
         return requireSession().accountId;
     }
 
-    public static AlphaCoinsWalletSnapshot getWallet() throws Exception {
+    public AlphaCoinsWalletSnapshot getWallet() throws Exception {
         Session session = requireSession();
         JsonElement response = requestRpc("get_my_alpha_coins_wallet", new JsonObject(), session.accessToken);
         if (!response.isJsonArray()) throw new IllegalStateException("AlphaCoins returned an unexpected wallet response.");
@@ -47,7 +51,7 @@ public final class AlphaCoinsAccountService {
         return new AlphaCoinsWalletSnapshot(accountId, requiredLong(row, "balance"), optionalString(row, "updated_at"));
     }
 
-    public static List<AlphaCoinsTransaction> getTransactions(int limit) throws Exception {
+    public List<AlphaCoinsTransaction> getTransactions(int limit) throws Exception {
         Session session = requireSession();
         JsonObject payload = new JsonObject();
         payload.addProperty("p_limit", Math.max(1, Math.min(100, limit)));
@@ -68,7 +72,7 @@ public final class AlphaCoinsAccountService {
     }
 
     /** Submit a purchase. Generate requestId once per checkout and reuse it for retries. */
-    public static AlphaCoinsPaymentResult spend(String itemId, long amount,
+    public AlphaCoinsPaymentResult spend(String itemId, long amount,
                                                 String requestId, String description) throws Exception {
         Session session = requireSession();
         if (itemId == null || !itemId.matches("[a-zA-Z0-9._:-]{1,120}"))
@@ -108,9 +112,9 @@ public final class AlphaCoinsAccountService {
                 requiredLong(result, "amount"), requiredLong(result, "balance"));
     }
 
-    private static Session requireSession() {
-        String accountId = SupabaseCommunityService.getSignedInUserId();
-        String accessToken = SupabaseCommunityService.getClanAccessToken();
+    private Session requireSession() {
+        String accountId = sessionProvider.getSignedInAccountId();
+        String accessToken = sessionProvider.getAccessToken();
         if (accountId == null || accountId.trim().isEmpty() || accessToken == null || accessToken.trim().isEmpty())
             throw new IllegalStateException("Sign in to your Alpha Account to use AlphaCoins.");
 
