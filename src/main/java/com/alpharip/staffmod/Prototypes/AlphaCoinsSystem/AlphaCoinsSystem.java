@@ -4,22 +4,27 @@ import java.util.Objects;
 
 /**
  * Entry point for the standalone AlphaCoins payment-method prototype.
- * This prototype processes purchases against an injected balance provider.
- * It does not implement account transfers, remote persistence, or store integration.
+ * This prototype processes purchases and exposes its balance boundary for
+ * separately registered reward handlers. It does not provide remote persistence.
  */
 public final class AlphaCoinsSystem {
     public static final String PAYMENT_METHOD_ID = "alphacoins";
     public static final String DISPLAY_NAME = "AlphaCoins";
 
+    private final AlphaCoinsBalanceProvider balanceProvider;
     private final AlphaCoinsPaymentService paymentService;
 
     public AlphaCoinsSystem(AlphaCoinsBalanceProvider balanceProvider) {
-        this.paymentService = new AlphaCoinsPaymentService(
-                Objects.requireNonNull(balanceProvider, "balanceProvider"));
+        this.balanceProvider = Objects.requireNonNull(balanceProvider, "balanceProvider");
+        this.paymentService = new AlphaCoinsPaymentService(this.balanceProvider);
     }
 
     public AlphaCoinsPaymentService getPaymentService() {
         return paymentService;
+    }
+
+    public AlphaCoinsBalanceProvider getBalanceProvider() {
+        return balanceProvider;
     }
 
     public String getPaymentMethodId() {

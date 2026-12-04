@@ -2207,3 +2207,23 @@ Folder: `togglesneak/` (a sibling of `staffops/`).
 **Current status:** The standalone state models, configurable activation bindings, client-tick adapter, explicit runtime lifecycle, and English keybinding labels are present in source. Both modules start enabled with their toggled movement state off; assign activation keys in Options → Controls.
 
 **Still missing / not verified:** The runtime is not wired into a client lifecycle or module menu, and no settings GUI or persistence is included. Forge compilation and Minecraft 1.8.9 in-game behavior have not been verified. No AlphaClient Core, `development`, Alpha Launcher, or Supabase integration is included.
+
+
+## Alpha Level System — AlphaCoins Level Rewards
+
+Folder: `src/main/java/com/alpharip/staffmod/Prototypes/AlphaLevelSystem/`.
+
+- **LevelRewardDefinition.java** — Immutable level/reward-ID assignment. Reward IDs are opaque and are not restricted to a fixed reward category.
+- **LevelRewardHandler.java** — Extension point for commands, modules, cosmetics, coins, and future reward families. Each handler declares which IDs it supports and receives a stable transaction ID.
+- **LevelRewardStore.java** — Storage boundary for reward assignments and per-account reward-delivery records.
+- **InMemoryLevelRewardStore.java** — Session-local implementation for prototype use. Reward assignments and delivery records are lost when the process exits.
+- **LevelRewardService.java** — Adds/removes reward IDs, lists assignments, resolves handlers, and attempts level rewards once per account/level/reward ID. Unknown reward IDs remain pending rather than being discarded.
+- **AlphaCoinsLevelRewardHandler.java** — Handles IDs in the form `alphacoins:<positive amount>`, for example `alphacoins:250`.
+- **AlphaCoinsBalanceProvider.java** — Now defines an idempotent `credit(accountId, amount, transactionReference)` operation in addition to balance reads and debits.
+- **InMemoryAlphaCoinsBalanceProvider.java** — Implements synchronized credits, rejects invalid/overflowing amounts, and prevents duplicate credit references within the current process.
+- **AlphaCoinsSystem.java** — Exposes the injected balance provider so a level reward handler can use the same AlphaCoins balance source as checkout.
+- **AlphaLevelSystem.java** — Existing XP, challenge, playtime, and level calculation entry point remains unchanged in this integration step; reward delivery is exposed through the separate `LevelRewardService`.
+
+**Integration example:** register an `AlphaCoinsLevelRewardHandler` using the same `AlphaCoinsBalanceProvider` instance used by `AlphaCoinsSystem`, then assign `alphacoins:250` to a level. When the host detects that an account has reached that level, it calls `grantRewardsForLevel(accountId, level)`.
+
+**Current status:** Generic reward assignment/dispatch and an AlphaCoins credit adapter are present in source. The existing AlphaCoins payment prototype now has a credit boundary and an in-memory implementation. This is not yet a production economy: both current stores are in-memory, there is no durable transaction ledger or server-authoritative account provider, and no live level-up event, account identity, or terminal backend is wired to invoke the reward service. The AlphaCoins reward is not automatically granted until the host calls the service. No Supabase, AlphaClient Core, `development`, or Alpha Launcher integration is included. Compilation and runtime behavior have not been verified.
