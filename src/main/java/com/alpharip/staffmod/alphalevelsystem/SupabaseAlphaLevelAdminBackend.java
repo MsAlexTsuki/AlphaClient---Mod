@@ -1,5 +1,6 @@
 package com.alpharip.staffmod.alphalevelsystem;
 
+import com.alpharip.staffmod.Cosmetics.System.CosmeticsRuntime;
 import com.alpharip.staffmod.permissions.SupabaseCommunityService;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -70,6 +71,12 @@ public final class SupabaseAlphaLevelAdminBackend implements AlphaLevelCommandTe
     }
 
     @Override public String setReward(int level, String rewardId) {
+        if (rewardId != null && rewardId.regionMatches(true, 0, "cosmetic:", 0, 9)) {
+            String cosmeticId = rewardId.substring(9).trim();
+            if (cosmeticId.isEmpty() || !CosmeticsRuntime.getInstance().getRegistry().contains(cosmeticId)) {
+                return "Unknown cosmetic ID. Use an ID from the loaded Cosmetics catalog.";
+            }
+        }
         return catalogAction("setreward", level, rewardId, null);
     }
 
