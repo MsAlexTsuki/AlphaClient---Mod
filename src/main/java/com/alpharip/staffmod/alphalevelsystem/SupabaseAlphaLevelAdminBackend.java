@@ -7,6 +7,7 @@ import com.google.gson.JsonObject;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 
 /** Supabase-backed Founder terminal adapter for Alpha Level administration. */
 public final class SupabaseAlphaLevelAdminBackend implements AlphaLevelCommandTerminal.AdminBackend {
@@ -21,6 +22,35 @@ public final class SupabaseAlphaLevelAdminBackend implements AlphaLevelCommandTe
     @Override public String adjustXp(String account, long amount, boolean give) {
         if (amount <= 0L) return "XP amount must be a positive whole number.";
         return accountAction(give ? "givexp" : "takexp", account, null, Long.valueOf(amount));
+    }
+
+    @Override public String adjustCoins(String account, long amount, String action, String reason) {
+        if (amount <= 0L) return "AlphaCoins amount must be a positive whole number.";
+        if (!"givecoins".equals(action) && !"takecoins".equals(action) && !"giveaway".equals(action))
+            return "Unsupported AlphaCoins administration action.";
+        if ("giveaway".equals(action) && (reason == null || reason.trim().isEmpty() || reason.trim().length() > 160))
+            return "Giveaway reason must contain 1-160 characters.";
+        try {
+            JsonObject response = SupabaseCommunityService.executeAlphaCoinsAdmin(
+                    action, account, Long.valueOf(amount), reason, UUID.randomUUID().toString());
+            String status = value(response, "status");
+            if ("insufficient_funds".equals(status)) {
+                return value(response, "alpha_account") + " does not have enough AlphaCoins. Current balance: "
+                        + value(response, "balance") + ".";
+            }
+            if (!"success".equals(status) && !"already_processed".equals(status))
+                return message(response, "AlphaCoins administration was rejected.");
+            String target = value(response, "alpha_account");
+            String balance = value(response, "balance");
+            String transaction = value(response, "transaction_id");
+            String verb = "takecoins".equals(action) ? "removed from" : "granted to";
+            String label = "giveaway".equals(action) ? "Giveaway" : "AlphaCoins";
+            return label + ": " + amount + " AlphaCoins " + verb + " " + target
+                    + ". New balance: " + balance + ". Transaction: " + transaction + ".";
+        } catch (Exception exception) {
+            return "AlphaCoins command failed: " + (exception.getMessage() == null
+                    ? "unknown backend error" : exception.getMessage());
+        }
     }
 
     private String accountAction(String action, String account, Integer level, Long amount) {
