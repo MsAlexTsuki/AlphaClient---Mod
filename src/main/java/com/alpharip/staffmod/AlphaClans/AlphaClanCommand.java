@@ -17,7 +17,12 @@ public final class AlphaClanCommand extends CommandBase {
     @Override public int getRequiredPermissionLevel(){return 0;}
     @Override public void processCommand(ICommandSender sender,String[] args)throws CommandException{
         
+        
         if (!com.alpharip.staffmod.permissions.PermissionService.hasCommandPermission("command.clan", true)) {
+            sender.addChatMessage(new net.minecraft.util.ChatComponentText("§6[AlphaClient] §fAccess denied: missing command.clan."));
+            return;
+        }
+if (!com.alpharip.staffmod.permissions.PermissionService.hasCommandPermission("command.clan", true)) {
             sender.addChatMessage(new net.minecraft.util.ChatComponentText("§6[AlphaClient] §fAccess denied: missing command.clan."));
             return;
         }
