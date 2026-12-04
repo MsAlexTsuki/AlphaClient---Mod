@@ -30,6 +30,8 @@ import com.alpharip.staffmod.movement.BhopMode;
 import com.alpharip.staffmod.profile.ModuleProfileManager;
 import com.alpharip.staffmod.permissions.PermissionService;
 import com.alpharip.staffmod.permissions.SupabaseCommunityService;
+import com.alpharip.staffmod.alphalevelsystem.AlphaLevelCommandTerminal;
+import com.alpharip.staffmod.alphalevelsystem.SupabaseAlphaLevelAdminBackend;
 import com.alpharip.staffmod.rankviewer.RankCache;
 import com.alpharip.staffmod.rankviewer.ClanTagCache;
 import com.alpharip.staffmod.rankviewer.RankViewerRenderer;
@@ -149,6 +151,12 @@ public final class AlphaClient {
         MinecraftForge.EVENT_BUS.register(new DeveloperDiagnostics());
         MinecraftForge.EVENT_BUS.register(new DeveloperDebugOverlay());
         registerClientCommands();
+        AlphaLevelCommandTerminal.configure(new AlphaLevelCommandTerminal.FounderAccess() {
+            @Override public boolean isFounder(net.minecraft.command.ICommandSender sender) {
+                return SupabaseCommunityService.isSignedInFounder();
+            }
+        }, new SupabaseAlphaLevelAdminBackend());
+        ClientCommandHandler.instance.registerCommand(new AlphaLevelCommandTerminal());
         ClientCommandHandler.instance.registerCommand(new com.alpharip.staffmod.AlphaClans.AlphaClanCommand());
         ClientCommandHandler.instance.registerCommand(new PaletteCommand());
         Palette.getInstance().register();
