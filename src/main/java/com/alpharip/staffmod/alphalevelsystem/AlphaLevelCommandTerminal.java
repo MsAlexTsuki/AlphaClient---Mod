@@ -151,9 +151,10 @@ public final class AlphaLevelCommandTerminal extends CommandBase {
 
         private TerminalGui(ICommandSender sender) {
             this.sender = sender;
-            output.add("ALPHA LEVEL FOUNDER TERMINAL");
-            output.add("Commands are executed here, not in Minecraft chat.");
-            output.add("Type help to view the available commands.");
+            output.add("AlphaClient Command Processor [Version 1.0]");
+            output.add("(c) AlphaClient. All rights reserved.");
+            output.add("");
+            output.add("Type \"help\" to display the available commands.");
             output.add("");
         }
 
@@ -222,11 +223,18 @@ public final class AlphaLevelCommandTerminal extends CommandBase {
             int wheel = org.lwjgl.input.Mouse.getEventDWheel();
             if (wheel != 0) {
                 scrollOffset += wheel > 0 ? 2 : -2;
-                scrollOffset = Math.max(0, Math.min(scrollOffset, Math.max(0, output.size() - visibleLines())));
+                scrollOffset = Math.max(0, Math.min(scrollOffset, Math.max(0, displayLineCount() - visibleLines())));
             }
         }
 
-        private int visibleLines() { return Math.max(4, (outputBottom - outputTop - 30) / 12); }
+        private int visibleLines() { return Math.max(4, (outputBottom - outputTop - 18) / 12); }
+
+        private int displayLineCount() {
+            int count = 0;
+            int maxTextWidth = outputRight - outputLeft - 20;
+            for (String line : output) count += wrapLine(line, maxTextWidth).size();
+            return count;
+        }
 
         private void executeTerminalLine(String line) {
             if (!isFounder(sender)) {
@@ -234,8 +242,11 @@ public final class AlphaLevelCommandTerminal extends CommandBase {
                 mc.displayGuiScreen(null);
                 return;
             }
-            List<String> args = tokenize(line == null ? "" : line.trim());
+            String enteredLine = line == null ? "" : line.trim();
+            List<String> args = tokenize(enteredLine);
             if (args.isEmpty()) return;
+            scrollOffset = 0;
+            output.add("C:\\Alpha> " + enteredLine);
             String command = args.get(0).toLowerCase(Locale.ROOT);
             String normalizedCommand = command.startsWith("/") ? command.substring(1) : command;
             if ("help".equals(normalizedCommand)) {
@@ -412,16 +423,21 @@ public final class AlphaLevelCommandTerminal extends CommandBase {
             drawString(fontRendererObj, "FOUNDER TERMINAL", panelLeft + 58, panelTop + 29, ACCENT);
             drawString(fontRendererObj, "SECURE SESSION", panelLeft + panelWidth - 116, panelTop + 33, 0xFF8F98A8);
 
-            AlphaMenuRender.roundedRect(outputLeft, outputTop, outputRight, outputBottom, 8, 0x55191D26);
-            drawString(fontRendererObj, "OUTPUT", outputLeft + 10, outputTop + 8, 0xFFB8BDC8);
-            int lineY = outputTop + 24;
-            int first = Math.max(0, output.size() - visibleLines() - scrollOffset);
-            int last = Math.min(output.size(), first + visibleLines());
+            drawRect(outputLeft, outputTop, outputRight, outputBottom, 0xFF050505);
+            drawRect(outputLeft, outputTop, outputRight, outputTop + 1, 0xFF343434);
+            drawRect(outputLeft, outputBottom - 1, outputRight, outputBottom, 0xFF343434);
+            drawRect(outputLeft, outputTop, outputLeft + 1, outputBottom, 0xFF343434);
+            drawRect(outputRight - 1, outputTop, outputRight, outputBottom, 0xFF343434);
             int maxTextWidth = outputRight - outputLeft - 20;
+            List<String> displayLines = new ArrayList<String>();
+            for (String entry : output) displayLines.addAll(wrapLine(entry, maxTextWidth));
+            int first = Math.max(0, displayLines.size() - visibleLines() - scrollOffset);
+            int last = Math.min(displayLines.size(), first + visibleLines());
+            int lineY = outputTop + 10;
             for (int i = first; i < last; i++) {
-                String line = fitLine(output.get(i), maxTextWidth);
-                int color = line.startsWith("ACCESS") ? 0xFFFF7777
-                        : line.startsWith("Command failed") ? 0xFFFFA36B : 0xFFE0E4EB;
+                String line = displayLines.get(i);
+                int color = line.startsWith("ACCESS") || line.startsWith("ERROR:")
+                        || line.startsWith("Command failed") ? 0xFFFF6B6B : 0xFFE6E6E6;
                 drawString(fontRendererObj, line, outputLeft + 10, lineY, color);
                 lineY += 12;
             }
@@ -443,14 +459,26 @@ public final class AlphaLevelCommandTerminal extends CommandBase {
             super.drawScreen(mouseX, mouseY, partialTicks);
         }
 
-        private String fitLine(String value, int maxWidth) {
-            if (value == null) return "";
-            if (fontRendererObj.getStringWidth(value) <= maxWidth) return value;
-            String result = value;
-            while (!result.isEmpty() && fontRendererObj.getStringWidth(result + "...") > maxWidth) {
-                result = result.substring(0, result.length() - 1);
+        private List<String> wrapLine(String value, int maxWidth) {
+            List<String> lines = new ArrayList<String>();
+            if (value == null || value.isEmpty()) {
+                lines.add("");
+                return lines;
             }
-            return result.isEmpty() ? "" : result + "...";
+            String remaining = value;
+            while (!remaining.isEmpty()) {
+                int end = remaining.length();
+                while (end > 1 && fontRendererObj.getStringWidth(remaining.substring(0, end)) > maxWidth) {
+                    end--;
+                }
+                if (end < remaining.length()) {
+                    int breakAt = remaining.lastIndexOf(' ', end);
+                    if (breakAt > 0) end = breakAt;
+                }
+                lines.add(remaining.substring(0, end));
+                remaining = remaining.substring(end).replaceFirst("^\\s+", "");
+            }
+            return lines;
         }
 
         @Override public boolean doesGuiPauseGame() { return false; }
