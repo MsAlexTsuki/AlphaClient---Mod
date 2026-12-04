@@ -37,8 +37,8 @@ public final class LevelRewardAdminBackend implements AlphaLevelCommandTerminal.
         return accountBackend.resetLevel(account);
     }
 
-    @Override public String adjustXp(String account, String xp, long amount, boolean give) {
-        return accountBackend.adjustXp(account, xp, amount, give);
+    @Override public String adjustXp(String account, long amount, boolean give) {
+        return accountBackend.adjustXp(account, amount, give);
     }
 
     @Override public String setReward(int level, String rewardId) {
