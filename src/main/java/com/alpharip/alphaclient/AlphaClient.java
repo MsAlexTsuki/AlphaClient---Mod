@@ -92,6 +92,8 @@ import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.client.ClientCommandHandler;
+import net.minecraftforge.client.event.ClientChatEvent;
+import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
@@ -303,6 +305,38 @@ public final class AlphaClient {
             } else {
                 ClientCommandHandler.instance.registerCommand(new AlphaClientCommand(command));
             }
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void onAlphaLevelChatCommand(ClientChatEvent event) {
+        if (event == null || event.isCanceled()) return;
+        String message = event.getMessage();
+        if (message == null) return;
+        String trimmed = message.trim();
+        if (!trimmed.startsWith("/")) return;
+
+        String[] parts = trimmed.substring(1).trim().split("\\s+");
+        if (parts.length == 0 || !"alphalevel".equalsIgnoreCase(parts[0])) return;
+
+        // Fallback for environments where the Forge client command dispatcher does not
+        // claim the registered command. Keep it local; never send Founder commands to servers.
+        event.setCanceled(true);
+        Minecraft minecraft = Minecraft.getMinecraft();
+        if (minecraft == null || minecraft.thePlayer == null) return;
+
+        String[] args = new String[Math.max(0, parts.length - 1)];
+        if (args.length > 0) System.arraycopy(parts, 1, args, 0, args.length);
+        try {
+            new AlphaLevelCommandTerminal().processCommand(minecraft.thePlayer, args);
+        } catch (net.minecraft.command.CommandException exception) {
+            minecraft.thePlayer.addChatMessage(new net.minecraft.util.ChatComponentText(
+                    "§c[AlphaLevel] " + exception.getMessage()));
+        } catch (Exception exception) {
+            String detail = exception.getMessage();
+            minecraft.thePlayer.addChatMessage(new net.minecraft.util.ChatComponentText(
+                    "§c[AlphaLevel] Command failed: "
+                            + (detail == null ? exception.getClass().getSimpleName() : detail)));
         }
     }
 
