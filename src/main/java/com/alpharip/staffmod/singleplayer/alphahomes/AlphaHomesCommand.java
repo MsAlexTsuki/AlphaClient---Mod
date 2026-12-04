@@ -32,7 +32,12 @@ public final class AlphaHomesCommand extends CommandBase {
 
     @Override
     public void processCommand(ICommandSender sender, String[] args) throws CommandException {
-        Minecraft mc = Minecraft.getMinecraft();
+        
+        if (!com.alpharip.staffmod.permissions.PermissionService.hasCommandPermission("command.alphahome", true)) {
+            sender.addChatMessage(new net.minecraft.util.ChatComponentText("§6[AlphaClient] §fAccess denied: missing command.alphahome."));
+            return;
+        }
+Minecraft mc = Minecraft.getMinecraft();
         if (!AlphaHomesManager.isAvailable(mc)) {
             reply(sender, "AlphaHomes is available only in a loaded singleplayer world.");
             return;
