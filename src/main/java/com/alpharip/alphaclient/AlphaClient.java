@@ -30,6 +30,7 @@ import com.alpharip.staffmod.movement.BhopMode;
 import com.alpharip.staffmod.profile.ModuleProfileManager;
 import com.alpharip.staffmod.permissions.PermissionService;
 import com.alpharip.staffmod.permissions.SupabaseCommunityService;
+import com.alpharip.staffmod.alphacoins.AlphaCoinsRuntime;
 import com.alpharip.staffmod.alphalevelsystem.AlphaLevelCommandTerminal;
 import com.alpharip.staffmod.alphalevelsystem.SupabaseAlphaLevelAdminBackend;
 import com.alpharip.staffmod.rankviewer.RankCache;
@@ -204,6 +205,7 @@ public final class AlphaClient {
         RankCache.INSTANCE.start();
         ClanTagCache.INSTANCE.start();
         SupabaseCommunityService.start();
+        AlphaCoinsRuntime.initialize();
         CosmeticsRuntime.getInstance().initialize();
 
         AlphaClientConfig.load();
