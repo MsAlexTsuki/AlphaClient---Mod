@@ -33,7 +33,12 @@ public final class InventorySearchCommand extends CommandBase {
 
     @Override
     public void processCommand(ICommandSender sender, String[] args) throws CommandException {
-        InventorySearchSettings.load();
+        
+        if (!com.alpharip.staffmod.permissions.PermissionService.hasCommandPermission("command.inventorysearch", true)) {
+            sender.addChatMessage(new net.minecraft.util.ChatComponentText("§6[AlphaClient] §fAccess denied: missing command.inventorysearch."));
+            return;
+        }
+InventorySearchSettings.load();
         Minecraft.getMinecraft().displayGuiScreen(
                 new InventorySearchGui(Minecraft.getMinecraft().currentScreen)
         );
