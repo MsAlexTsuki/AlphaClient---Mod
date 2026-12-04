@@ -30,7 +30,7 @@ The shared terminal accepts these AlphaCoins commands:
 - `/alphacoins takecoins <alpha account> <amount>`
 - `/alphacoins giveaway <alpha account> <amount> <reason>`
 
-The database creates a wallet lazily on the first wallet read or purchase. New wallets start at zero. Credits are handled by a private database helper and are not exposed as a client-callable RPC.
+The database creates a wallet lazily on the first wallet read or purchase. New wallets start at zero. The internal `private.credit_alpha_coins` helper is not exposed as a client-callable RPC. Founder administration uses a separate authenticated RPC wrapper that calls a private database function after checking both the verified Founder identity and the Founder-only `command.alphacoins` permission.
 
 ## Scope
 
