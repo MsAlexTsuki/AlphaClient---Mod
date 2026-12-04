@@ -54,7 +54,7 @@ Use these formats with `setreward <level> <id>`:
 
 - `rank:<rank_key>` — adds the matching existing community rank to the account. Existing ranks are preserved and the normal highest-rank display/permission rules continue to apply. `founder` is explicitly rejected because Founder is exclusive.
 - `alphacoins:<amount>` — credits the specified positive whole-number amount to the account's Supabase AlphaCoins wallet and records the credit in the existing transaction ledger.
-- `cosmetic:<cosmetic_id>` — adds ownership of the matching cosmetic ID from the Cosmetics catalog. It does not automatically equip the cosmetic.
+- `cosmetic:<cosmetic_id>` — adds ownership of the matching cosmetic ID from the Cosmetics catalog. The terminal checks the ID against the loaded catalog before saving it. It does not automatically equip the cosmetic.
 - An unprefixed ID remains an AlphaPerms module ID for backwards compatibility.
 
 Examples:
