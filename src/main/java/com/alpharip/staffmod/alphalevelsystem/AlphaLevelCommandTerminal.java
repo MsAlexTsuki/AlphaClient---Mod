@@ -50,6 +50,11 @@ public final class AlphaLevelCommandTerminal extends CommandBase {
             reply(sender, "Use /alphalevel open to open the Founder terminal.");
             return;
         }
+        openFromFounderFolder(sender);
+    }
+
+    /** Opens the exact same protected terminal from the StaffMods Founder folder. */
+    public static void openFromFounderFolder(ICommandSender sender) {
         if (!isFounder(sender)) {
             reply(sender, "Access denied: the Alpha Level terminal is Founder-only.");
             return;
