@@ -108,6 +108,7 @@ declare
     v_existing private.alpha_coin_transactions%rowtype;
     v_transaction_id uuid;
     v_next_balance bigint;
+    v_created_at timestamptz;
     v_description text := coalesce(btrim(p_description), '');
 begin
     if v_account_id is null then
@@ -152,7 +153,8 @@ begin
             'account_id', v_account_id,
             'item_id', v_existing.item_id,
             'amount', p_amount,
-            'balance', v_balance
+            'balance', v_balance,
+            'created_at', v_existing.created_at
         );
     end if;
 
@@ -163,7 +165,8 @@ begin
             'account_id', v_account_id,
             'item_id', p_item_id,
             'amount', p_amount,
-            'balance', v_balance
+            'balance', v_balance,
+            'created_at', null
         );
     end if;
 
@@ -175,7 +178,7 @@ begin
     ) values (
         v_account_id, 'debit', -p_amount, v_next_balance,
         p_request_id::text, p_item_id, v_description
-    ) returning id into v_transaction_id;
+    ) returning id, created_at into v_transaction_id, v_created_at;
 
     update private.alpha_coin_wallets
     set balance = v_next_balance, updated_at = now()
@@ -187,7 +190,8 @@ begin
         'account_id', v_account_id,
         'item_id', p_item_id,
         'amount', p_amount,
-        'balance', v_next_balance
+        'balance', v_next_balance,
+        'created_at', v_created_at
     );
 end;
 $$;
