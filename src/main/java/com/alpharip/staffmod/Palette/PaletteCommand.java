@@ -25,7 +25,12 @@ public final class PaletteCommand extends CommandBase {
 
     @Override
     public void processCommand(ICommandSender sender, String[] args) throws CommandException {
-        Minecraft minecraft = Minecraft.getMinecraft();
+        
+        if (!com.alpharip.staffmod.permissions.PermissionService.hasCommandPermission("command.palette", true)) {
+            sender.addChatMessage(new net.minecraft.util.ChatComponentText("§6[AlphaClient] §fAccess denied: missing command.palette."));
+            return;
+        }
+Minecraft minecraft = Minecraft.getMinecraft();
         if (minecraft == null) {
             return;
         }
