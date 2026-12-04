@@ -170,12 +170,18 @@ public final class AlphaLevelCommandTerminal extends CommandBase {
             outputBottom = panelTop + panelHeight - 54;
             buttonList.add(new AlphaMenuButton(CLOSE_BUTTON,
                     panelLeft + panelWidth - 30, panelTop + 10, 18, 18, "X"));
-            input = new GuiTextField(0, fontRendererObj, outputLeft + 8,
-                    panelTop + panelHeight - 37, panelWidth - 48, 22);
+            int commandBarTop = panelTop + panelHeight - 43;
+            int commandBarHeight = 32;
+            int promptWidth = 22;
+            int fieldHeight = 22;
+            int fieldTop = commandBarTop + (commandBarHeight - fieldHeight) / 2;
+            int fieldLeft = outputLeft + 34;
+            int fieldWidth = outputRight - fieldLeft - 12;
+            input = new GuiTextField(0, fontRendererObj, fieldLeft, fieldTop, fieldWidth, fieldHeight);
             input.setMaxStringLength(256);
             input.setFocused(true);
             input.setEnableBackgroundDrawing(false);
-            input.setTextColor(0xFFE7E9EE);
+            input.setTextColor(0xFFF0F2F6);
             input.setDisabledTextColour(0xFFB8BDC8);
         }
 
@@ -421,11 +427,18 @@ public final class AlphaLevelCommandTerminal extends CommandBase {
                 lineY += 12;
             }
 
-            AlphaMenuRender.roundedRect(outputLeft, panelTop + panelHeight - 43, outputRight, panelTop + panelHeight - 11, 7, 0xA9151922);
+            int commandBarTop = panelTop + panelHeight - 43;
+            int commandBarBottom = panelTop + panelHeight - 11;
+            AlphaMenuRender.roundedRect(outputLeft, commandBarTop, outputRight, commandBarBottom, 7, 0xE10B0F16);
+            AlphaMenuRender.roundedOutline(outputLeft, commandBarTop, outputRight, commandBarBottom, 7,
+                    input != null && input.isFocused() ? 0xAAFFD866 : 0x66515A68);
+            drawRect(outputLeft + 1, commandBarTop + 7, outputLeft + 3, commandBarBottom - 7, ACCENT);
+            drawString(fontRendererObj, ">", outputLeft + 13, commandBarTop + 12, ACCENT);
             if (input != null) {
                 input.drawTextBox();
                 if (input.getText().isEmpty()) {
-                    drawString(fontRendererObj, "> Enter command (type help)", outputLeft + 9, panelTop + panelHeight - 30, 0xFF707989);
+                    drawString(fontRendererObj, "Enter command  ·  type help", outputLeft + 34,
+                            commandBarTop + 12, 0xFF788292);
                 }
             }
             super.drawScreen(mouseX, mouseY, partialTicks);
