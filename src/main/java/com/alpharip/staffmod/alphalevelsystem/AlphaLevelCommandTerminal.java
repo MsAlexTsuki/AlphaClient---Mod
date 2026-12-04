@@ -172,7 +172,6 @@ public final class AlphaLevelCommandTerminal extends CommandBase {
                     panelLeft + panelWidth - 30, panelTop + 10, 18, 18, "X"));
             int commandBarTop = panelTop + panelHeight - 43;
             int commandBarHeight = 32;
-            int promptWidth = 22;
             int fieldHeight = 22;
             int fieldTop = commandBarTop + (commandBarHeight - fieldHeight) / 2;
             int fieldLeft = outputLeft + 34;
