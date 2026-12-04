@@ -1,6 +1,6 @@
 package com.alpharip.staffmod.alphalevelsystem;
 
-/** Account-owned progression totals. The account ID must be a stable Alpha account identifier. */
+/** Account-owned progression totals. Use the stable Supabase Auth UUID shared by the Alpha Account and AlphaCoins wallet; never use a Minecraft UUID. */
 public final class AccountLevelProfile {
     private final String accountId;
     private final long totalXp;

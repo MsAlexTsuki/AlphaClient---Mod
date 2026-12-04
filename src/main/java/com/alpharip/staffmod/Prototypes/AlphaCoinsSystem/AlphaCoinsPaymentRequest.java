@@ -1,6 +1,10 @@
 package com.alpharip.staffmod.alphacoins;
 
-/** Immutable request to pay for one store item with AlphaCoins. */
+/**
+ * Immutable request to pay for one store item with AlphaCoins.
+ * accountId must be the same Supabase Auth UUID used by AlphaLevelSystem.AccountLevelProfile.accountId;
+ * AlphaCoins does not generate a separate account ID.
+ */
 public final class AlphaCoinsPaymentRequest {
     private final String requestId;
     private final String accountId;
