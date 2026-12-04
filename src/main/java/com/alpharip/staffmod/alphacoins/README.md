@@ -9,6 +9,8 @@ AlphaCoins is a Supabase-backed account wallet and payment method.
 - The client reads wallet and transaction data through authenticated RPCs.
 - Purchases are processed atomically by Supabase and use a UUID request ID for idempotent retries.
 - The client never writes a balance or transaction row directly.
+- Founder coin administration is available inside the protected Alpha Level terminal.
+- Founder grants, removals and giveaways are recorded in the same Supabase ledger, including the acting Founder; giveaway reasons are stored with the transaction.
 - No local wallet provider, local balance cache, or local payment ledger is used.
 
 ## Runtime
@@ -20,6 +22,13 @@ AlphaCoins is a Supabase-backed account wallet and payment method.
 - `get_my_alpha_coins_wallet`
 - `get_my_alpha_coins_transactions`
 - `spend_alpha_coins`
+- `alpha_coins_admin` (authenticated Founder only)
+
+The shared terminal accepts these AlphaCoins commands:
+
+- `/alphacoins givecoins <alpha account> <amount>`
+- `/alphacoins takecoins <alpha account> <amount>`
+- `/alphacoins giveaway <alpha account> <amount> <reason>`
 
 The database creates a wallet lazily on the first wallet read or purchase. New wallets start at zero. Credits are handled by a private database helper and are not exposed as a client-callable RPC.
 
