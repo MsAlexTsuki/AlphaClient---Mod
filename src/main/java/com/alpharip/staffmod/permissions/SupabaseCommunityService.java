@@ -154,6 +154,43 @@ public final class SupabaseCommunityService {
         return signedInUserId;
     }
 
+    /** Executes Founder-protected Alpha Level account/XP administration through Supabase RPC. */
+    public static synchronized JsonObject executeAlphaLevelAdmin(String action, String account,
+            Integer level, Long amount, String rewardId, String levelId) throws Exception {
+        String token = requireAlphaLevelFounderSession();
+        JsonObject payload = new JsonObject();
+        payload.addProperty("p_action", action);
+        if (account != null) payload.addProperty("p_account", account);
+        if (level != null) payload.addProperty("p_level", level.intValue());
+        if (amount != null) payload.addProperty("p_amount", amount.longValue());
+        if (rewardId != null) payload.addProperty("p_reward_id", rewardId);
+        if (levelId != null) payload.addProperty("p_level_id", levelId);
+        return requestJson("POST", "/rest/v1/rpc/alpha_level_admin", token, payload.toString());
+    }
+
+    /** Executes Founder-protected Alpha Level catalogue administration through Supabase RPC. */
+    public static synchronized JsonObject executeAlphaLevelCatalog(String action, int level,
+            String rewardId, String levelId) throws Exception {
+        String token = requireAlphaLevelFounderSession();
+        JsonObject payload = new JsonObject();
+        payload.addProperty("p_action", action);
+        payload.addProperty("p_level", level);
+        if (rewardId != null) payload.addProperty("p_reward_id", rewardId);
+        if (levelId != null) payload.addProperty("p_level_id", levelId);
+        return requestJson("POST", "/rest/v1/rpc/alpha_level_admin_catalog", token, payload.toString());
+    }
+
+    private static String requireAlphaLevelFounderSession() {
+        if (accessToken == null || accessToken.trim().isEmpty()
+                || signedInUserId == null || signedInUserId.trim().isEmpty()) {
+            throw new IllegalStateException("Sign in to your Founder Alpha Account to use the Alpha Level terminal.");
+        }
+        if (!isSignedInFounder()) {
+            throw new IllegalStateException("Founder authorization required.");
+        }
+        return accessToken;
+    }
+
     /** True only when the authenticated Alpha Account has a verified Founder assignment. */
     public static boolean isSignedInFounder() {
         if (accessToken == null || accessToken.trim().isEmpty()
