@@ -57,6 +57,8 @@ public final class SupabaseCommunityService {
     private static volatile String sessionStatus = "Alpha Account has not been signed in on this installation.";
     private static ScheduledExecutorService syncExecutor;
     private static volatile boolean prestigeShutdownHookRegistered;
+    private static volatile String lastAlphaLevelRewardClaimAccountId;
+    private static volatile long lastAlphaLevelRewardClaimAt;
 
     private SupabaseCommunityService() {
     }
@@ -518,6 +520,32 @@ public final class SupabaseCommunityService {
         heartbeatCurrentMinecraftUuid(token);
         // Keep AlphaClans presence alive independently of whether its GUI is open.
         AlphaClanService.INSTANCE.refreshIfStale();
+        claimPendingAlphaLevelRewards(token, userId);
+    }
+
+    /**
+     * Claims all configured rewards for levels this account has already reached.
+     * Supabase performs the grants atomically and records each reward to prevent duplicates.
+     */
+    private static void claimPendingAlphaLevelRewards(String token, String userId) {
+        if (token == null || token.trim().isEmpty() || userId == null || userId.trim().isEmpty()) return;
+        long now = System.currentTimeMillis();
+        if (userId.equals(lastAlphaLevelRewardClaimAccountId)
+                && now - lastAlphaLevelRewardClaimAt < 60000L) return;
+        lastAlphaLevelRewardClaimAccountId = userId;
+        lastAlphaLevelRewardClaimAt = now;
+        try {
+            JsonObject response = requestJson("POST",
+                    "/rest/v1/rpc/alpha_level_claim_pending_rewards", token, "{}");
+            JsonElement pending = response.get("pending_count");
+            if (pending != null && !pending.isJsonNull() && pending.getAsInt() > 0) {
+                System.err.println("[AlphaClient] Some Alpha Level rewards remain pending for this account.");
+            }
+        } catch (Exception exception) {
+            lastAlphaLevelRewardClaimAt = 0L;
+            System.err.println("[AlphaClient] Alpha Level reward synchronization failed; it will retry: "
+                    + exception.getMessage());
+        }
     }
 
     /**
