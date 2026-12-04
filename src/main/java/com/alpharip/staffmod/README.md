@@ -21,28 +21,34 @@ This document is the implementation checklist for Java prototype source in `src/
 - Keep existing features and the established Alpha rank/permission rules unchanged. Staff Dashboard screens must use the real staff authorization layer when that integration is separately approved; local prototype data must never grant permissions.
 - Target environment: Minecraft 1.8.9, Forge 11.15.1.2318, Java 8 / current project ForgeGradle setup. Confirm the actual build configuration before selecting APIs.
 
-## AlphaCoinsSystem — local payment-method prototype
+## AlphaCoinsSystem — payment-method and authenticated wallet prototype
 
 Prototype folder: `Prototypes/AlphaCoinsSystem/`
 
-### Files and current responsibilities
+### Existing local payment-method flow
 
-- `AlphaCoinsSystem.java` — exposes the payment-method ID `alphacoins`, the display name `AlphaCoins`, and the payment service and balance-provider instances supplied to it.
-- `AlphaCoinsBalanceProvider.java` — defines the balance-provider contract: read a balance, debit an amount against a payment reference, and credit an amount against a transaction reference. Its contract documentation requires production implementations to make debit/credit operations atomic and credits idempotent.
-- `AlphaCoinsPaymentRequest.java` — immutable request containing a request ID, account ID, item ID, and positive amount. It validates that the three identifiers are present and the amount is greater than zero. Its source comment specifies that `accountId` should match `AccountLevelProfile.accountId` and use the Supabase Auth UUID; this prototype does not resolve or validate that identity itself.
-- `AlphaCoinsPaymentService.java` — validates requests, checks the current balance, calls the provider debit, and creates a receipt after a successful debit. It keeps request fingerprints and completed results in maps scoped to this service instance. Reusing a request ID with different payment details is rejected; repeating a completed identical request returns its stored result.
-- `AlphaCoinsPaymentReceipt.java` — records the generated payment ID, request ID, account ID, item ID, amount, and creation timestamp.
-- `AlphaCoinsPaymentResult.java` — returns a status, message, and receipt for successful payments.
-- `AlphaCoinsPaymentStatus.java` — defines `SUCCESS`, `INVALID_REQUEST`, `INSUFFICIENT_FUNDS`, and `PAYMENT_FAILED`.
-- `InMemoryAlphaCoinsBalanceProvider.java` — provides synchronized, process-local balances and processed debit/credit reference sets. It rejects duplicate references, insufficient debits, invalid amounts, and credit overflow. All data is lost when the process ends.
+- `AlphaCoinsSystem.java` — exposes the AlphaCoins payment method and local provider/service.
+- `AlphaCoinsBalanceProvider.java` — local/provider boundary for balance read, debit, and credit operations.
+- `AlphaCoinsPaymentRequest.java` — validates request ID, account ID, item ID, and positive amount.
+- `AlphaCoinsPaymentService.java` — local checkout validation, balance check, provider debit, receipt creation, and instance-scoped retry handling.
+- `AlphaCoinsPaymentReceipt.java` — local checkout receipt model.
+- `AlphaCoinsPaymentStatus.java` — local checkout outcome states.
+- `InMemoryAlphaCoinsBalanceProvider.java` — process-local test provider; data is lost when the process ends.
 
-### Current boundary
+### Authenticated shared-wallet payment flow
 
-- This folder contains a payment-method abstraction and an in-memory balance provider. It does not contain a command system, wallet GUI, persistent wallet, transaction-history store, remote balance provider, challenge system, leaderboard, or playtime-reward implementation.
-- The payment service's request-id tracking is local to one service instance. It is not durable idempotency and does not make a remote transaction atomic.
-- The balance check in the payment service is only a preliminary check. A production provider must enforce the debit atomically against the authoritative balance.
-- The prototype does not connect itself to AlphaClient Core, `development`, Alpha Launcher, Supabase, or a Store checkout flow.
-- No build or runtime verification is recorded for these files.
+- `AlphaCoinsSessionProvider.java` — boundary for the signed-in Alpha Account UUID and access token. The prototype does not assume or implement the Core login integration.
+- `AlphaCoinsAccountService.java` — reads the authenticated wallet, loads recent ledger transactions, and submits purchase requests to the Supabase RPC endpoints `get_my_alpha_coins_wallet`, `get_my_alpha_coins_transactions`, and `spend_alpha_coins`. It validates the session/account UUID, item ID, positive amount, UUID request ID, and description length; checks the returned account identity; and uses bounded HTTP timeouts.
+- `AlphaCoinsWalletSnapshot.java` — immutable wallet balance/account snapshot.
+- `AlphaCoinsTransaction.java` — immutable transaction-ledger row model.
+- `AlphaCoinsPaymentResult.java` — retained the existing local prototype result API and was extended to carry authenticated RPC result status, transaction/account/item IDs, amount, and returned balance. No duplicate result class was added.
+
+### Boundaries and verification
+
+- The authenticated flow relies on backend RPC functions and policies already being deployed and correctly enforcing authentication, atomic debit, and durable request idempotency. Client-side checks do not replace backend enforcement.
+- The prototype does not include backend SQL/migrations, a concrete `AlphaCoinsSessionProvider` implementation, Store checkout wiring, or AlphaClient Core integration.
+- The local in-memory provider is not suitable for real purchases or production rewards.
+- Compilation, RPC connectivity, backend policy behavior, and in-game checkout behavior have not been verified.
 
 ## Safe Logout Advisor
 
