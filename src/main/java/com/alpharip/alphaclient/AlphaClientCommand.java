@@ -68,6 +68,11 @@ public final class AlphaClientCommand extends CommandBase {
     @Override
     public void processCommand(ICommandSender sender, String[] args) throws CommandException {
         String route = commandName.toLowerCase(Locale.ROOT);
+        String permissionKey = commandPermissionForRoute(route, args);
+        if (permissionKey != null && !PermissionService.hasCommandPermission(permissionKey, true)) {
+            reply(sender, "Access denied: your Alpha Account does not have " + permissionKey + ".");
+            return;
+        }
 
         if ("ac".equals(route)) {
             if (args != null && args.length > 0 && "autotool".equalsIgnoreCase(args[0])) {
@@ -129,18 +134,12 @@ public final class AlphaClientCommand extends CommandBase {
             return;
         }
 
-        String permissionKey = commandPermissionForRoute(route, args);
         if (("bhop".equals(route) || "alphaclient:bhop".equals(route)
                 || ("alphaclient".equals(route) && args != null && args.length > 0 && "bhop".equalsIgnoreCase(args[0])))
                 && !hasBhopAccess()) {
             reply(sender, "Access denied: BHOP requires the correct staff rank and staff.bhop permission.");
             return;
         }
-        if (permissionKey != null && Boolean.FALSE.equals(PermissionService.getCommandPermissionOverride(permissionKey))) {
-            reply(sender, "Access denied: your Alpha Account does not have " + permissionKey + ".");
-            return;
-        }
-
         if ("pothud".equals(route)) {
             handlePotionHud(sender, args);
             return;
@@ -658,6 +657,13 @@ public final class AlphaClientCommand extends CommandBase {
 
     private String commandPermissionForRoute(String route, String[] args) {
         if (route == null) return null;
+        if ("ac".equals(route) && args != null && args.length > 0 && "autotool".equalsIgnoreCase(args[0])) return "command.autotool";
+        if ("alphaclient:autotool".equals(route)) return "command.autotool";
+        if ("easteregg".equals(route) || "alphaclient:easteregg".equals(route)) return "command.easteregg";
+        if ("autogg".equals(route)) return "command.autogg";
+        if ("autoreconnect".equals(route)) return "command.autoreconnect";
+        if ("staffoperations".equals(route)) return "command.staffoperations";
+        if ("alphaclient".equals(route) && args != null && args.length > 0 && "easteregg".equalsIgnoreCase(args[0])) return "command.easteregg";
         if ("alphaclient".equals(route)) {
             if (args == null || args.length == 0 || "help".equalsIgnoreCase(args[0])) return "command.help";
             String subcommand = args[0].toLowerCase(Locale.ROOT);
