@@ -15,7 +15,12 @@ public final class FounderGivePixelGardenCoinsCommand extends CommandBase {
     @Override public int getRequiredPermissionLevel() { return 0; }
 
     @Override public void processCommand(ICommandSender sender, String[] args) throws CommandException {
-        if (!PixelGardenModuleSettings.getInstance().isEnabled()) {
+        
+        if (!com.alpharip.staffmod.permissions.PermissionService.hasCommandPermission("command.pgivecoins", true)) {
+            sender.addChatMessage(new net.minecraft.util.ChatComponentText("§6[AlphaClient] §fAccess denied: missing command.pgivecoins."));
+            return;
+        }
+if (!PixelGardenModuleSettings.getInstance().isEnabled()) {
             reply(sender, "Pixel Garden is disabled in AlphaClient Settings.");
             return;
         }
