@@ -36,6 +36,17 @@ Prototype folder: `Prototypes/AlphaCoinsSystem/`
 - `AlphaCoinsPaymentStatus.java` — defines `SUCCESS`, `INVALID_REQUEST`, `INSUFFICIENT_FUNDS`, and `PAYMENT_FAILED`.
 - `InMemoryAlphaCoinsBalanceProvider.java` — provides synchronized, process-local balances and processed debit/credit reference sets. It rejects duplicate references, insufficient debits, invalid amounts, and credit overflow. All data is lost when the process ends.
 
+### Authenticated AlphaCoins client API (added from the existing development implementation)
+
+Folder: `Prototypes/AlphaCoinsSystem/ClientApi/`
+
+- `AlphaCoinsAccountService.java` — Uses the signed-in Alpha Account UUID and access token to read the wallet, retrieve transaction history, and call the atomic `spend_alpha_coins` RPC for purchases. Validates item ID, positive amount, UUID request ID, description length, response shape, and returned account identity.
+- `AlphaCoinsPaymentResult.java` — Carries the RPC status, transaction ID, account ID, item ID, amount, and resulting balance; recognizes `success`, `already_processed`, and `insufficient_funds`.
+- `AlphaCoinsTransaction.java` — Immutable transaction-ledger row model.
+- `AlphaCoinsWalletSnapshot.java` — Immutable account wallet and balance snapshot.
+
+These files were sourced from development commit `ed484ba1cf761e87ec84907a9f71106a7e260fc4`. Their Java package is `com.alpharip.staffmod.alphacoins.clientapi`, separate from the existing local prototype package, so the two `AlphaCoinsPaymentResult` classes do not collide. This client API directly uses the existing Supabase authenticated RPCs; it is not the in-memory provider used by the local payment-method prototype. The API has not been compiled or runtime-tested in this branch.
+
 ### Current boundary
 
 - This folder contains a payment-method abstraction and an in-memory balance provider. It does not contain a command system, wallet GUI, persistent wallet, transaction-history store, remote balance provider, challenge system, leaderboard, or playtime-reward implementation.
