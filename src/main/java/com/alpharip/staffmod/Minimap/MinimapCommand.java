@@ -20,7 +20,12 @@ public final class MinimapCommand extends CommandBase {
     @Override
     public void processCommand(ICommandSender sender, String[] args) throws CommandException {
         
+        
         if (!com.alpharip.staffmod.permissions.PermissionService.hasCommandPermission("command.minimap", true)) {
+            sender.addChatMessage(new net.minecraft.util.ChatComponentText("§6[AlphaClient] §fAccess denied: missing command.minimap."));
+            return;
+        }
+if (!com.alpharip.staffmod.permissions.PermissionService.hasCommandPermission("command.minimap", true)) {
             sender.addChatMessage(new net.minecraft.util.ChatComponentText("§6[AlphaClient] §fAccess denied: missing command.minimap."));
             return;
         }
