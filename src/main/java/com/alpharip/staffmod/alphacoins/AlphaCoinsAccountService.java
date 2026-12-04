@@ -105,7 +105,7 @@ public final class AlphaCoinsAccountService {
                 requiredString(result, "status"), canonicalRequestId,
                 optionalString(result, "transaction_id"), returnedAccountId,
                 optionalString(result, "item_id"), requiredLong(result, "amount"),
-                requiredLong(result, "balance"));
+                requiredLong(result, "balance"), optionalString(result, "created_at"));
     }
 
     private Session requireSession() {
