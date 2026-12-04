@@ -30,3 +30,22 @@ Use a stable Alpha account identifier for every account-scoped operation. Do not
 - No Supabase connection or schema changes are part of this local-storage implementation.
 
 The JSON files are written through a temporary file and replace operation to reduce the chance of partially written data. Keep backups before manually editing or deleting them.
+
+
+## Founder administration terminal
+
+The `/alphalevel open` client command opens the protected Founder terminal. The terminal executes the following commands internally:
+
+- `set <alpha account> <level>` (alias: `setlevel`)
+- `reset <alpha account>` (alias: `resetlevel`)
+- `givexp <alpha account> <amount>`
+- `takexp <alpha account> <amount>`
+- `setreward <level> <id>`
+- `takereward <level> <id>`
+- `list`
+- `newlevel <new level> <id>`
+- `rewardlist`
+
+Account XP and catalogue operations use the existing Founder-protected Supabase RPC functions. The client also checks the active verified Founder session before opening the terminal and before issuing administrative RPC calls. Reward IDs remain opaque; the catalogue can store IDs for different reward types, while actual delivery still requires a registered matching reward handler.
+
+AlphaCoins is not yet wired as a level reward handler on the `development` branch. The separate AlphaCoins prototype does not provide a production wallet backend, and the current Supabase project has no active AlphaCoins wallet/payment tables or RPCs. Coin reward delivery therefore remains unavailable until the AlphaCoins economy is integrated.
