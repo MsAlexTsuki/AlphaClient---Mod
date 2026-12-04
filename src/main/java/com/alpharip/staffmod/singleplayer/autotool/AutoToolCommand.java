@@ -31,7 +31,12 @@ public final class AutoToolCommand extends CommandBase {
     @Override
     public void processCommand(ICommandSender sender, String[] args) throws CommandException {
         
+        
         if (!com.alpharip.staffmod.permissions.PermissionService.hasCommandPermission("command.autotool", true)) {
+            sender.addChatMessage(new net.minecraft.util.ChatComponentText("§6[AlphaClient] §fAccess denied: missing command.autotool."));
+            return;
+        }
+if (!com.alpharip.staffmod.permissions.PermissionService.hasCommandPermission("command.autotool", true)) {
             sender.addChatMessage(new net.minecraft.util.ChatComponentText("§6[AlphaClient] §fAccess denied: missing command.autotool."));
             return;
         }
