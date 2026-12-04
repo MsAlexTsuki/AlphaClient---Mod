@@ -19,7 +19,12 @@ public final class MinimapCommand extends CommandBase {
 
     @Override
     public void processCommand(ICommandSender sender, String[] args) throws CommandException {
-        AlphaModule module = AlphaModuleRegistry.find("minimap");
+        
+        if (!com.alpharip.staffmod.permissions.PermissionService.hasCommandPermission("command.minimap", true)) {
+            sender.addChatMessage(new net.minecraft.util.ChatComponentText("§6[AlphaClient] §fAccess denied: missing command.minimap."));
+            return;
+        }
+AlphaModule module = AlphaModuleRegistry.find("minimap");
         if (module == null || !module.isImplemented()) {
             sender.addChatMessage(new ChatComponentText("§6[AlphaClient] §fMinimap module is unavailable."));
             return;
