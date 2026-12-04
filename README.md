@@ -1139,7 +1139,6 @@ The following counts are taken from the current `mod-ideas` Git tree. There are 
 | `Aim Pattern Library/` | 9 |
 | `AirHud/` | 7 |
 | `AlphaClans/` | 16 |
-| `AlphaCoins/` | 23 |
 | `AlphaCrashReporter/` | 33 |
 | `Analystics/` | 10 |
 | `animalbreedingcooldowntimer/` | 8 |
@@ -1344,31 +1343,6 @@ This manifest is generated from the current Git tree. It excludes everything und
 - `ClanService.java`
 - `FileClanRepository.java`
 
-### `AlphaCoins/`
-
-- `AlphaCoin.java`
-- `AlphaCoinsCommands.java`
-- `AlphaCoinsCore.java`
-- `AlphaCoinService.java`
-- `AlphaCoinsPlaytime.java`
-- `AlphaCoinsPlaytimeEventHandler.java`
-- `AlphaCoinsPlaytimeModule.java`
-- `AlphaCoinStorage.java`
-- `AlphaCoinTransaction.java`
-- `AlphaCoinWallet.java`
-- `AlphaDailyChallenges.java`
-- `ChallengeDifficulty.java`
-- `ChallengeMetric.java`
-- `DailyChallengeCatalog.java`
-- `DailyChallengeDefinition.java`
-- `DailyChallengeEventHandler.java`
-- `DailyChallengeManager.java`
-- `DailyChallengeProgress.java`
-- `DailyChallengesGui.java`
-- `DailyChallengeStorage.java`
-- `PlaytimeRewardDefinition.java`
-- `PlaytimeRewardStatus.java`
-- `PlaytimeRewardStorage.java`
 
 ### `AlphaCrashReporter/`
 
@@ -2135,22 +2109,6 @@ Folder: `AlphaClans/` (a sibling of `staffops/`).
 **Still missing / not verified:** A rendered Minecraft `GuiScreen`, command registration with Minecraft, a Minecraft player-directory adapter, server-authoritative persistence and cross-player synchronization, and AlphaClient module/menu wiring. No Supabase integration is used. Compile and runtime behavior have not been verified by this inventory.
 
 
-## AlphaCoins — Playtime Rewards
-
-Folder: `AlphaCoins/alphacoinsplaytime/`
-
-- **AlphaCoinsPlaytime.java** — Tracks cumulative active playtime per Alpha profile, loads/saves the reward state, and credits due rewards through `AlphaCoinsCore.getInstance().getService().addCoins(...)`. It does not create a separate wallet.
-- **PlaytimeRewardDefinition.java** — Defines the recurring 24-hour and 10-day rewards plus the one-time 1-, 3-, 6-, 9-, and 12-month milestones.
-- **PlaytimeRewardStatus.java** — Immutable progress data for a reward row, including progress, remaining time, completed intervals, and earned state.
-- **PlaytimeRewardStorage.java** — Versioned local properties storage for cumulative playtime and already-issued reward intervals/milestones.
-- **AlphaCoinsPlaytimeEventHandler.java** — Forge client-tick adapter. It counts elapsed time only while a player and world are present; a one-second delta cap prevents long client stalls from being counted as playtime.
-- **AlphaCoinsPlaytimeModule.java** — Explicit register/unregister lifecycle wrapper. It is not wired into AlphaClient Core or the live module menu.
-
-**Reward rules:** 5 AlphaCoins for every completed 24 hours; 50 AlphaCoins for every completed 10-day interval; one-time milestone rewards of 100 (30 days), 300 (90 days), 800 (180 days), 1,200 (270 days), and 2,400 (365 days). Month and year durations are represented as fixed 30-day and 365-day playtime periods.
-
-**Current status:** The standalone service, reward definitions, progress model, local storage, Forge tick adapter, and explicit lifecycle wrapper are present on `mod-ideas`. The original `staffops/ideas/AlphaCoinsPlaytime.java` source file is retained unchanged. No AlphaClient Core, `development`, Alpha Launcher, or Supabase files were changed.
-
-**Still missing / not verified:** Registration from an approved AlphaClient integration point, a rendered GUI/menu entry, pause-menu behavior, compile verification, and runtime verification. Reward state and wallet state are stored in separate local files, so the prototype does not provide an atomic transaction across both files if the process crashes between wallet credit and reward-state persistence.
 
 
 ## Case Escalation Timer
