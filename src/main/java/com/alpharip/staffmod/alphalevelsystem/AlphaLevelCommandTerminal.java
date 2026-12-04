@@ -16,7 +16,7 @@ import net.minecraft.util.ChatComponentText;
 import org.lwjgl.input.Keyboard;
 
 /**
- * Founder-only administration entry point and in-GUI command terminal for Alpha Level System.
+ * Founder-only administration entry point and shared in-GUI terminal for Alpha Level and AlphaCoins.
  *
  * Integration boundaries are injected by the host. This prototype deliberately does not
  * connect to Supabase, invent account storage, or pretend to persist XP/rewards. A production
