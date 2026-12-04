@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
-import net.minecraft.client.Minecraft;
+import com.alpharip.alphaclient.AlphaClient;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiTextField;
@@ -49,7 +49,7 @@ public final class AlphaLevelCommandTerminal extends CommandBase {
             reply(sender, "Access denied: the Alpha Level terminal is Founder-only.");
             return;
         }
-        Minecraft.getMinecraft().displayGuiScreen(new TerminalGui(sender));
+        AlphaClient.openGuiFromCommand(new TerminalGui(sender));
     }
 
     private static boolean isFounder(ICommandSender sender) {
