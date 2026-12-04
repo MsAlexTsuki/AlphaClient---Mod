@@ -1,6 +1,7 @@
 // --- Made By MsAlexTsuki ---
 package com.alpharip.staffmod.gui;
 
+import com.alpharip.staffmod.alphalevelsystem.AlphaLevelCommandTerminal;
 import com.alpharip.staffmod.modules.AlphaModule;
 import com.alpharip.staffmod.modules.AlphaModuleRegistry;
 import com.alpharip.staffmod.movement.BhopMode;
@@ -156,7 +157,9 @@ public final class StaffModsMenuGui extends AlphaGuiScreen {
             int tileHeight = 36;
             int rowHeight = tileHeight + gap;
             visibleRows = Math.max(1, (contentBottom - contentTop) / rowHeight);
-            int totalRows = (visibleModules.size() + columns - 1) / columns;
+            int folderItemCount = visibleModules.size()
+                    + (selectedRank == PermissionService.Rank.FOUNDER ? 1 : 0);
+            int totalRows = (folderItemCount + columns - 1) / columns;
             int maxOffset = Math.max(0, totalRows - visibleRows);
             scrollOffset = Math.max(0, Math.min(scrollOffset, maxOffset));
             int tileWidth = (contentRight - contentLeft - gap * (columns - 1)) / columns;
@@ -170,6 +173,17 @@ public final class StaffModsMenuGui extends AlphaGuiScreen {
                 AlphaModule module = visibleModules.get(i);
                 buttonList.add(new AlphaButton(MODULE_BASE + i, x, y,
                         tileWidth, tileHeight, module.getName(), false, isModuleActive(module)));
+            }
+            if (selectedRank == PermissionService.Rank.FOUNDER
+                    && PermissionService.hasAccess(PermissionService.Rank.FOUNDER)) {
+                int terminalIndex = visibleModules.size();
+                int terminalRow = terminalIndex / columns - scrollOffset;
+                if (terminalRow >= 0 && terminalRow < visibleRows) {
+                    int x = contentLeft + (terminalIndex % columns) * (tileWidth + gap);
+                    int y = contentTop + terminalRow * rowHeight;
+                    buttonList.add(new AlphaButton(MODULE_BASE + 102, x, y,
+                            tileWidth, tileHeight, "Terminal"));
+                }
             }
             if (selectedRank == PermissionService.Rank.PUBLIC) {
                 int utilityIndex = visibleModules.size();
@@ -520,6 +534,13 @@ public final class StaffModsMenuGui extends AlphaGuiScreen {
             return;
         }
 
+        if (openFolderRank != null && button.id == MODULE_BASE + 102
+                && selectedRank == PermissionService.Rank.FOUNDER) {
+            if (!PermissionService.hasAccess(PermissionService.Rank.FOUNDER)) return;
+            AlphaLevelCommandTerminal.openFromFounderFolder(mc.thePlayer);
+            return;
+        }
+
         if (openFolderRank != null && button.id == MODULE_BASE + 100
                 && selectedRank == PermissionService.Rank.PUBLIC) {
             mc.displayGuiScreen(new UtilitiesGui(this));
@@ -673,7 +694,9 @@ public final class StaffModsMenuGui extends AlphaGuiScreen {
         }
         if (openFolderRank != null && wheel != 0) {
             int columns = 3;
-            int totalRows = (visibleModules.size() + columns - 1) / columns;
+            int folderItemCount = visibleModules.size()
+                    + (selectedRank == PermissionService.Rank.FOUNDER ? 1 : 0);
+            int totalRows = (folderItemCount + columns - 1) / columns;
             int maxOffset = Math.max(0, totalRows - visibleRows);
             scrollOffset = Math.max(0, Math.min(maxOffset, scrollOffset + (wheel < 0 ? 1 : -1)));
             initGui();
