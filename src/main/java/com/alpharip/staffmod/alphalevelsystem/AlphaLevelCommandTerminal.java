@@ -340,7 +340,12 @@ public final class AlphaLevelCommandTerminal extends CommandBase {
             output.add("givexp <alpha account> <amount> - add this amount of XP");
             output.add("takexp <alpha account> <amount> - remove this amount of XP");
             output.add("Aliases: set, reset");
-            output.add("setreward <level> <id> - stores any opaque reward ID");
+            output.add("setreward <level> <id> - assign a level reward");
+            output.add("rank:<rank_key> - grants a community rank; Founder is blocked");
+            output.add("alphacoins:<amount> - grants that amount of AlphaCoins");
+            output.add("cosmetic:<cosmetic_id> - grants a cosmetic from the catalog");
+            output.add("Unprefixed IDs are treated as AlphaPerms module IDs.");
+            output.add("Examples: rank:scout | alphacoins:500 | cosmetic:aurora_cape");
             output.add("takereward <level> <id>");
             output.add("list - accounts with an Alpha Level");
             output.add("newlevel <new level> <id>");
