@@ -2209,21 +2209,20 @@ Folder: `togglesneak/` (a sibling of `staffops/`).
 **Still missing / not verified:** The runtime is not wired into a client lifecycle or module menu, and no settings GUI or persistence is included. Forge compilation and Minecraft 1.8.9 in-game behavior have not been verified. No AlphaClient Core, `development`, Alpha Launcher, or Supabase integration is included.
 
 
-## Alpha Level System — AlphaCoins Level Rewards
+## Alpha Level System — AlphaPerms ID Rewards
 
 Folder: `src/main/java/com/alpharip/staffmod/Prototypes/AlphaLevelSystem/`.
 
-- **LevelRewardDefinition.java** — Immutable level/reward-ID assignment. Reward IDs are opaque and are not restricted to a fixed reward category.
-- **LevelRewardHandler.java** — Extension point for commands, modules, cosmetics, coins, and future reward families. Each handler declares which IDs it supports and receives a stable transaction ID.
-- **LevelRewardStore.java** — Storage boundary for reward assignments and per-account reward-delivery records.
+- **LevelRewardDefinition.java** — Stores only the level and the opaque ID assigned to it. It does not store a reward category, display name, or reward-specific payload.
+- **LevelRewardHandler.java** — Generic dispatch contract. The ID is passed through unchanged with a stable transaction ID.
+- **AlphaPermsRewardProvider.java** — Host integration boundary for granting an ID through AlphaPerms. The provider must validate the Alpha account and make delivery idempotent using the supplied transaction ID.
+- **AlphaPermsLevelRewardHandler.java** — Sends every non-empty reward ID to the configured AlphaPerms provider. It does not classify IDs as ranks, modules, cosmetics, coins, or any other type.
+- **LevelRewardStore.java** — Storage boundary for level/ID assignments and per-account delivery records.
 - **InMemoryLevelRewardStore.java** — Session-local implementation for prototype use. Reward assignments and delivery records are lost when the process exits.
-- **LevelRewardService.java** — Adds/removes reward IDs, lists assignments, resolves handlers, and attempts level rewards once per account/level/reward ID. Unknown reward IDs remain pending rather than being discarded.
-- **AlphaCoinsLevelRewardHandler.java** — Handles IDs in the form `alphacoins:<positive amount>`, for example `alphacoins:250`.
-- **AlphaCoinsBalanceProvider.java** — Now defines an idempotent `credit(accountId, amount, transactionReference)` operation in addition to balance reads and debits.
-- **InMemoryAlphaCoinsBalanceProvider.java** — Implements synchronized credits, rejects invalid/overflowing amounts, and prevents duplicate credit references within the current process.
-- **AlphaCoinsSystem.java** — Exposes the injected balance provider so a level reward handler can use the same AlphaCoins balance source as checkout.
-- **AlphaLevelSystem.java** — Retains the original constructor and adds an optional `LevelRewardService` constructor argument plus `grantLevelRewards(accountId, reachedLevel)` for the host to call after confirming a level-up.
+- **LevelRewardService.java** — Adds/removes IDs, lists assignments, resolves the generic handler, and attempts level rewards once per account/level/ID. A failed provider response leaves the reward eligible for retry.
+- **AlphaLevelCommandTerminal.java** — Founder-only terminal interface. `setreward <level> <id>` and `takereward <level> <id>` accept the ID as the only reward reference; no reward type is requested.
+- **AlphaLevelSystem.java** — Retains the original constructor and adds optional `LevelRewardService` support plus `grantLevelRewards(accountId, reachedLevel)` for the host to call after confirming a level-up.
 
-**Integration example:** register an `AlphaCoinsLevelRewardHandler` using the same `AlphaCoinsBalanceProvider` instance used by `AlphaCoinsSystem`, pass the configured `LevelRewardService` into `AlphaLevelSystem`, then assign `alphacoins:250` to a level. When the host detects that an account has reached that level, it calls `AlphaLevelSystem.grantLevelRewards(accountId, level)`.
+**Integration example:** configure an `AlphaPermsRewardProvider` backed by the approved AlphaPerms integration, register it through `AlphaPermsLevelRewardHandler`, and pass the resulting `LevelRewardService` into `AlphaLevelSystem`. Assign any AlphaPerms ID to a level. When the host confirms that an account reached that level, it calls `AlphaLevelSystem.grantLevelRewards(accountId, level)`. The Alpha Level System does not need to know what the ID represents.
 
-**Current status:** Generic reward assignment/dispatch and an AlphaCoins credit adapter are present in source. The existing AlphaCoins payment prototype now has a credit boundary and an in-memory implementation. This is not yet a production economy: both current stores are in-memory, there is no durable transaction ledger or server-authoritative account provider, and no live level-up event, account identity, or terminal backend is wired to invoke the reward service. The AlphaCoins reward is not automatically granted until the host calls the service. No Supabase, AlphaClient Core, `development`, or Alpha Launcher integration is included. Compilation and runtime behavior have not been verified.
+**Current status:** ID-only reward assignment and dispatch through an AlphaPerms provider boundary are present in source. The actual AlphaPerms provider, durable reward assignments and delivery records, live level-up event, account identity adapter, and terminal backend are not wired. No Supabase, AlphaClient Core, `development`, or Alpha Launcher integration is included. Compilation and runtime behavior have not been verified.
