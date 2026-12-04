@@ -173,6 +173,35 @@ public final class SupabaseCommunityService {
         return requestJson("POST", "/rest/v1/rpc/alpha_level_admin", token, payload.toString());
     }
 
+    /** Executes Founder-protected AlphaCoins wallet administration through Supabase RPC. */
+    public static synchronized JsonObject executeAlphaCoinsAdmin(String action, String account,
+            Long amount, String reason, String requestId) throws Exception {
+        String token = requireAlphaLevelFounderSession();
+        if (!PermissionService.hasCommandPermission("command.alphacoins", false)) {
+            throw new SecurityException("The AlphaCoins terminal permission is not enabled for this account.");
+        }
+        if (action == null || !action.matches("givecoins|takecoins|giveaway")) {
+            throw new IllegalArgumentException("Unsupported AlphaCoins administration action.");
+        }
+        if (account == null || account.trim().isEmpty()) {
+            throw new IllegalArgumentException("Alpha Account is required.");
+        }
+        if (amount == null || amount.longValue() <= 0L) {
+            throw new IllegalArgumentException("AlphaCoins amount must be positive.");
+        }
+        if (requestId == null || !requestId.matches("[0-9a-fA-F-]{36}")) {
+            throw new IllegalArgumentException("Invalid AlphaCoins request ID.");
+        }
+        JsonObject payload = new JsonObject();
+        payload.addProperty("p_action", action);
+        payload.addProperty("p_account", account.trim());
+        payload.addProperty("p_amount", amount.longValue());
+        payload.addProperty("p_request_id", requestId);
+        if (reason != null) payload.addProperty("p_reason", reason.trim());
+        else payload.add("p_reason", com.google.gson.JsonNull.INSTANCE);
+        return requestJson("POST", "/rest/v1/rpc/alpha_coins_admin", token, payload.toString());
+    }
+
     /** Executes Founder-protected Alpha Level catalogue administration through Supabase RPC. */
     public static synchronized JsonObject executeAlphaLevelCatalog(String action, int level,
             String rewardId, String levelId) throws Exception {
