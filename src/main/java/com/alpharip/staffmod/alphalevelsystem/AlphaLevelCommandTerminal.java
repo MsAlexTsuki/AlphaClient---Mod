@@ -83,6 +83,7 @@ public final class AlphaLevelCommandTerminal extends CommandBase {
             @Override public String setLevel(String account, int level) { return unavailable(); }
             @Override public String resetLevel(String account) { return unavailable(); }
             @Override public String adjustXp(String account, long amount, boolean give) { return unavailable(); }
+            @Override public String adjustCoins(String account, long amount, String action, String reason) { return unavailable(); }
             @Override public String setReward(int level, String rewardId) { return unavailable(); }
             @Override public String takeReward(int level, String rewardId) { return unavailable(); }
             @Override public String createLevel(int level, String id) { return unavailable(); }
@@ -93,6 +94,7 @@ public final class AlphaLevelCommandTerminal extends CommandBase {
         String setLevel(String account, int level);
         String resetLevel(String account);
         String adjustXp(String account, long amount, boolean give);
+        String adjustCoins(String account, long amount, String action, String reason);
         String setReward(int level, String rewardId);
         String takeReward(int level, String rewardId);
         String createLevel(int level, String id);
@@ -207,7 +209,8 @@ public final class AlphaLevelCommandTerminal extends CommandBase {
             List<String> args = tokenize(line == null ? "" : line.trim());
             if (args.isEmpty()) return;
             String command = args.get(0).toLowerCase(Locale.ROOT);
-            if ("help".equals(command)) {
+            String normalizedCommand = command.startsWith("/") ? command.substring(1) : command;
+            if ("help".equals(normalizedCommand)) {
                 addHelp();
                 return;
             }
@@ -231,9 +234,26 @@ public final class AlphaLevelCommandTerminal extends CommandBase {
                 } else if ("list".equals(command) && args.size() == 1) {
                     printAccounts(currentBackend.listAccounts());
                     return;
-                } else if ("rewardlist".equals(command) && args.size() == 1) {
+                } else if ("rewardlist".equals(normalizedCommand) && args.size() == 1) {
                     printRewardOverview(currentBackend.getRewardOverview());
                     return;
+                } else if ("alphacoins".equals(normalizedCommand) && args.size() >= 4) {
+                    String coinAction = args.get(1).toLowerCase(Locale.ROOT);
+                    if (("givecoins".equals(coinAction) || "takecoins".equals(coinAction)) && args.size() == 4) {
+                        result = currentBackend.adjustCoins(args.get(2),
+                                parseLong(args.get(3), "amount"), coinAction, null);
+                    } else if ("giveaway".equals(coinAction) && args.size() >= 5) {
+                        StringBuilder reason = new StringBuilder();
+                        for (int i = 4; i < args.size(); i++) {
+                            if (reason.length() > 0) reason.append(' ');
+                            reason.append(args.get(i));
+                        }
+                        result = currentBackend.adjustCoins(args.get(2),
+                                parseLong(args.get(3), "amount"), coinAction, reason.toString());
+                    } else {
+                        output.add("Invalid AlphaCoins command or arguments. Type help.");
+                        return;
+                    }
                 } else {
                     output.add("Invalid command or arguments. Type help.");
                     return;
@@ -302,6 +322,10 @@ public final class AlphaLevelCommandTerminal extends CommandBase {
             output.add("list - accounts with an Alpha Level");
             output.add("newlevel <new level> <id>");
             output.add("rewardlist - levels with rewards and levels without rewards");
+            output.add("/alphacoins givecoins <alpha account> <amount>");
+            output.add("/alphacoins takecoins <alpha account> <amount>");
+            output.add("/alphacoins giveaway <alpha account> <amount> <reason>");
+            output.add("AlphaCoins commands use the same Founder-only terminal and Supabase wallet.");
             output.add("/alphalevel open - open this protected terminal from chat.");
         }
 
