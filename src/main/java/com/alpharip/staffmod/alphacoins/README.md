@@ -32,6 +32,14 @@ The shared terminal accepts these AlphaCoins commands:
 
 The database creates a wallet lazily on the first wallet read or purchase. New wallets start at zero. The internal `private.credit_alpha_coins` helper is not exposed as a client-callable RPC. Founder administration uses a separate authenticated RPC wrapper that calls a private database function after checking both the verified Founder identity and the Founder-only `command.alphacoins` permission.
 
+## Alpha Level rewards
+
+The Alpha Level reward dispatcher can credit this same Supabase wallet with a reward ID in this format:
+
+- `alphacoins:<amount>` — credits the positive whole-number amount to the account's wallet.
+- The credit is written to the existing AlphaCoins transaction ledger with a stable Alpha Level transaction reference, so retries do not duplicate the payout.
+- This is a Level reward ID format. It is separate from the payment method ID `alphacoins`.
+
 ## Scope
 
-This module provides wallet reads, transaction history, and AlphaCoins checkout. It does not add a Store GUI, catalogue, purchase fulfilment handlers, or an automatic XP/level reward source.
+This module provides wallet reads, transaction history, and AlphaCoins checkout. It does not add a Store GUI, catalogue, or purchase fulfilment handlers. Alpha Level supplies the XP progression and invokes the reward delivery flow; this module's existing Supabase wallet is the destination for AlphaCoins level rewards.
