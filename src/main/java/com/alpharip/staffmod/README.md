@@ -2609,43 +2609,6 @@ The original `staffops/ideas/BlockGuideWithHardnessToolsAndDrops.java` was remov
 
 
 
-## AlphaCoins System
-
-Folder: `Prototypes/AlphaCoinsSystem/`
-Branch: `mod-ideas`
-
-This is a new, standalone AlphaCoins design created from an empty prototype folder. The previous AlphaCoins feature set is not used as a requirements template. The system is designed around wallet operations, controlled allocation of funds, explicit reservations, peer transfers, policy evaluation, and merchant checkout.
-
-### Files and responsibilities
-
-- **AlphaCoins.java** — Composition root. Creates the repository and wires wallet, vault, hold, transfer, checkout, and policy services. It does not register commands, menus, or event handlers.
-- **core/CoinAmount.java** — Immutable whole-coin amount with overflow-safe addition and guarded subtraction.
-- **core/Wallet.java** — Holds an account's liquid balance, reserved amount, available amount, transaction journal, and processed request identifiers.
-- **core/WalletTransaction.java** — Immutable journal entry with transaction kind, amount, resulting balance, reference, description, and timestamp.
-- **core/WalletRepository.java** and **core/InMemoryWalletRepository.java** — Define wallet storage and provide a session-local implementation. A durable repository adapter remains outstanding.
-- **core/WalletOperationResult.java** — Standardizes successful, rejected, duplicate, and not-found operation results.
-- **core/WalletService.java** — Provides idempotent wallet credits and debits with policy evaluation and available-balance checks.
-- **rules/WalletPolicy.java**, **rules/PolicyDecision.java**, and **rules/WalletPolicyEngine.java** — Define composable operation policies. The engine rejects an operation when any registered policy denies it; no economic limits or permission rules are invented by default.
-- **operations/Vault.java** and **operations/VaultService.java** — Let an account allocate wallet funds into separately labelled personal vaults and withdraw them later. Vault contents are separate from the liquid wallet balance.
-- **operations/FundHold.java** and **operations/HoldService.java** — Reserve part of a wallet's funds for a pending operation, then capture or release the reservation.
-- **operations/TransferService.java** — Moves funds between two account wallets and records paired outgoing/incoming journal entries under one transfer identifier.
-- **commerce/CheckoutQuote.java** and **commerce/Merchant.java** — Define an account-bound, expiring purchase quote and the merchant delivery adapter contract.
-- **commerce/CheckoutService.java** — Validates a quote, account, merchant, expiry, available funds, and policies before recording a checkout. Merchant delivery must be idempotent for a quote ID.
-- **gui/AlphaCoinsGui.java** — Read-only wallet preview showing balance, reserved funds, available funds, and recent journal activity. The caller must open it; no keybind or menu registration is installed.
-
-### Prototype boundaries and outstanding work
-
-- The implementation is new; no previous AlphaCoins Java implementation was available in this branch to reuse.
-- No Supabase, remote persistence, Alpha Launcher, Cosmetics Store, AlphaClient Core, or `development` integration is included.
-- The current repository implementation is in-memory. Balances, vaults, holds, and journals are not durable across a restart. A durable local repository and coordinated persistence/rollback behavior remain required.
-- Vault and hold state currently live in service memory rather than the wallet repository. They are prototype operations, not crash-safe financial records.
-- Merchant delivery is an adapter boundary. A real merchant must provide idempotent fulfilment and a recovery/reconciliation strategy before checkout can be treated as production-safe.
-- The GUI is read-only and has no approved menu entry, account identity provider, or command registration.
-- No starting balance, earning rate, spending limit, transfer fee, currency cap, or rank-based economy rule has been assumed.
-- Compilation and in-game behavior have not been verified. No build was run.
-
----
-
 ## Alpha Level System
 
 Folder: `Prototypes/AlphaLevelSystem/`
