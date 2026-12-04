@@ -16,7 +16,12 @@ public final class AlphaClanCommand extends CommandBase {
     @Override public String getCommandUsage(ICommandSender s){return "/clan help";}
     @Override public int getRequiredPermissionLevel(){return 0;}
     @Override public void processCommand(ICommandSender sender,String[] args)throws CommandException{
-        if(args==null||args.length==0||"help".equalsIgnoreCase(args[0])||"open".equalsIgnoreCase(args[0])){
+        
+        if (!com.alpharip.staffmod.permissions.PermissionService.hasCommandPermission("command.clan", true)) {
+            sender.addChatMessage(new net.minecraft.util.ChatComponentText("§6[AlphaClient] §fAccess denied: missing command.clan."));
+            return;
+        }
+if(args==null||args.length==0||"help".equalsIgnoreCase(args[0])||"open".equalsIgnoreCase(args[0])){
             tell(sender,"/clan create <name> <tag> [public|private] | browse | invite <Alpha username>");
             tell(sender,"/clan join <clan UUID> | request <clan UUID> | accept <invite UUID> | decline <invite UUID> | leave | disband");
             Minecraft mc=Minecraft.getMinecraft();if(mc!=null){AlphaClanService.INSTANCE.refresh();mc.displayGuiScreen(new AlphaClansGui(mc.currentScreen instanceof net.minecraft.client.gui.GuiChat?null:mc.currentScreen));}return;
