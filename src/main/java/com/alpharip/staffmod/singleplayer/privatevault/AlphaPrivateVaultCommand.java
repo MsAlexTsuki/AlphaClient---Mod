@@ -32,7 +32,12 @@ public final class AlphaPrivateVaultCommand extends CommandBase {
 
     @Override
     public void processCommand(final ICommandSender sender, String[] args) throws CommandException {
-        final Minecraft mc = Minecraft.getMinecraft();
+        
+        if (!com.alpharip.staffmod.permissions.PermissionService.hasCommandPermission("command.apv", true)) {
+            sender.addChatMessage(new net.minecraft.util.ChatComponentText("§6[AlphaClient] §fAccess denied: missing command.apv."));
+            return;
+        }
+final Minecraft mc = Minecraft.getMinecraft();
         if (!AlphaPrivateVaultManager.isAvailable(mc)) {
             reply(sender, "Alpha Private Vault is available only in a loaded singleplayer world.");
             return;
