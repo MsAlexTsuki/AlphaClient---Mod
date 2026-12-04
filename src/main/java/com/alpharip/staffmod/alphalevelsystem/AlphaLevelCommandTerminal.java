@@ -8,6 +8,11 @@ import java.util.Locale;
 import com.alpharip.alphaclient.AlphaClient;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.util.ResourceLocation;
+import com.alpharip.staffmod.gui.AlphaGuiScreen;
+import com.alpharip.staffmod.gui.AlphaMenuButton;
+import com.alpharip.staffmod.gui.AlphaMenuRender;
 import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.CommandException;
@@ -132,12 +137,17 @@ public final class AlphaLevelCommandTerminal extends CommandBase {
         }
     }
 
-    private static final class TerminalGui extends GuiScreen {
+    private static final class TerminalGui extends AlphaGuiScreen {
         private static final int CLOSE_BUTTON = 1;
+        private static final int ACCENT = 0xFFFFD866;
+        private static final ResourceLocation ALPHA_LOGO =
+                new ResourceLocation("alphastaffmod", "textures/gui/alpha_client_logo.png");
         private final ICommandSender sender;
         private final List<String> output = new ArrayList<String>();
         private GuiTextField input;
         private int scrollOffset;
+        private int panelLeft, panelTop, panelWidth, panelHeight;
+        private int outputLeft, outputTop, outputRight, outputBottom;
 
         private TerminalGui(ICommandSender sender) {
             this.sender = sender;
@@ -150,10 +160,23 @@ public final class AlphaLevelCommandTerminal extends CommandBase {
         @Override public void initGui() {
             Keyboard.enableRepeatEvents(true);
             buttonList.clear();
-            buttonList.add(new GuiButton(CLOSE_BUTTON, width - 78, 8, 68, 20, "Close"));
-            input = new GuiTextField(0, fontRendererObj, 14, height - 31, width - 28, 20);
+            panelWidth = Math.min(560, Math.max(320, width - 32));
+            panelHeight = Math.min(360, Math.max(220, height - 32));
+            panelLeft = (width - panelWidth) / 2;
+            panelTop = (height - panelHeight) / 2;
+            outputLeft = panelLeft + 16;
+            outputTop = panelTop + 58;
+            outputRight = panelLeft + panelWidth - 16;
+            outputBottom = panelTop + panelHeight - 54;
+            buttonList.add(new AlphaMenuButton(CLOSE_BUTTON,
+                    panelLeft + panelWidth - 30, panelTop + 10, 18, 18, "X"));
+            input = new GuiTextField(0, fontRendererObj, outputLeft + 8,
+                    panelTop + panelHeight - 37, panelWidth - 48, 22);
             input.setMaxStringLength(256);
             input.setFocused(true);
+            input.setEnableBackgroundDrawing(false);
+            input.setTextColor(0xFFE7E9EE);
+            input.setDisabledTextColour(0xFFB8BDC8);
         }
 
         @Override public void onGuiClosed() {
@@ -198,7 +221,7 @@ public final class AlphaLevelCommandTerminal extends CommandBase {
             }
         }
 
-        private int visibleLines() { return Math.max(4, (height - 92) / 12); }
+        private int visibleLines() { return Math.max(4, (outputBottom - outputTop - 30) / 12); }
 
         private void executeTerminalLine(String line) {
             if (!isFounder(sender)) {
@@ -365,25 +388,52 @@ public final class AlphaLevelCommandTerminal extends CommandBase {
         }
 
         @Override public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-            drawDefaultBackground();
-            drawRect(8, 8, width - 8, height - 8, 0xF00B0D12);
-            drawRect(8, 8, width - 8, 10, 0xFFFFC83D);
-            drawString(fontRendererObj, "ALPHA LEVEL // FOUNDER TERMINAL", 16, 16, 0xFFFFC83D);
-            drawString(fontRendererObj, "SECURE SESSION", width - 112, 16, 0xFF8F98A8);
-            int lineY = 38;
+            drawRect(0, 0, width, height, 0x18000000);
+            int right = panelLeft + panelWidth;
+            int bottom = panelTop + panelHeight;
+            AlphaMenuRender.roundedRect(panelLeft + 2, panelTop + 3, right + 2, bottom + 3, 11, 0x55000000);
+            AlphaMenuRender.roundedRect(panelLeft, panelTop, right, bottom, 11, 0xF20D1017);
+            AlphaMenuRender.roundedOutline(panelLeft, panelTop, right, bottom, 11, 0x99515A68);
+
+            mc.getTextureManager().bindTexture(ALPHA_LOGO);
+            GlStateManager.color(1F, 1F, 1F, 1F);
+            drawScaledCustomSizeModalRect(panelLeft + 16, panelTop + 9, 0F, 0F, 1024, 1024, 34, 34, 1024F, 1024F);
+            drawString(fontRendererObj, "Alpha Level", panelLeft + 58, panelTop + 15, 0xFFF0F1F4);
+            drawString(fontRendererObj, "FOUNDER TERMINAL", panelLeft + 58, panelTop + 29, ACCENT);
+            drawString(fontRendererObj, "SECURE SESSION", panelLeft + panelWidth - 116, panelTop + 33, 0xFF8F98A8);
+
+            AlphaMenuRender.roundedRect(outputLeft, outputTop, outputRight, outputBottom, 8, 0x55191D26);
+            drawString(fontRendererObj, "OUTPUT", outputLeft + 10, outputTop + 8, 0xFFB8BDC8);
+            int lineY = outputTop + 24;
             int first = Math.max(0, output.size() - visibleLines() - scrollOffset);
             int last = Math.min(output.size(), first + visibleLines());
+            int maxTextWidth = outputRight - outputLeft - 20;
             for (int i = first; i < last; i++) {
-                String text = output.get(i);
-                drawString(fontRendererObj, text, 16, lineY, text.startsWith("ACCESS") ? 0xFFFF7777 : 0xFFE0E4EB);
+                String line = fitLine(output.get(i), maxTextWidth);
+                int color = line.startsWith("ACCESS") ? 0xFFFF7777
+                        : line.startsWith("Command failed") ? 0xFFFFA36B : 0xFFE0E4EB;
+                drawString(fontRendererObj, line, outputLeft + 10, lineY, color);
                 lineY += 12;
             }
-            drawRect(12, height - 36, width - 12, height - 34, 0xFF343A46);
+
+            AlphaMenuRender.roundedRect(outputLeft, panelTop + panelHeight - 43, outputRight, panelTop + panelHeight - 11, 7, 0xA9151922);
             if (input != null) {
                 input.drawTextBox();
-                if (input.getText().isEmpty()) drawString(fontRendererObj, "> enter command (help)", 18, height - 25, 0xFF707989);
+                if (input.getText().isEmpty()) {
+                    drawString(fontRendererObj, "> Enter command (type help)", outputLeft + 9, panelTop + panelHeight - 30, 0xFF707989);
+                }
             }
             super.drawScreen(mouseX, mouseY, partialTicks);
+        }
+
+        private String fitLine(String value, int maxWidth) {
+            if (value == null) return "";
+            if (fontRendererObj.getStringWidth(value) <= maxWidth) return value;
+            String result = value;
+            while (!result.isEmpty() && fontRendererObj.getStringWidth(result + "...") > maxWidth) {
+                result = result.substring(0, result.length() - 1);
+            }
+            return result.isEmpty() ? "" : result + "...";
         }
 
         @Override public boolean doesGuiPauseGame() { return false; }
