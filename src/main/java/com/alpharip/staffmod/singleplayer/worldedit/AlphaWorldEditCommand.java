@@ -49,7 +49,12 @@ public final class AlphaWorldEditCommand extends CommandBase {
 
     @Override
     public void processCommand(ICommandSender sender, String[] args) throws CommandException {
-        AlphaModule module = AlphaModuleRegistry.find("world-edit");
+        
+        if (!com.alpharip.staffmod.permissions.PermissionService.hasCommandPermission("command.acwe", true)) {
+            sender.addChatMessage(new net.minecraft.util.ChatComponentText("§6[AlphaClient] §fAccess denied: missing command.acwe."));
+            return;
+        }
+AlphaModule module = AlphaModuleRegistry.find("world-edit");
         if (module == null || !module.isEnabled()) {
             reply(sender, "Sorry, you have not enabled Singleplayer World Edit");
             return;
