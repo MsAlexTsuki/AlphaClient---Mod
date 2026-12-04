@@ -1,22 +1,18 @@
 package com.alpharip.staffmod.alphalevelsystem;
 
 import java.io.IOException;
-import java.util.Collections;
-import java.util.List;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 
-/** Minecraft 1.8.9 preview screen for account level and challenge progress. */
+/** Minecraft 1.8.9 preview screen for account level progression. */
 public final class AlphaLevelGui extends GuiScreen {
     private static final int BACK_BUTTON = 1;
     private final GuiScreen parent;
     private final LevelSnapshot level;
-    private final List<ChallengeProgress> challenges;
 
-    public AlphaLevelGui(GuiScreen parent, LevelSnapshot level, List<ChallengeProgress> challenges) {
+    public AlphaLevelGui(GuiScreen parent, LevelSnapshot level) {
         this.parent = parent;
         this.level = level;
-        this.challenges = challenges == null ? Collections.<ChallengeProgress>emptyList() : challenges;
     }
 
     @Override public void initGui() {
@@ -55,20 +51,6 @@ public final class AlphaLevelGui extends GuiScreen {
                 drawRect(barLeft, barY, barLeft + Math.max(1, (barRight - barLeft) * level.getProgressPercent() / 100), barY + 6, 0xFFFFD866);
             }
         }
-
-        drawString(fontRendererObj, "CHALLENGES", left + 16, top + 108, 0xFFFFD866);
-        int rowY = top + 125;
-        int visible = Math.min(challenges.size(), Math.max(0, (bottom - rowY - 8) / 24));
-        for (int i = 0; i < visible; i++) {
-            ChallengeProgress challenge = challenges.get(i);
-            String state = challenge.isCompleted() ? "COMPLETE" :
-                    challenge.getProgress() + "/" + challenge.getDefinition().getTarget();
-            drawString(fontRendererObj, challenge.getDefinition().getTitle(), left + 16, rowY, 0xFFE0E3E8);
-            drawString(fontRendererObj, state, right - fontRendererObj.getStringWidth(state) - 16, rowY,
-                    challenge.isCompleted() ? 0xFFFFD866 : 0xFF858D9B);
-            rowY += 24;
-        }
-        if (challenges.isEmpty()) drawString(fontRendererObj, "Challenge definitions have not been configured.", left + 16, rowY, 0xFF858D9B);
         super.drawScreen(mouseX, mouseY, partialTicks);
     }
 
