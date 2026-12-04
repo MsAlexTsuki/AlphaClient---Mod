@@ -47,6 +47,7 @@ public final class AlphaModMenu extends AlphaGuiScreen {
     private static final int MODULE_BASE = 100;
     private static final int EXIT = 300;
     private static final int ACCOUNT = 301;
+    private static final int ALPHA_LEVEL = 303;
     private static final int SEARCH_ID = 304;
     private static final int HUD_EDITOR = 305;
     private static final int STAFF_MODS = 306;
@@ -137,6 +138,11 @@ public final class AlphaModMenu extends AlphaGuiScreen {
     public void initGui() {
         buttonList.clear();
         moduleButtons.clear();
+        AlphaLevelOverviewGui.refresh(Minecraft.getMinecraft(), new Runnable() {
+            @Override public void run() {
+                if (Minecraft.getMinecraft().currentScreen == AlphaModMenu.this) initGui();
+            }
+        }, false);
         if ("keystrokes-colors".equals(settingsSubpage)) Keyboard.enableRepeatEvents(true);
         panelWidth = Math.min(460, Math.max(280, width - 20));
         panelHeight = Math.min(300, Math.max(210, height - 24));
@@ -157,6 +163,9 @@ public final class AlphaModMenu extends AlphaGuiScreen {
         searchField.setEnableBackgroundDrawing(false);
         searchField.setTextColor(0xFFE7E9EE);
         searchField.setDisabledTextColour(0xFFB8BDC8);
+        AlphaLevelOverviewGui.LevelData levelData = AlphaLevelOverviewGui.getCachedData();
+        String levelLabel = levelData == null ? "LEVEL" : "LVL " + levelData.level;
+        buttonList.add(new AlphaMenuButton(ALPHA_LEVEL, panelLeft + panelWidth - 91, panelTop + 5, 44, 16, levelLabel));
         buttonList.add(new AlphaMenuButton(ACCOUNT, panelLeft + panelWidth - 43, panelTop + 5, 16, 16, ""));
         buttonList.add(new AlphaMenuButton(EXIT, panelLeft + panelWidth - 23, panelTop + 5, 16, 16, ""));
         // Keep Waypoints and the HUD editor permanently available at the bottom of the sidebar.
@@ -1640,6 +1649,7 @@ public final class AlphaModMenu extends AlphaGuiScreen {
             initGui();
             return;
         }
+        if (button.id == ALPHA_LEVEL) { mc.displayGuiScreen(new AlphaLevelOverviewGui(this)); return; }
         if (button.id == ACCOUNT) { mc.displayGuiScreen(new CommunityLoginGui(this)); return; }
         if (button.id == WAYPOINTS) {
             mc.displayGuiScreen(new WaypointsGui(this));

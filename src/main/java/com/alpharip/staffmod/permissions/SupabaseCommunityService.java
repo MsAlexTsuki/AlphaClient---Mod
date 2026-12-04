@@ -161,6 +161,32 @@ public final class SupabaseCommunityService {
         return accessToken;
     }
 
+    /** Reads the signed-in Alpha Account's XP and the public level/reward catalogue. */
+    public static synchronized JsonObject getMyAlphaLevelOverview(String expectedUserId) throws Exception {
+        String token = accessToken;
+        String userId = signedInUserId;
+        if (token == null || token.trim().isEmpty() || userId == null || userId.trim().isEmpty())
+            throw new IllegalStateException("Sign in to your Alpha Account to view Alpha Level.");
+        if (expectedUserId == null || !expectedUserId.equals(userId))
+            throw new IllegalStateException("The active Alpha Account changed. Refresh the Alpha Level view.");
+        String encodedUserId = java.net.URLEncoder.encode(userId, "UTF-8");
+        JsonArray profiles = requestArray("GET", "/rest/v1/alpha_level_profiles?select=total_xp&user_id=eq." + encodedUserId + "&limit=1", token);
+        JsonArray levels = requestArray("GET", "/rest/v1/alpha_level_levels?select=level,level_id&order=level.asc", token);
+        JsonArray curve = requestArray("GET", "/rest/v1/alpha_level_curve?select=level,xp_required&order=level.asc", token);
+        JsonArray rewards = requestArray("GET", "/rest/v1/alpha_level_rewards?select=level,reward_id&order=level.asc,reward_id.asc", token);
+        long totalXp = 0L;
+        if (profiles.size() > 0 && profiles.get(0).isJsonObject()) {
+            JsonElement value = profiles.get(0).getAsJsonObject().get("total_xp");
+            if (value != null && !value.isJsonNull()) totalXp = value.getAsLong();
+        }
+        JsonObject result = new JsonObject();
+        result.addProperty("total_xp", totalXp);
+        result.add("levels", levels);
+        result.add("curve", curve);
+        result.add("rewards", rewards);
+        return result;
+    }
+
     /** Executes Founder-protected Alpha Level account/XP administration through Supabase RPC. */
     public static synchronized JsonObject executeAlphaLevelAdmin(String action, String account,
             Integer level, Long amount, String rewardId, String levelId) throws Exception {
@@ -214,6 +240,17 @@ public final class SupabaseCommunityService {
         if (rewardId != null) payload.addProperty("p_reward_id", rewardId);
         if (levelId != null) payload.addProperty("p_level_id", levelId);
         return requestJson("POST", "/rest/v1/rpc/alpha_level_admin_catalog", token, payload.toString());
+    }
+
+    /** Saves the XP requirement for advancing from one level to the next. */
+    public static synchronized JsonObject executeAlphaLevelSetXpRequirement(int level, long xpRequired) throws Exception {
+        String token = requireAlphaLevelFounderSession();
+        if (level < 1) throw new IllegalArgumentException("Level must be at least 1.");
+        if (xpRequired <= 0L) throw new IllegalArgumentException("XP requirement must be positive.");
+        JsonObject payload = new JsonObject();
+        payload.addProperty("p_level", level);
+        payload.addProperty("p_xp_required", xpRequired);
+        return requestJson("POST", "/rest/v1/rpc/alpha_level_set_xp_requirement", token, payload.toString());
     }
 
     private static String requireAlphaLevelFounderSession() {

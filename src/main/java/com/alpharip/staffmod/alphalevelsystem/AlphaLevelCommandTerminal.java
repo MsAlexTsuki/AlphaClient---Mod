@@ -93,6 +93,7 @@ public final class AlphaLevelCommandTerminal extends CommandBase {
             @Override public String setLevel(String account, int level) { return unavailable(); }
             @Override public String resetLevel(String account) { return unavailable(); }
             @Override public String adjustXp(String account, long amount, boolean give) { return unavailable(); }
+            @Override public String setLevelXpRequirement(int level, long amount) { return unavailable(); }
             @Override public String adjustCoins(String account, long amount, String action, String reason) { return unavailable(); }
             @Override public String setReward(int level, String rewardId) { return unavailable(); }
             @Override public String takeReward(int level, String rewardId) { return unavailable(); }
@@ -104,6 +105,7 @@ public final class AlphaLevelCommandTerminal extends CommandBase {
         String setLevel(String account, int level);
         String resetLevel(String account);
         String adjustXp(String account, long amount, boolean give);
+        String setLevelXpRequirement(int level, long amount);
         String adjustCoins(String account, long amount, String action, String reason);
         String setReward(int level, String rewardId);
         String takeReward(int level, String rewardId);
@@ -269,6 +271,9 @@ public final class AlphaLevelCommandTerminal extends CommandBase {
                     result = currentBackend.adjustXp(args.get(1), parseLong(args.get(2), "amount"), true);
                 } else if ("takexp".equals(command) && args.size() == 3) {
                     result = currentBackend.adjustXp(args.get(1), parseLong(args.get(2), "amount"), false);
+                } else if ("setlevelxp".equals(normalizedCommand) && args.size() == 3) {
+                    result = currentBackend.setLevelXpRequirement(
+                            parseInt(args.get(1), "level"), parseLong(args.get(2), "XP requirement"));
                 } else if ("setreward".equals(command) && args.size() == 3) {
                     result = currentBackend.setReward(parseInt(args.get(1), "level"), args.get(2));
                 } else if ("takereward".equals(command) && args.size() == 3) {
@@ -360,6 +365,7 @@ public final class AlphaLevelCommandTerminal extends CommandBase {
             output.add("Aliases: setlevel, resetlevel");
             output.add("givexp <alpha account> <amount> - add this amount of XP");
             output.add("takexp <alpha account> <amount> - remove this amount of XP");
+            output.add("setlevelxp <level> <amount> - set XP needed to advance from that level");
             output.add("Aliases: set, reset");
             output.add("setreward <level> <id> - assign a level reward");
             output.add("rank:<rank_key> - grants a community rank; Founder is blocked");

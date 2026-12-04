@@ -25,6 +25,17 @@ public final class SupabaseAlphaLevelAdminBackend implements AlphaLevelCommandTe
         return accountAction(give ? "givexp" : "takexp", account, null, Long.valueOf(amount));
     }
 
+    @Override public String setLevelXpRequirement(int level, long amount) {
+        if (level < 1) return "Level must be at least 1.";
+        if (amount <= 0L) return "XP requirement must be a positive whole number.";
+        try {
+            JsonObject response = SupabaseCommunityService.executeAlphaLevelSetXpRequirement(level, amount);
+            return message(response, "XP requirement saved.");
+        } catch (Exception exception) {
+            return failure(exception);
+        }
+    }
+
     @Override public String adjustCoins(String account, long amount, String action, String reason) {
         if (amount <= 0L) return "AlphaCoins amount must be a positive whole number.";
         if (!"givecoins".equals(action) && !"takecoins".equals(action) && !"giveaway".equals(action))
