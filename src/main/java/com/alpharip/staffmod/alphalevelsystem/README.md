@@ -46,6 +46,25 @@ The `/alphalevel open` client command opens the protected Founder terminal. The 
 - `newlevel <new level> <id>`
 - `rewardlist`
 
-Account XP and catalogue operations use the existing Founder-protected Supabase RPC functions. The client also checks the active verified Founder session before opening the terminal and before issuing administrative RPC calls. Reward IDs remain opaque; the catalogue can store IDs for different reward types, while actual delivery still requires a registered matching reward handler.
+Account XP and catalogue operations use the existing Founder-protected Supabase RPC functions. The client checks the active verified Founder session before opening the terminal and before issuing administrative RPC calls.
 
-AlphaCoins is not yet wired as a level reward handler on the `development` branch. The separate AlphaCoins prototype does not provide a production wallet backend, and the current Supabase project has no active AlphaCoins wallet/payment tables or RPCs. Coin reward delivery therefore remains unavailable until the AlphaCoins economy is integrated.
+### Supported reward IDs
+
+Use these formats with `setreward <level> <id>`:
+
+- `rank:<rank_key>` — adds the matching existing community rank to the account. Existing ranks are preserved and the normal highest-rank display/permission rules continue to apply. `founder` is explicitly rejected because Founder is exclusive.
+- `alphacoins:<amount>` — credits the specified positive whole-number amount to the account's Supabase AlphaCoins wallet and records the credit in the existing transaction ledger.
+- `cosmetic:<cosmetic_id>` — adds ownership of the matching cosmetic ID from the Cosmetics catalog. It does not automatically equip the cosmetic.
+- An unprefixed ID remains an AlphaPerms module ID for backwards compatibility.
+
+Examples:
+
+```text
+setreward 5 rank:scout
+setreward 10 alphacoins:500
+setreward 15 cosmetic:aurora_cape
+```
+
+Pending rewards are checked during authenticated Alpha Account synchronization. Every configured reward for a level the account has reached is delivered through Supabase and recorded in `alpha_level_reward_grants`. AlphaCoins credits use a stable transaction reference, while rank and cosmetic grants are idempotent. Rewards that cannot be resolved remain pending and are not marked as granted.
+
+The local `LevelRewardService` and JSON stores described above remain a separate prototype. The production terminal reward catalogue and delivery path use Supabase.
