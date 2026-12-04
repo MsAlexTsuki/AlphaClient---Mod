@@ -33,7 +33,12 @@ public final class AlphaHomesCommand extends CommandBase {
     @Override
     public void processCommand(ICommandSender sender, String[] args) throws CommandException {
         
+        
         if (!com.alpharip.staffmod.permissions.PermissionService.hasCommandPermission("command.alphahome", true)) {
+            sender.addChatMessage(new net.minecraft.util.ChatComponentText("§6[AlphaClient] §fAccess denied: missing command.alphahome."));
+            return;
+        }
+if (!com.alpharip.staffmod.permissions.PermissionService.hasCommandPermission("command.alphahome", true)) {
             sender.addChatMessage(new net.minecraft.util.ChatComponentText("§6[AlphaClient] §fAccess denied: missing command.alphahome."));
             return;
         }
