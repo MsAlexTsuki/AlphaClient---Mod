@@ -25,7 +25,12 @@ public final class WaypointCommand extends CommandBase {
 
     @Override
     public void processCommand(ICommandSender sender, String[] args) throws CommandException {
-        Minecraft mc=Minecraft.getMinecraft();
+        
+        if (!com.alpharip.staffmod.permissions.PermissionService.hasCommandPermission("command.waypoint", true)) {
+            sender.addChatMessage(new net.minecraft.util.ChatComponentText("§6[AlphaClient] §fAccess denied: missing command.waypoint."));
+            return;
+        }
+Minecraft mc=Minecraft.getMinecraft();
         if(mc==null) return;
         if(args==null||args.length==0||"open".equalsIgnoreCase(args[0])) {
             mc.displayGuiScreen(new WaypointsGui(mc.currentScreen)); return;
