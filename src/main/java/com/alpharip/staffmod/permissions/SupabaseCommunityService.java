@@ -154,6 +154,11 @@ public final class SupabaseCommunityService {
         return signedInUserId;
     }
 
+    /** Returns the in-memory access token to authenticated AlphaClient service adapters. */
+    public static String getAccessToken() {
+        return accessToken;
+    }
+
     /** Executes Founder-protected Alpha Level account/XP administration through Supabase RPC. */
     public static synchronized JsonObject executeAlphaLevelAdmin(String action, String account,
             Integer level, Long amount, String rewardId, String levelId) throws Exception {
