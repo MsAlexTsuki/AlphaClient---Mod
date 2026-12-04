@@ -291,17 +291,18 @@ public final class AlphaLevelCommandTerminal extends CommandBase {
         }
 
         private void addHelp() {
-            output.add("setlevel <alpha account> <level>");
-            output.add("resetlevel <alpha account>");
-            output.add("givexp <alpha account> <amount>");
-            output.add("takexp <alpha account> <amount>");
+            output.add("set <alpha account> <level>");
+            output.add("reset <alpha account>");
+            output.add("Aliases: setlevel, resetlevel");
+            output.add("givexp <alpha account> <amount> - add this amount of XP");
+            output.add("takexp <alpha account> <amount> - remove this amount of XP");
             output.add("Aliases: set, reset");
             output.add("setreward <level> <id> - stores any opaque reward ID");
             output.add("takereward <level> <id>");
             output.add("list - accounts with an Alpha Level");
             output.add("newlevel <new level> <id>");
             output.add("rewardlist - levels with rewards and levels without rewards");
-            output.add("Use /alphalevel open in chat to open this terminal.");
+            output.add("/alphalevel open - open this protected terminal from chat.");
         }
 
         private static int parseInt(String value, String label) {
