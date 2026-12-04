@@ -2,6 +2,8 @@ package com.alpharip.staffmod.Prototypes.AlphaCoinsSystem;
 
 import com.alpharip.staffmod.Prototypes.AlphaCoinsSystem.core.WalletService;
 import com.alpharip.staffmod.Prototypes.AlphaCoinsSystem.core.InMemoryWalletRepository;
+import com.alpharip.staffmod.Prototypes.AlphaCoinsSystem.core.FileWalletRepository;
+import java.nio.file.Path;
 import com.alpharip.staffmod.Prototypes.AlphaCoinsSystem.core.WalletRepository;
 import com.alpharip.staffmod.Prototypes.AlphaCoinsSystem.operations.VaultService;
 import com.alpharip.staffmod.Prototypes.AlphaCoinsSystem.operations.HoldService;
@@ -20,6 +22,9 @@ public final class AlphaCoins {
     private final WalletPolicyEngine policyEngine;
 
     public AlphaCoins() { this(new InMemoryWalletRepository()); }
+
+    /** Creates a persistent local instance using a caller-selected data directory. */
+    public AlphaCoins(Path walletDirectory) { this(new FileWalletRepository(walletDirectory)); }
 
     public AlphaCoins(WalletRepository wallets) {
         if (wallets == null) throw new IllegalArgumentException("wallets");
