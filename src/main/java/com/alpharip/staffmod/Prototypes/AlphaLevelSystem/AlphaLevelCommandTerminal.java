@@ -82,7 +82,7 @@ public final class AlphaLevelCommandTerminal extends CommandBase {
             private String unavailable() { return "Alpha Level administration backend is not configured."; }
             @Override public String setLevel(String account, int level) { return unavailable(); }
             @Override public String resetLevel(String account) { return unavailable(); }
-            @Override public String adjustXp(String account, String xp, long amount, boolean give) { return unavailable(); }
+            @Override public String adjustXp(String account, long amount, boolean give) { return unavailable(); }
             @Override public String setReward(int level, String rewardId) { return unavailable(); }
             @Override public String takeReward(int level, String rewardId) { return unavailable(); }
             @Override public String createLevel(int level, String id) { return unavailable(); }
@@ -92,7 +92,7 @@ public final class AlphaLevelCommandTerminal extends CommandBase {
 
         String setLevel(String account, int level);
         String resetLevel(String account);
-        String adjustXp(String account, String xp, long amount, boolean give);
+        String adjustXp(String account, long amount, boolean give);
         String setReward(int level, String rewardId);
         String takeReward(int level, String rewardId);
         String createLevel(int level, String id);
@@ -214,14 +214,14 @@ public final class AlphaLevelCommandTerminal extends CommandBase {
             AdminBackend currentBackend = backend;
             String result;
             try {
-                if ("set".equals(command) && args.size() == 3) {
+                if (("setlevel".equals(command) || "set".equals(command)) && args.size() == 3) {
                     result = currentBackend.setLevel(args.get(1), parseInt(args.get(2), "level"));
-                } else if ("reset".equals(command) && args.size() == 2) {
+                } else if (("resetlevel".equals(command) || "reset".equals(command)) && args.size() == 2) {
                     result = currentBackend.resetLevel(args.get(1));
-                } else if ("givexp".equals(command) && args.size() == 4) {
-                    result = currentBackend.adjustXp(args.get(1), args.get(2), parseLong(args.get(3), "amount"), true);
-                } else if ("takexp".equals(command) && args.size() == 4) {
-                    result = currentBackend.adjustXp(args.get(1), args.get(2), parseLong(args.get(3), "amount"), false);
+                } else if ("givexp".equals(command) && args.size() == 3) {
+                    result = currentBackend.adjustXp(args.get(1), parseLong(args.get(2), "amount"), true);
+                } else if ("takexp".equals(command) && args.size() == 3) {
+                    result = currentBackend.adjustXp(args.get(1), parseLong(args.get(2), "amount"), false);
                 } else if ("setreward".equals(command) && args.size() == 3) {
                     result = currentBackend.setReward(parseInt(args.get(1), "level"), args.get(2));
                 } else if ("takereward".equals(command) && args.size() == 3) {
@@ -291,10 +291,11 @@ public final class AlphaLevelCommandTerminal extends CommandBase {
         }
 
         private void addHelp() {
-            output.add("set <alpha account> <level>");
-            output.add("reset <alpha account>");
-            output.add("givexp <alpha account> <xp> <amount>");
-            output.add("takexp <alpha account> <xp> <amount>");
+            output.add("setlevel <alpha account> <level>");
+            output.add("resetlevel <alpha account>");
+            output.add("givexp <alpha account> <amount>");
+            output.add("takexp <alpha account> <amount>");
+            output.add("Aliases: set, reset");
             output.add("setreward <level> <id> - stores any opaque reward ID");
             output.add("takereward <level> <id>");
             output.add("list - accounts with an Alpha Level");
