@@ -27,7 +27,12 @@ public final class TreeExcavateCommand extends CommandBase {
 
     @Override
     public void processCommand(ICommandSender sender, String[] args) throws CommandException {
-        Minecraft mc = Minecraft.getMinecraft();
+        
+        if (!com.alpharip.staffmod.permissions.PermissionService.hasCommandPermission("command.treeexcavate", true)) {
+            sender.addChatMessage(new net.minecraft.util.ChatComponentText("§6[AlphaClient] §fAccess denied: missing command.treeexcavate."));
+            return;
+        }
+Minecraft mc = Minecraft.getMinecraft();
         if (!TreeExcavateAccess.isAvailable(mc)) {
             sender.addChatMessage(new ChatComponentText("§6[Tree Excavate] §fAvailable only in a loaded singleplayer world."));
             return;
