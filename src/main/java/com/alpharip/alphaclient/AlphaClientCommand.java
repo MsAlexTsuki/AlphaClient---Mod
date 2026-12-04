@@ -663,6 +663,7 @@ public final class AlphaClientCommand extends CommandBase {
         if ("autogg".equals(route)) return "command.autogg";
         if ("autoreconnect".equals(route)) return "command.autoreconnect";
         if ("staffoperations".equals(route)) return "command.staffoperations";
+        if ("alphaperms".equals(route)) return "command.alphaperms";
         if ("alphaclient".equals(route) && args != null && args.length > 0 && "easteregg".equalsIgnoreCase(args[0])) return "command.easteregg";
         if ("alphaclient".equals(route)) {
             if (args == null || args.length == 0 || "help".equalsIgnoreCase(args[0])) return "command.help";
