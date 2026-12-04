@@ -6,20 +6,16 @@ The local prototype stores its data below:
 
 `config/alphaclient/alpha-level/`
 
-`LocalAlphaLevelStorage.inGameDirectory()` creates the three file-backed stores:
-
 - `xp-ledger.json` — XP awards and idempotency IDs
-- `challenge-progress.json` — per-account challenge progress
 - `level-rewards.json` — level reward IDs and per-account delivery markers
 
-The storage classes implement the existing `XpLedger`, `ChallengeProgressStore`, and `LevelRewardStore` interfaces. They can therefore be replaced later by Supabase-backed implementations without changing the progression, challenge, or reward-service contracts.
+The storage classes implement the existing `XpLedger` and `LevelRewardStore` interfaces. They can therefore be replaced later by account-backed implementations without changing the progression or reward-service contracts.
 
 Example construction:
 
 ```java
 LocalAlphaLevelStorage storage = LocalAlphaLevelStorage.inGameDirectory();
 XpLedger xpLedger = storage.getXpLedger();
-ChallengeProgressStore challengeProgress = storage.getChallengeProgress();
 LevelRewardStore rewardStore = storage.getLevelRewards();
 ```
 
