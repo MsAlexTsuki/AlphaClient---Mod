@@ -96,16 +96,18 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
             CosmeticType type = topLevelTypes[i];
             boolean otherSelected = type == CosmeticType.OTHER
                     && (selectedType == CosmeticType.OTHER || isOtherSubcategory(selectedType));
+            boolean alphaSelected = type == CosmeticType.ALPHA
+                    && (selectedType == CosmeticType.ALPHA || isAlphaSubcategory(selectedType));
             buttonList.add(new AlphaMenuButton(CATEGORY_BASE + i + 1,
                     panelLeft + 5, categoryY, sidebarWidth - 10, categoryHeight,
-                    getTypeLabel(type), type == selectedType || otherSelected));
+                    getTypeLabel(type), type == selectedType || otherSelected || alphaSelected));
             categoryY += categoryHeight + categoryGap;
 
         }
 
         refreshVisibleCosmetics();
-        if (selectedType == CosmeticType.OTHER) {
-            CosmeticType[] subcategories = getOtherSubcategories();
+        if (selectedType == CosmeticType.ALPHA || selectedType == CosmeticType.OTHER) {
+            CosmeticType[] subcategories = getSelectedSubcategories();
             int tileGap = 8;
             int tileWidth = Math.max(80, (contentRight - contentLeft - 16) / 2);
             int tileHeight = 62;
@@ -196,8 +198,22 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
                 CosmeticType.WINGS,
                 CosmeticType.HAT,
                 CosmeticType.EMOTE,
+                CosmeticType.ALPHA,
+                CosmeticType.STAFF,
                 CosmeticType.OTHER
         };
+    }
+
+    private static CosmeticType[] getAlphaSubcategories() {
+        return new CosmeticType[] {
+                CosmeticType.PARTNER
+        };
+    }
+
+    private CosmeticType[] getSelectedSubcategories() {
+        if (selectedType == CosmeticType.ALPHA) return getAlphaSubcategories();
+        if (selectedType == CosmeticType.OTHER) return getOtherSubcategories();
+        return new CosmeticType[0];
     }
 
     private static CosmeticType[] getOtherSubcategories() {
@@ -209,6 +225,10 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
                 CosmeticType.CHAT_BADGE,
                 CosmeticType.UI
         };
+    }
+
+    private static boolean isAlphaSubcategory(CosmeticType type) {
+        return type == CosmeticType.PARTNER;
     }
 
     private static boolean isOtherSubcategory(CosmeticType type) {
@@ -231,6 +251,9 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
             case NAMETAG: return "NAMETAGS";
             case CHAT_BADGE: return "CHAT BADGES";
             case UI: return "UI";
+            case ALPHA: return "ALPHA";
+            case PARTNER: return "PARTNER";
+            case STAFF: return "STAFF";
             case OTHER: return "OTHER";
             default: return type.name();
         }
@@ -375,10 +398,10 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
             initGui();
             return;
         }
-        CosmeticType[] otherSubcategories = getOtherSubcategories();
-        if (button.id >= SUBCATEGORY_BASE
-                && button.id < SUBCATEGORY_BASE + otherSubcategories.length) {
-            selectedType = otherSubcategories[button.id - SUBCATEGORY_BASE];
+        CosmeticType[] subcategories = getSelectedSubcategories();
+        if (subcategories != null && button.id >= SUBCATEGORY_BASE
+                && button.id < SUBCATEGORY_BASE + subcategories.length) {
+            selectedType = subcategories[button.id - SUBCATEGORY_BASE];
             selectedCosmeticId = null;
             initGui();
             return;
@@ -453,7 +476,8 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
         }
 
         String emptyMessage = "";
-        if (visibleCosmetics.isEmpty() && selectedType != CosmeticType.OTHER) {
+        if (visibleCosmetics.isEmpty() && selectedType != CosmeticType.OTHER
+                && selectedType != CosmeticType.ALPHA) {
             if (ownedOnly) {
                 if (loading) emptyMessage = "Loading owned cosmetics...";
                 else if (status.startsWith("Ownership unavailable:")) {
