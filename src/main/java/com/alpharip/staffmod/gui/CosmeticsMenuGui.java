@@ -101,19 +101,24 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
                     getTypeLabel(type), type == selectedType || otherSelected));
             categoryY += categoryHeight + categoryGap;
 
-            if (type == CosmeticType.OTHER && otherExpanded) {
-                CosmeticType[] subcategories = getOtherSubcategories();
-                for (int j = 0; j < subcategories.length; j++) {
-                    CosmeticType subcategory = subcategories[j];
-                    buttonList.add(new AlphaMenuButton(SUBCATEGORY_BASE + j,
-                            panelLeft + 10, categoryY, sidebarWidth - 15, categoryHeight,
-                            getTypeLabel(subcategory), selectedType == subcategory));
-                    categoryY += categoryHeight + categoryGap;
-                }
-            }
         }
 
         refreshVisibleCosmetics();
+        if (selectedType == CosmeticType.OTHER) {
+            CosmeticType[] subcategories = getOtherSubcategories();
+            int tileGap = 8;
+            int tileWidth = Math.max(80, (contentRight - contentLeft - 16) / 2);
+            int tileHeight = 62;
+            int tileTop = panelTop + 48;
+            for (int i = 0; i < subcategories.length; i++) {
+                int column = i % 2;
+                int row = i / 2;
+                int tileX = contentLeft + 4 + column * (tileWidth + tileGap);
+                int tileY = tileTop + row * (tileHeight + tileGap);
+                buttonList.add(new AlphaMenuButton(SUBCATEGORY_BASE + i, tileX, tileY,
+                        tileWidth, tileHeight, getTypeLabel(subcategories[i])));
+            }
+        }
         int listGap = 8;
         int cardWidth = Math.max(80, (contentRight - contentLeft - 16) / 2);
         int rowHeight = 78;
@@ -184,8 +189,6 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
         cosmeticScrollRow = Math.max(0, Math.min(cosmeticScrollRow, getMaximumScrollRow()));
         if (cosmeticScrollRow != previousRow) initGui();
     }
-
-    private boolean otherExpanded;
 
     private static CosmeticType[] getTopLevelTypes() {
         return new CosmeticType[] {
@@ -364,7 +367,6 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
         if (button.id > CATEGORY_BASE && button.id <= CATEGORY_BASE + topLevelTypes.length) {
             CosmeticType clickedType = topLevelTypes[button.id - CATEGORY_BASE - 1];
             if (clickedType == CosmeticType.OTHER) {
-                otherExpanded = !otherExpanded;
                 selectedType = CosmeticType.OTHER;
             } else {
                 selectedType = clickedType;
@@ -377,7 +379,6 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
         if (button.id >= SUBCATEGORY_BASE
                 && button.id < SUBCATEGORY_BASE + otherSubcategories.length) {
             selectedType = otherSubcategories[button.id - SUBCATEGORY_BASE];
-            otherExpanded = true;
             selectedCosmeticId = null;
             initGui();
             return;
@@ -452,7 +453,7 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
         }
 
         String emptyMessage = "";
-        if (visibleCosmetics.isEmpty()) {
+        if (visibleCosmetics.isEmpty() && selectedType != CosmeticType.OTHER) {
             if (ownedOnly) {
                 if (loading) emptyMessage = "Loading owned cosmetics...";
                 else if (status.startsWith("Ownership unavailable:")) {
