@@ -70,6 +70,20 @@ public final class CosmeticDefinition {
     public boolean hasCategory(CosmeticType category) {
         return type == category || additionalCategories.contains(category);
     }
+
+    /** Returns an equivalent definition with the supplied additional categories merged in. */
+    public CosmeticDefinition withAdditionalCategories(List<CosmeticType> categories) {
+        List<CosmeticType> merged = new ArrayList<CosmeticType>(additionalCategories);
+        if (categories != null) {
+            for (CosmeticType category : categories) {
+                if (category != null && category != type && !merged.contains(category)) {
+                    merged.add(category);
+                }
+            }
+        }
+        return new CosmeticDefinition(id, displayName, type, description, model, animation, merged);
+    }
+
     public String getDescription() { return description; }
 
     /** Returns the model and texture references, or null until 3D assets are assigned. */
