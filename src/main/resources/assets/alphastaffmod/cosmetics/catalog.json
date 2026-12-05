@@ -49,6 +49,9 @@
       "id": "ember_cape",
       "name": "Ember Cape",
       "type": "CAPE",
+      "additionalCategories": [
+        "ALPHA"
+      ],
       "description": "A warm ember-themed cape.",
       "model": "alphastaffmod:cosmetics/models/cape.obj",
       "texture": "alphastaffmod:cosmetics/textures/ember-cape.png"
@@ -57,6 +60,9 @@
       "id": "cyberhex_cape",
       "name": "Cyberhex Cape",
       "type": "CAPE",
+      "additionalCategories": [
+        "ALPHA"
+      ],
       "description": "A cyberhex-themed cape.",
       "model": "alphastaffmod:cosmetics/models/cape.obj",
       "texture": "alphastaffmod:cosmetics/textures/cyberhex.png"
@@ -89,6 +95,9 @@
       "id": "royal_gold_cape",
       "name": "Royal Gold Cape",
       "type": "CAPE",
+      "additionalCategories": [
+        "ALPHA"
+      ],
       "description": "A royal gold-themed cape.",
       "model": "alphastaffmod:cosmetics/models/cape.obj",
       "texture": "alphastaffmod:cosmetics/textures/royal-gold.png"
@@ -105,6 +114,9 @@
       "id": "solar_eclipse_cape",
       "name": "Solar Eclipse Cape",
       "type": "CAPE",
+      "additionalCategories": [
+        "ALPHA"
+      ],
       "description": "A solar eclipse-themed cape.",
       "model": "alphastaffmod:cosmetics/models/cape.obj",
       "texture": "alphastaffmod:cosmetics/textures/solar-eclipse.png"
@@ -121,6 +133,9 @@
       "id": "cosmic_nebula_cape",
       "name": "Cosmic Nebula Cape",
       "type": "CAPE",
+      "additionalCategories": [
+        "ALPHA"
+      ],
       "description": "A cosmic nebula-themed cape.",
       "model": "alphastaffmod:cosmetics/models/cape.obj",
       "texture": "alphastaffmod:cosmetics/textures/cosmic-nebula.png"
