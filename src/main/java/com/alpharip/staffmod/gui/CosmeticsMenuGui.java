@@ -28,6 +28,7 @@ import java.util.List;
 public final class CosmeticsMenuGui extends AlphaGuiScreen {
     private static final int BACK = 1;
     private static final int CATEGORY_BASE = 20;
+    private static final int SUBCATEGORY_BASE = 40;
     private static final int ITEM_BASE = 100;
     private static final int EQUIP = 200;
     private static final int UNEQUIP = 201;
@@ -84,18 +85,32 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
                 panelTop + 5, 16, 16, "X"));
 
         int categoryY = panelTop + 68;
-        int categoryHeight = panelHeight < 250 ? 16 : 20;
-        int categoryGap = panelHeight < 250 ? 2 : 3;
+        int categoryHeight = panelHeight < 250 ? 16 : 18;
+        int categoryGap = 2;
         buttonList.add(new AlphaMenuButton(CATEGORY_BASE, panelLeft + 5, categoryY,
                 sidebarWidth - 10, categoryHeight, "ALL", selectedType == null));
         categoryY += categoryHeight + categoryGap;
-        CosmeticType[] types = CosmeticType.values();
-        for (int i = 0; i < types.length; i++) {
-            CosmeticType type = types[i];
+
+        CosmeticType[] topLevelTypes = getTopLevelTypes();
+        for (int i = 0; i < topLevelTypes.length; i++) {
+            CosmeticType type = topLevelTypes[i];
+            boolean otherSelected = type == CosmeticType.OTHER
+                    && (selectedType == CosmeticType.OTHER || isOtherSubcategory(selectedType));
             buttonList.add(new AlphaMenuButton(CATEGORY_BASE + i + 1,
                     panelLeft + 5, categoryY, sidebarWidth - 10, categoryHeight,
-                    getTypeLabel(type), selectedType == type));
+                    getTypeLabel(type), type == selectedType || otherSelected));
             categoryY += categoryHeight + categoryGap;
+
+            if (type == CosmeticType.OTHER && otherExpanded) {
+                CosmeticType[] subcategories = getOtherSubcategories();
+                for (int j = 0; j < subcategories.length; j++) {
+                    CosmeticType subcategory = subcategories[j];
+                    buttonList.add(new AlphaMenuButton(SUBCATEGORY_BASE + j,
+                            panelLeft + 10, categoryY, sidebarWidth - 15, categoryHeight,
+                            getTypeLabel(subcategory), selectedType == subcategory));
+                    categoryY += categoryHeight + categoryGap;
+                }
+            }
         }
 
         refreshVisibleCosmetics();
@@ -168,6 +183,37 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
         cosmeticScrollRow += wheel > 0 ? -1 : 1;
         cosmeticScrollRow = Math.max(0, Math.min(cosmeticScrollRow, getMaximumScrollRow()));
         if (cosmeticScrollRow != previousRow) initGui();
+    }
+
+    private boolean otherExpanded;
+
+    private static CosmeticType[] getTopLevelTypes() {
+        return new CosmeticType[] {
+                CosmeticType.CAPE,
+                CosmeticType.WINGS,
+                CosmeticType.HAT,
+                CosmeticType.EMOTE,
+                CosmeticType.OTHER
+        };
+    }
+
+    private static CosmeticType[] getOtherSubcategories() {
+        return new CosmeticType[] {
+                CosmeticType.PARTICLE,
+                CosmeticType.AURA,
+                CosmeticType.TRAIL,
+                CosmeticType.NAMETAG,
+                CosmeticType.CHAT_BADGE,
+                CosmeticType.UI
+        };
+    }
+
+    private static boolean isOtherSubcategory(CosmeticType type) {
+        if (type == null) return false;
+        for (CosmeticType subcategory : getOtherSubcategories()) {
+            if (subcategory == type) return true;
+        }
+        return false;
     }
 
     private static String getTypeLabel(CosmeticType type) {
@@ -314,8 +360,24 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
             initGui();
             return;
         }
-        if (button.id > CATEGORY_BASE && button.id <= CATEGORY_BASE + CosmeticType.values().length) {
-            selectedType = CosmeticType.values()[button.id - CATEGORY_BASE - 1];
+        CosmeticType[] topLevelTypes = getTopLevelTypes();
+        if (button.id > CATEGORY_BASE && button.id <= CATEGORY_BASE + topLevelTypes.length) {
+            CosmeticType clickedType = topLevelTypes[button.id - CATEGORY_BASE - 1];
+            if (clickedType == CosmeticType.OTHER) {
+                otherExpanded = !otherExpanded;
+                selectedType = CosmeticType.OTHER;
+            } else {
+                selectedType = clickedType;
+            }
+            selectedCosmeticId = null;
+            initGui();
+            return;
+        }
+        CosmeticType[] otherSubcategories = getOtherSubcategories();
+        if (button.id >= SUBCATEGORY_BASE
+                && button.id < SUBCATEGORY_BASE + otherSubcategories.length) {
+            selectedType = otherSubcategories[button.id - SUBCATEGORY_BASE];
+            otherExpanded = true;
             selectedCosmeticId = null;
             initGui();
             return;
