@@ -32,7 +32,7 @@ public final class CosmeticRegistry {
         List<CosmeticDefinition> matches = new ArrayList<CosmeticDefinition>();
         if (type == null) return Collections.unmodifiableList(matches);
         for (CosmeticDefinition definition : definitions.values()) {
-            if (definition.getType() == type) matches.add(definition);
+            if (definition.hasCategory(type)) matches.add(definition);
         }
         return Collections.unmodifiableList(matches);
     }
