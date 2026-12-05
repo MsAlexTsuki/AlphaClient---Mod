@@ -108,6 +108,7 @@ public final class CosmeticCatalogLoader {
                 String model = optionalString(item, "model", sourceName, index);
                 String texture = optionalString(item, "texture", sourceName, index);
                 String description = optionalString(item, "description", sourceName, index);
+                List<CosmeticType> additionalCategories = optionalCategories(item, sourceName, index);
                 CosmeticAnimationDefinition animation = optionalAnimation(item, sourceName, index);
 
                 CosmeticType type;
@@ -138,7 +139,8 @@ public final class CosmeticCatalogLoader {
                 }
 
                 try {
-                    registry.register(new CosmeticDefinition(id, name, type, description, modelDefinition, animation));
+                    registry.register(new CosmeticDefinition(id, name, type, description, modelDefinition,
+                            animation, additionalCategories));
                 } catch (IllegalArgumentException exception) {
                     throw entryError(sourceName, index, exception.getMessage());
                 }
@@ -147,6 +149,36 @@ public final class CosmeticCatalogLoader {
             return registry;
     }
 
+    }
+
+    private static List<CosmeticType> optionalCategories(JsonObject item,
+                                                         String resource,
+                                                         int index) throws IOException {
+        JsonElement categoriesElement = item.get("additionalCategories");
+        List<CosmeticType> categories = new ArrayList<CosmeticType>();
+        if (categoriesElement == null || categoriesElement.isJsonNull()) return categories;
+        if (!categoriesElement.isJsonArray()) {
+            throw entryError(resource, index, "'additionalCategories' must be an array");
+        }
+
+        JsonArray categoryArray = categoriesElement.getAsJsonArray();
+        for (int categoryIndex = 0; categoryIndex < categoryArray.size(); categoryIndex++) {
+            JsonElement categoryElement = categoryArray.get(categoryIndex);
+            if (categoryElement == null || !categoryElement.isJsonPrimitive()
+                    || !categoryElement.getAsJsonPrimitive().isString()) {
+                throw entryError(resource, index, "'additionalCategories' entries must be strings");
+            }
+            String categoryName = categoryElement.getAsString().trim();
+            if (categoryName.isEmpty()) {
+                throw entryError(resource, index, "'additionalCategories' entries cannot be empty");
+            }
+            try {
+                categories.add(CosmeticType.valueOf(categoryName.toUpperCase(Locale.ROOT)));
+            } catch (IllegalArgumentException exception) {
+                throw entryError(resource, index, "unsupported additional cosmetic category '" + categoryName + "'");
+            }
+        }
+        return categories;
     }
 
     private static CosmeticAnimationDefinition optionalAnimation(JsonObject item,
