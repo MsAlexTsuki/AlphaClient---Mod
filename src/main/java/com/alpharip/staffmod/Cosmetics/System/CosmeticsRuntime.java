@@ -184,6 +184,9 @@ public final class CosmeticsRuntime {
                     CosmeticRegistry externalRegistry =
                             CosmeticCatalogLoader.load(CosmeticExternalAssets.getCatalogFile());
                     registerBuiltInEmotes(externalRegistry);
+                    // The external catalog supplies current cosmetic assets and metadata,
+                    // while the bundled catalog remains the source of built-in category assignments.
+                    externalRegistry.mergeAdditionalCategoriesFrom(registry);
                     registry = externalRegistry;
                     loadedAccountId = null;
                     playerData = null;
