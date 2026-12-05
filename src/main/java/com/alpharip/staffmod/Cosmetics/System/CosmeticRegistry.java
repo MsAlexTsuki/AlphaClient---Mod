@@ -37,6 +37,21 @@ public final class CosmeticRegistry {
         return Collections.unmodifiableList(matches);
     }
 
+    /**
+     * Carries category metadata from another catalog into matching definitions.
+     * The receiving catalog keeps its own names, types, descriptions and assets.
+     */
+    public synchronized void mergeAdditionalCategoriesFrom(CosmeticRegistry categorySource) {
+        if (categorySource == null || categorySource == this) return;
+        for (CosmeticDefinition sourceDefinition : categorySource.getAll()) {
+            CosmeticDefinition targetDefinition = definitions.get(sourceDefinition.getId());
+            if (targetDefinition != null && !sourceDefinition.getAdditionalCategories().isEmpty()) {
+                definitions.put(targetDefinition.getId(),
+                        targetDefinition.withAdditionalCategories(sourceDefinition.getAdditionalCategories()));
+            }
+        }
+    }
+
     /** Returns only definitions that have both 3D model and texture references. */
     public synchronized Collection<CosmeticDefinition> getModelled() {
         List<CosmeticDefinition> matches = new ArrayList<CosmeticDefinition>();
