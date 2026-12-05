@@ -41,6 +41,10 @@ public final class LevelRewardAdminBackend implements AlphaLevelCommandTerminal.
         return accountBackend.adjustXp(account, amount, give);
     }
 
+    @Override public String setLevelXpRequirement(int level, long amount) {
+        return accountBackend.setLevelXpRequirement(level, amount);
+    }
+
     @Override public String adjustCoins(String account, long amount, String action, String reason) {
         return accountBackend.adjustCoins(account, amount, action, reason);
     }
