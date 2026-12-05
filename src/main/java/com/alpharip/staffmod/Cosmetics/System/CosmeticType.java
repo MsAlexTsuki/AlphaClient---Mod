@@ -12,5 +12,8 @@ public enum CosmeticType {
     NAMETAG,
     CHAT_BADGE,
     UI,
+    ALPHA,
+    PARTNER,
+    STAFF,
     OTHER
 }
