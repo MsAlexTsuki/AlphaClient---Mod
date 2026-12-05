@@ -253,7 +253,7 @@ public final class AlphaLevelCommandTerminal extends CommandBase {
             List<String> args = tokenize(enteredLine);
             if (args.isEmpty()) return;
             scrollOffset = 0;
-            output.add("C:\\Alpha> " + enteredLine);
+            output.add("C:\\AlphaClient\\Founder> " + enteredLine);
             String command = args.get(0).toLowerCase(Locale.ROOT);
             String normalizedCommand = command.startsWith("/") ? command.substring(1) : command;
             if ("help".equals(normalizedCommand)) {
