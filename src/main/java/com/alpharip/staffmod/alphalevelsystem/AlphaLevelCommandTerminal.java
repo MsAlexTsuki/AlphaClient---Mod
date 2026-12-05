@@ -360,28 +360,42 @@ public final class AlphaLevelCommandTerminal extends CommandBase {
         }
 
         private void addHelp() {
-            output.add("set <alpha account> <level>");
-            output.add("reset <alpha account>");
-            output.add("Aliases: setlevel, resetlevel");
-            output.add("givexp <alpha account> <amount> - add this amount of XP");
-            output.add("takexp <alpha account> <amount> - remove this amount of XP");
-            output.add("setlevelxp <level> <amount> - set XP needed to advance from that level");
-            output.add("Aliases: set, reset");
-            output.add("setreward <level> <id> - assign a level reward");
-            output.add("rank:<rank_key> - grants a community rank; Founder is blocked");
-            output.add("alphacoins:<amount> - grants that amount of AlphaCoins");
-            output.add("cosmetic:<cosmetic_id> - grants a cosmetic from the catalog");
-            output.add("Unprefixed IDs are treated as AlphaPerms module IDs.");
-            output.add("Examples: rank:scout | alphacoins:500 | cosmetic:aurora_cape");
-            output.add("takereward <level> <id>");
-            output.add("list - accounts with an Alpha Level");
-            output.add("newlevel <new level> <id>");
-            output.add("rewardlist - levels with rewards and levels without rewards");
-            output.add("/alphacoins givecoins <alpha account> <amount>");
-            output.add("/alphacoins takecoins <alpha account> <amount>");
-            output.add("/alphacoins giveaway <alpha account> <amount> <reason>");
-            output.add("AlphaCoins commands use the same Founder-only terminal and Supabase wallet.");
-            output.add("/alphalevel open - open this protected terminal from chat.");
+            output.add("");
+            output.add("============================================================");
+            output.add("                 ALPHACLIENT FOUNDER HELP");
+            output.add("============================================================");
+            output.add("");
+            output.add("[ ALPHA LEVEL MANAGEMENT ]");
+            output.add("  set <alpha account> <level>       Set an account's level");
+            output.add("  reset <alpha account>             Reset an account's level");
+            output.add("  setlevelxp <level> <amount>       Set XP needed for next level");
+            output.add("  newlevel <new level> <id>         Create a level entry");
+            output.add("  list                              List accounts with Alpha Level");
+            output.add("");
+            output.add("[ XP MANAGEMENT ]");
+            output.add("  givexp <alpha account> <amount>   Add XP to an account");
+            output.add("  takexp <alpha account> <amount>   Remove XP from an account");
+            output.add("");
+            output.add("[ LEVEL REWARDS ]");
+            output.add("  setreward <level> <id>            Assign a reward to a level");
+            output.add("  takereward <level> <id>           Remove a reward from a level");
+            output.add("  rewardlist                        Show levels with/without rewards");
+            output.add("  Reward IDs: rank:<rank_key>, alphacoins:<amount>, cosmetic:<id>");
+            output.add("  Unprefixed IDs are treated as AlphaPerms module IDs.");
+            output.add("  Example: rank:scout | alphacoins:500 | cosmetic:aurora_cape");
+            output.add("");
+            output.add("[ ALPHACOINS ]");
+            output.add("  /alphacoins givecoins <account> <amount>");
+            output.add("  /alphacoins takecoins <account> <amount>");
+            output.add("  /alphacoins giveaway <account> <amount> <reason>");
+            output.add("  Uses the Founder-only terminal and Supabase wallet.");
+            output.add("");
+            output.add("[ TERMINAL ]");
+            output.add("  help                              Display this command overview");
+            output.add("  /alphalevel open                  Open this terminal from chat");
+            output.add("");
+            output.add("============================================================");
+            output.add("");
         }
 
         private static int parseInt(String value, String label) {
