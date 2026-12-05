@@ -300,8 +300,11 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
                     String accountId = service.getAccountId();
                     if (equip) service.equip(data, selected.getId());
                     else {
-                        CosmeticType type = selected != null ? selected.getType() : selectedType;
-                        if (type == null) type = CosmeticType.CAPE;
+                        CosmeticType type = getUnequipType();
+                        if (type == null) {
+                            status = "Select a cosmetic before unequipping it.";
+                            return;
+                        }
                         service.unequip(data, type);
                     }
                     CosmeticsRuntime.getInstance().setPlayerData(data, accountId);
@@ -323,6 +326,19 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
             if (selectedCosmeticId.equals(definition.getId())) return definition;
         }
         return null;
+    }
+
+    /**
+     * Secondary categories such as ALPHA do not represent equipment slots.
+     * Resolve the real slot from the selected cosmetic instead of treating
+     * the secondary category as a wearable type.
+     */
+    private CosmeticType getUnequipType() {
+        CosmeticDefinition selected = getSelectedDefinition();
+        if (selected != null) return selected.getType();
+        if (selectedType == null) return CosmeticType.CAPE;
+        if (selectedType == CosmeticType.ALPHA) return null;
+        return selectedType;
     }
 
     private static String safeMessage(Exception exception) {
@@ -490,9 +506,8 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
                         && playerData != null && playerData.owns(selected.getId());
             } else if (button.id == UNEQUIP) {
                 button.visible = !selectedOwnedEmote;
-                CosmeticType type = selected != null ? selected.getType() : selectedType;
-                if (type == null) type = CosmeticType.CAPE;
-                button.enabled = !loading && !saving && playerData != null
+                CosmeticType type = getUnequipType();
+                button.enabled = !loading && !saving && playerData != null && type != null
                         && playerData.getEquippedId(type) != null;
             } else if (button.id == WHEEL_TOGGLE) {
                 button.visible = selectedOwnedEmote;
