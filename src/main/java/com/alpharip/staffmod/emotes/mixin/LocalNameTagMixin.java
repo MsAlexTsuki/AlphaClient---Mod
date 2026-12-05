@@ -21,7 +21,7 @@ public abstract class LocalNameTagMixin {
     private void alphaclient$allowLocalNameTag(EntityLivingBase entity,
                                                 CallbackInfoReturnable<Boolean> callback) {
         Minecraft minecraft = Minecraft.getMinecraft();
-        if (entity == null || minecraft == null || minecraft.thePlayer == null
+        if (entity == null || entity.isInvisible() || minecraft == null || minecraft.thePlayer == null
                 || minecraft.gameSettings == null || minecraft.gameSettings.thirdPersonView == 0
                 || !entity.getUniqueID().equals(minecraft.thePlayer.getUniqueID())) {
             return;
