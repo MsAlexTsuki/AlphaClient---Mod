@@ -7,7 +7,8 @@
   "client": [
     "ModelBipedEmoteMixin",
     "SplashProgressMixin",
-    "SplashProgressThreadMixin"
+    "SplashProgressThreadMixin",
+    "LocalNameTagMixin"
   ],
   "mixins": [],
   "injectors": {
