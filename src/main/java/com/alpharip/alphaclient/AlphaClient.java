@@ -35,7 +35,6 @@ import com.alpharip.staffmod.alphalevelsystem.AlphaLevelCommandTerminal;
 import com.alpharip.staffmod.alphalevelsystem.SupabaseAlphaLevelAdminBackend;
 import com.alpharip.staffmod.rankviewer.RankCache;
 import com.alpharip.staffmod.rankviewer.ClanTagCache;
-import com.alpharip.staffmod.rankviewer.RankViewerRenderer;
 import com.alpharip.staffmod.quality.FullbrightMod;
 import com.alpharip.staffmod.quality.AutoGGMod;
 import com.alpharip.staffmod.quality.AutoReconnectMod;
@@ -184,7 +183,6 @@ public final class AlphaClient {
         // AlphaMinimap now owns terrain, entity and waypoint rendering.
         MinecraftForge.EVENT_BUS.register(AlphaMinimap.getInstance());
         MinecraftForge.EVENT_BUS.register(WorldWaypointIcons.getInstance());
-        MinecraftForge.EVENT_BUS.register(new RankViewerRenderer());
         MinecraftForge.EVENT_BUS.register(BlockPlacementPreview.getInstance());
         MinecraftForge.EVENT_BUS.register(new FpsMod());
         MinecraftForge.EVENT_BUS.register(new PingMod());
