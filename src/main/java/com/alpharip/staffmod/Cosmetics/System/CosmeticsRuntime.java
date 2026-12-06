@@ -61,6 +61,7 @@ public final class CosmeticsRuntime {
     private final Set<String> missingModelWarnings = new HashSet<String>();
     private final Set<String> missingTextureWarnings = new HashSet<String>();
     private final Map<String, ResourceLocation> externalTextureCache = new HashMap<String, ResourceLocation>();
+    private final Map<String, Integer> animationPreloadIndexes = new HashMap<String, Integer>();
     private final Map<RenderPlayer, Boolean> capeLayers = Collections.synchronizedMap(
             new WeakHashMap<RenderPlayer, Boolean>());
 
@@ -238,7 +239,9 @@ public final class CosmeticsRuntime {
         }
 
         long now = System.currentTimeMillis();
-        refreshRemoteCapeSelections(Minecraft.getMinecraft(), currentAccountId, now);
+        Minecraft minecraft = Minecraft.getMinecraft();
+        refreshRemoteCapeSelections(minecraft, currentAccountId, now);
+        preloadNextActiveCapeAnimationFrame(minecraft);
         if (loadingAccount || now - lastAccountRefresh < ACCOUNT_REFRESH_INTERVAL_MS) return;
 
         loadingAccount = true;
@@ -598,6 +601,58 @@ public final class CosmeticsRuntime {
         }
     }
 
+
+    /**
+     * Gradually uploads one external animation frame per client tick for currently
+     * equipped capes. This keeps first-use PNG decoding and texture creation out of
+     * the cape render pass, where a newly encountered frame could cause a visible hitch.
+     */
+    private void preloadNextActiveCapeAnimationFrame(Minecraft minecraft) {
+        if (minecraft == null || minecraft.theWorld == null) return;
+        Set<String> activeCapeIds = new HashSet<String>();
+        CosmeticPlayerData currentData = playerData;
+        if (currentData != null) {
+            String localCapeId = currentData.getEquippedId(CosmeticType.CAPE);
+            if (localCapeId != null) activeCapeIds.add(localCapeId);
+        }
+        activeCapeIds.addAll(remoteEquippedCapes.values());
+        for (String cosmeticId : activeCapeIds) {
+            CosmeticDefinition active = registry.get(cosmeticId);
+            if (active == null || !active.hasAnimation()) continue;
+            List<String> frames = active.getAnimation().getFrameTextureResources();
+            String key = active.getId();
+            int nextIndex = animationPreloadIndexes.containsKey(key)
+                    ? animationPreloadIndexes.get(key) : 0;
+            if (nextIndex >= frames.size()) continue;
+            String frameResource = frames.get(nextIndex);
+            if (externalTextureCache.containsKey(frameResource)) {
+                animationPreloadIndexes.put(key, nextIndex + 1);
+                continue;
+            }
+            File externalTexture = CosmeticExternalAssets.getAssetFile(frameResource);
+            if (externalTexture == null) {
+                animationPreloadIndexes.put(key, nextIndex + 1);
+                continue;
+            }
+            try {
+                java.awt.image.BufferedImage image = ImageIO.read(externalTexture);
+                if (image == null) throw new IOException("Unsupported external cosmetic image: " + externalTexture);
+                DynamicTexture dynamicTexture = new DynamicTexture(image);
+                ResourceLocation location = minecraft.getTextureManager().getDynamicTextureLocation(
+                        "alphaclient_external_cosmetic_" + frameResource.replaceAll("[^a-zA-Z0-9_]", "_"),
+                        dynamicTexture);
+                externalTextureCache.put(frameResource, location);
+                animationPreloadIndexes.put(key, nextIndex + 1);
+            } catch (IOException exception) {
+                System.err.println("[AlphaClient] Could not preload animation frame " + frameResource
+                        + ": " + exception.getMessage());
+                animationPreloadIndexes.put(key, nextIndex + 1);
+            }
+            // Deliberately handle only one uncached frame per tick to spread texture
+            // creation across ticks instead of uploading an entire animation at once.
+            return;
+        }
+    }
 
     /**
      * Binds the static texture or the current PNG frame of an animated cosmetic.
