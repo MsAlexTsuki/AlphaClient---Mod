@@ -8,7 +8,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraftforge.client.event.RenderLivingEvent;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import org.lwjgl.opengl.GL11;
@@ -65,44 +64,6 @@ public final class RankViewerRenderer {
                 minecraft, player, rank, clanTag, name,
                 x, y, z, renderManager.playerViewY, renderManager.playerViewX,
                 0.026666668F, clanTagColor);
-    }
-
-    @SubscribeEvent
-    public void onRenderPlayerSpecials(RenderLivingEvent.Specials.Pre event) {
-        Minecraft minecraft = Minecraft.getMinecraft();
-        if (minecraft == null || event.entity == null || minecraft.theWorld == null
-                || minecraft.fontRendererObj == null || !(event.entity instanceof EntityPlayer)) return;
-
-        EntityPlayer player = (EntityPlayer) event.entity;
-        if (player.isInvisible()) return;
-
-        boolean localPlayer = minecraft.thePlayer != null
-                && minecraft.thePlayer.getUniqueID().equals(player.getUniqueID());
-        AlphaRank rank;
-        if (localPlayer) {
-            AlphaModule module = AlphaModuleRegistry.find("name-viewer");
-            boolean nameViewerEnabled = module != null && module.isEnabled() && module.isUnlocked();
-            rank = nameViewerEnabled ? SupabaseCommunityService.getSignedInDisplayRank() : null;
-            // If the signed-in account rank is temporarily unavailable, fall back to
-            // the public Minecraft-UUID rank cache so the local badge is not omitted.
-            if (nameViewerEnabled && rank == null) {
-                rank = RankCache.INSTANCE.get(player.getUniqueID());
-            }
-        } else {
-            rank = RankCache.INSTANCE.get(player.getUniqueID());
-        }
-
-        String clanTag = ClanTagCache.INSTANCE.get(player.getUniqueID());
-        String clanTagColor = ClanTagCache.INSTANCE.getColor(player.getUniqueID());
-        if (rank == null && (clanTag == null || clanTag.trim().isEmpty())) return;
-
-        // Do not cancel this event. Minecraft continues with its own vanilla nametag.
-        // The badge is positioned beside the formatted vanilla display name.
-        String vanillaName = player.getDisplayName().getFormattedText();
-        drawNametagAddons(minecraft, player, rank, clanTag, vanillaName,
-                event.x, event.y + player.height + 0.5D, event.z,
-                minecraft.getRenderManager().playerViewY,
-                minecraft.getRenderManager().playerViewX, 0.026666668F, clanTagColor);
     }
 
     @SubscribeEvent
