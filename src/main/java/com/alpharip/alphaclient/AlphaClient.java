@@ -32,6 +32,7 @@ import com.alpharip.staffmod.permissions.PermissionService;
 import com.alpharip.staffmod.permissions.SupabaseCommunityService;
 import com.alpharip.staffmod.alphacoins.AlphaCoinsRuntime;
 import com.alpharip.staffmod.alphalevelsystem.AlphaLevelCommandTerminal;
+import com.alpharip.staffmod.alphalevelsystem.AlphaLevelMiningTracker;
 import com.alpharip.staffmod.alphalevelsystem.SupabaseAlphaLevelAdminBackend;
 import com.alpharip.staffmod.rankviewer.RankCache;
 import com.alpharip.staffmod.rankviewer.ClanTagCache;
@@ -219,6 +220,7 @@ public final class AlphaClient {
 
         MinecraftForge.EVENT_BUS.register(new BhopHud());
         MinecraftForge.EVENT_BUS.register(new AfkTimerHud());
+        MinecraftForge.EVENT_BUS.register(new AlphaLevelMiningTracker());
         MinecraftForge.EVENT_BUS.register(new SessionTimerHud());
         PlaytimeTrackerHud.initialize();
         MinecraftForge.EVENT_BUS.register(new PlaytimeTrackerHud());
