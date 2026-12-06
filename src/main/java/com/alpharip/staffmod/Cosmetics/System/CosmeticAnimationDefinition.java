@@ -19,6 +19,11 @@ public final class CosmeticAnimationDefinition {
         this.frameDurationMs = frameDurationMs;
     }
 
+    /** Returns an immutable list of every animation frame resource. */
+    public List<String> getFrameTextureResources() {
+        return frameTextures;
+    }
+
     /** Returns the current frame index, looping through the PNG sequence. */
     public int getFrameIndex(long currentTimeMillis) {
         long elapsedMillis = Math.max(0L, currentTimeMillis);
