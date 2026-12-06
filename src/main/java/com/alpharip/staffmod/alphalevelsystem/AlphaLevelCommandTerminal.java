@@ -100,6 +100,7 @@ public final class AlphaLevelCommandTerminal extends CommandBase {
             @Override public String createLevel(int level, String id) { return unavailable(); }
             @Override public List<AccountLevelEntry> listAccounts() { return null; }
             @Override public RewardOverview getRewardOverview() { return null; }
+            @Override public List<RewardableModuleEntry> listRewardableModules() { return null; }
         };
 
         String setLevel(String account, int level);
@@ -112,6 +113,7 @@ public final class AlphaLevelCommandTerminal extends CommandBase {
         String createLevel(int level, String id);
         List<AccountLevelEntry> listAccounts();
         RewardOverview getRewardOverview();
+        List<RewardableModuleEntry> listRewardableModules();
     }
 
     public static final class AccountLevelEntry {
@@ -131,6 +133,17 @@ public final class AlphaLevelCommandTerminal extends CommandBase {
                     : new ArrayList<LevelRewardEntry>(withRewards);
             this.levelsWithoutRewards = withoutRewards == null ? Collections.<Integer>emptyList()
                     : new ArrayList<Integer>(withoutRewards);
+        }
+    }
+
+    public static final class RewardableModuleEntry {
+        public final String moduleId;
+        public final String displayName;
+        public final String category;
+        public RewardableModuleEntry(String moduleId, String displayName, String category) {
+            this.moduleId = moduleId == null ? "" : moduleId;
+            this.displayName = displayName == null ? this.moduleId : displayName;
+            this.category = category == null ? "" : category;
         }
     }
 
@@ -274,8 +287,11 @@ public final class AlphaLevelCommandTerminal extends CommandBase {
                 } else if ("setlevelxp".equals(normalizedCommand) && args.size() == 3) {
                     result = currentBackend.setLevelXpRequirement(
                             parseInt(args.get(1), "level"), parseLong(args.get(2), "XP requirement"));
-                } else if ("setreward".equals(command) && args.size() == 3) {
+                } else if (("setreward".equals(command) || "modreward".equals(normalizedCommand)) && args.size() == 3) {
                     result = currentBackend.setReward(parseInt(args.get(1), "level"), args.get(2));
+                } else if (("modules".equals(normalizedCommand) || "modulelist".equals(normalizedCommand)) && args.size() == 1) {
+                    printRewardableModules(currentBackend.listRewardableModules());
+                    return;
                 } else if ("takereward".equals(command) && args.size() == 3) {
                     result = currentBackend.takeReward(parseInt(args.get(1), "level"), args.get(2));
                 } else if ("newlevel".equals(command) && args.size() == 3) {
@@ -332,6 +348,22 @@ public final class AlphaLevelCommandTerminal extends CommandBase {
             }
         }
 
+        private void printRewardableModules(List<RewardableModuleEntry> modules) {
+            output.add("REWARDABLE ALPHAPerms MODULES (module ID is the reward ID)");
+            if (modules == null) {
+                output.add("Module catalogue is unavailable. Check Founder session or backend configuration.");
+                return;
+            }
+            if (modules.isEmpty()) {
+                output.add("No enabled non-Founder modules were returned.");
+                return;
+            }
+            for (RewardableModuleEntry module : modules) {
+                if (module != null) output.add(module.displayName + " [" + module.moduleId + "] - " + module.category);
+            }
+            output.add("Assign one with: modreward <level> <module_id>");
+        }
+
         private void printRewardOverview(RewardOverview overview) {
             output.add("LEVELS WITH REWARDS");
             if (overview == null) {
@@ -377,11 +409,13 @@ public final class AlphaLevelCommandTerminal extends CommandBase {
             output.add("  takexp <alpha account> <amount>   Remove XP from an account");
             output.add("");
             output.add("[ LEVEL REWARDS ]");
-            output.add("  setreward <level> <id>            Assign a reward to a level");
+            output.add("  setreward <level> <id>            Assign any supported reward ID to a level");
+            output.add("  modules                           List enabled AlphaPerms module IDs eligible as rewards");
+            output.add("  modreward <level> <module_id>     Assign an AlphaPerms module reward by its exact ID");
             output.add("  takereward <level> <id>           Remove a reward from a level");
             output.add("  rewardlist                        Show levels with/without rewards");
             output.add("  Reward IDs: rank:<rank_key>, alphacoins:<amount>, cosmetic:<id>");
-            output.add("  Unprefixed IDs are treated as AlphaPerms module IDs.");
+            output.add("  Unprefixed IDs are treated as AlphaPerms module IDs and checked against the enabled catalogue.");
             output.add("  Example: rank:scout | alphacoins:500 | cosmetic:aurora_cape");
             output.add("");
             output.add("[ ALPHACOINS ]");
