@@ -73,6 +73,10 @@ public final class LevelRewardAdminBackend implements AlphaLevelCommandTerminal.
         return accountBackend.listAccounts();
     }
 
+    @Override public List<AlphaLevelCommandTerminal.RewardableModuleEntry> listRewardableModules() {
+        return accountBackend.listRewardableModules();
+    }
+
     @Override public AlphaLevelCommandTerminal.RewardOverview getRewardOverview() {
         Map<Integer, List<String>> byLevel = new LinkedHashMap<Integer, List<String>>();
         for (LevelRewardDefinition definition : rewardService.getAllRewards()) {
