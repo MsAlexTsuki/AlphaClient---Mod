@@ -146,7 +146,13 @@ public final class RankViewerRenderer {
             }
 
             if (rank != null) {
-                int badgeX = -nameWidth / 2 - BADGE_GAP - BADGE_SIZE;
+                int nameLeft = -nameWidth / 2;
+                int badgeX = nameLeft - BADGE_GAP - BADGE_SIZE;
+
+                // Extend the vanilla nametag background to the left so the badge
+                // sits inside the same label instead of appearing as a detached icon.
+                Gui.drawRect(badgeX - 1, -1, nameLeft + 1, 8, 0x20000000);
+
                 GlStateManager.pushMatrix();
                 try {
                     minecraft.getTextureManager().bindTexture(rank.texture());
