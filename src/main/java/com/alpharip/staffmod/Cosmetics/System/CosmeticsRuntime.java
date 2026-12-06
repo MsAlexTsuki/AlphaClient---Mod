@@ -34,6 +34,9 @@ import java.util.List;
 import java.util.Set;
 import java.util.Collections;
 import java.util.WeakHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.Set;
 
 /**
  * Loads the public cosmetic catalog, refreshes the signed-in account's equipment
@@ -62,6 +65,15 @@ public final class CosmeticsRuntime {
     private final Set<String> missingTextureWarnings = new HashSet<String>();
     private final Map<String, ResourceLocation> externalTextureCache = new HashMap<String, ResourceLocation>();
     private final Map<String, Integer> animationPreloadIndexes = new HashMap<String, Integer>();
+    private final Set<String> animationPreloadPending = new HashSet<String>();
+    private final ExecutorService animationImageLoader = Executors.newSingleThreadExecutor(new java.util.concurrent.ThreadFactory() {
+        @Override
+        public Thread newThread(Runnable runnable) {
+            Thread thread = new Thread(runnable, "AlphaClient-Cosmetic-Frame-Loader");
+            thread.setDaemon(true);
+            return thread;
+        }
+    });
     private final Map<RenderPlayer, Boolean> capeLayers = Collections.synchronizedMap(
             new WeakHashMap<RenderPlayer, Boolean>());
 
@@ -603,11 +615,12 @@ public final class CosmeticsRuntime {
 
 
     /**
-     * Gradually uploads one external animation frame per client tick for currently
-     * equipped capes. This keeps first-use PNG decoding and texture creation out of
-     * the cape render pass, where a newly encountered frame could cause a visible hitch.
+     * Decodes one external animation frame at a time on a background worker, then
+     * creates and registers its OpenGL texture on the Minecraft client thread.
+     * PNG file decoding must not run inside ClientTickEvent: doing so stalls every
+     * in-game screen, including the mod's level menu.
      */
-    private void preloadNextActiveCapeAnimationFrame(Minecraft minecraft) {
+    private void preloadNextActiveCapeAnimationFrame(final Minecraft minecraft) {
         if (minecraft == null || minecraft.theWorld == null) return;
         Set<String> activeCapeIds = new HashSet<String>();
         CosmeticPlayerData currentData = playerData;
@@ -616,7 +629,7 @@ public final class CosmeticsRuntime {
             if (localCapeId != null) activeCapeIds.add(localCapeId);
         }
         activeCapeIds.addAll(remoteEquippedCapes.values());
-        for (String cosmeticId : activeCapeIds) {
+        for (final String cosmeticId : activeCapeIds) {
             CosmeticDefinition active = registry.get(cosmeticId);
             if (active == null || !active.hasAnimation()) continue;
             List<String> frames = active.getAnimation().getFrameTextureResources();
@@ -624,33 +637,74 @@ public final class CosmeticsRuntime {
             int nextIndex = animationPreloadIndexes.containsKey(key)
                     ? animationPreloadIndexes.get(key) : 0;
             if (nextIndex >= frames.size()) continue;
-            String frameResource = frames.get(nextIndex);
+            final String frameResource = frames.get(nextIndex);
             if (externalTextureCache.containsKey(frameResource)) {
                 animationPreloadIndexes.put(key, nextIndex + 1);
                 continue;
             }
-            File externalTexture = CosmeticExternalAssets.getAssetFile(frameResource);
+            if (animationPreloadPending.contains(frameResource)) return;
+            final File externalTexture = CosmeticExternalAssets.getAssetFile(frameResource);
             if (externalTexture == null) {
                 animationPreloadIndexes.put(key, nextIndex + 1);
                 continue;
             }
-            try {
-                java.awt.image.BufferedImage image = ImageIO.read(externalTexture);
-                if (image == null) throw new IOException("Unsupported external cosmetic image: " + externalTexture);
-                DynamicTexture dynamicTexture = new DynamicTexture(image);
-                ResourceLocation location = minecraft.getTextureManager().getDynamicTextureLocation(
-                        "alphaclient_external_cosmetic_" + frameResource.replaceAll("[^a-zA-Z0-9_]", "_"),
-                        dynamicTexture);
-                externalTextureCache.put(frameResource, location);
-                animationPreloadIndexes.put(key, nextIndex + 1);
-            } catch (IOException exception) {
-                System.err.println("[AlphaClient] Could not preload animation frame " + frameResource
-                        + ": " + exception.getMessage());
-                animationPreloadIndexes.put(key, nextIndex + 1);
-            }
-            // Deliberately handle only one uncached frame per tick to spread texture
-            // creation across ticks instead of uploading an entire animation at once.
+
+            animationPreloadPending.add(frameResource);
+            animationImageLoader.execute(new Runnable() {
+                @Override
+                public void run() {
+                    final java.awt.image.BufferedImage image;
+                    try {
+                        image = ImageIO.read(externalTexture);
+                        if (image == null) {
+                            throw new IOException("Unsupported external cosmetic image: " + externalTexture);
+                        }
+                    } catch (final IOException exception) {
+                        minecraft.addScheduledTask(new Runnable() {
+                            @Override
+                            public void run() {
+                                animationPreloadPending.remove(frameResource);
+                                advanceAnimationPreloadIndex(cosmeticId, frameResource);
+                                System.err.println("[AlphaClient] Could not decode animation frame "
+                                        + frameResource + ": " + exception.getMessage());
+                            }
+                        });
+                        return;
+                    }
+
+                    minecraft.addScheduledTask(new Runnable() {
+                        @Override
+                        public void run() {
+                            try {
+                                if (!externalTextureCache.containsKey(frameResource)) {
+                                    DynamicTexture dynamicTexture = new DynamicTexture(image);
+                                    ResourceLocation location = minecraft.getTextureManager().getDynamicTextureLocation(
+                                            "alphaclient_external_cosmetic_"
+                                                    + frameResource.replaceAll("[^a-zA-Z0-9_]", "_"),
+                                            dynamicTexture);
+                                    externalTextureCache.put(frameResource, location);
+                                }
+                            } finally {
+                                animationPreloadPending.remove(frameResource);
+                                advanceAnimationPreloadIndex(cosmeticId, frameResource);
+                            }
+                        }
+                    });
+                }
+            });
+            // Keep only one frame decode/upload in flight at a time.
             return;
+        }
+    }
+
+    private void advanceAnimationPreloadIndex(String cosmeticId, String frameResource) {
+        CosmeticDefinition definition = registry.get(cosmeticId);
+        if (definition == null || !definition.hasAnimation()) return;
+        List<String> frames = definition.getAnimation().getFrameTextureResources();
+        int nextIndex = animationPreloadIndexes.containsKey(cosmeticId)
+                ? animationPreloadIndexes.get(cosmeticId) : 0;
+        if (nextIndex < frames.size() && frameResource.equals(frames.get(nextIndex))) {
+            animationPreloadIndexes.put(cosmeticId, nextIndex + 1);
         }
     }
 
