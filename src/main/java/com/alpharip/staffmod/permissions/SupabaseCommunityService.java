@@ -232,6 +232,12 @@ public final class SupabaseCommunityService {
         return requestJson("POST", "/rest/v1/rpc/alpha_coins_admin", token, payload.toString());
     }
 
+    /** Loads the enabled, non-Founder AlphaPerms module IDs available as level rewards. */
+    public static synchronized JsonObject getAlphaLevelRewardableModules() throws Exception {
+        String token = requireAlphaLevelFounderSession();
+        return requestJson("POST", "/rest/v1/rpc/alpha_level_rewardable_modules", token, "{}");
+    }
+
     /** Executes Founder-protected Alpha Level catalogue administration through Supabase RPC. */
     public static synchronized JsonObject executeAlphaLevelCatalog(String action, int level,
             String rewardId, String levelId) throws Exception {
