@@ -58,6 +58,11 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
     private int previewLeft;
     private int cosmeticScrollRow;
     private EntityOtherPlayerMP previewPlayer;
+    private boolean previewDragging;
+    private int previewLastMouseX;
+    private int previewLastMouseY;
+    private float previewDragX;
+    private float previewDragY;
 
     public CosmeticsMenuGui(GuiScreen parent) {
         this(parent, false);
@@ -410,10 +415,46 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
             int index = cosmeticScrollRow * 2 + button.id - ITEM_BASE;
             if (index < visibleCosmetics.size()) {
                 selectedCosmeticId = visibleCosmetics.get(index).getId();
+                previewDragging = false;
+                previewDragX = 0F;
+                previewDragY = 0F;
                 status = loading ? "Ownership is still loading." : "Cosmetic selected.";
                 initGui();
             }
         }
+    }
+
+    @Override
+    protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
+        super.mouseClicked(mouseX, mouseY, mouseButton);
+        int previewRight = panelLeft + panelWidth - 9;
+        int previewBottom = panelTop + panelHeight - 65;
+        if (mouseButton == 0 && getSelectedDefinition() != null
+                && (getSelectedDefinition().has3DModel()
+                || getSelectedDefinition().getType() == CosmeticType.EMOTE)
+                && mouseX >= previewLeft && mouseX <= previewRight
+                && mouseY >= panelTop + 29 && mouseY <= previewBottom) {
+            previewDragging = true;
+            previewLastMouseX = mouseX;
+            previewLastMouseY = mouseY;
+        }
+    }
+
+    @Override
+    protected void mouseClickMove(int mouseX, int mouseY, int clickedMouseButton,
+                                  long timeSinceLastClick) {
+        super.mouseClickMove(mouseX, mouseY, clickedMouseButton, timeSinceLastClick);
+        if (!previewDragging || clickedMouseButton != 0) return;
+        previewDragX += mouseX - previewLastMouseX;
+        previewDragY += mouseY - previewLastMouseY;
+        previewLastMouseX = mouseX;
+        previewLastMouseY = mouseY;
+    }
+
+    @Override
+    protected void mouseReleased(int mouseX, int mouseY, int state) {
+        if (state == 0) previewDragging = false;
+        super.mouseReleased(mouseX, mouseY, state);
     }
 
     @Override
@@ -586,7 +627,7 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
                             GL11.glClear(GL11.GL_DEPTH_BUFFER_BIT);
                             GlStateManager.enableDepth();
                             GuiInventory.drawEntityOnScreen(thumbnailX, thumbnailY, 18,
-                                    thumbnailX - mouseX, 0, previewPlayer);
+                                    0F, 0F, previewPlayer);
                         } finally {
                             GlStateManager.depthMask(depthMask);
                             if (depthEnabled) GlStateManager.enableDepth();
@@ -700,7 +741,7 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
 
                     // The clone uses the same Minecraft profile/skin, but no live equipment.
                     GuiInventory.drawEntityOnScreen(previewCenterX, previewBottomY, 54,
-                            previewCenterX - mouseX, 0, previewPlayer);
+                            -previewDragX, -previewDragY, previewPlayer);
                 } finally {
                     GlStateManager.depthMask(depthMask);
                     if (depthEnabled) GlStateManager.enableDepth();
@@ -726,6 +767,7 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
 
     @Override
     public void onGuiClosed() {
+        previewDragging = false;
         EmoteController.clearPreview();
         super.onGuiClosed();
     }
