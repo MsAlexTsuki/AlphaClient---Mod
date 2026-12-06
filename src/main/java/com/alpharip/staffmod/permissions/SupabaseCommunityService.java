@@ -2,6 +2,7 @@
 package com.alpharip.staffmod.permissions;
 
 import com.alpharip.staffmod.AlphaClans.AlphaClanService;
+import com.alpharip.staffmod.hud.AfkTimerHud;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -555,6 +556,7 @@ public final class SupabaseCommunityService {
         // Refresh the active public badge presence on every authenticated account sync.
         // The session expires automatically if this client stops heartbeating or crashes.
         heartbeatCurrentMinecraftUuid(token);
+        heartbeatAlphaLevelPlaytime(token);
         // Keep AlphaClans presence alive independently of whether its GUI is open.
         AlphaClanService.INSTANCE.refreshIfStale();
         claimPendingAlphaLevelRewards(token, userId);
@@ -604,6 +606,25 @@ public final class SupabaseCommunityService {
             requestJson("POST", "/rest/v1/rpc/heartbeat_public_badge_session", token, payload.toString());
         } catch (Exception exception) {
             System.err.println("[AlphaClient] Could not refresh active public badge presence: "
+                    + exception.getMessage());
+        }
+    }
+
+    /** Reports authenticated playtime and the existing position-based AFK state to Alpha Level. */
+    private static void heartbeatAlphaLevelPlaytime(String token) {
+        if (PermissionService.isOfflineTestSession()) return;
+        try {
+            Minecraft minecraft = Minecraft.getMinecraft();
+            String sessionId = publicBadgeSessionId;
+            if (minecraft == null || minecraft.thePlayer == null || minecraft.theWorld == null
+                    || sessionId == null || token == null || token.trim().isEmpty()) return;
+
+            JsonObject payload = new JsonObject();
+            payload.addProperty("p_session_id", sessionId);
+            payload.addProperty("p_is_afk", AfkTimerHud.isAfkForAlphaLevelXp());
+            requestJson("POST", "/rest/v1/rpc/alpha_level_playtime_heartbeat", token, payload.toString());
+        } catch (Exception exception) {
+            System.err.println("[AlphaClient] Alpha Level playtime heartbeat failed: "
                     + exception.getMessage());
         }
     }

@@ -27,9 +27,11 @@ public final class AfkTimerHud {
             0xFF55FFFF, 0xFF5555FF, 0xFFAA55FF, 0xFFFF55AA
     };
 
-    private static boolean positionInitialized;
+    private static final long ALPHA_LEVEL_XP_AFK_DELAY_MS = 15L * 60L * 1000L;
+
+    private static volatile boolean positionInitialized;
     private static double lastX, lastY, lastZ;
-    private static long lastMovementTime;
+    private static volatile long lastMovementTime;
     private static long now;
 
     @SubscribeEvent
@@ -63,6 +65,13 @@ public final class AfkTimerHud {
             lastZ = z;
             lastMovementTime = now;
         }
+    }
+
+    /** Returns whether the player has had no positional movement for 15 minutes. */
+    public static boolean isAfkForAlphaLevelXp() {
+        long movementTime = lastMovementTime;
+        return positionInitialized && movementTime > 0L
+                && System.currentTimeMillis() - movementTime >= ALPHA_LEVEL_XP_AFK_DELAY_MS;
     }
 
     @SubscribeEvent
