@@ -25,6 +25,43 @@ public final class RankViewerRenderer {
     private static final int BADGE_GAP = 3;
     private static final FloatBuffer COLOR_BUFFER = org.lwjgl.BufferUtils.createFloatBuffer(16);
 
+    /**
+     * Draws Alpha decorations at the exact position used by Minecraft's vanilla nametag.
+     * The caller is injected at the tail of Render.renderLivingLabel, so the vanilla
+     * name remains untouched and is rendered exactly once.
+     */
+    public static void renderVanillaNametagDecoration(
+            net.minecraft.client.renderer.entity.RenderManager renderManager,
+            net.minecraft.entity.Entity entity, String name,
+            double x, double y, double z) {
+        Minecraft minecraft = Minecraft.getMinecraft();
+        if (renderManager == null || minecraft == null || minecraft.theWorld == null
+                || minecraft.fontRendererObj == null || !(entity instanceof EntityPlayer)) return;
+
+        EntityPlayer player = (EntityPlayer) entity;
+        if (player.isInvisible()) return;
+
+        boolean localPlayer = minecraft.thePlayer != null
+                && minecraft.thePlayer.getUniqueID().equals(player.getUniqueID());
+        AlphaRank rank;
+        if (localPlayer) {
+            AlphaModule module = AlphaModuleRegistry.find("name-viewer");
+            boolean nameViewerEnabled = module != null && module.isEnabled() && module.isUnlocked();
+            rank = nameViewerEnabled ? SupabaseCommunityService.getSignedInDisplayRank() : null;
+        } else {
+            rank = RankCache.INSTANCE.get(player.getUniqueID());
+        }
+
+        String clanTag = ClanTagCache.INSTANCE.get(player.getUniqueID());
+        String clanTagColor = ClanTagCache.INSTANCE.getColor(player.getUniqueID());
+        if (rank == null && (clanTag == null || clanTag.trim().isEmpty())) return;
+
+        new RankViewerRenderer().drawNametagAddons(
+                minecraft, player, rank, clanTag, name,
+                x, y, z, renderManager.playerViewY, renderManager.playerViewX,
+                0.026666668F, clanTagColor);
+    }
+
     @SubscribeEvent
     public void onRenderPlayerSpecials(RenderLivingEvent.Specials.Pre event) {
         Minecraft minecraft = Minecraft.getMinecraft();
