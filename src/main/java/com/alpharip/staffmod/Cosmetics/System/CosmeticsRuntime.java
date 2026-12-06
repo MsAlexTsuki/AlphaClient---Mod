@@ -635,8 +635,9 @@ public final class CosmeticsRuntime {
             List<String> frames = active.getAnimation().getFrameTextureResources();
             String key = active.getId();
             int nextIndex = animationPreloadIndexes.containsKey(key)
-                    ? animationPreloadIndexes.get(key) : 0;
-            if (nextIndex >= frames.size()) continue;
+                    ? animationPreloadIndexes.get(key)
+                    : active.getAnimation().getFrameIndex(System.currentTimeMillis());
+            if (nextIndex >= frames.size()) nextIndex = 0;
             final String frameResource = frames.get(nextIndex);
             if (externalTextureCache.containsKey(frameResource)) {
                 animationPreloadIndexes.put(key, nextIndex + 1);
@@ -735,6 +736,10 @@ public final class CosmeticsRuntime {
         }
         ResourceLocation cachedTexture = externalTextureCache.get(textureResource);
         if (cachedTexture == null) {
+            // Animated external frames are decoded by the background preload worker.
+            // Never fall back to ImageIO.read() from a render call, because that would
+            // block the game thread while an in-game menu is being displayed.
+            if (definition.hasAnimation()) return false;
             try {
                 java.awt.image.BufferedImage image = ImageIO.read(externalTexture);
                 if (image == null) throw new IOException("Unsupported external cosmetic image: " + externalTexture);
