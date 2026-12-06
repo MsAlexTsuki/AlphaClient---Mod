@@ -97,7 +97,7 @@ public final class AlphaModuleRegistry {
         AlphaModule nameViewer = new AlphaModule(
                 "name-viewer",
                 "Name Viewer",
-                "Show your own Minecraft name above your character; other players' rank badges remain automatic.",
+                "Show your own vanilla Minecraft nametag in third person with your Alpha rank badge.",
                 AlphaModule.Category.PUBLIC,
                 true,
                 DEFAULT_MODULE_ENABLED

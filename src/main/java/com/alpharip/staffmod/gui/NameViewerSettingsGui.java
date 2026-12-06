@@ -40,7 +40,7 @@ public final class NameViewerSettingsGui extends AlphaGuiScreen {
         boolean enabled = module != null && module.isEnabled();
         drawCenteredString(fontRendererObj, "Status: " + (module == null ? "UNAVAILABLE" : module.getStatusLabel()),
                 width / 2, top + 45, enabled ? 0xFF9CE2AC : 0xFFB8BDC8);
-        drawCenteredString(fontRendererObj, "Controls the extra name and rank display above your own player.",
+        drawCenteredString(fontRendererObj, "Shows your vanilla nametag and Alpha rank badge above your own player in third person.",
                 width / 2, top + 64, 0xFFB8BDC8);
         drawCenteredString(fontRendererObj, "Other players' rank badges remain enabled automatically.",
                 width / 2, top + 78, 0xFFB8BDC8);

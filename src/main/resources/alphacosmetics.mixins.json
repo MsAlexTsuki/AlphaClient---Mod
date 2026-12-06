@@ -8,7 +8,7 @@
     "ModelBipedEmoteMixin",
     "SplashProgressMixin",
     "SplashProgressThreadMixin",
-    "PlayerNametagMixin"
+    "LocalNameTagMixin"
   ],
   "mixins": [],
   "injectors": {

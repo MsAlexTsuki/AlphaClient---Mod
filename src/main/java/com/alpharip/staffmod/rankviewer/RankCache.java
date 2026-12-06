@@ -95,8 +95,9 @@ public final class RankCache {
                 pending.add(uuid);
             }
         }
-        // Never render an expired positive entry while a refresh is pending.
-        return entry == null || entry.expiresAt <= now ? null : entry.rank;
+        // Keep a previously confirmed badge visible while its background refresh is pending.
+        // A cached null remains null, so players without an Alpha rank never receive a badge.
+        return entry == null ? null : entry.rank;
     }
 
     private void flush() {
