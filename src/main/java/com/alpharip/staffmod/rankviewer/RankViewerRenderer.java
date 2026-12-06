@@ -62,7 +62,7 @@ public final class RankViewerRenderer {
 
         new RankViewerRenderer().drawNametagAddons(
                 minecraft, player, rank, clanTag, name,
-                x, y, z, renderManager.playerViewY, renderManager.playerViewX,
+                x, y + player.height + 0.5D, z, renderManager.playerViewY, renderManager.playerViewX,
                 0.026666668F, clanTagColor);
     }
 
