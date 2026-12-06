@@ -63,8 +63,8 @@ public final class AlphaLevelMiningTracker {
 
     /** Returns and clears the local pending count for the authenticated XP heartbeat. */
     public static synchronized int consumePendingBlocks() {
-        int count = pendingBlocks;
-        pendingBlocks = 0;
+        int count = Math.min(1000, pendingBlocks);
+        pendingBlocks -= count;
         return count;
     }
 
