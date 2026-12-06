@@ -3,6 +3,7 @@ package com.alpharip.staffmod.permissions;
 
 import com.alpharip.staffmod.AlphaClans.AlphaClanService;
 import com.alpharip.staffmod.hud.AfkTimerHud;
+import com.alpharip.staffmod.alphalevelsystem.AlphaLevelMiningTracker;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -623,6 +624,14 @@ public final class SupabaseCommunityService {
             payload.addProperty("p_session_id", sessionId);
             payload.addProperty("p_is_afk", AfkTimerHud.isAfkForAlphaLevelXp());
             requestJson("POST", "/rest/v1/rpc/alpha_level_playtime_heartbeat", token, payload.toString());
+
+            int minedBlocks = AlphaLevelMiningTracker.consumePendingBlocks();
+            if (minedBlocks > 0) {
+                JsonObject miningPayload = new JsonObject();
+                miningPayload.addProperty("p_session_id", sessionId);
+                miningPayload.addProperty("p_blocks_broken", minedBlocks);
+                requestJson("POST", "/rest/v1/rpc/alpha_level_mining_heartbeat", token, miningPayload.toString());
+            }
         } catch (Exception exception) {
             System.err.println("[AlphaClient] Alpha Level playtime heartbeat failed: "
                     + exception.getMessage());
