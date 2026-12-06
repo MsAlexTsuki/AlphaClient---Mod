@@ -145,6 +145,8 @@ public final class AlphaLevelOverviewGui extends AlphaGuiScreen {
         }, false);
     }
 
+    @Override public boolean doesGuiPauseGame() { return false; }
+
     @Override protected void actionPerformed(GuiButton button) throws IOException {
         if (button != null && button.id == BACK) mc.displayGuiScreen(parent);
     }
