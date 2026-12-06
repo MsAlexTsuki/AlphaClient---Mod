@@ -36,7 +36,7 @@ import java.util.Collections;
 import java.util.WeakHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.Set;
+
 
 /**
  * Loads the public cosmetic catalog, refreshes the signed-in account's equipment
