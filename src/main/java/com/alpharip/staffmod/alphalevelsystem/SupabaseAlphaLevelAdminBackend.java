@@ -82,6 +82,21 @@ public final class SupabaseAlphaLevelAdminBackend implements AlphaLevelCommandTe
     }
 
     @Override public String setReward(int level, String rewardId) {
+        if (rewardId == null || rewardId.trim().isEmpty()) return "Reward ID is required.";
+        String normalizedRewardId = rewardId.trim();
+        if (!normalizedRewardId.regionMatches(true, 0, "rank:", 0, 5)
+                && !normalizedRewardId.regionMatches(true, 0, "alphacoins:", 0, 11)
+                && !normalizedRewardId.regionMatches(true, 0, "cosmetic:", 0, 9)) {
+            try {
+                boolean eligible = false;
+                for (AlphaLevelCommandTerminal.RewardableModuleEntry module : listRewardableModules()) {
+                    if (module != null && normalizedRewardId.equals(module.moduleId)) { eligible = true; break; }
+                }
+                if (!eligible) return "Unknown or disabled AlphaPerms module ID. Run modules to list eligible IDs.";
+            } catch (Exception exception) {
+                return failure(exception);
+            }
+        }
         if (rewardId != null && rewardId.regionMatches(true, 0, "cosmetic:", 0, 9)) {
             String cosmeticId = rewardId.substring(9).trim();
             if (cosmeticId.isEmpty() || !CosmeticsRuntime.getInstance().getRegistry().contains(cosmeticId)) {
@@ -123,6 +138,28 @@ public final class SupabaseAlphaLevelAdminBackend implements AlphaLevelCommandTe
                 String level = value(row, "level");
                 if (account != null && level != null)
                     result.add(new AlphaLevelCommandTerminal.AccountLevelEntry(account, Integer.parseInt(level)));
+            }
+            return result;
+        } catch (Exception exception) {
+            throw new IllegalStateException(failure(exception));
+        }
+    }
+
+    @Override public List<AlphaLevelCommandTerminal.RewardableModuleEntry> listRewardableModules() {
+        try {
+            JsonObject response = SupabaseCommunityService.getAlphaLevelRewardableModules();
+            JsonArray modules = array(response, "modules");
+            List<AlphaLevelCommandTerminal.RewardableModuleEntry> result =
+                    new ArrayList<AlphaLevelCommandTerminal.RewardableModuleEntry>();
+            for (JsonElement element : modules) {
+                if (element == null || !element.isJsonObject()) continue;
+                JsonObject row = element.getAsJsonObject();
+                String id = value(row, "module_id");
+                String name = value(row, "display_name");
+                String category = value(row, "category_key");
+                if (id != null && !id.trim().isEmpty()) {
+                    result.add(new AlphaLevelCommandTerminal.RewardableModuleEntry(id, name, category));
+                }
             }
             return result;
         } catch (Exception exception) {
