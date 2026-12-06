@@ -42,7 +42,7 @@ public final class AlphaLevelMiningTracker {
         Block block = state.getBlock();
         boolean attacking = mc.gameSettings.keyBindAttack.isKeyDown();
 
-        if (lastTarget != null && lastTickAttacking && lastTarget.equals(target)
+        if (lastTarget != null && lastTickAttacking
                 && mc.theWorld.isAirBlock(lastTarget)) {
             addBrokenBlock();
         }
@@ -54,6 +54,11 @@ public final class AlphaLevelMiningTracker {
 
     private static synchronized void addBrokenBlock() {
         if (pendingBlocks < 10000) pendingBlocks++;
+    }
+
+    /** Restores a batch if its network submission fails. */
+    public static synchronized void restorePendingBlocks(int count) {
+        if (count > 0) pendingBlocks = Math.min(10000, pendingBlocks + count);
     }
 
     /** Returns and clears the local pending count for the authenticated XP heartbeat. */
