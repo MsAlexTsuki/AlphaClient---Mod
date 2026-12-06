@@ -17,7 +17,6 @@ import net.minecraftforge.fml.common.gameevent.TickEvent;
 public final class AlphaLevelMiningTracker {
     private static volatile int pendingBlocks;
     private BlockPos lastTarget;
-    private Block lastTargetBlock;
     private boolean lastTickAttacking;
     private int lastWorldIdentity;
 
@@ -49,7 +48,6 @@ public final class AlphaLevelMiningTracker {
         }
 
         lastTarget = target;
-        lastTargetBlock = block;
         lastTickAttacking = attacking && block != null
                 && block.getMaterial() != net.minecraft.block.material.Material.air;
     }
@@ -67,7 +65,6 @@ public final class AlphaLevelMiningTracker {
 
     private void resetTarget() {
         lastTarget = null;
-        lastTargetBlock = null;
         lastTickAttacking = false;
     }
 }
