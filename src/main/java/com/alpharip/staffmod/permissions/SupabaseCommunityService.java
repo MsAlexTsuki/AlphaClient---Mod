@@ -627,10 +627,16 @@ public final class SupabaseCommunityService {
 
             int minedBlocks = AlphaLevelMiningTracker.consumePendingBlocks();
             if (minedBlocks > 0) {
-                JsonObject miningPayload = new JsonObject();
-                miningPayload.addProperty("p_session_id", sessionId);
-                miningPayload.addProperty("p_blocks_broken", minedBlocks);
-                requestJson("POST", "/rest/v1/rpc/alpha_level_mining_heartbeat", token, miningPayload.toString());
+                try {
+                    JsonObject miningPayload = new JsonObject();
+                    miningPayload.addProperty("p_session_id", sessionId);
+                    miningPayload.addProperty("p_blocks_broken", minedBlocks);
+                    requestJson("POST", "/rest/v1/rpc/alpha_level_mining_heartbeat", token, miningPayload.toString());
+                } catch (Exception miningException) {
+                    AlphaLevelMiningTracker.restorePendingBlocks(minedBlocks);
+                    System.err.println("[AlphaClient] Alpha Level mining XP heartbeat failed; mined blocks will be retried: "
+                            + miningException.getMessage());
+                }
             }
         } catch (Exception exception) {
             System.err.println("[AlphaClient] Alpha Level playtime heartbeat failed: "
