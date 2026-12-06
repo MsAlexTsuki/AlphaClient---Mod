@@ -287,9 +287,46 @@
       "id": "pixelgarden_cape",
       "name": "PixelGarden",
       "type": "CAPE",
-      "description": "A PixelGarden-themed cape.",
+      "description": "A looping PixelGarden-themed cape.",
       "model": "alphastaffmod:cosmetics/models/cape.obj",
-      "texture": "alphastaffmod:cosmetics/textures/pixelgarden.png"
+      "texture": "alphastaffmod:cosmetics/textures/pixelgarden/frame_00.png",
+      "animation": {
+        "frameDurationMs": 100,
+        "frames": [
+          "alphastaffmod:cosmetics/textures/pixelgarden/frame_00.png",
+          "alphastaffmod:cosmetics/textures/pixelgarden/frame_01.png",
+          "alphastaffmod:cosmetics/textures/pixelgarden/frame_02.png",
+          "alphastaffmod:cosmetics/textures/pixelgarden/frame_03.png",
+          "alphastaffmod:cosmetics/textures/pixelgarden/frame_04.png",
+          "alphastaffmod:cosmetics/textures/pixelgarden/frame_05.png",
+          "alphastaffmod:cosmetics/textures/pixelgarden/frame_06.png",
+          "alphastaffmod:cosmetics/textures/pixelgarden/frame_07.png",
+          "alphastaffmod:cosmetics/textures/pixelgarden/frame_08.png",
+          "alphastaffmod:cosmetics/textures/pixelgarden/frame_09.png",
+          "alphastaffmod:cosmetics/textures/pixelgarden/frame_10.png",
+          "alphastaffmod:cosmetics/textures/pixelgarden/frame_11.png",
+          "alphastaffmod:cosmetics/textures/pixelgarden/frame_12.png",
+          "alphastaffmod:cosmetics/textures/pixelgarden/frame_13.png",
+          "alphastaffmod:cosmetics/textures/pixelgarden/frame_14.png",
+          "alphastaffmod:cosmetics/textures/pixelgarden/frame_15.png",
+          "alphastaffmod:cosmetics/textures/pixelgarden/frame_16.png",
+          "alphastaffmod:cosmetics/textures/pixelgarden/frame_17.png",
+          "alphastaffmod:cosmetics/textures/pixelgarden/frame_18.png",
+          "alphastaffmod:cosmetics/textures/pixelgarden/frame_19.png",
+          "alphastaffmod:cosmetics/textures/pixelgarden/frame_20.png",
+          "alphastaffmod:cosmetics/textures/pixelgarden/frame_21.png",
+          "alphastaffmod:cosmetics/textures/pixelgarden/frame_22.png",
+          "alphastaffmod:cosmetics/textures/pixelgarden/frame_23.png",
+          "alphastaffmod:cosmetics/textures/pixelgarden/frame_24.png",
+          "alphastaffmod:cosmetics/textures/pixelgarden/frame_25.png",
+          "alphastaffmod:cosmetics/textures/pixelgarden/frame_26.png",
+          "alphastaffmod:cosmetics/textures/pixelgarden/frame_27.png",
+          "alphastaffmod:cosmetics/textures/pixelgarden/frame_28.png",
+          "alphastaffmod:cosmetics/textures/pixelgarden/frame_29.png",
+          "alphastaffmod:cosmetics/textures/pixelgarden/frame_30.png",
+          "alphastaffmod:cosmetics/textures/pixelgarden/frame_31.png"
+        ]
+      }
     }
   ]
 }
