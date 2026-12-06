@@ -48,6 +48,11 @@ public final class RankViewerRenderer {
             AlphaModule module = AlphaModuleRegistry.find("name-viewer");
             boolean nameViewerEnabled = module != null && module.isEnabled() && module.isUnlocked();
             rank = nameViewerEnabled ? SupabaseCommunityService.getSignedInDisplayRank() : null;
+            // If the signed-in account rank is temporarily unavailable, fall back to
+            // the public Minecraft-UUID rank cache so the local badge is not omitted.
+            if (nameViewerEnabled && rank == null) {
+                rank = RankCache.INSTANCE.get(player.getUniqueID());
+            }
         } else {
             rank = RankCache.INSTANCE.get(player.getUniqueID());
         }
@@ -78,6 +83,11 @@ public final class RankViewerRenderer {
             AlphaModule module = AlphaModuleRegistry.find("name-viewer");
             boolean nameViewerEnabled = module != null && module.isEnabled() && module.isUnlocked();
             rank = nameViewerEnabled ? SupabaseCommunityService.getSignedInDisplayRank() : null;
+            // If the signed-in account rank is temporarily unavailable, fall back to
+            // the public Minecraft-UUID rank cache so the local badge is not omitted.
+            if (nameViewerEnabled && rank == null) {
+                rank = RankCache.INSTANCE.get(player.getUniqueID());
+            }
         } else {
             rank = RankCache.INSTANCE.get(player.getUniqueID());
         }
