@@ -282,6 +282,14 @@
           "alphastaffmod:cosmetics/textures/infinite_capes_pack/aurora/frame_31.png"
         ]
       }
+    },
+    {
+      "id": "pixelgarden_cape",
+      "name": "PixelGarden",
+      "type": "CAPE",
+      "description": "A PixelGarden-themed cape.",
+      "model": "alphastaffmod:cosmetics/models/cape.obj",
+      "texture": "alphastaffmod:cosmetics/textures/pixelgarden.png"
     }
   ]
 }
