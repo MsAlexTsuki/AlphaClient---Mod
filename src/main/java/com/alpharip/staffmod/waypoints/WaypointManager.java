@@ -216,8 +216,12 @@ public final class WaypointManager {
 
     private void appendCurrentApolloPoints(List<StaffWaypoint> result, Minecraft mc) {
         if (mc == null || mc.thePlayer == null) return;
-        for (StaffWaypoint point : apolloPoints)
-            if (point.getDimensionId() == mc.thePlayer.dimension) result.add(point);
+        String profile = currentProfile();
+        for (StaffWaypoint point : apolloPoints) {
+            if (point.getDimensionId() != mc.thePlayer.dimension) continue;
+            point.setProfileId(profile);
+            result.add(point);
+        }
     }
 
     public synchronized List<StaffWaypoint> getForCurrentWorld() {
