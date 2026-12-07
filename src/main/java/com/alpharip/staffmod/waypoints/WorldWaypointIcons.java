@@ -153,6 +153,7 @@ public final class WorldWaypointIcons {
             GlStateManager.rotate(-rm.playerViewY,0.0F,1.0F,0.0F);
             GlStateManager.rotate(rm.playerViewX,1.0F,0.0F,0.0F);
             float baseScale=0.035F*(WaypointSettings.getInt("labelSize",100,50,200)/100.0F);
+            if(point.isApolloManaged()) baseScale*=point.getApolloLabelScale();
             // Compensate for perspective so the label stays approximately the same screen size.
             // The scale at 10 blocks is the reference size; it grows linearly beyond that distance.
             float distanceScale=(float)Math.max(1.0D,distance/10.0D);
@@ -164,32 +165,43 @@ public final class WorldWaypointIcons {
             GlStateManager.enableBlend();
             GlStateManager.tryBlendFuncSeparate(770,771,1,0);
             GlStateManager.color(1.0F,1.0F,1.0F,1.0F);
-            String label=point.getLabel();
+            String label=(point.isApolloManaged() && point.isApolloShowIcons() ? "\u25c6 " : "")+point.getLabel();
+            boolean showDistance=!point.isApolloManaged() || point.isApolloShowDistance();
             String distanceText=Math.round(Math.sqrt(
                     (point.getX()-mc.thePlayer.posX)*(point.getX()-mc.thePlayer.posX)
                     +(point.getY()-mc.thePlayer.posY)*(point.getY()-mc.thePlayer.posY)
                     +(point.getZ()-mc.thePlayer.posZ)*(point.getZ()-mc.thePlayer.posZ)))+"m";
+            int padding=point.isApolloManaged()?(int)point.getApolloBoxPadding():8;
             int boxWidth=Math.max(mc.fontRendererObj.getStringWidth(label),
-                    mc.fontRendererObj.getStringWidth(distanceText))+16;
-            int boxHeight=mc.fontRendererObj.FONT_HEIGHT*2+12;
+                    showDistance?mc.fontRendererObj.getStringWidth(distanceText):0)+padding*2;
+            int boxHeight=mc.fontRendererObj.FONT_HEIGHT*(showDistance?2:1)+padding*2;
             double x0=-boxWidth/2.0D, x1=boxWidth/2.0D;
             GlStateManager.disableTexture2D();
             GL11.glColor4f(0.025F,0.032F,0.048F,0.96F);
             GL11.glBegin(GL11.GL_QUADS);
-            GL11.glVertex3d(x0,-5,0); GL11.glVertex3d(x1,-5,0);
-            GL11.glVertex3d(x1,boxHeight-5,0); GL11.glVertex3d(x0,boxHeight-5,0);
+            GL11.glVertex3d(x0,-padding,0); GL11.glVertex3d(x1,-padding,0);
+            GL11.glVertex3d(x1,boxHeight-padding,0); GL11.glVertex3d(x0,boxHeight-padding,0);
             GL11.glEnd();
-            GL11.glColor4f(((displayColor>>16)&255)/255.0F,((displayColor>>8)&255)/255.0F,
-                    (displayColor&255)/255.0F,1.0F);
-            GL11.glBegin(GL11.GL_QUADS);
-            GL11.glVertex3d(x0,-5,0.001D); GL11.glVertex3d(x1,-5,0.001D);
-            GL11.glVertex3d(x1,-2,0.001D); GL11.glVertex3d(x0,-2,0.001D);
-            GL11.glEnd();
+            if(!point.isApolloManaged() || point.isApolloBoxBorders()) {
+                GL11.glColor4f(((displayColor>>16)&255)/255.0F,((displayColor>>8)&255)/255.0F,
+                        (displayColor&255)/255.0F,1.0F);
+                GL11.glBegin(GL11.GL_QUADS);
+                GL11.glVertex3d(x0,-padding,0.001D); GL11.glVertex3d(x1,-padding,0.001D);
+                GL11.glVertex3d(x1,-padding+3,0.001D); GL11.glVertex3d(x0,-padding+3,0.001D);
+                GL11.glEnd();
+            }
             GlStateManager.enableTexture2D();
-            mc.fontRendererObj.drawStringWithShadow(label,
-                    -mc.fontRendererObj.getStringWidth(label)/2,0,point.getNameColor());
-            mc.fontRendererObj.drawStringWithShadow(distanceText,
-                    -mc.fontRendererObj.getStringWidth(distanceText)/2,mc.fontRendererObj.FONT_HEIGHT+3,0xFFE1E5EC);
+            if(point.isApolloManaged() && !point.isApolloTextShadow())
+                mc.fontRendererObj.drawString(label,-mc.fontRendererObj.getStringWidth(label)/2,0,point.getNameColor());
+            else
+                mc.fontRendererObj.drawStringWithShadow(label,-mc.fontRendererObj.getStringWidth(label)/2,0,point.getNameColor());
+            if(showDistance) {
+                int distanceY=mc.fontRendererObj.FONT_HEIGHT+3;
+                if(point.isApolloManaged() && !point.isApolloTextShadow())
+                    mc.fontRendererObj.drawString(distanceText,-mc.fontRendererObj.getStringWidth(distanceText)/2,distanceY,0xFFE1E5EC);
+                else
+                    mc.fontRendererObj.drawStringWithShadow(distanceText,-mc.fontRendererObj.getStringWidth(distanceText)/2,distanceY,0xFFE1E5EC);
+            }
         } finally {
             GlStateManager.color(1.0F,1.0F,1.0F,1.0F);
             GlStateManager.depthMask(true);
