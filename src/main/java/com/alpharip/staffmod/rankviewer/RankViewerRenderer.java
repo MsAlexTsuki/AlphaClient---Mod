@@ -156,7 +156,8 @@ public final class RankViewerRenderer {
 
                 // Extend the vanilla nametag background to the left so the badge
                 // sits inside the same label instead of appearing as a detached icon.
-                Gui.drawRect(badgeX - 1, -1, nameLeft + 1, 8, 0x20000000);
+                Gui.drawRect(badgeX - 1, -1, nameLeft + 1, 8,
+                        sneaking ? 0x40000000 : 0x20000000);
 
                 GlStateManager.pushMatrix();
                 try {
