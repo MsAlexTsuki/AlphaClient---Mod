@@ -270,10 +270,13 @@ public final class WorldWaypointIcons {
 
                 // Grow the cylindrical beam linearly with distance, reaching 32 blocks at 300.
                 double beamHeight=Math.min(32.0D,distance*(32.0D/300.0D));
-                if(beamHeight>0.0D) drawBeam(dx,dy,dz,beamHeight,beamRed,beamGreen,beamBlue);
-                if(WaypointSettings.getBoolean("blockHighlightEnabled",true))
-                    drawGroundCircle(dx,dy,dz,markerRed,markerGreen,markerBlue);
-                drawWaypointLabel(mc,point,rm,dx,dy,dz,distance,displayColor);
+                if(beamHeight>0.0D && (!point.isApolloManaged() || point.isApolloShowBeam()))
+                    drawBeam(dx,dy,dz,beamHeight,beamRed,beamGreen,beamBlue);
+                boolean showGroundMarker=point.isApolloManaged()
+                        ?point.isApolloHighlightBlock():WaypointSettings.getBoolean("blockHighlightEnabled",true);
+                if(showGroundMarker) drawGroundCircle(dx,dy,dz,markerRed,markerGreen,markerBlue);
+                if(!point.isApolloManaged() || point.isApolloShowText())
+                    drawWaypointLabel(mc,point,rm,dx,dy,dz,distance,displayColor);
             }
             } finally {
                 endExtendedProjection(previousProjectionMatrixMode);
