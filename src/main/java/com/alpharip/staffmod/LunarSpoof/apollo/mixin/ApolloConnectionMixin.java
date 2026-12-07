@@ -1,8 +1,8 @@
 // --- Made By MsAlexTsuki ---
 package com.alpharip.staffmod.LunarSpoof.apollo.mixin;
 
-import com.alpharip.staffmod.LunarSpoof.apollo.ApolloConnection;
-import com.alpharip.staffmod.LunarSpoof.apollo.ApolloNametagCache;
+import com.alpharip.staffmod.LunarSpoofApollo.apollo.ApolloConnection;
+import com.alpharip.staffmod.LunarSpoofApollo.apollo.ApolloNametagCache;
 import net.minecraft.client.network.NetHandlerPlayClient;
 import net.minecraft.network.NetworkManager;
 import net.minecraft.network.play.server.S01PacketJoinGame;
