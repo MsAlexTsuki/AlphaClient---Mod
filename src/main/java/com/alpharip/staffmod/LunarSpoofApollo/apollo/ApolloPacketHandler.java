@@ -7,6 +7,11 @@ import com.lunarclient.apollo.common.v1.Uuid;
 import com.lunarclient.apollo.hologram.v1.DisplayHologramMessage;
 import com.lunarclient.apollo.hologram.v1.RemoveHologramMessage;
 import com.lunarclient.apollo.hologram.v1.ResetHologramsMessage;
+import com.lunarclient.apollo.waypoint.v1.DisplayWaypointMessage;
+import com.lunarclient.apollo.waypoint.v1.HideWaypointMessage;
+import com.lunarclient.apollo.waypoint.v1.RemoveWaypointMessage;
+import com.lunarclient.apollo.waypoint.v1.ResetWaypointsMessage;
+import com.lunarclient.apollo.waypoint.v1.ShowWaypointMessage;
 import com.lunarclient.apollo.nametag.v1.OverrideNametagMessage;
 import com.lunarclient.apollo.nametag.v1.ResetNametagMessage;
 import com.lunarclient.apollo.nametag.v1.ResetNametagsMessage;
@@ -39,6 +44,16 @@ public final class ApolloPacketHandler {
                 ApolloHologramCache.remove(message.unpack(RemoveHologramMessage.class).getId());
             } else if (message.is(ResetHologramsMessage.class)) {
                 ApolloHologramCache.clear();
+            } else if (message.is(DisplayWaypointMessage.class)) {
+                ApolloWaypointCache.put(message.unpack(DisplayWaypointMessage.class));
+            } else if (message.is(RemoveWaypointMessage.class)) {
+                ApolloWaypointCache.remove(message.unpack(RemoveWaypointMessage.class).getName());
+            } else if (message.is(ResetWaypointsMessage.class)) {
+                ApolloWaypointCache.clear();
+            } else if (message.is(ShowWaypointMessage.class)) {
+                ApolloWaypointCache.show(message.unpack(ShowWaypointMessage.class).getName());
+            } else if (message.is(HideWaypointMessage.class)) {
+                ApolloWaypointCache.hide(message.unpack(HideWaypointMessage.class).getName());
             } else if (message.is(OverrideNametagMessage.class)) {
                 handleOverride(message.unpack(OverrideNametagMessage.class));
             } else if (message.is(ResetNametagMessage.class)) {
