@@ -11,6 +11,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
+import net.minecraft.block.Block;
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.entity.Entity;
+import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.BlockPos;
+import net.minecraft.util.MathHelper;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.WorldRenderer;
@@ -80,9 +86,13 @@ public final class ApolloHologramRenderer {
             return;
         }
 
-        double x = hologram.getLocation().getX() - renderManager.viewerPosX;
-        double y = hologram.getLocation().getY() - renderManager.viewerPosY;
-        double z = hologram.getLocation().getZ() - renderManager.viewerPosZ;
+        double worldX = hologram.getLocation().getX();
+        double worldY = resolveAnchorY(minecraft, worldX, hologram.getLocation().getY(),
+                hologram.getLocation().getZ());
+        double worldZ = hologram.getLocation().getZ();
+        double x = worldX - renderManager.viewerPosX;
+        double y = worldY - renderManager.viewerPosY;
+        double z = worldZ - renderManager.viewerPosZ;
 
         boolean depthEnabled = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
         boolean lightingEnabled = GL11.glIsEnabled(GL11.GL_LIGHTING);
@@ -147,6 +157,66 @@ public final class ApolloHologramRenderer {
             GlStateManager.color(red, green, blue, alpha);
             GlStateManager.popMatrix();
         }
+    }
+
+    /**
+     * Keeps a server-provided hologram anchor from being buried inside the block or
+     * entity it is attached to. The server coordinates remain untouched; only the
+     * render anchor is raised when that exact point is inside a collision box.
+     */
+    private static double resolveAnchorY(Minecraft minecraft, double x, double y, double z) {
+        if (minecraft == null || minecraft.theWorld == null) {
+            return y;
+        }
+
+        final double epsilon = 1.0E-4D;
+        double resolvedY = y;
+        BlockPos basePos = new BlockPos(
+                MathHelper.floor_double(x),
+                MathHelper.floor_double(y),
+                MathHelper.floor_double(z)
+        );
+
+        // Check nearby block collision boxes, including partial-height blocks such as chests.
+        for (int offsetX = -1; offsetX <= 1; offsetX++) {
+            for (int offsetY = -1; offsetY <= 1; offsetY++) {
+                for (int offsetZ = -1; offsetZ <= 1; offsetZ++) {
+                    BlockPos pos = basePos.add(offsetX, offsetY, offsetZ);
+                    IBlockState state = minecraft.theWorld.getBlockState(pos);
+                    Block block = state.getBlock();
+                    AxisAlignedBB box = block.getCollisionBoundingBox(minecraft.theWorld, pos, state);
+                    if (containsAnchor(box, x, y, z, epsilon)) {
+                        resolvedY = Math.max(resolvedY, box.maxY);
+                    }
+                }
+            }
+        }
+
+        // Also handle clickable NPCs and other entities whose bounding box contains the anchor.
+        AxisAlignedBB anchorBounds = new AxisAlignedBB(
+                x - epsilon, y - epsilon, z - epsilon,
+                x + epsilon, y + epsilon, z + epsilon
+        );
+        List<Entity> entities = minecraft.theWorld.getEntitiesWithinAABBExcludingEntity(null, anchorBounds);
+        for (Entity entity : entities) {
+            if (entity == null) {
+                continue;
+            }
+            AxisAlignedBB box = entity.getEntityBoundingBox();
+            if (containsAnchor(box, x, y, z, epsilon)) {
+                resolvedY = Math.max(resolvedY, box.maxY);
+            }
+        }
+
+        return resolvedY;
+    }
+
+    private static boolean containsAnchor(AxisAlignedBB box, double x, double y, double z,
+                                          double epsilon) {
+        return box != null
+                && x >= box.minX - epsilon && x <= box.maxX + epsilon
+                && y >= box.minY - epsilon && y < box.maxY - epsilon
+                && z >= box.minZ - epsilon && z <= box.maxZ + epsilon;
     }
 
     private static void drawBackground(int textWidth, int yOffset) {
