@@ -7,6 +7,9 @@ import com.alpharip.staffmod.permissions.SupabaseCommunityService;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.client.renderer.WorldRenderer;
+import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -162,16 +165,11 @@ public final class RankViewerRenderer {
                 GlStateManager.pushMatrix();
                 try {
                     minecraft.getTextureManager().bindTexture(rank.texture());
-                    // Set the fixed-function color directly as well: the nametag is rendered
-                    // after vanilla's sneak text has changed GL color state.
-                    float badgeAlpha = sneaking ? (32.0F / 255.0F) : 1.0F;
-                    GlStateManager.color(1.0F, 1.0F, 1.0F, badgeAlpha);
-                    GL11.glColor4f(1.0F, 1.0F, 1.0F, badgeAlpha);
-                    Gui.drawModalRectWithCustomSizedTexture(
-                            badgeX, -2, 0.0F, 0.0F,
-                            BADGE_SIZE, BADGE_SIZE, BADGE_SIZE, BADGE_SIZE);
-                    GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-                    GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+                    // Gui.drawModalRectWithCustomSizedTexture uses POSITION_TEX and
+                    // does not submit a per-vertex alpha value. Supply alpha explicitly
+                    // through POSITION_TEX_COLOR so the badge texture is actually faded.
+                    int badgeAlpha = sneaking ? 32 : 255;
+                    drawRankBadge(badgeX, -2, BADGE_SIZE, badgeAlpha);
                 } finally {
                     GlStateManager.popMatrix();
                 }
@@ -186,6 +184,21 @@ public final class RankViewerRenderer {
             GlStateManager.color(red, green, blue, alpha);
             GlStateManager.popMatrix();
         }
+    }
+
+    private static void drawRankBadge(int x, int y, int size, int alpha) {
+        Tessellator tessellator = Tessellator.getInstance();
+        WorldRenderer worldRenderer = tessellator.getWorldRenderer();
+        worldRenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX_COLOR);
+        worldRenderer.pos(x, y + size, 0.0D).tex(0.0D, 1.0D)
+                .color(255, 255, 255, alpha).endVertex();
+        worldRenderer.pos(x + size, y + size, 0.0D).tex(1.0D, 1.0D)
+                .color(255, 255, 255, alpha).endVertex();
+        worldRenderer.pos(x + size, y, 0.0D).tex(1.0D, 0.0D)
+                .color(255, 255, 255, alpha).endVertex();
+        worldRenderer.pos(x, y, 0.0D).tex(0.0D, 0.0D)
+                .color(255, 255, 255, alpha).endVertex();
+        tessellator.draw();
     }
 
     private static int withAlpha(int color, float alphaMultiplier) {
