@@ -4,9 +4,7 @@ import com.alpharip.staffmod.LunarSpoofApollo.apollo.ApolloNametagRenderer;
 import com.alpharip.staffmod.LunarSpoofApollo.apollo.ApolloNametagCache;
 import com.alpharip.staffmod.rankviewer.RankViewerRenderer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.client.renderer.WorldRenderer;
 import net.minecraft.client.renderer.entity.Render;
 import net.minecraft.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
@@ -32,45 +30,9 @@ public abstract class PlayerNametagMixin {
     }
 
     /**
-     * Apollo supplies the complete visible label for this player. Suppress only
-     * vanilla's base label drawing; the original method still reaches TAIL so
-     * RankViewerRenderer can draw the player's badge using the untouched name.
+     * Always finish vanilla's nameplate batch. Apollo renders additional lines
+     * separately and must not replace the player's vanilla name.
      */
-    @Redirect(
-            method = "renderLivingLabel",
-            at = @At(value = "INVOKE",
-                    target = "Lnet/minecraft/client/gui/FontRenderer;drawString(Ljava/lang/String;III)I")
-    )
-    private int alphaclient$hideApolloVanillaName(FontRenderer fontRenderer, String text,
-                                                   int x, int y, int color,
-                                                   Entity entity, String name,
-                                                   double renderX, double renderY,
-                                                   double renderZ, int maxDistance) {
-        if (alphaclient$hasRemoteApolloNametag(entity)) {
-            return 0;
-        }
-        return fontRenderer.drawString(text, x, y, color);
-    }
-
-    /**
-     * Keep the vanilla nameplate batch valid while making its background transparent
-     * when Apollo supplies the replacement label.
-     */
-    @Redirect(
-            method = "renderLivingLabel",
-            at = @At(value = "INVOKE",
-                    target = "Lnet/minecraft/client/renderer/WorldRenderer;color(FFFF)Lnet/minecraft/client/renderer/WorldRenderer;")
-    )
-    private WorldRenderer alphaclient$hideApolloVanillaNameplateBackground(
-            WorldRenderer worldRenderer, float red, float green, float blue, float alpha,
-            Entity entity, String name, double renderX, double renderY,
-            double renderZ, int maxDistance) {
-        if (alphaclient$hasRemoteApolloNametag(entity)) {
-            alpha = 0.0F;
-        }
-        return worldRenderer.color(red, green, blue, alpha);
-    }
-
     @Redirect(
             method = "renderLivingLabel",
             at = @At(value = "INVOKE",
