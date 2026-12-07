@@ -1,7 +1,7 @@
 // --- Made By MsAlexTsuki ---
 package com.alpharip.staffmod.LunarSpoof.apollo.mixin;
 
-import com.alpharip.staffmod.LunarSpoof.apollo.ApolloNametagRenderer;
+import com.alpharip.staffmod.LunarSpoofApollo.apollo.ApolloNametagRenderer;
 import net.minecraft.client.renderer.entity.Render;
 import net.minecraft.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
