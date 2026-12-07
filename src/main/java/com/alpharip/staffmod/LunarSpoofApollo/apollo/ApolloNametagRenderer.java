@@ -12,6 +12,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.entity.Entity;
+import net.minecraftforge.client.event.RenderWorldLastEvent;
+import net.minecraftforge.event.world.WorldEvent;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL14;
@@ -23,12 +26,53 @@ import org.lwjgl.opengl.GL14;
 public final class ApolloNametagRenderer {
     private static final int MAX_EXTRA_LINES = 3;
     private static final FloatBuffer COLOR_BUFFER = BufferUtils.createFloatBuffer(16);
+    private static final List<PendingNametag> PENDING = new ArrayList<PendingNametag>();
 
-    private ApolloNametagRenderer() {
+    public ApolloNametagRenderer() {
     }
 
+    /**
+     * Collects Apollo labels during the per-entity vanilla nametag hook.
+     * Actual drawing is deferred until RenderWorldLastEvent, after every
+     * entity model has populated the depth buffer for this world pass.
+     */
     public static void render(RenderManager renderManager, Entity entity, String vanillaName,
                               double x, double y, double z) {
+        if (renderManager == null || entity == null) {
+            return;
+        }
+
+        synchronized (PENDING) {
+            PENDING.add(new PendingNametag(renderManager, entity, vanillaName, x, y, z));
+        }
+    }
+
+    @SubscribeEvent
+    public void onRenderWorldLast(RenderWorldLastEvent event) {
+        List<PendingNametag> frameNametags;
+        synchronized (PENDING) {
+            if (PENDING.isEmpty()) {
+                return;
+            }
+            frameNametags = new ArrayList<PendingNametag>(PENDING);
+            PENDING.clear();
+        }
+
+        for (PendingNametag nametag : frameNametags) {
+            renderNow(nametag.renderManager, nametag.entity, nametag.vanillaName,
+                    nametag.x, nametag.y, nametag.z);
+        }
+    }
+
+    @SubscribeEvent
+    public void onWorldUnload(WorldEvent.Unload event) {
+        synchronized (PENDING) {
+            PENDING.clear();
+        }
+    }
+
+    private static void renderNow(RenderManager renderManager, Entity entity, String vanillaName,
+                                  double x, double y, double z) {
         Minecraft minecraft = Minecraft.getMinecraft();
         if (renderManager == null || minecraft == null || minecraft.theWorld == null
                 || minecraft.fontRendererObj == null || entity == null) {
@@ -124,6 +168,25 @@ public final class ApolloNametagRenderer {
             restoreCapability(GL11.GL_BLEND, blendEnabled);
             GlStateManager.color(red, green, blue, alpha);
             GlStateManager.popMatrix();
+        }
+    }
+
+    private static final class PendingNametag {
+        private final RenderManager renderManager;
+        private final Entity entity;
+        private final String vanillaName;
+        private final double x;
+        private final double y;
+        private final double z;
+
+        private PendingNametag(RenderManager renderManager, Entity entity, String vanillaName,
+                               double x, double y, double z) {
+            this.renderManager = renderManager;
+            this.entity = entity;
+            this.vanillaName = vanillaName;
+            this.x = x;
+            this.y = y;
+            this.z = z;
         }
     }
 
