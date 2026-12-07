@@ -24,6 +24,7 @@ public final class AlphasBootStrapTweaker implements ITweaker {
     public void acceptOptions(List<String> args, File gameDir, File assetsDir, String profile) {
         MixinBootstrap.doInit(args);
         Mixins.addConfiguration("alphacosmetics.mixins.json");
+        Mixins.addConfiguration("alphalunarspoof.mixins.json");
     }
 
     @Override
