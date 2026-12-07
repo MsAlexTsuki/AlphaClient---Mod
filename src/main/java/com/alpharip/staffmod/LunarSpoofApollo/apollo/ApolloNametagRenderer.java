@@ -12,7 +12,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.EntityPlayer;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL14;
@@ -23,7 +22,7 @@ import org.lwjgl.opengl.GL14;
  */
 public final class ApolloNametagRenderer {
     private static final int MAX_EXTRA_LINES = 3;
-    private static final FloatBuffer COLOR_BUFFER = BufferUtils.createFloatBuffer(4);
+    private static final FloatBuffer COLOR_BUFFER = BufferUtils.createFloatBuffer(16);
 
     private ApolloNametagRenderer() {
     }
@@ -32,16 +31,15 @@ public final class ApolloNametagRenderer {
                               double x, double y, double z) {
         Minecraft minecraft = Minecraft.getMinecraft();
         if (renderManager == null || minecraft == null || minecraft.theWorld == null
-                || minecraft.fontRendererObj == null || !(entity instanceof EntityPlayer)) {
+                || minecraft.fontRendererObj == null || entity == null) {
             return;
         }
 
-        EntityPlayer player = (EntityPlayer) entity;
-        if (player.isInvisible()) {
+        if (entity.isInvisible()) {
             return;
         }
 
-        List<String> sourceLines = ApolloNametagCache.get(player.getUniqueID());
+        List<String> sourceLines = ApolloNametagCache.get(entity.getUniqueID());
         if (sourceLines.isEmpty()) {
             return;
         }
@@ -55,7 +53,7 @@ public final class ApolloNametagRenderer {
 
             text = stripFormatting(text).trim();
             if (text.isEmpty()
-                    || text.equalsIgnoreCase(player.getName())
+                    || text.equalsIgnoreCase(entity.getName())
                     || (vanillaName != null && text.equalsIgnoreCase(stripFormatting(vanillaName).trim()))) {
                 continue;
             }
@@ -86,10 +84,10 @@ public final class ApolloNametagRenderer {
         float blue = COLOR_BUFFER.get(2);
         float alpha = COLOR_BUFFER.get(3);
 
-        boolean sneaking = player.isSneaking();
+        boolean sneaking = entity.isSneaking();
         GlStateManager.pushMatrix();
         try {
-            GlStateManager.translate(x, y + player.height + 0.5D, z);
+            GlStateManager.translate(x, y + entity.height + 0.5D, z);
             GlStateManager.rotate(-renderManager.playerViewY, 0.0F, 1.0F, 0.0F);
             GlStateManager.rotate(renderManager.playerViewX, 1.0F, 0.0F, 0.0F);
             GlStateManager.scale(-0.026666668F, -0.026666668F, 0.026666668F);
