@@ -130,6 +130,7 @@ public final class ApolloNametagRenderer {
         int blendSrcAlpha = GL11.glGetInteger(GL14.GL_BLEND_SRC_ALPHA);
         int blendDstAlpha = GL11.glGetInteger(GL14.GL_BLEND_DST_ALPHA);
         boolean depthMask = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
+        int depthFunction = GL11.glGetInteger(GL11.GL_DEPTH_FUNC);
         COLOR_BUFFER.clear();
         GL11.glGetFloat(GL11.GL_CURRENT_COLOR, COLOR_BUFFER);
         float red = COLOR_BUFFER.get(0);
@@ -161,14 +162,27 @@ public final class ApolloNametagRenderer {
             for (int index = 0; index < displayLines.size(); index++) {
                 String line = displayLines.get(index);
                 int width = minecraft.fontRendererObj.getStringWidth(line);
-                int textAlpha = sneaking ? 0x20 : 0xFF;
-                int color = (textAlpha << 24) | 0x00FFFFFF;
+                int yOffset = -10 - (index * 10);
+
+                // Render the portion hidden by world geometry using the same
+                // alpha as vanilla sneaking nametags (0x20).
+                GlStateManager.depthFunc(GL11.GL_GREATER);
+                int occludedColor = (0x20 << 24) | 0x00FFFFFF;
                 minecraft.fontRendererObj.drawStringWithShadow(
-                        line, -width / 2, -10 - (index * 10), color
+                        line, -width / 2, yOffset, occludedColor
+                );
+
+                // Render unobstructed pixels normally, preserving sneaking alpha.
+                GlStateManager.depthFunc(depthFunction);
+                int textAlpha = sneaking ? 0x20 : 0xFF;
+                int visibleColor = (textAlpha << 24) | 0x00FFFFFF;
+                minecraft.fontRendererObj.drawStringWithShadow(
+                        line, -width / 2, yOffset, visibleColor
                 );
             }
         } finally {
             GlStateManager.depthMask(depthMask);
+            GlStateManager.depthFunc(depthFunction);
             restoreCapability(GL11.GL_DEPTH_TEST, depthEnabled);
             restoreCapability(GL11.GL_LIGHTING, lightingEnabled);
             restoreCapability(GL11.GL_TEXTURE_2D, textureEnabled);
