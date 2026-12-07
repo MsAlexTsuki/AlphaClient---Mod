@@ -113,7 +113,7 @@ public final class WorldWaypointIcons {
      * Extends the waypoint-label far plane once per render pass, rather than once
      * for every waypoint. Returns the previous matrix mode, or -1 when unchanged.
      */
-    private static int beginExtendedProjection() {
+    private static int beginExtendedProjection(double requestedFarPlane) {
         int previousMatrixMode=GL11.glGetInteger(GL11.GL_MATRIX_MODE);
         PROJECTION_BUFFER.clear();
         GL11.glGetFloat(GL11.GL_PROJECTION_MATRIX,PROJECTION_BUFFER);
@@ -125,7 +125,10 @@ public final class WorldWaypointIcons {
             return -1;
         }
 
-        float farPlane=4096.0F;
+        // Extend the projection far plane to include distant Apollo waypoints.
+        // The requested distance is derived from the server-provided waypoint set.
+        float farPlane=(float)Math.min((double)Float.MAX_VALUE/4.0D,
+                Math.max(4096.0D,requestedFarPlane));
         PROJECTION_BUFFER.put(10,-(farPlane+nearPlane)/(farPlane-nearPlane));
         PROJECTION_BUFFER.put(14,-(2.0F*farPlane*nearPlane)/(farPlane-nearPlane));
         PROJECTION_BUFFER.rewind();
@@ -250,7 +253,23 @@ public final class WorldWaypointIcons {
             GlStateManager.enableBlend();
             GlStateManager.tryBlendFuncSeparate(770,771,1,0);
             if(!WaypointSettings.isTemporarilyHidden()) {
-            int previousProjectionMatrixMode=beginExtendedProjection();
+            // Apollo waypoints are server-provided global markers and must not inherit
+            // the local AlphaWaypoint render-distance limit. Extend the far plane far
+            // enough to include the most distant Apollo marker in the active world.
+            double requiredFarPlane=4096.0D;
+            for(StaffWaypoint point:points) {
+                if(!point.isApolloManaged()) continue;
+                double markerX=Math.floor(point.getX())+0.5D;
+                double markerY=Math.floor(point.getY())+0.035D;
+                double markerZ=Math.floor(point.getZ())+0.5D;
+                double dx=markerX-rm.viewerPosX;
+                double dy=markerY-rm.viewerPosY;
+                double dz=markerZ-rm.viewerPosZ;
+                double distance=Math.sqrt(dx*dx+dy*dy+dz*dz);
+                if(!Double.isNaN(distance) && !Double.isInfinite(distance))
+                    requiredFarPlane=Math.max(requiredFarPlane,distance+256.0D);
+            }
+            int previousProjectionMatrixMode=beginExtendedProjection(requiredFarPlane);
             try {
             for(StaffWaypoint point:points) {
                 if(!point.isVisible()) continue;
@@ -267,9 +286,13 @@ public final class WorldWaypointIcons {
 
                 // Hide the complete waypoint marker when the player is within five blocks.
                 if(distance<=5.0D) continue;
-                double maxWaypointRenderDistance=WaypointSettings.getBoolean("maxWaypointRenderDistance",true)
-                        ?500.0D:3000.0D;
-                if(distance>maxWaypointRenderDistance) continue;
+                // The configurable distance limit applies only to local AlphaWaypoints.
+                // Apollo waypoints remain renderable at any server-provided distance.
+                if(!point.isApolloManaged()) {
+                    double maxWaypointRenderDistance=WaypointSettings.getBoolean("maxWaypointRenderDistance",true)
+                            ?500.0D:3000.0D;
+                    if(distance>maxWaypointRenderDistance) continue;
+                }
 
                 int displayColor=getDisplayColor(point);
                 float markerRed=((displayColor>>16)&255)/255.0F;
