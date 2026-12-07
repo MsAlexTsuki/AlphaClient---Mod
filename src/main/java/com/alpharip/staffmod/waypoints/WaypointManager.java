@@ -84,8 +84,6 @@ public final class WaypointManager {
             activeWorldKey = current;
             selectedId = "";
             route.clear();
-            activeApolloWorld = false;
-            activeApolloWorldName = "";
         }
     }
 
@@ -192,9 +190,6 @@ public final class WaypointManager {
     /** Adds or replaces a server-provided waypoint in its exact AlphaWaypoint world context. */
     public synchronized void upsertApolloWaypoint(StaffWaypoint waypoint) {
         if (waypoint == null || !waypoint.isApolloManaged()) return;
-        ensureCurrentWorldContext();
-        activeApolloWorldName = waypoint.getApolloWorldName();
-        activeApolloWorld = true;
         for (int i = apolloPoints.size() - 1; i >= 0; i--) {
             StaffWaypoint existing = apolloPoints.get(i);
             if (sameApolloWorld(existing, waypoint)
@@ -209,32 +204,37 @@ public final class WaypointManager {
     private boolean sameApolloWorld(StaffWaypoint first, StaffWaypoint second) {
         return first != null && second != null
                 && first.getServerKey().equals(second.getServerKey())
-                && first.getWorldKey().equals(second.getWorldKey())
-                && first.getDimensionId() == second.getDimensionId()
                 && first.getApolloWorldName().equals(second.getApolloWorldName());
     }
 
     /** Removes a server-provided waypoint only from the current server/world/dimension. */
-    public synchronized void removeApolloWaypoint(String name, String serverKey, String worldKey, int dimensionId) {
-        ensureCurrentWorldContext();
-        if (!activeApolloWorld || name == null || serverKey == null || worldKey == null) return;
+    public synchronized void setActiveApolloWorld(String worldName) {
+        activeApolloWorldName = worldName == null ? "" : worldName.trim();
+        activeApolloWorld = !activeApolloWorldName.isEmpty();
+    }
+
+    public synchronized String getActiveApolloWorldName() {
+        return activeApolloWorld ? activeApolloWorldName : "";
+    }
+
+    public synchronized void removeApolloWaypoint(String name, String serverKey, String apolloWorldName) {
+        if (!activeApolloWorld || name == null || serverKey == null || apolloWorldName == null
+                || !activeApolloWorldName.equals(apolloWorldName)) return;
         for (int i = apolloPoints.size() - 1; i >= 0; i--) {
             StaffWaypoint point = apolloPoints.get(i);
-            if (serverKey.equals(point.getServerKey()) && worldKey.equals(point.getWorldKey())
-                    && dimensionId == point.getDimensionId()
-                    && activeApolloWorldName.equals(point.getApolloWorldName())
+            if (serverKey.equals(point.getServerKey())
+                    && apolloWorldName.equals(point.getApolloWorldName())
                     && name.equalsIgnoreCase(point.getLabel())) apolloPoints.remove(i);
         }
     }
 
-    public synchronized void setApolloWaypointVisible(String name, String serverKey, String worldKey,
-                                                       int dimensionId, boolean visible) {
-        ensureCurrentWorldContext();
-        if (!activeApolloWorld || name == null || serverKey == null || worldKey == null) return;
+    public synchronized void setApolloWaypointVisible(String name, String serverKey,
+                                                       String apolloWorldName, boolean visible) {
+        if (!activeApolloWorld || name == null || serverKey == null || apolloWorldName == null
+                || !activeApolloWorldName.equals(apolloWorldName)) return;
         for (StaffWaypoint point : apolloPoints)
-            if (serverKey.equals(point.getServerKey()) && worldKey.equals(point.getWorldKey())
-                    && dimensionId == point.getDimensionId()
-                    && activeApolloWorldName.equals(point.getApolloWorldName())
+            if (serverKey.equals(point.getServerKey())
+                    && apolloWorldName.equals(point.getApolloWorldName())
                     && name.equalsIgnoreCase(point.getLabel())) point.setVisible(visible);
     }
 
@@ -244,12 +244,9 @@ public final class WaypointManager {
         Minecraft mc = Minecraft.getMinecraft();
         if (activeApolloWorld && mc != null && mc.thePlayer != null) {
             String server = ServerWaypointIntegration.currentServerKey(mc);
-            String world = ServerWaypointIntegration.currentWorldKey(mc);
-            int dimension = mc.thePlayer.dimension;
             for (int i = apolloPoints.size() - 1; i >= 0; i--) {
                 StaffWaypoint point = apolloPoints.get(i);
-                if (server.equals(point.getServerKey()) && world.equals(point.getWorldKey())
-                        && dimension == point.getDimensionId()
+                if (server.equals(point.getServerKey())
                         && activeApolloWorldName.equals(point.getApolloWorldName())) apolloPoints.remove(i);
             }
         }
@@ -275,8 +272,6 @@ public final class WaypointManager {
         String server = ServerWaypointIntegration.currentServerKey(mc);
         for (StaffWaypoint point : apolloPoints) {
             if (server.equals(point.getServerKey())
-                    && ServerWaypointIntegration.belongsToCurrentWorld(point, mc)
-                    && point.getDimensionId() == mc.thePlayer.dimension
                     && activeApolloWorldName.equals(point.getApolloWorldName())) result.add(point);
         }
     }
@@ -308,9 +303,7 @@ public final class WaypointManager {
         for (StaffWaypoint point : apolloPoints) {
             if (activeApolloWorld && currentMinecraft != null && currentMinecraft.thePlayer != null
                     && currentServer.equals(point.getServerKey())
-                    && point.getDimensionId() == currentMinecraft.thePlayer.dimension
                     && activeApolloWorldName.equals(point.getApolloWorldName())
-                    && ServerWaypointIntegration.belongsToCurrentWorld(point, currentMinecraft)
                     && (point.getId().equalsIgnoreCase(normalized)
                     || point.getLabel().equalsIgnoreCase(normalized))) return point;
         }
