@@ -29,7 +29,7 @@ public abstract class ApolloConnectionMixin {
     private void alphaclient$registerApolloChannel(S01PacketJoinGame packet, CallbackInfo callbackInfo) {
         ApolloNametagCache.clear();
         ApolloHologramCache.clear();
-        ApolloWaypointCache.clear();
+        ApolloWaypointCache.clearAll();
         ApolloConnection.register(netManager);
     }
 }
