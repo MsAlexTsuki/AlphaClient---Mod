@@ -43,6 +43,25 @@ public final class ApolloNametagRenderer {
      */
     public static void render(RenderManager renderManager, Entity entity, String vanillaName,
                               double x, double y, double z) {
+        queueNametag(renderManager, entity, vanillaName, x, y, z, false);
+    }
+
+    /**
+     * Queues only the local player's selected Apollo status lines while the
+     * player model is actually visible in third-person (F5) view.
+     */
+    private static void renderLocalThirdPerson(RenderManager renderManager, EntityPlayer player,
+                                               String vanillaName, double x, double y, double z) {
+        Minecraft minecraft = Minecraft.getMinecraft();
+        if (minecraft == null || minecraft.gameSettings == null
+                || minecraft.gameSettings.thirdPersonView == 0 || player != minecraft.thePlayer) {
+            return;
+        }
+        queueNametag(renderManager, player, vanillaName, x, y, z, true);
+    }
+
+    private static void queueNametag(RenderManager renderManager, Entity entity, String vanillaName,
+                                     double x, double y, double z, boolean f5StatusOnly) {
         Minecraft minecraft = Minecraft.getMinecraft();
         if (renderManager == null || minecraft == null || minecraft.theWorld == null
                 || minecraft.fontRendererObj == null || !(entity instanceof EntityPlayer) || entity.isInvisible()
@@ -51,7 +70,8 @@ public final class ApolloNametagRenderer {
         }
 
         synchronized (PENDING) {
-            PENDING.add(new PendingNametag(renderManager, entity, vanillaName, x, y, z));
+            PENDING.add(new PendingNametag(renderManager, entity, vanillaName,
+                    x, y, z, f5StatusOnly));
         }
     }
 
@@ -69,7 +89,7 @@ public final class ApolloNametagRenderer {
         for (PendingNametag nametag : frameNametags) {
             try {
                 renderNow(nametag.renderManager, nametag.entity, nametag.vanillaName,
-                        nametag.x, nametag.y, nametag.z);
+                        nametag.x, nametag.y, nametag.z, nametag.f5StatusOnly);
             } catch (RuntimeException exception) {
                 System.err.println("[AlphaClient] Deferred Apollo nametag rendering failed:");
                 exception.printStackTrace();
@@ -90,7 +110,18 @@ public final class ApolloNametagRenderer {
 
         Entity player = event.entityPlayer;
         Minecraft minecraft = Minecraft.getMinecraft();
-        if (!player.isSneaking() || minecraft == null || player == minecraft.thePlayer) {
+        if (minecraft == null) {
+            return;
+        }
+
+        if (player == minecraft.thePlayer) {
+            renderLocalThirdPerson(event.renderer.getRenderManager(), event.entityPlayer,
+                    event.entityPlayer.getDisplayName().getFormattedText(),
+                    event.x, event.y, event.z);
+            return;
+        }
+
+        if (!player.isSneaking()) {
             return;
         }
 
@@ -107,7 +138,7 @@ public final class ApolloNametagRenderer {
     }
 
     private static void renderNow(RenderManager renderManager, Entity entity, String vanillaName,
-                                  double x, double y, double z) {
+                                  double x, double y, double z, boolean f5StatusOnly) {
         Minecraft minecraft = Minecraft.getMinecraft();
         if (renderManager == null || minecraft == null || minecraft.theWorld == null
                 || minecraft.fontRendererObj == null || !(entity instanceof EntityPlayer)) {
@@ -134,7 +165,8 @@ public final class ApolloNametagRenderer {
             if (plainText.isEmpty()
                     || plainText.equalsIgnoreCase(entity.getName())
                     || (vanillaName != null
-                    && plainText.equalsIgnoreCase(stripFormatting(vanillaName).trim()))) {
+                    && plainText.equalsIgnoreCase(stripFormatting(vanillaName).trim()))
+                    || (f5StatusOnly && !isF5StatusLine(plainText))) {
                 continue;
             }
 
@@ -263,16 +295,27 @@ public final class ApolloNametagRenderer {
         private final double x;
         private final double y;
         private final double z;
+        private final boolean f5StatusOnly;
 
         private PendingNametag(RenderManager renderManager, Entity entity, String vanillaName,
-                               double x, double y, double z) {
+                               double x, double y, double z, boolean f5StatusOnly) {
             this.renderManager = renderManager;
             this.entity = entity;
             this.vanillaName = vanillaName;
             this.x = x;
             this.y = y;
             this.z = z;
+            this.f5StatusOnly = f5StatusOnly;
         }
+    }
+
+    /**
+     * F5 on the local player shows only the requested staff/faction status
+     * categories. Other Apollo nametags keep their complete server-provided lines.
+     */
+    private static boolean isF5StatusLine(String plainText) {
+        String normalized = plainText.toLowerCase(java.util.Locale.ROOT);
+        return normalized.matches("(?s).*(mod\\s*[-_]?\\s*mode|vanish|faction|\\bdtr\\b).*");
     }
 
     private static String extractText(String json) {
