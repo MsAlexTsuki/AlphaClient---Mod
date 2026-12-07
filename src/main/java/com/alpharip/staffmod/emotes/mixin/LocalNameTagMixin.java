@@ -60,7 +60,9 @@ public abstract class LocalNameTagMixin {
                                                            EntityLivingBase entity,
                                                            double renderX, double renderY,
                                                            double renderZ) {
+        Minecraft minecraft = Minecraft.getMinecraft();
         if (entity != null && entity.isSneaking()
+                && (minecraft == null || entity != minecraft.thePlayer)
                 && !ApolloNametagCache.get(entity.getUniqueID()).isEmpty()) {
             return 0;
         }
@@ -76,7 +78,9 @@ public abstract class LocalNameTagMixin {
                                                                 EntityLivingBase entity,
                                                                 double renderX, double renderY,
                                                                 double renderZ) {
+        Minecraft minecraft = Minecraft.getMinecraft();
         if (entity != null && entity.isSneaking()
+                && (minecraft == null || entity != minecraft.thePlayer)
                 && !ApolloNametagCache.get(entity.getUniqueID()).isEmpty()) {
             return 0;
         }
