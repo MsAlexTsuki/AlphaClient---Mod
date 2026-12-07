@@ -1,10 +1,13 @@
 // --- Made By MsAlexTsuki ---
 package com.alpharip.staffmod.emotes.mixin;
 
+import com.alpharip.staffmod.LunarSpoofApollo.apollo.ApolloNametagCache;
 import com.alpharip.staffmod.modules.AlphaModule;
 import com.alpharip.staffmod.modules.AlphaModuleRegistry;
 import com.alpharip.staffmod.rankviewer.RankViewerRenderer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.FontRenderer;
+import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.client.renderer.entity.RendererLivingEntity;
 import net.minecraft.entity.EntityLivingBase;
@@ -13,6 +16,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -41,6 +45,44 @@ public abstract class LocalNameTagMixin {
             callback.setReturnValue(true);
         }
     }
+    /**
+     * The sneaking-name path draws directly inside RendererLivingEntity rather
+     * than Render.renderLivingLabel. Hide that vanilla text when Apollo has
+     * supplied a replacement, while leaving renderName's TAIL badge hook intact.
+     */
+    @Redirect(
+            method = "renderName",
+            at = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/client/gui/FontRenderer;drawString(Ljava/lang/String;III)I")
+    )
+    private int alphaclient$hideSneakingApolloVanillaName(FontRenderer fontRenderer,
+                                                           String text, int x, int y, int color,
+                                                           EntityLivingBase entity,
+                                                           double renderX, double renderY,
+                                                           double renderZ) {
+        if (entity != null && entity.isSneaking()
+                && !ApolloNametagCache.get(entity.getUniqueID()).isEmpty()) {
+            return 0;
+        }
+        return fontRenderer.drawString(text, x, y, color);
+    }
+
+    @Redirect(
+            method = "renderName",
+            at = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/client/renderer/Tessellator;draw()I")
+    )
+    private int alphaclient$hideSneakingApolloVanillaNameplate(Tessellator tessellator,
+                                                                EntityLivingBase entity,
+                                                                double renderX, double renderY,
+                                                                double renderZ) {
+        if (entity != null && entity.isSneaking()
+                && !ApolloNametagCache.get(entity.getUniqueID()).isEmpty()) {
+            return 0;
+        }
+        return tessellator.draw();
+    }
+
     /**
      * Vanilla renders sneaking nametags directly in RendererLivingEntity.renderName,
      * bypassing Render.renderLivingLabel (where the regular badge hook runs).
