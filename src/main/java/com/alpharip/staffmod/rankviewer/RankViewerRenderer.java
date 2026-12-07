@@ -162,10 +162,16 @@ public final class RankViewerRenderer {
                 GlStateManager.pushMatrix();
                 try {
                     minecraft.getTextureManager().bindTexture(rank.texture());
-                    GlStateManager.color(1.0F, 1.0F, 1.0F, sneakAlpha);
+                    // Set the fixed-function color directly as well: the nametag is rendered
+                    // after vanilla's sneak text has changed GL color state.
+                    float badgeAlpha = sneaking ? (32.0F / 255.0F) : 1.0F;
+                    GlStateManager.color(1.0F, 1.0F, 1.0F, badgeAlpha);
+                    GL11.glColor4f(1.0F, 1.0F, 1.0F, badgeAlpha);
                     Gui.drawModalRectWithCustomSizedTexture(
                             badgeX, -2, 0.0F, 0.0F,
                             BADGE_SIZE, BADGE_SIZE, BADGE_SIZE, BADGE_SIZE);
+                    GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+                    GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
                 } finally {
                     GlStateManager.popMatrix();
                 }
