@@ -124,7 +124,10 @@ public final class WaypointsGui extends AlphaGuiScreen {
                     status="Navigation target: "+point.getLabel();
                 }
             } else if(button.id==3) {
-                if(manager.remove(selectedId)){selectedId="";status="Waypoint deleted.";}
+                StaffWaypoint deleting=findCurrent(selectedId);
+                if(deleting!=null && deleting.isApolloManaged() && deleting.isRemovalPrevented()) {
+                    status="This server waypoint cannot be removed.";
+                } else if(manager.remove(selectedId)){selectedId="";status="Waypoint deleted.";}
                 else status="Select a waypoint first.";
             } else if(button.id==4) {
                 File file=new ShareWaypointsWithFriends().exportForSharing(manager.getForCurrentServer());
