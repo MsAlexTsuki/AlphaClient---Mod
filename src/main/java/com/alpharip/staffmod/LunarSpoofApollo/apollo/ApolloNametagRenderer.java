@@ -64,7 +64,8 @@ public final class ApolloNametagRenderer {
                                      double x, double y, double z, boolean f5StatusOnly) {
         Minecraft minecraft = Minecraft.getMinecraft();
         if (renderManager == null || minecraft == null || minecraft.theWorld == null
-                || minecraft.fontRendererObj == null || !(entity instanceof EntityPlayer) || entity.isInvisible()
+                || minecraft.fontRendererObj == null || !(entity instanceof EntityPlayer)
+                || (entity.isInvisible() && !f5StatusOnly)
                 || ApolloNametagCache.get(entity.getUniqueID()).isEmpty()) {
             return;
         }
@@ -145,7 +146,7 @@ public final class ApolloNametagRenderer {
             return;
         }
 
-        if (entity.isInvisible()) {
+        if (entity.isInvisible() && !f5StatusOnly) {
             return;
         }
 
