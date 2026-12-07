@@ -109,8 +109,8 @@ public final class ApolloNametagRenderer {
             for (int index = 0; index < displayLines.size(); index++) {
                 String line = displayLines.get(index);
                 int width = minecraft.fontRendererObj.getStringWidth(line);
-                int alpha = sneaking ? 0x20 : 0xFF;
-                int color = (alpha << 24) | 0x00FFFFFF;
+                int textAlpha = sneaking ? 0x20 : 0xFF;
+                int color = (textAlpha << 24) | 0x00FFFFFF;
                 minecraft.fontRendererObj.drawStringWithShadow(
                         line, -width / 2, -10 - (index * 10), color
                 );
