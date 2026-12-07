@@ -212,6 +212,11 @@ public final class WorldWaypointIcons {
     }
 
     @SubscribeEvent
+    public void onWorldUnload(WorldEvent.Unload event) {
+        WaypointManager.getInstance().deactivateApolloWorld();
+    }
+
+    @SubscribeEvent
     public void onRenderWorld(RenderWorldLastEvent event) {
         Minecraft mc=Minecraft.getMinecraft();
         if(!enabled||mc==null||mc.thePlayer==null||mc.theWorld==null||mc.fontRendererObj==null||event==null) return;
