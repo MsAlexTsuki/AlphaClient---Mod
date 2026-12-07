@@ -310,6 +310,9 @@ public final class ApolloWaypointRenderer {
         if (field == null || field.getJavaType() != Descriptors.FieldDescriptor.JavaType.BOOLEAN) {
             return fallback;
         }
+        if (!message.getAllFields().containsKey(field)) {
+            return fallback;
+        }
         Object value = message.getField(field);
         return value instanceof Boolean ? (Boolean) value : fallback;
     }
@@ -321,6 +324,9 @@ public final class ApolloWaypointRenderer {
         Descriptors.FieldDescriptor field = message.getDescriptorForType().findFieldByName(fieldName);
         if (field == null || (field.getJavaType() != Descriptors.FieldDescriptor.JavaType.FLOAT
                 && field.getJavaType() != Descriptors.FieldDescriptor.JavaType.DOUBLE)) {
+            return fallback;
+        }
+        if (!message.getAllFields().containsKey(field)) {
             return fallback;
         }
         Object value = message.getField(field);
