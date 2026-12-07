@@ -51,14 +51,15 @@ public final class ApolloNametagRenderer {
                 continue;
             }
 
-            text = stripFormatting(text).trim();
-            if (text.isEmpty()
-                    || text.equalsIgnoreCase(entity.getName())
-                    || (vanillaName != null && text.equalsIgnoreCase(stripFormatting(vanillaName).trim()))) {
+            String plainText = stripFormatting(text).trim();
+            if (plainText.isEmpty()
+                    || plainText.equalsIgnoreCase(entity.getName())
+                    || (vanillaName != null
+                    && plainText.equalsIgnoreCase(stripFormatting(vanillaName).trim()))) {
                 continue;
             }
 
-            displayLines.add(text);
+            displayLines.add(text.trim());
             if (displayLines.size() >= MAX_EXTRA_LINES) {
                 break;
             }
@@ -108,7 +109,8 @@ public final class ApolloNametagRenderer {
             for (int index = 0; index < displayLines.size(); index++) {
                 String line = displayLines.get(index);
                 int width = minecraft.fontRendererObj.getStringWidth(line);
-                int color = sneaking ? 0x20FFFFFF : 0xFFFFFFFF;
+                int alpha = sneaking ? 0x20 : 0xFF;
+                int color = (alpha << 24) | 0x00FFFFFF;
                 minecraft.fontRendererObj.drawStringWithShadow(
                         line, -width / 2, -10 - (index * 10), color
                 );
@@ -133,19 +135,25 @@ public final class ApolloNametagRenderer {
         try {
             JsonElement root = new JsonParser().parse(json);
             StringBuilder output = new StringBuilder();
-            appendComponent(root, output);
+            appendComponent(root, output, TextStyle.DEFAULT);
             return output.toString();
         } catch (RuntimeException exception) {
             return json;
         }
     }
 
-    private static void appendComponent(JsonElement element, StringBuilder output) {
+    /**
+     * Converts Adventure JSON styling into legacy formatting understood by
+     * Minecraft 1.8.9's FontRenderer. Hex colors are mapped to the nearest
+     * color in Minecraft's 16-color chat palette.
+     */
+    private static void appendComponent(JsonElement element, StringBuilder output, TextStyle inherited) {
         if (element == null || element.isJsonNull()) {
             return;
         }
 
         if (element.isJsonPrimitive()) {
+            appendFormatting(output, inherited);
             output.append(element.getAsString());
             return;
         }
@@ -153,7 +161,7 @@ public final class ApolloNametagRenderer {
         if (element.isJsonArray()) {
             JsonArray array = element.getAsJsonArray();
             for (JsonElement child : array) {
-                appendComponent(child, output);
+                appendComponent(child, output, inherited);
             }
             return;
         }
@@ -163,6 +171,9 @@ public final class ApolloNametagRenderer {
         }
 
         JsonObject object = element.getAsJsonObject();
+        TextStyle style = TextStyle.fromJson(object, inherited);
+        appendFormatting(output, style);
+
         if (object.has("text") && object.get("text").isJsonPrimitive()) {
             output.append(object.get("text").getAsString());
         } else if (object.has("translate") && object.get("translate").isJsonPrimitive()) {
@@ -170,11 +181,118 @@ public final class ApolloNametagRenderer {
         }
 
         if (object.has("with")) {
-            appendComponent(object.get("with"), output);
+            appendComponent(object.get("with"), output, style);
         }
         if (object.has("extra")) {
-            appendComponent(object.get("extra"), output);
+            appendComponent(object.get("extra"), output, style);
         }
+    }
+
+    private static void appendFormatting(StringBuilder output, TextStyle style) {
+        output.append('\u00a7').append('r');
+        if (style.colorCode != null) {
+            output.append('\u00a7').append(style.colorCode.charValue());
+        }
+        if (style.obfuscated) output.append('\u00a7').append('k');
+        if (style.bold) output.append('\u00a7').append('l');
+        if (style.strikethrough) output.append('\u00a7').append('m');
+        if (style.underlined) output.append('\u00a7').append('n');
+        if (style.italic) output.append('\u00a7').append('o');
+    }
+
+    private static final class TextStyle {
+        private static final TextStyle DEFAULT = new TextStyle(null, false, false, false, false, false);
+        private final Character colorCode;
+        private final boolean obfuscated;
+        private final boolean bold;
+        private final boolean strikethrough;
+        private final boolean underlined;
+        private final boolean italic;
+
+        private TextStyle(Character colorCode, boolean obfuscated, boolean bold,
+                          boolean strikethrough, boolean underlined, boolean italic) {
+            this.colorCode = colorCode;
+            this.obfuscated = obfuscated;
+            this.bold = bold;
+            this.strikethrough = strikethrough;
+            this.underlined = underlined;
+            this.italic = italic;
+        }
+
+        private static TextStyle fromJson(JsonObject object, TextStyle inherited) {
+            Character color = inherited.colorCode;
+            if (object.has("color") && object.get("color").isJsonPrimitive()) {
+                String value = object.get("color").getAsString();
+                if ("reset".equalsIgnoreCase(value)) {
+                    return DEFAULT;
+                }
+                Character parsed = colorCode(value);
+                if (parsed != null) color = parsed;
+            }
+
+            return new TextStyle(color,
+                    readBoolean(object, "obfuscated", inherited.obfuscated),
+                    readBoolean(object, "bold", inherited.bold),
+                    readBoolean(object, "strikethrough", inherited.strikethrough),
+                    readBoolean(object, "underlined", inherited.underlined),
+                    readBoolean(object, "italic", inherited.italic));
+        }
+
+        private static boolean readBoolean(JsonObject object, String key, boolean inherited) {
+            return object.has(key) && object.get(key).isJsonPrimitive()
+                    ? object.get(key).getAsBoolean() : inherited;
+        }
+    }
+
+    private static Character colorCode(String color) {
+        if (color == null) return null;
+        String normalized = color.toLowerCase(java.util.Locale.ROOT);
+        String[] names = {"black", "dark_blue", "dark_green", "dark_aqua", "dark_red",
+                "dark_purple", "gold", "gray", "dark_gray", "blue", "green", "aqua",
+                "red", "light_purple", "yellow", "white"};
+        char[] codes = "0123456789abcdef".toCharArray();
+        for (int i = 0; i < names.length; i++) {
+            if (names[i].equals(normalized)) return codes[i];
+        }
+
+        if (normalized.matches("#[0-9a-f]{6}")) {
+            try {
+                int rgb = Integer.parseInt(normalized.substring(1), 16);
+                return nearestMinecraftColor(rgb);
+            } catch (NumberFormatException ignored) {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    private static char nearestMinecraftColor(int rgb) {
+        final int[] palette = {
+                0x000000, 0x0000AA, 0x00AA00, 0x00AAAA,
+                0xAA0000, 0xAA00AA, 0xFFAA00, 0xAAAAAA,
+                0x555555, 0x5555FF, 0x55FF55, 0x55FFFF,
+                0xFF5555, 0xFF55FF, 0xFFFF55, 0xFFFFFF
+        };
+        char[] codes = "0123456789abcdef".toCharArray();
+        int red = (rgb >> 16) & 0xFF;
+        int green = (rgb >> 8) & 0xFF;
+        int blue = rgb & 0xFF;
+        long bestDistance = Long.MAX_VALUE;
+        char bestCode = 'f';
+        for (int i = 0; i < palette.length; i++) {
+            int candidateRed = (palette[i] >> 16) & 0xFF;
+            int candidateGreen = (palette[i] >> 8) & 0xFF;
+            int candidateBlue = palette[i] & 0xFF;
+            long dr = red - candidateRed;
+            long dg = green - candidateGreen;
+            long db = blue - candidateBlue;
+            long distance = dr * dr + dg * dg + db * db;
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                bestCode = codes[i];
+            }
+        }
+        return bestCode;
     }
 
     private static String stripFormatting(String value) {
