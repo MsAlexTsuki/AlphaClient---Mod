@@ -10,6 +10,9 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.client.renderer.WorldRenderer;
+import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.entity.Entity;
 import net.minecraftforge.client.event.RenderPlayerEvent;
@@ -187,21 +190,36 @@ public final class ApolloNametagRenderer {
                 int width = minecraft.fontRendererObj.getStringWidth(line);
                 int yOffset = -10 - (index * 10);
 
-                // Render the portion hidden by world geometry using the same
-                // alpha as vanilla sneaking nametags (0x20).
+                // Match vanilla 1.8.9 sneaking nametags: translucent black
+                // backing (25%) and translucent white text (alpha 0x20).
                 GlStateManager.depthFunc(GL11.GL_GREATER);
+                if (sneaking) {
+                    drawSneakingNameplateBackground(width, yOffset);
+                }
                 int occludedColor = (0x20 << 24) | 0x00FFFFFF;
-                minecraft.fontRendererObj.drawStringWithShadow(
-                        line, -width / 2, yOffset, occludedColor
-                );
+                if (sneaking) {
+                    minecraft.fontRendererObj.drawString(
+                            line, -width / 2, yOffset, occludedColor
+                    );
+                } else {
+                    minecraft.fontRendererObj.drawStringWithShadow(
+                            line, -width / 2, yOffset, occludedColor
+                    );
+                }
 
-                // Render unobstructed pixels normally, preserving sneaking alpha.
+                // Draw the unobstructed part using vanilla's normal depth test.
                 GlStateManager.depthFunc(depthFunction);
-                int textAlpha = sneaking ? 0x20 : 0xFF;
-                int visibleColor = (textAlpha << 24) | 0x00FFFFFF;
-                minecraft.fontRendererObj.drawStringWithShadow(
-                        line, -width / 2, yOffset, visibleColor
-                );
+                if (sneaking) {
+                    drawSneakingNameplateBackground(width, yOffset);
+                    minecraft.fontRendererObj.drawString(
+                            line, -width / 2, yOffset, occludedColor
+                    );
+                } else {
+                    int visibleColor = 0xFFFFFFFF;
+                    minecraft.fontRendererObj.drawStringWithShadow(
+                            line, -width / 2, yOffset, visibleColor
+                    );
+                }
             }
         } finally {
             GlStateManager.depthMask(depthMask);
@@ -214,6 +232,27 @@ public final class ApolloNametagRenderer {
             GlStateManager.color(red, green, blue, alpha);
             GlStateManager.popMatrix();
         }
+    }
+
+    /**
+     * Draws the same 25%-opaque black backing used by vanilla's 1.8.9
+     * sneaking nametag, centered behind one Apollo line.
+     */
+    private static void drawSneakingNameplateBackground(int textWidth, int yOffset) {
+        GlStateManager.disableTexture2D();
+        Tessellator tessellator = Tessellator.getInstance();
+        WorldRenderer worldRenderer = tessellator.getWorldRenderer();
+        worldRenderer.begin(7, DefaultVertexFormats.POSITION_COLOR);
+        worldRenderer.pos(-textWidth / 2.0D - 1.0D, yOffset - 1.0D, 0.0D)
+                .color(0.0F, 0.0F, 0.0F, 0.25F).endVertex();
+        worldRenderer.pos(-textWidth / 2.0D - 1.0D, yOffset + 8.0D, 0.0D)
+                .color(0.0F, 0.0F, 0.0F, 0.25F).endVertex();
+        worldRenderer.pos(textWidth / 2.0D + 1.0D, yOffset + 8.0D, 0.0D)
+                .color(0.0F, 0.0F, 0.0F, 0.25F).endVertex();
+        worldRenderer.pos(textWidth / 2.0D + 1.0D, yOffset - 1.0D, 0.0D)
+                .color(0.0F, 0.0F, 0.0F, 0.25F).endVertex();
+        tessellator.draw();
+        GlStateManager.enableTexture2D();
     }
 
     private static final class PendingNametag {
