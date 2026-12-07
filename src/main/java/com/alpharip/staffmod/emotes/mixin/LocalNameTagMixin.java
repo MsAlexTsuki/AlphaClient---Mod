@@ -8,6 +8,7 @@ import com.alpharip.staffmod.rankviewer.RankViewerRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.client.renderer.WorldRenderer;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.client.renderer.entity.RendererLivingEntity;
 import net.minecraft.entity.EntityLivingBase;
@@ -72,6 +73,23 @@ public abstract class LocalNameTagMixin {
     @Redirect(
             method = "renderName",
             at = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/client/renderer/WorldRenderer;color(FFFF)Lnet/minecraft/client/renderer/WorldRenderer;")
+    )
+    private WorldRenderer alphaclient$hideSneakingApolloVanillaNameplateBackground(
+            WorldRenderer worldRenderer, float red, float green, float blue, float alpha,
+            EntityLivingBase entity, double renderX, double renderY, double renderZ) {
+        Minecraft minecraft = Minecraft.getMinecraft();
+        if (entity != null && entity.isSneaking()
+                && (minecraft == null || entity != minecraft.thePlayer)
+                && !ApolloNametagCache.get(entity.getUniqueID()).isEmpty()) {
+            alpha = 0.0F;
+        }
+        return worldRenderer.color(red, green, blue, alpha);
+    }
+
+    @Redirect(
+            method = "renderName",
+            at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/client/renderer/Tessellator;draw()V")
     )
     private void alphaclient$hideSneakingApolloVanillaNameplate(Tessellator tessellator,
@@ -79,11 +97,8 @@ public abstract class LocalNameTagMixin {
                                                                 double renderX, double renderY,
                                                                 double renderZ) {
         Minecraft minecraft = Minecraft.getMinecraft();
-        if (entity != null && entity.isSneaking()
-                && (minecraft == null || entity != minecraft.thePlayer)
-                && !ApolloNametagCache.get(entity.getUniqueID()).isEmpty()) {
-            return;
-        }
+        // Always finish the active WorldRenderer batch, including when Apollo
+        // replaces the vanilla sneaking nametag.
         tessellator.draw();
     }
 
