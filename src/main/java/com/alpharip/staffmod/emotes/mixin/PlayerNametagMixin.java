@@ -59,16 +59,16 @@ public abstract class PlayerNametagMixin {
     @Redirect(
             method = "renderLivingLabel",
             at = @At(value = "INVOKE",
-                    target = "Lnet/minecraft/client/renderer/Tessellator;draw()I")
+                    target = "Lnet/minecraft/client/renderer/Tessellator;draw()V")
     )
-    private int alphaclient$hideApolloVanillaNameplate(Tessellator tessellator,
+    private void alphaclient$hideApolloVanillaNameplate(Tessellator tessellator,
                                                         Entity entity, String name,
                                                         double renderX, double renderY,
                                                         double renderZ, int maxDistance) {
         if (alphaclient$hasRemoteApolloNametag(entity)) {
-            return 0;
+            return;
         }
-        return tessellator.draw();
+        tessellator.draw();
     }
 
     @Inject(method = "renderLivingLabel", at = @At("TAIL"))
