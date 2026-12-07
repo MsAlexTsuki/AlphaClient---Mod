@@ -85,7 +85,6 @@ import com.alpharip.staffmod.Cosmetics.System.EmoteController;
 import com.alpharip.staffmod.gui.EmoteWheelGui;
 import com.alpharip.staffmod.LunarSpoofApollo.apollo.ApolloNametagRenderer;
 import com.alpharip.staffmod.LunarSpoofApollo.apollo.ApolloHologramRenderer;
-import com.alpharip.staffmod.LunarSpoofApollo.apollo.ApolloWaypointRenderer;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
@@ -150,7 +149,6 @@ public final class AlphaClient {
         MinecraftForge.EVENT_BUS.register(this);
         MinecraftForge.EVENT_BUS.register(new ApolloNametagRenderer());
         MinecraftForge.EVENT_BUS.register(new ApolloHologramRenderer());
-        MinecraftForge.EVENT_BUS.register(new ApolloWaypointRenderer());
         MinecraftForge.EVENT_BUS.register(PixelGardenMessageNotifier.getInstance());
         EasterEggManager.initialize();
         DeveloperDiagnostics.initialize();
