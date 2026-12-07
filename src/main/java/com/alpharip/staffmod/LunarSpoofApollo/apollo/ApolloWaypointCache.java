@@ -4,6 +4,7 @@ package com.alpharip.staffmod.LunarSpoofApollo.apollo;
 import com.alpharip.staffmod.waypoints.StaffWaypoint;
 import com.alpharip.staffmod.waypoints.ServerWaypointIntegration;
 import com.alpharip.staffmod.waypoints.WaypointManager;
+import com.alpharip.staffmod.waypoints.WaypointSettings;
 import com.google.protobuf.Descriptors;
 import com.google.protobuf.Message;
 import com.lunarclient.apollo.waypoint.v1.DisplayWaypointMessage;
@@ -43,6 +44,7 @@ public final class ApolloWaypointCache {
         waypoint.setId("apollo:" + message.getName());
         waypoint.setWorldKey(worldKey);
         waypoint.setCategory("Apollo");
+        waypoint.setProfileId(WaypointSettings.getString("activeProfile", "default"));
         int color = message.hasColor() ? message.getColor().getColor() : 0xFFFFC83D;
         waypoint.setColor(color);
         waypoint.setBeamColor(color);
