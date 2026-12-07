@@ -110,11 +110,10 @@ public final class ApolloHologramRenderer {
             GlStateManager.scale(-TEXT_SCALE, -TEXT_SCALE, TEXT_SCALE);
 
             GlStateManager.disableLighting();
-            if (hologram.getShowThroughWalls()) {
-                GlStateManager.disableDepth();
-            } else {
-                GlStateManager.enableDepth();
-            }
+            // Apollo holograms must respect the world depth buffer in AlphaClient.
+            // Keep depth testing enabled so blocks and rendered entities occlude the text.
+            GlStateManager.enableDepth();
+            GlStateManager.depthFunc(GL11.GL_LEQUAL);
             GlStateManager.enableBlend();
             GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
             GlStateManager.depthMask(false);
@@ -124,7 +123,9 @@ public final class ApolloHologramRenderer {
             for (int index = 0; index < lines.size(); index++) {
                 String line = lines.get(index);
                 int width = minecraft.fontRendererObj.getStringWidth(line);
-                int yOffset = -index * LINE_HEIGHT;
+                // Apollo line order is top-to-bottom. With the negative billboard Y scale,
+                // negative local offsets move text upward; reserve one line height above the anchor.
+                int yOffset = -(lines.size() - index) * LINE_HEIGHT;
                 if (hologram.getShowBackground()) {
                     drawBackground(width, yOffset);
                 }
