@@ -131,6 +131,11 @@ public final class RankViewerRenderer {
             GlStateManager.rotate(-playerViewY, 0.0F, 1.0F, 0.0F);
             GlStateManager.rotate(playerViewX, 1.0F, 0.0F, 0.0F);
             GlStateManager.scale(-scale, -scale, scale);
+            // Vanilla's sneaking nametag applies this local-space offset before drawing its text.
+            // Apply it only to the rank/clan decoration attached to that vanilla nametag.
+            if (sneaking && vanillaName != null && !vanillaName.isEmpty()) {
+                GlStateManager.translate(0.0F, 9.374999F, 0.0F);
+            }
             GlStateManager.disableLighting();
             if (sneaking) GlStateManager.enableDepth();
             else GlStateManager.disableDepth();
