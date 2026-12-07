@@ -7,8 +7,7 @@
   "client": [
     "LunarClientSpooferMixin",
     "apollo.mixin.ApolloConnectionMixin",
-    "apollo.mixin.ApolloPacketMixin",
-    "apollo.mixin.ApolloNametagMixin"
+    "apollo.mixin.ApolloPacketMixin"
   ],
   "mixins": [],
   "injectors": {
