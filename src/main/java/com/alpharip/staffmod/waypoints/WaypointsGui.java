@@ -166,6 +166,10 @@ public final class WaypointsGui extends AlphaGuiScreen {
     private void saveEditedWaypoint() {
         StaffWaypoint point=findCurrent(selectedId);
         if(point==null||nameField==null)return;
+        if(point.isApolloManaged()) {
+            status="Server-provided waypoint names are controlled by the server.";
+            return;
+        }
         String label=nameField.getText().trim();
         if(label.isEmpty()){status="Waypoint name cannot be empty.";return;}
         point.setLabel(label);
