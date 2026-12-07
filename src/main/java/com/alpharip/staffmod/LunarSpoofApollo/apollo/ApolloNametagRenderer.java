@@ -38,7 +38,10 @@ public final class ApolloNametagRenderer {
      */
     public static void render(RenderManager renderManager, Entity entity, String vanillaName,
                               double x, double y, double z) {
-        if (renderManager == null || entity == null) {
+        Minecraft minecraft = Minecraft.getMinecraft();
+        if (renderManager == null || minecraft == null || minecraft.theWorld == null
+                || minecraft.fontRendererObj == null || entity == null || entity.isInvisible()
+                || ApolloNametagCache.get(entity.getUniqueID()).isEmpty()) {
             return;
         }
 
@@ -59,8 +62,13 @@ public final class ApolloNametagRenderer {
         }
 
         for (PendingNametag nametag : frameNametags) {
-            renderNow(nametag.renderManager, nametag.entity, nametag.vanillaName,
-                    nametag.x, nametag.y, nametag.z);
+            try {
+                renderNow(nametag.renderManager, nametag.entity, nametag.vanillaName,
+                        nametag.x, nametag.y, nametag.z);
+            } catch (RuntimeException exception) {
+                System.err.println("[AlphaClient] Deferred Apollo nametag rendering failed:");
+                exception.printStackTrace();
+            }
         }
     }
 
