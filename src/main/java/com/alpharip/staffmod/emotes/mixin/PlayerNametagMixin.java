@@ -24,6 +24,12 @@ public abstract class PlayerNametagMixin {
     private static boolean alphaclient$decorationErrorLogged;
     private static boolean alphaclient$apolloErrorLogged;
 
+    private static boolean alphaclient$hasRemoteApolloNametag(Entity entity) {
+        Minecraft minecraft = Minecraft.getMinecraft();
+        return entity != null && (minecraft == null || entity != minecraft.thePlayer)
+                && !ApolloNametagCache.get(entity.getUniqueID()).isEmpty();
+    }
+
     /**
      * Apollo supplies the complete visible label for this player. Suppress only
      * vanilla's base label drawing; the original method still reaches TAIL so
@@ -39,7 +45,7 @@ public abstract class PlayerNametagMixin {
                                                    Entity entity, String name,
                                                    double renderX, double renderY,
                                                    double renderZ, int maxDistance) {
-        if (entity != null && !ApolloNametagCache.get(entity.getUniqueID()).isEmpty()) {
+        if (alphaclient$hasRemoteApolloNametag(entity)) {
             return 0;
         }
         return fontRenderer.drawString(text, x, y, color);
@@ -59,7 +65,7 @@ public abstract class PlayerNametagMixin {
                                                         Entity entity, String name,
                                                         double renderX, double renderY,
                                                         double renderZ, int maxDistance) {
-        if (entity != null && !ApolloNametagCache.get(entity.getUniqueID()).isEmpty()) {
+        if (alphaclient$hasRemoteApolloNametag(entity)) {
             return 0;
         }
         return tessellator.draw();
