@@ -28,8 +28,8 @@ public final class ApolloWaypointCache {
             return;
         }
 
-        String worldKey = ServerWaypointIntegration.currentWorldKey(mc);
-        if (worldKey.isEmpty()) {
+        String apolloWorldName = message.getLocation().getWorld().trim();
+        if (apolloWorldName.isEmpty()) {
             return;
         }
 
@@ -42,8 +42,8 @@ public final class ApolloWaypointCache {
                 message.getLocation().getZ()
         );
         waypoint.setId("apollo:" + message.getName());
-        waypoint.setWorldKey(worldKey);
-        waypoint.setApolloWorldName(message.getLocation().getWorld());
+        waypoint.setWorldKey("apollo-world:" + apolloWorldName);
+        waypoint.setApolloWorldName(apolloWorldName);
         waypoint.setCategory("Apollo");
         waypoint.setProfileId(WaypointSettings.getString("activeProfile", "default"));
         int color = message.hasColor() ? message.getColor().getColor() : 0xFFFFC83D;
@@ -67,31 +67,35 @@ public final class ApolloWaypointCache {
         WaypointManager.getInstance().upsertApolloWaypoint(waypoint);
     }
 
+    public static void setCurrentWorld(String worldName) {
+        WaypointManager.getInstance().setActiveApolloWorld(worldName);
+    }
+
     public static void remove(String name) {
-        withCurrentWorld((server, world, dimension) ->
-                WaypointManager.getInstance().removeApolloWaypoint(name, server, world, dimension));
+        withCurrentWorld((server, world) ->
+                WaypointManager.getInstance().removeApolloWaypoint(name, server, world));
     }
 
     public static void show(String name) {
-        withCurrentWorld((server, world, dimension) ->
-                WaypointManager.getInstance().setApolloWaypointVisible(name, server, world, dimension, true));
+        withCurrentWorld((server, world) ->
+                WaypointManager.getInstance().setApolloWaypointVisible(name, server, world, true));
     }
 
     public static void hide(String name) {
-        withCurrentWorld((server, world, dimension) ->
-                WaypointManager.getInstance().setApolloWaypointVisible(name, server, world, dimension, false));
+        withCurrentWorld((server, world) ->
+                WaypointManager.getInstance().setApolloWaypointVisible(name, server, world, false));
     }
 
     private static void withCurrentWorld(WorldAction action) {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc == null || mc.thePlayer == null || mc.theWorld == null) return;
-        String worldKey = ServerWaypointIntegration.currentWorldKey(mc);
-        if (worldKey.isEmpty()) return;
-        action.accept(ServerWaypointIntegration.currentServerKey(mc), worldKey, mc.thePlayer.dimension);
+        String worldName = WaypointManager.getInstance().getActiveApolloWorldName();
+        if (worldName.isEmpty()) return;
+        action.accept(ServerWaypointIntegration.currentServerKey(mc), worldName);
     }
 
     private interface WorldAction {
-        void accept(String server, String world, int dimension);
+        void accept(String server, String world);
     }
 
     public static void clear() {
