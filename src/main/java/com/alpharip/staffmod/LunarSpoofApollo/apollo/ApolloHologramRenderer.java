@@ -72,13 +72,15 @@ public final class ApolloHologramRenderer {
         double cosPitch = Math.cos(pitchRadians);
         double sinPitch = Math.sin(pitchRadians);
 
-        // These are the world-space axes of the camera-facing billboard plane.
+        // Match the exact OpenGL transform order in renderHologram:
+        // rotate(-yaw, Y) followed by rotate(pitch, X).
+        // Transforming local billboard X and Y through that matrix gives:
         double rightX = cosYaw;
-        double rightY = -sinPitch * sinYaw;
-        double rightZ = -cosPitch * sinYaw;
-        double upX = 0.0D;
+        double rightY = 0.0D;
+        double rightZ = sinYaw;
+        double upX = -sinYaw * sinPitch;
         double upY = cosPitch;
-        double upZ = -sinPitch;
+        double upZ = cosYaw * sinPitch;
 
         List<PlacedText> placedTexts = new ArrayList<PlacedText>();
         for (DisplayHologramMessage hologram : orderedHolograms) {
