@@ -83,19 +83,19 @@ public final class ApolloNametagRenderer {
      */
     @SubscribeEvent
     public void onRenderPlayerPost(RenderPlayerEvent.Post event) {
-        if (event == null || event.getEntityPlayer() == null) {
+        if (event == null || event.entityPlayer == null || event.renderer == null) {
             return;
         }
 
-        Entity player = event.getEntityPlayer();
+        Entity player = event.entityPlayer;
         Minecraft minecraft = Minecraft.getMinecraft();
         if (!player.isSneaking() || minecraft == null || player == minecraft.thePlayer) {
             return;
         }
 
-        render(event.getRenderer().getRenderManager(), player,
-                event.getEntityPlayer().getDisplayName().getFormattedText(),
-                event.getX(), event.getY(), event.getZ());
+        render(event.renderer.getRenderManager(), player,
+                event.entityPlayer.getDisplayName().getFormattedText(),
+                event.x, event.y, event.z);
     }
 
     @SubscribeEvent
