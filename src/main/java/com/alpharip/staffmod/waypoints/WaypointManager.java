@@ -16,6 +16,7 @@ public final class WaypointManager {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Type LIST_TYPE = new TypeToken<ArrayList<StaffWaypoint>>() { }.getType();
     private final List<StaffWaypoint> points = new ArrayList<StaffWaypoint>();
+    private final List<StaffWaypoint> apolloPoints = new ArrayList<StaffWaypoint>();
     private String selectedId = "";
     private boolean loaded;
     private boolean loadFailed;
@@ -179,7 +180,44 @@ public final class WaypointManager {
         List<StaffWaypoint> result = new ArrayList<StaffWaypoint>();
         for (StaffWaypoint point : points)
             if (server.equals(point.getServerKey()) && profile.equalsIgnoreCase(point.getProfileId())) result.add(point);
+        result.addAll(apolloPoints);
         return Collections.unmodifiableList(result);
+    }
+
+    /** Adds or replaces a server-provided waypoint in the active session only. */
+    public synchronized void upsertApolloWaypoint(StaffWaypoint waypoint) {
+        if (waypoint == null || !waypoint.isApolloManaged()) return;
+        for (int i = apolloPoints.size() - 1; i >= 0; i--) {
+            StaffWaypoint existing = apolloPoints.get(i);
+            if (existing.getLabel().equalsIgnoreCase(waypoint.getLabel())) {
+                apolloPoints.set(i, waypoint);
+                return;
+            }
+        }
+        apolloPoints.add(waypoint);
+    }
+
+    /** Removes an Apollo waypoint because the server explicitly removed it. */
+    public synchronized void removeApolloWaypoint(String name) {
+        if (name == null) return;
+        for (int i = apolloPoints.size() - 1; i >= 0; i--)
+            if (name.equalsIgnoreCase(apolloPoints.get(i).getLabel())) apolloPoints.remove(i);
+    }
+
+    public synchronized void setApolloWaypointVisible(String name, boolean visible) {
+        if (name == null) return;
+        for (StaffWaypoint point : apolloPoints)
+            if (name.equalsIgnoreCase(point.getLabel())) point.setVisible(visible);
+    }
+
+    public synchronized void resetApolloWaypoints() {
+        apolloPoints.clear();
+    }
+
+    private void appendCurrentApolloPoints(List<StaffWaypoint> result, Minecraft mc) {
+        if (mc == null || mc.thePlayer == null) return;
+        for (StaffWaypoint point : apolloPoints)
+            if (point.getDimensionId() == mc.thePlayer.dimension) result.add(point);
     }
 
     public synchronized List<StaffWaypoint> getForCurrentWorld() {
@@ -194,6 +232,7 @@ public final class WaypointManager {
             if (ServerWaypointIntegration.belongsToCurrentWorld(point, mc) && server.equals(point.getServerKey())
                     && profile.equalsIgnoreCase(point.getProfileId()) && point.getDimensionId() == mc.thePlayer.dimension) result.add(point);
         }
+        appendCurrentApolloPoints(result, mc);
         return Collections.unmodifiableList(result);
     }
 
@@ -203,6 +242,13 @@ public final class WaypointManager {
         load();
         String normalized = key.trim();
         if (normalized.isEmpty()) return null;
+        Minecraft currentMinecraft = Minecraft.getMinecraft();
+        for (StaffWaypoint point : apolloPoints) {
+            if (currentMinecraft != null && currentMinecraft.thePlayer != null
+                    && point.getDimensionId() == currentMinecraft.thePlayer.dimension
+                    && (point.getId().equalsIgnoreCase(normalized)
+                    || point.getLabel().equalsIgnoreCase(normalized))) return point;
+        }
         String server = ServerWaypointIntegration.currentServerKey(Minecraft.getMinecraft());
         for (StaffWaypoint point : points) {
             if (!server.equals(point.getServerKey()) || !currentProfile().equalsIgnoreCase(point.getProfileId())
@@ -221,6 +267,13 @@ public final class WaypointManager {
     public synchronized boolean remove(String key) {
         StaffWaypoint point = find(key);
         if (point == null) return false;
+        if (point.isApolloManaged()) {
+            if (point.isRemovalPrevented()) return false;
+            removeApolloWaypoint(point.getLabel());
+            if (point.getId().equals(selectedId)) selectedId = "";
+            if (getRoute().contains(point.getId())) clearRoute();
+            return true;
+        }
         points.remove(point);
         if (point.getId().equals(selectedId)) selectedId = "";
         if (getRoute().contains(point.getId())) clearRoute();
