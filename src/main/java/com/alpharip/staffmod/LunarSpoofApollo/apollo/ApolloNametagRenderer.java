@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.WorldRenderer;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraftforge.client.event.RenderPlayerEvent;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.event.world.WorldEvent;
@@ -44,7 +45,7 @@ public final class ApolloNametagRenderer {
                               double x, double y, double z) {
         Minecraft minecraft = Minecraft.getMinecraft();
         if (renderManager == null || minecraft == null || minecraft.theWorld == null
-                || minecraft.fontRendererObj == null || entity == null || entity.isInvisible()
+                || minecraft.fontRendererObj == null || !(entity instanceof EntityPlayer) || entity.isInvisible()
                 || ApolloNametagCache.get(entity.getUniqueID()).isEmpty()) {
             return;
         }
@@ -109,7 +110,7 @@ public final class ApolloNametagRenderer {
                                   double x, double y, double z) {
         Minecraft minecraft = Minecraft.getMinecraft();
         if (renderManager == null || minecraft == null || minecraft.theWorld == null
-                || minecraft.fontRendererObj == null || entity == null) {
+                || minecraft.fontRendererObj == null || !(entity instanceof EntityPlayer)) {
             return;
         }
 
