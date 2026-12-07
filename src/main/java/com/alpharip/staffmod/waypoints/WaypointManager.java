@@ -250,8 +250,6 @@ public final class WaypointManager {
                         && activeApolloWorldName.equals(point.getApolloWorldName())) apolloPoints.remove(i);
             }
         }
-        activeApolloWorld = false;
-        activeApolloWorldName = "";
     }
 
     /** Clears all session-only Apollo waypoints when a new server session starts. */
