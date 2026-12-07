@@ -27,6 +27,7 @@ public final class StaffWaypoint {
     private boolean visible = true;
     // Apollo-owned records are session-only and are never written to waypoints.json.
     private transient boolean apolloManaged;
+    private transient String apolloWorldName = "";
     private transient boolean preventRemoval;
     private transient boolean apolloShowBeam = true;
     private transient boolean apolloHighlightBlock = true;
@@ -93,6 +94,8 @@ public final class StaffWaypoint {
     }
 
     public boolean isApolloManaged() { return apolloManaged; }
+    public String getApolloWorldName() { return apolloWorldName == null ? "" : apolloWorldName; }
+    public void setApolloWorldName(String value) { apolloWorldName = value == null ? "" : value.trim(); }
     public boolean isRemovalPrevented() { return preventRemoval; }
     public boolean isApolloShowBeam() { return apolloShowBeam; }
     public boolean isApolloHighlightBlock() { return apolloHighlightBlock; }
