@@ -97,11 +97,8 @@ public final class ApolloNametagRenderer {
             }
 
             GlStateManager.disableLighting();
-            if (sneaking) {
-                GlStateManager.enableDepth();
-            } else {
-                GlStateManager.disableDepth();
-            }
+            // Keep Apollo nametags occluded by world geometry, matching vanilla nametag depth behavior.
+            GlStateManager.enableDepth();
             GlStateManager.enableBlend();
             GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
             GlStateManager.depthMask(false);
