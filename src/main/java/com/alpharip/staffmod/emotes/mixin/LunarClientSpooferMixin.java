@@ -8,42 +8,39 @@ import net.minecraft.network.PacketBuffer;
 import net.minecraft.network.play.client.C17PacketCustomPayload;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import java.nio.charset.StandardCharsets;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 /**
- * Rewrites the legacy Minecraft 1.8.9 client-brand payload so the server
- * receives Lunar Client's registered plugin channel instead of AlphaClient's
- * normal MC|Brand announcement.
+ * Rewrites the outgoing Minecraft 1.8.9 client-brand packet to use
+ * Lunar Client's documented MC|Brand format.
  *
- * This only changes the initial brand packet. It does not implement Apollo.
+ * This changes only the brand packet. It does not implement Apollo or
+ * make AlphaClient an actual Lunar Client installation.
  */
 @Mixin(NetworkManager.class)
 public abstract class LunarClientSpooferMixin {
 
     private static final String VANILLA_BRAND_CHANNEL = "MC|Brand";
-    private static final String LUNAR_REGISTER_CHANNEL = "REGISTER";
-    private static final String LUNAR_PLUGIN_CHANNEL = "Lunar-Client";
+    private static final String LUNAR_BRAND = "lunarclient:v2.12.0-2349";
 
-    @Inject(
+    @ModifyVariable(
             method = "sendPacket(Lnet/minecraft/network/Packet;)V",
-            at = @At("HEAD")
+            at = @At("HEAD"),
+            argsOnly = true
     )
-    private void alphaclient$spoofLunarClientBrand(Packet<?> packet, CallbackInfo callbackInfo) {
+    private Packet<?> alphaclient$spoofLunarClientBrand(Packet<?> packet) {
         if (!(packet instanceof C17PacketCustomPayload)) {
-            return;
+            return packet;
         }
 
         C17PacketCustomPayload customPayload = (C17PacketCustomPayload) packet;
         if (!VANILLA_BRAND_CHANNEL.equals(customPayload.getChannelName())) {
-            return;
+            return packet;
         }
 
-        customPayload.setChannel(LUNAR_REGISTER_CHANNEL);
-        customPayload.setData(new PacketBuffer(
-                Unpooled.wrappedBuffer(LUNAR_PLUGIN_CHANNEL.getBytes(StandardCharsets.UTF_8))
-        ));
+        PacketBuffer lunarBrandPayload = new PacketBuffer(Unpooled.buffer());
+        lunarBrandPayload.writeString(LUNAR_BRAND);
+
+        return new C17PacketCustomPayload(VANILLA_BRAND_CHANNEL, lunarBrandPayload);
     }
 }
