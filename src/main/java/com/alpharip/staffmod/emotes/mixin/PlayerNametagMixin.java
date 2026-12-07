@@ -1,13 +1,17 @@
 package com.alpharip.staffmod.emotes.mixin;
 
 import com.alpharip.staffmod.LunarSpoofApollo.apollo.ApolloNametagRenderer;
+import com.alpharip.staffmod.LunarSpoofApollo.apollo.ApolloNametagCache;
 import com.alpharip.staffmod.rankviewer.RankViewerRenderer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.FontRenderer;
+import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.entity.Render;
 import net.minecraft.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
@@ -19,6 +23,47 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class PlayerNametagMixin {
     private static boolean alphaclient$decorationErrorLogged;
     private static boolean alphaclient$apolloErrorLogged;
+
+    /**
+     * Apollo supplies the complete visible label for this player. Suppress only
+     * vanilla's base label drawing; the original method still reaches TAIL so
+     * RankViewerRenderer can draw the player's badge using the untouched name.
+     */
+    @Redirect(
+            method = "renderLivingLabel",
+            at = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/client/gui/FontRenderer;drawString(Ljava/lang/String;III)I")
+    )
+    private int alphaclient$hideApolloVanillaName(FontRenderer fontRenderer, String text,
+                                                   int x, int y, int color,
+                                                   Entity entity, String name,
+                                                   double renderX, double renderY,
+                                                   double renderZ, int maxDistance) {
+        if (entity != null && !ApolloNametagCache.get(entity.getUniqueID()).isEmpty()) {
+            return 0;
+        }
+        return fontRenderer.drawString(text, x, y, color);
+    }
+
+    /**
+     * Remove the empty vanilla nameplate background together with its text.
+     * Alpha's rank badge is rendered by the TAIL hook above and keeps its own
+     * background, so it remains visible.
+     */
+    @Redirect(
+            method = "renderLivingLabel",
+            at = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/client/renderer/Tessellator;draw()I")
+    )
+    private int alphaclient$hideApolloVanillaNameplate(Tessellator tessellator,
+                                                        Entity entity, String name,
+                                                        double renderX, double renderY,
+                                                        double renderZ, int maxDistance) {
+        if (entity != null && !ApolloNametagCache.get(entity.getUniqueID()).isEmpty()) {
+            return 0;
+        }
+        return tessellator.draw();
+    }
 
     @Inject(method = "renderLivingLabel", at = @At("TAIL"))
     private void alphaclient$renderNametagDecorations(Entity entity, String name,
