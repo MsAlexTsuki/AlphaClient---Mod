@@ -6,9 +6,7 @@ import com.alpharip.staffmod.modules.AlphaModule;
 import com.alpharip.staffmod.modules.AlphaModuleRegistry;
 import com.alpharip.staffmod.rankviewer.RankViewerRenderer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.client.renderer.WorldRenderer;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.client.renderer.entity.RendererLivingEntity;
 import net.minecraft.entity.EntityLivingBase;
@@ -47,46 +45,9 @@ public abstract class LocalNameTagMixin {
         }
     }
     /**
-     * The sneaking-name path draws directly inside RendererLivingEntity rather
-     * than Render.renderLivingLabel. Hide that vanilla text when Apollo has
-     * supplied a replacement, while leaving renderName's TAIL badge hook intact.
+     * Always finish vanilla's sneaking nameplate batch. Apollo adds separate
+     * lines and must not suppress the player's vanilla name.
      */
-    @Redirect(
-            method = "renderName",
-            at = @At(value = "INVOKE",
-                    target = "Lnet/minecraft/client/gui/FontRenderer;drawString(Ljava/lang/String;III)I")
-    )
-    private int alphaclient$hideSneakingApolloVanillaName(FontRenderer fontRenderer,
-                                                           String text, int x, int y, int color,
-                                                           EntityLivingBase entity,
-                                                           double renderX, double renderY,
-                                                           double renderZ) {
-        Minecraft minecraft = Minecraft.getMinecraft();
-        if (entity != null && entity.isSneaking()
-                && (minecraft == null || entity != minecraft.thePlayer)
-                && !ApolloNametagCache.get(entity.getUniqueID()).isEmpty()) {
-            return 0;
-        }
-        return fontRenderer.drawString(text, x, y, color);
-    }
-
-    @Redirect(
-            method = "renderName",
-            at = @At(value = "INVOKE",
-                    target = "Lnet/minecraft/client/renderer/WorldRenderer;color(FFFF)Lnet/minecraft/client/renderer/WorldRenderer;")
-    )
-    private WorldRenderer alphaclient$hideSneakingApolloVanillaNameplateBackground(
-            WorldRenderer worldRenderer, float red, float green, float blue, float alpha,
-            EntityLivingBase entity, double renderX, double renderY, double renderZ) {
-        Minecraft minecraft = Minecraft.getMinecraft();
-        if (entity != null && entity.isSneaking()
-                && (minecraft == null || entity != minecraft.thePlayer)
-                && !ApolloNametagCache.get(entity.getUniqueID()).isEmpty()) {
-            alpha = 0.0F;
-        }
-        return worldRenderer.color(red, green, blue, alpha);
-    }
-
     @Redirect(
             method = "renderName",
             at = @At(value = "INVOKE",
