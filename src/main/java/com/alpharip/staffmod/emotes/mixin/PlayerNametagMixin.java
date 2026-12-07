@@ -2,6 +2,7 @@ package com.alpharip.staffmod.emotes.mixin;
 
 import com.alpharip.staffmod.LunarSpoofApollo.apollo.ApolloNametagRenderer;
 import com.alpharip.staffmod.rankviewer.RankViewerRenderer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.Render;
 import net.minecraft.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
@@ -33,6 +34,14 @@ public abstract class PlayerNametagMixin {
                 System.err.println("[AlphaClient] Nametag decoration failed:");
                 exception.printStackTrace();
             }
+        }
+
+        // The inventory preview renders the local player entity through this same
+        // vanilla label hook. Apollo server text belongs above world entities, not
+        // above the player model rendered inside the GUI.
+        Minecraft minecraft = Minecraft.getMinecraft();
+        if (minecraft != null && entity == minecraft.thePlayer) {
+            return;
         }
 
         try {
