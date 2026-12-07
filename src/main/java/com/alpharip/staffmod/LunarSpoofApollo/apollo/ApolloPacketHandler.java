@@ -15,6 +15,7 @@ import com.lunarclient.apollo.waypoint.v1.ShowWaypointMessage;
 import com.lunarclient.apollo.nametag.v1.OverrideNametagMessage;
 import com.lunarclient.apollo.nametag.v1.ResetNametagMessage;
 import com.lunarclient.apollo.nametag.v1.ResetNametagsMessage;
+import com.lunarclient.apollo.player.v1.UpdatePlayerWorldMessage;
 import io.netty.buffer.ByteBuf;
 import java.util.UUID;
 
@@ -38,7 +39,9 @@ public final class ApolloPacketHandler {
         try {
             Any message = Any.parseFrom(bytes);
 
-            if (message.is(DisplayHologramMessage.class)) {
+            if (message.is(UpdatePlayerWorldMessage.class)) {
+                ApolloWaypointCache.setCurrentWorld(message.unpack(UpdatePlayerWorldMessage.class).getWorld());
+            } else if (message.is(DisplayHologramMessage.class)) {
                 ApolloHologramCache.put(message.unpack(DisplayHologramMessage.class));
             } else if (message.is(RemoveHologramMessage.class)) {
                 ApolloHologramCache.remove(message.unpack(RemoveHologramMessage.class).getId());
