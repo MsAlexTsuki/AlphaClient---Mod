@@ -4,6 +4,9 @@ package com.alpharip.staffmod.LunarSpoofApollo.apollo;
 import com.google.protobuf.Any;
 import com.google.protobuf.InvalidProtocolBufferException;
 import com.lunarclient.apollo.common.v1.Uuid;
+import com.lunarclient.apollo.hologram.v1.DisplayHologramMessage;
+import com.lunarclient.apollo.hologram.v1.RemoveHologramMessage;
+import com.lunarclient.apollo.hologram.v1.ResetHologramsMessage;
 import com.lunarclient.apollo.nametag.v1.OverrideNametagMessage;
 import com.lunarclient.apollo.nametag.v1.ResetNametagMessage;
 import com.lunarclient.apollo.nametag.v1.ResetNametagsMessage;
@@ -11,8 +14,7 @@ import io.netty.buffer.ByteBuf;
 import java.util.UUID;
 
 /**
- * Decodes Apollo's protobuf envelope and handles only nametag module messages.
- * Other Apollo modules remain untouched and are not mixed into this feature.
+ * Decodes Apollo's protobuf envelope and routes supported nametag and hologram messages.
  */
 public final class ApolloPacketHandler {
     private static boolean parseErrorLogged;
@@ -31,7 +33,13 @@ public final class ApolloPacketHandler {
         try {
             Any message = Any.parseFrom(bytes);
 
-            if (message.is(OverrideNametagMessage.class)) {
+            if (message.is(DisplayHologramMessage.class)) {
+                ApolloHologramCache.put(message.unpack(DisplayHologramMessage.class));
+            } else if (message.is(RemoveHologramMessage.class)) {
+                ApolloHologramCache.remove(message.unpack(RemoveHologramMessage.class).getId());
+            } else if (message.is(ResetHologramsMessage.class)) {
+                ApolloHologramCache.clear();
+            } else if (message.is(OverrideNametagMessage.class)) {
                 handleOverride(message.unpack(OverrideNametagMessage.class));
             } else if (message.is(ResetNametagMessage.class)) {
                 handleReset(message.unpack(ResetNametagMessage.class));
