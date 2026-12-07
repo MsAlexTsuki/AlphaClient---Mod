@@ -111,6 +111,10 @@ repositories {
         name = "sponge"
         url = "https://repo.spongepowered.org/maven/"
     }
+    maven {
+        name = "lunarclient"
+        url = "https://repo.lunarclient.dev"
+    }
 }
 
 mixin {
@@ -119,6 +123,9 @@ mixin {
 }
 
 dependencies {
+    // Apollo's generated protocol messages are isolated to the LunarSpoof integration.
+    embed('com.lunarclient:apollo-protos:0.2.4')
+
     embed('org.spongepowered:mixin:0.7.11-SNAPSHOT') {
         exclude module: 'launchwrapper'
         exclude module: 'guava'
