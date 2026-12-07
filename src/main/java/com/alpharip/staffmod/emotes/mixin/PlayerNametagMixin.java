@@ -44,6 +44,12 @@ public abstract class PlayerNametagMixin {
             return;
         }
 
+        // Sneaking labels are queued from RenderPlayerEvent.Post instead.
+        // This avoids relying on vanilla's label hook and prevents duplicate Apollo lines.
+        if (entity.isSneaking()) {
+            return;
+        }
+
         try {
             ApolloNametagRenderer.render(
                     ((Render<?>) (Object) this).getRenderManager(), entity, name, x, y, z);
