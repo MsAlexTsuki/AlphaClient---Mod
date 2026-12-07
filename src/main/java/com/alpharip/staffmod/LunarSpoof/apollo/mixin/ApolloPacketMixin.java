@@ -1,8 +1,8 @@
 // --- Made By MsAlexTsuki ---
 package com.alpharip.staffmod.LunarSpoof.apollo.mixin;
 
-import com.alpharip.staffmod.LunarSpoof.apollo.ApolloConnection;
-import com.alpharip.staffmod.LunarSpoof.apollo.ApolloPacketHandler;
+import com.alpharip.staffmod.LunarSpoofApollo.apollo.ApolloConnection;
+import com.alpharip.staffmod.LunarSpoofApollo.apollo.ApolloPacketHandler;
 import net.minecraft.client.network.NetHandlerPlayClient;
 import net.minecraft.network.play.server.S3FPacketCustomPayload;
 import org.spongepowered.asm.mixin.Mixin;
