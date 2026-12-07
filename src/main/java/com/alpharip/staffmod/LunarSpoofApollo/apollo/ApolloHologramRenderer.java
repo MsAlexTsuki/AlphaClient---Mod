@@ -8,6 +8,8 @@ import com.google.gson.JsonParser;
 import com.lunarclient.apollo.hologram.v1.DisplayHologramMessage;
 import java.nio.FloatBuffer;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
@@ -33,6 +35,7 @@ import org.lwjgl.opengl.GL14;
 public final class ApolloHologramRenderer {
     private static final float TEXT_SCALE = 0.025F;
     private static final int LINE_HEIGHT = 10;
+    private static final double STACK_GAP = 0.05D;
     private static final FloatBuffer COLOR_BUFFER = BufferUtils.createFloatBuffer(16);
 
     @SubscribeEvent
@@ -53,12 +56,38 @@ public final class ApolloHologramRenderer {
             return;
         }
 
-        for (DisplayHologramMessage hologram : holograms) {
+        List<DisplayHologramMessage> orderedHolograms =
+                new ArrayList<DisplayHologramMessage>(holograms);
+        Collections.sort(orderedHolograms, new Comparator<DisplayHologramMessage>() {
+            @Override
+            public int compare(DisplayHologramMessage first, DisplayHologramMessage second) {
+                return first.getId().compareTo(second.getId());
+            }
+        });
+
+        List<StackPosition> stackPositions = new ArrayList<StackPosition>();
+        for (DisplayHologramMessage hologram : orderedHolograms) {
             try {
-                renderHologram(minecraft, renderManager, hologram);
+                if (hologram == null || !hologram.hasLocation()
+                        || hologram.getAdventureJsonLinesCount() == 0) {
+                    continue;
+                }
+
+                double worldX = hologram.getLocation().getX();
+                double worldZ = hologram.getLocation().getZ();
+                double baseY = resolveAnchorY(minecraft, worldX,
+                        hologram.getLocation().getY(), worldZ);
+                int lineCount = getRenderableLineCount(hologram);
+                if (lineCount == 0) {
+                    continue;
+                }
+
+                double stackOffset = resolveStackOffset(stackPositions,
+                        worldX, baseY, worldZ, lineCount);
+                renderHologram(minecraft, renderManager, hologram, baseY + stackOffset);
             } catch (RuntimeException exception) {
                 System.err.println("[AlphaClient] Apollo hologram rendering failed for ID '"
-                        + hologram.getId() + "':");
+                        + (hologram == null ? "null" : hologram.getId()) + "':");
                 exception.printStackTrace();
             }
         }
@@ -70,7 +99,7 @@ public final class ApolloHologramRenderer {
     }
 
     private static void renderHologram(Minecraft minecraft, RenderManager renderManager,
-                                       DisplayHologramMessage hologram) {
+                                       DisplayHologramMessage hologram, double renderWorldY) {
         if (hologram == null || !hologram.hasLocation() || hologram.getAdventureJsonLinesCount() == 0) {
             return;
         }
@@ -87,8 +116,7 @@ public final class ApolloHologramRenderer {
         }
 
         double worldX = hologram.getLocation().getX();
-        double worldY = resolveAnchorY(minecraft, worldX, hologram.getLocation().getY(),
-                hologram.getLocation().getZ());
+        double worldY = renderWorldY;
         double worldZ = hologram.getLocation().getZ();
         double x = worldX - renderManager.viewerPosX;
         double y = worldY - renderManager.viewerPosY;
@@ -156,6 +184,52 @@ public final class ApolloHologramRenderer {
             restoreCapability(GL11.GL_BLEND, blendEnabled);
             GlStateManager.color(red, green, blue, alpha);
             GlStateManager.popMatrix();
+        }
+    }
+
+    private static int getRenderableLineCount(DisplayHologramMessage hologram) {
+        int count = 0;
+        for (String jsonLine : hologram.getAdventureJsonLinesList()) {
+            String formatted = toLegacyText(jsonLine);
+            if (formatted != null && !formatted.trim().isEmpty()) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    /**
+     * Assigns vertically stacked render offsets to holograms sharing the same
+     * resolved server anchor. The original Apollo coordinates are never modified.
+     */
+    private static double resolveStackOffset(List<StackPosition> positions,
+                                             double x, double y, double z, int lineCount) {
+        double textHeight = lineCount * LINE_HEIGHT * TEXT_SCALE;
+        for (StackPosition position : positions) {
+            if (Double.compare(position.x, x) == 0
+                    && Double.compare(position.y, y) == 0
+                    && Double.compare(position.z, z) == 0) {
+                double offset = position.nextOffset;
+                position.nextOffset += textHeight + STACK_GAP;
+                return offset;
+            }
+        }
+
+        positions.add(new StackPosition(x, y, z, textHeight + STACK_GAP));
+        return 0.0D;
+    }
+
+    private static final class StackPosition {
+        private final double x;
+        private final double y;
+        private final double z;
+        private double nextOffset;
+
+        private StackPosition(double x, double y, double z, double nextOffset) {
+            this.x = x;
+            this.y = y;
+            this.z = z;
+            this.nextOffset = nextOffset;
         }
     }
 
