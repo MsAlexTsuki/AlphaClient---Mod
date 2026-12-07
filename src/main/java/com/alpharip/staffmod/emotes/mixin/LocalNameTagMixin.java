@@ -72,9 +72,9 @@ public abstract class LocalNameTagMixin {
     @Redirect(
             method = "renderName",
             at = @At(value = "INVOKE",
-                    target = "Lnet/minecraft/client/renderer/Tessellator;draw()I")
+                    target = "Lnet/minecraft/client/renderer/Tessellator;draw()V")
     )
-    private int alphaclient$hideSneakingApolloVanillaNameplate(Tessellator tessellator,
+    private void alphaclient$hideSneakingApolloVanillaNameplate(Tessellator tessellator,
                                                                 EntityLivingBase entity,
                                                                 double renderX, double renderY,
                                                                 double renderZ) {
@@ -82,9 +82,9 @@ public abstract class LocalNameTagMixin {
         if (entity != null && entity.isSneaking()
                 && (minecraft == null || entity != minecraft.thePlayer)
                 && !ApolloNametagCache.get(entity.getUniqueID()).isEmpty()) {
-            return 0;
+            return;
         }
-        return tessellator.draw();
+        tessellator.draw();
     }
 
     /**
