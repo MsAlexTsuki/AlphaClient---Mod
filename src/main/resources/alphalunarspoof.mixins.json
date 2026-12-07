@@ -6,9 +6,9 @@
   "compatibilityLevel": "JAVA_8",
   "client": [
     "LunarClientSpooferMixin",
-    "apollo.ApolloConnectionMixin",
-    "apollo.ApolloPacketMixin",
-    "apollo.ApolloNametagMixin"
+    "apollo.mixin.ApolloConnectionMixin",
+    "apollo.mixin.ApolloPacketMixin",
+    "apollo.mixin.ApolloNametagMixin"
   ],
   "mixins": [],
   "injectors": {
