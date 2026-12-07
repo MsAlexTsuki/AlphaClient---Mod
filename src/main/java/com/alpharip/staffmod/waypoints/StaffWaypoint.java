@@ -25,6 +25,18 @@ public final class StaffWaypoint {
     private boolean visited;
     private boolean chromaEnabled;
     private boolean visible = true;
+    // Apollo-owned records are session-only and are never written to waypoints.json.
+    private transient boolean apolloManaged;
+    private transient boolean preventRemoval;
+    private transient boolean apolloShowBeam = true;
+    private transient boolean apolloHighlightBlock = true;
+    private transient boolean apolloShowText = true;
+    private transient boolean apolloShowDistance = true;
+    private transient boolean apolloShowIcons;
+    private transient boolean apolloTextShadow;
+    private transient boolean apolloBoxBorders = true;
+    private transient float apolloLabelScale = 1.0F;
+    private transient float apolloBoxPadding = 4.0F;
     private long lastModified = System.currentTimeMillis();
 
     public StaffWaypoint() { }
@@ -78,6 +90,33 @@ public final class StaffWaypoint {
         profileId = clean(profileId, "default");
         if (lastModified <= 0L) lastModified = System.currentTimeMillis();
         color = 0xFF000000 | (color & 0xFFFFFF);
+    }
+
+    public boolean isApolloManaged() { return apolloManaged; }
+    public boolean isRemovalPrevented() { return preventRemoval; }
+    public boolean isApolloShowBeam() { return apolloShowBeam; }
+    public boolean isApolloHighlightBlock() { return apolloHighlightBlock; }
+    public boolean isApolloShowText() { return apolloShowText; }
+    public boolean isApolloShowDistance() { return apolloShowDistance; }
+    public boolean isApolloShowIcons() { return apolloShowIcons; }
+    public boolean isApolloTextShadow() { return apolloTextShadow; }
+    public boolean isApolloBoxBorders() { return apolloBoxBorders; }
+    public float getApolloLabelScale() { return apolloLabelScale; }
+    public float getApolloBoxPadding() { return apolloBoxPadding; }
+    public void configureApollo(boolean preventRemoval, boolean showBeam, boolean highlightBlock,
+                                boolean showText, boolean showDistance, boolean showIcons,
+                                boolean textShadow, boolean boxBorders, float labelScale, float boxPadding) {
+        this.apolloManaged = true;
+        this.preventRemoval = preventRemoval;
+        this.apolloShowBeam = showBeam;
+        this.apolloHighlightBlock = highlightBlock;
+        this.apolloShowText = showText;
+        this.apolloShowDistance = showDistance;
+        this.apolloShowIcons = showIcons;
+        this.apolloTextShadow = textShadow;
+        this.apolloBoxBorders = boxBorders;
+        this.apolloLabelScale = Math.max(0.1F, Math.min(2.0F, labelScale));
+        this.apolloBoxPadding = Math.max(1.0F, Math.min(8.0F, boxPadding));
     }
 
     public void set(String label, String dimension, double x, double y, double z) {
