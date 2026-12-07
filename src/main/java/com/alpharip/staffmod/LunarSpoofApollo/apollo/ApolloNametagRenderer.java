@@ -12,6 +12,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.entity.Entity;
+import net.minecraftforge.client.event.RenderPlayerEvent;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -70,6 +71,28 @@ public final class ApolloNametagRenderer {
                 exception.printStackTrace();
             }
         }
+    }
+
+    /**
+     * Sneaking can bypass the vanilla living-label hook on some player render
+     * paths. Queue Apollo text from the player post-render event so it remains
+     * available while the player is shifting.
+     */
+    @SubscribeEvent
+    public void onRenderPlayerPost(RenderPlayerEvent.Post event) {
+        if (event == null || event.getEntityPlayer() == null) {
+            return;
+        }
+
+        Entity player = event.getEntityPlayer();
+        Minecraft minecraft = Minecraft.getMinecraft();
+        if (!player.isSneaking() || minecraft == null || player == minecraft.thePlayer) {
+            return;
+        }
+
+        render(event.getRenderer().getRenderManager(), player,
+                event.getEntityPlayer().getDisplayName().getFormattedText(),
+                event.getX(), event.getY(), event.getZ());
     }
 
     @SubscribeEvent
