@@ -6,6 +6,7 @@ import com.alpharip.staffmod.rankviewer.RankViewerRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.client.renderer.WorldRenderer;
 import net.minecraft.client.renderer.entity.Render;
 import net.minecraft.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
@@ -52,10 +53,24 @@ public abstract class PlayerNametagMixin {
     }
 
     /**
-     * Remove the empty vanilla nameplate background together with its text.
-     * Alpha's rank badge is rendered by the TAIL hook above and keeps its own
-     * background, so it remains visible.
+     * Keep the vanilla nameplate batch valid while making its background transparent
+     * when Apollo supplies the replacement label.
      */
+    @Redirect(
+            method = "renderLivingLabel",
+            at = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/client/renderer/WorldRenderer;color(FFFF)Lnet/minecraft/client/renderer/WorldRenderer;")
+    )
+    private WorldRenderer alphaclient$hideApolloVanillaNameplateBackground(
+            WorldRenderer worldRenderer, float red, float green, float blue, float alpha,
+            Entity entity, String name, double renderX, double renderY,
+            double renderZ, int maxDistance) {
+        if (alphaclient$hasRemoteApolloNametag(entity)) {
+            alpha = 0.0F;
+        }
+        return worldRenderer.color(red, green, blue, alpha);
+    }
+
     @Redirect(
             method = "renderLivingLabel",
             at = @At(value = "INVOKE",
@@ -65,9 +80,8 @@ public abstract class PlayerNametagMixin {
                                                         Entity entity, String name,
                                                         double renderX, double renderY,
                                                         double renderZ, int maxDistance) {
-        if (alphaclient$hasRemoteApolloNametag(entity)) {
-            return;
-        }
+        // Always finish the active WorldRenderer batch. Returning early here leaves
+        // it in the building state and crashes the next entity renderer.
         tessellator.draw();
     }
 
