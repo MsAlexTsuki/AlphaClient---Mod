@@ -5,7 +5,10 @@
   "refmap": "alphacosmetics.refmap.json",
   "compatibilityLevel": "JAVA_8",
   "client": [
-    "LunarClientSpooferMixin"
+    "LunarClientSpooferMixin",
+    "apollo.ApolloConnectionMixin",
+    "apollo.ApolloPacketMixin",
+    "apollo.ApolloNametagMixin"
   ],
   "mixins": [],
   "injectors": {
