@@ -1,16 +1,16 @@
 {
   "required": true,
   "minVersion": "0.7.11",
-  "package": "com.alpharip.staffmod.emotes.mixin",
+  "package": "com.alpharip.staffmod",
   "refmap": "alphacosmetics.refmap.json",
   "compatibilityLevel": "JAVA_8",
   "client": [
-    "ModelBipedEmoteMixin",
-    "SplashProgressMixin",
-    "SplashProgressThreadMixin",
-    "LocalNameTagMixin",
-    "PlayerNametagMixin",
-    "LunarClientSpooferMixin"
+    "emotes.mixin.ModelBipedEmoteMixin",
+    "emotes.mixin.SplashProgressMixin",
+    "emotes.mixin.SplashProgressThreadMixin",
+    "emotes.mixin.LocalNameTagMixin",
+    "emotes.mixin.PlayerNametagMixin",
+    "LunarSpoof.LunarClientSpooferMixin"
   ],
   "mixins": [],
   "injectors": {
