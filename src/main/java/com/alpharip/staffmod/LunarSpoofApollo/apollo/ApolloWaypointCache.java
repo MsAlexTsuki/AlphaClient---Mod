@@ -67,15 +67,30 @@ public final class ApolloWaypointCache {
     }
 
     public static void remove(String name) {
-        WaypointManager.getInstance().removeApolloWaypoint(name);
+        withCurrentWorld((server, world, dimension) ->
+                WaypointManager.getInstance().removeApolloWaypoint(name, server, world, dimension));
     }
 
     public static void show(String name) {
-        WaypointManager.getInstance().setApolloWaypointVisible(name, true);
+        withCurrentWorld((server, world, dimension) ->
+                WaypointManager.getInstance().setApolloWaypointVisible(name, server, world, dimension, true));
     }
 
     public static void hide(String name) {
-        WaypointManager.getInstance().setApolloWaypointVisible(name, false);
+        withCurrentWorld((server, world, dimension) ->
+                WaypointManager.getInstance().setApolloWaypointVisible(name, server, world, dimension, false));
+    }
+
+    private static void withCurrentWorld(WorldAction action) {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc == null || mc.thePlayer == null || mc.theWorld == null) return;
+        String worldKey = ServerWaypointIntegration.currentWorldKey(mc);
+        if (worldKey.isEmpty()) return;
+        action.accept(ServerWaypointIntegration.currentServerKey(mc), worldKey, mc.thePlayer.dimension);
+    }
+
+    private interface WorldAction {
+        void accept(String server, String world, int dimension);
     }
 
     public static void clear() {
