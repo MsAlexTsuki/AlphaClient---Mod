@@ -1,20 +1,19 @@
 // --- Made By MsAlexTsuki ---
 package com.alpharip.staffmod.LunarSpoofApollo.apollo;
 
+import com.alpharip.staffmod.waypoints.StaffWaypoint;
+import com.alpharip.staffmod.waypoints.ServerWaypointIntegration;
+import com.alpharip.staffmod.waypoints.WaypointManager;
+import com.google.protobuf.Descriptors;
+import com.google.protobuf.Message;
 import com.lunarclient.apollo.waypoint.v1.DisplayWaypointMessage;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.client.Minecraft;
 
 /**
- * Session-only storage for server-provided Apollo waypoints.
- * These records are deliberately kept separate from AlphaClient's local waypoint store.
+ * Adapter from Apollo waypoint packets into the existing AlphaWaypoint manager.
+ * It contains no waypoint storage or rendering of its own.
  */
 public final class ApolloWaypointCache {
-    private static final ConcurrentHashMap<String, Entry> WAYPOINTS =
-            new ConcurrentHashMap<String, Entry>();
-
     private ApolloWaypointCache() {
     }
 
@@ -22,52 +21,91 @@ public final class ApolloWaypointCache {
         if (message == null || message.getName().trim().isEmpty() || !message.hasLocation()) {
             return;
         }
-        WAYPOINTS.put(message.getName(), new Entry(message, message.getHidden()));
+
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc == null || mc.thePlayer == null || mc.theWorld == null) {
+            return;
+        }
+
+        String worldKey = ServerWaypointIntegration.currentWorldKey(mc);
+        if (worldKey.isEmpty()) {
+            return;
+        }
+
+        StaffWaypoint waypoint = new StaffWaypoint(
+                message.getName(),
+                ServerWaypointIntegration.currentServerKey(mc),
+                mc.thePlayer.dimension,
+                message.getLocation().getX(),
+                message.getLocation().getY(),
+                message.getLocation().getZ()
+        );
+        waypoint.setId("apollo:" + message.getName());
+        waypoint.setWorldKey(worldKey);
+        waypoint.setCategory("Apollo");
+        int color = message.hasColor() ? message.getColor().getColor() : 0xFFFFC83D;
+        waypoint.setColor(color);
+        waypoint.setBeamColor(color);
+
+        Message style = readMessage(message, "style");
+        waypoint.configureApollo(
+                readBoolean(message, "prevent_removal", false),
+                readBoolean(message, "show_beam", true),
+                readBoolean(message, "highlight_block", true),
+                readBoolean(style, "show_text", true),
+                readBoolean(style, "show_distance", true),
+                readBoolean(style, "show_icons", false),
+                readBoolean(style, "text_shadow", false),
+                readBoolean(style, "box_borders", true),
+                readFloat(style, "label_scale", 1.0F),
+                readFloat(style, "box_padding", 4.0F)
+        );
+        waypoint.setVisible(!message.getHidden());
+        WaypointManager.getInstance().upsertApolloWaypoint(waypoint);
     }
 
     public static void remove(String name) {
-        if (name != null && !name.isEmpty()) {
-            WAYPOINTS.remove(name);
-        }
+        WaypointManager.getInstance().removeApolloWaypoint(name);
     }
 
     public static void show(String name) {
-        Entry entry = name == null ? null : WAYPOINTS.get(name);
-        if (entry != null) {
-            entry.hidden = false;
-        }
+        WaypointManager.getInstance().setApolloWaypointVisible(name, true);
     }
 
     public static void hide(String name) {
-        Entry entry = name == null ? null : WAYPOINTS.get(name);
-        if (entry != null) {
-            entry.hidden = true;
-        }
-    }
-
-    public static List<Entry> snapshot() {
-        return Collections.unmodifiableList(new ArrayList<Entry>(WAYPOINTS.values()));
+        WaypointManager.getInstance().setApolloWaypointVisible(name, false);
     }
 
     public static void clear() {
-        WAYPOINTS.clear();
+        WaypointManager.getInstance().resetApolloWaypoints();
     }
 
-    public static final class Entry {
-        private final DisplayWaypointMessage message;
-        private volatile boolean hidden;
+    private static Message readMessage(Message message, String fieldName) {
+        if (message == null) return null;
+        Descriptors.FieldDescriptor field = message.getDescriptorForType().findFieldByName(fieldName);
+        if (field == null || field.getJavaType() != Descriptors.FieldDescriptor.JavaType.MESSAGE
+                || !message.getAllFields().containsKey(field)) return null;
+        Object value = message.getField(field);
+        return value instanceof Message ? (Message) value : null;
+    }
 
-        private Entry(DisplayWaypointMessage message, boolean hidden) {
-            this.message = message;
-            this.hidden = hidden;
-        }
+    private static boolean readBoolean(Message message, String fieldName, boolean fallback) {
+        if (message == null) return fallback;
+        Descriptors.FieldDescriptor field = message.getDescriptorForType().findFieldByName(fieldName);
+        if (field == null || field.getJavaType() != Descriptors.FieldDescriptor.JavaType.BOOLEAN
+                || !message.getAllFields().containsKey(field)) return fallback;
+        Object value = message.getField(field);
+        return value instanceof Boolean ? (Boolean) value : fallback;
+    }
 
-        public DisplayWaypointMessage getMessage() {
-            return message;
-        }
-
-        public boolean isHidden() {
-            return hidden;
-        }
+    private static float readFloat(Message message, String fieldName, float fallback) {
+        if (message == null) return fallback;
+        Descriptors.FieldDescriptor field = message.getDescriptorForType().findFieldByName(fieldName);
+        if (field == null || !message.getAllFields().containsKey(field)) return fallback;
+        Descriptors.FieldDescriptor.JavaType type = field.getJavaType();
+        if (type != Descriptors.FieldDescriptor.JavaType.FLOAT
+                && type != Descriptors.FieldDescriptor.JavaType.DOUBLE) return fallback;
+        Object value = message.getField(field);
+        return value instanceof Number ? ((Number) value).floatValue() : fallback;
     }
 }
