@@ -9,7 +9,8 @@
     "SplashProgressMixin",
     "SplashProgressThreadMixin",
     "LocalNameTagMixin",
-    "PlayerNametagMixin"
+    "PlayerNametagMixin",
+    "LunarClientSpooferMixin"
   ],
   "mixins": [],
   "injectors": {
