@@ -65,7 +65,22 @@ public final class ApolloHologramRenderer {
             }
         });
 
-        List<StackPosition> stackPositions = new ArrayList<StackPosition>();
+        float yawRadians = (float) Math.toRadians(renderManager.playerViewY);
+        float pitchRadians = (float) Math.toRadians(renderManager.playerViewX);
+        double cosYaw = Math.cos(yawRadians);
+        double sinYaw = Math.sin(yawRadians);
+        double cosPitch = Math.cos(pitchRadians);
+        double sinPitch = Math.sin(pitchRadians);
+
+        // These are the world-space axes of the camera-facing billboard plane.
+        double rightX = cosYaw;
+        double rightY = -sinPitch * sinYaw;
+        double rightZ = -cosPitch * sinYaw;
+        double upX = 0.0D;
+        double upY = cosPitch;
+        double upZ = -sinPitch;
+
+        List<PlacedText> placedTexts = new ArrayList<PlacedText>();
         for (DisplayHologramMessage hologram : orderedHolograms) {
             try {
                 if (hologram == null || !hologram.hasLocation()
@@ -74,17 +89,36 @@ public final class ApolloHologramRenderer {
                 }
 
                 double worldX = hologram.getLocation().getX();
+                double worldY = resolveAnchorY(minecraft, worldX,
+                        hologram.getLocation().getY(), hologram.getLocation().getZ());
                 double worldZ = hologram.getLocation().getZ();
-                double baseY = resolveAnchorY(minecraft, worldX,
-                        hologram.getLocation().getY(), worldZ);
-                int lineCount = getRenderableLineCount(hologram);
-                if (lineCount == 0) {
+
+                TextMetrics metrics = measureText(minecraft, hologram);
+                if (metrics.lineCount == 0) {
                     continue;
                 }
 
-                double stackOffset = resolveStackOffset(stackPositions,
-                        worldX, baseY, worldZ, lineCount);
-                renderHologram(minecraft, renderManager, hologram, baseY + stackOffset);
+                double relativeX = worldX - renderManager.viewerPosX;
+                double relativeY = worldY - renderManager.viewerPosY;
+                double relativeZ = worldZ - renderManager.viewerPosZ;
+                double screenX = relativeX * rightX + relativeY * rightY + relativeZ * rightZ;
+                double screenY = relativeX * upX + relativeY * upY + relativeZ * upZ;
+
+                double halfWidth = metrics.width * TEXT_SCALE * 0.5D + 0.025D;
+                double textBottom = screenY + 0.05D;
+                double textTop = screenY + metrics.lineCount * LINE_HEIGHT * TEXT_SCALE;
+                double verticalOffset = resolveVisualOverlap(placedTexts,
+                        screenX - halfWidth, screenX + halfWidth, textBottom, textTop);
+
+                placedTexts.add(new PlacedText(
+                        screenX - halfWidth, screenX + halfWidth,
+                        textBottom + verticalOffset, textTop + verticalOffset
+                ));
+
+                renderHologram(minecraft, renderManager, hologram,
+                        worldX + upX * verticalOffset,
+                        worldY + upY * verticalOffset,
+                        worldZ + upZ * verticalOffset);
             } catch (RuntimeException exception) {
                 System.err.println("[AlphaClient] Apollo hologram rendering failed for ID '"
                         + (hologram == null ? "null" : hologram.getId()) + "':");
@@ -99,7 +133,8 @@ public final class ApolloHologramRenderer {
     }
 
     private static void renderHologram(Minecraft minecraft, RenderManager renderManager,
-                                       DisplayHologramMessage hologram, double renderWorldY) {
+                                       DisplayHologramMessage hologram,
+                                       double worldX, double worldY, double worldZ) {
         if (hologram == null || !hologram.hasLocation() || hologram.getAdventureJsonLinesCount() == 0) {
             return;
         }
@@ -115,9 +150,6 @@ public final class ApolloHologramRenderer {
             return;
         }
 
-        double worldX = hologram.getLocation().getX();
-        double worldY = renderWorldY;
-        double worldZ = hologram.getLocation().getZ();
         double x = worldX - renderManager.viewerPosX;
         double y = worldY - renderManager.viewerPosY;
         double z = worldZ - renderManager.viewerPosZ;
@@ -187,49 +219,70 @@ public final class ApolloHologramRenderer {
         }
     }
 
-    private static int getRenderableLineCount(DisplayHologramMessage hologram) {
-        int count = 0;
+    private static TextMetrics measureText(Minecraft minecraft,
+                                            DisplayHologramMessage hologram) {
+        int lineCount = 0;
+        int maxWidth = 0;
         for (String jsonLine : hologram.getAdventureJsonLinesList()) {
             String formatted = toLegacyText(jsonLine);
             if (formatted != null && !formatted.trim().isEmpty()) {
-                count++;
+                lineCount++;
+                maxWidth = Math.max(maxWidth, minecraft.fontRendererObj.getStringWidth(formatted));
             }
         }
-        return count;
+        return new TextMetrics(lineCount, maxWidth);
     }
 
     /**
-     * Assigns vertically stacked render offsets to holograms sharing the same
-     * resolved server anchor. The original Apollo coordinates are never modified.
+     * Resolves collisions between the actual camera-facing text rectangles.
+     * A hologram is moved only when its rendered text would overlap text already
+     * placed during this frame. The offset is measured in billboard-plane units.
      */
-    private static double resolveStackOffset(List<StackPosition> positions,
-                                             double x, double y, double z, int lineCount) {
-        double textHeight = lineCount * LINE_HEIGHT * TEXT_SCALE;
-        for (StackPosition position : positions) {
-            if (Double.compare(position.x, x) == 0
-                    && Double.compare(position.y, y) == 0
-                    && Double.compare(position.z, z) == 0) {
-                double offset = position.nextOffset;
-                position.nextOffset += textHeight + STACK_GAP;
-                return offset;
+    private static double resolveVisualOverlap(List<PlacedText> placedTexts,
+                                               double left, double right,
+                                               double bottom, double top) {
+        double totalOffset = 0.0D;
+        for (int pass = 0; pass <= placedTexts.size(); pass++) {
+            double requiredOffset = 0.0D;
+            for (PlacedText placed : placedTexts) {
+                boolean horizontalOverlap = right > placed.left && left < placed.right;
+                boolean verticalOverlap = top + totalOffset > placed.bottom
+                        && bottom + totalOffset < placed.top;
+                if (horizontalOverlap && verticalOverlap) {
+                    requiredOffset = Math.max(requiredOffset,
+                            placed.top + STACK_GAP - (bottom + totalOffset));
+                }
             }
-        }
 
-        positions.add(new StackPosition(x, y, z, textHeight + STACK_GAP));
-        return 0.0D;
+            if (requiredOffset <= 1.0E-4D) {
+                break;
+            }
+            totalOffset += requiredOffset;
+        }
+        return totalOffset;
     }
 
-    private static final class StackPosition {
-        private final double x;
-        private final double y;
-        private final double z;
-        private double nextOffset;
+    private static final class TextMetrics {
+        private final int lineCount;
+        private final int width;
 
-        private StackPosition(double x, double y, double z, double nextOffset) {
-            this.x = x;
-            this.y = y;
-            this.z = z;
-            this.nextOffset = nextOffset;
+        private TextMetrics(int lineCount, int width) {
+            this.lineCount = lineCount;
+            this.width = width;
+        }
+    }
+
+    private static final class PlacedText {
+        private final double left;
+        private final double right;
+        private final double bottom;
+        private final double top;
+
+        private PlacedText(double left, double right, double bottom, double top) {
+            this.left = left;
+            this.right = right;
+            this.bottom = bottom;
+            this.top = top;
         }
     }
 
