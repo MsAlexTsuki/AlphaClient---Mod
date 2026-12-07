@@ -2,6 +2,7 @@
 package com.alpharip.staffmod.LunarSpoof.apollo.mixin;
 
 import com.alpharip.staffmod.LunarSpoofApollo.apollo.ApolloConnection;
+import com.alpharip.staffmod.LunarSpoofApollo.apollo.ApolloHologramCache;
 import com.alpharip.staffmod.LunarSpoofApollo.apollo.ApolloNametagCache;
 import net.minecraft.client.network.NetHandlerPlayClient;
 import net.minecraft.network.NetworkManager;
@@ -26,6 +27,7 @@ public abstract class ApolloConnectionMixin {
     )
     private void alphaclient$registerApolloChannel(S01PacketJoinGame packet, CallbackInfo callbackInfo) {
         ApolloNametagCache.clear();
+        ApolloHologramCache.clear();
         ApolloConnection.register(netManager);
     }
 }
