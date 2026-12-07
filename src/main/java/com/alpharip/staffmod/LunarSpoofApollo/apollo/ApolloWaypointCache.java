@@ -43,6 +43,7 @@ public final class ApolloWaypointCache {
         );
         waypoint.setId("apollo:" + message.getName());
         waypoint.setWorldKey(worldKey);
+        waypoint.setApolloWorldName(message.getLocation().getWorld());
         waypoint.setCategory("Apollo");
         waypoint.setProfileId(WaypointSettings.getString("activeProfile", "default"));
         int color = message.hasColor() ? message.getColor().getColor() : 0xFFFFC83D;
@@ -94,6 +95,10 @@ public final class ApolloWaypointCache {
     }
 
     public static void clear() {
+        WaypointManager.getInstance().resetCurrentApolloWaypoints();
+    }
+
+    public static void clearAll() {
         WaypointManager.getInstance().resetApolloWaypoints();
     }
 
