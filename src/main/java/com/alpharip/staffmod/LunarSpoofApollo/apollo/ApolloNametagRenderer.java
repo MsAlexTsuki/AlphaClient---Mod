@@ -25,8 +25,8 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL14;
 
 /**
- * Renders server-provided Apollo nametag lines without changing Alpha's
- * existing rank, clan-tag, or vanilla nametag rendering.
+ * Renders server-provided Apollo nametag lines, replacing the vanilla player
+ * name when Apollo supplies a custom nametag.
  */
 public final class ApolloNametagRenderer {
     private static final int MAX_EXTRA_LINES = 3;
@@ -164,9 +164,6 @@ public final class ApolloNametagRenderer {
 
             String plainText = stripFormatting(text).trim();
             if (plainText.isEmpty()
-                    || plainText.equalsIgnoreCase(entity.getName())
-                    || (vanillaName != null
-                    && plainText.equalsIgnoreCase(stripFormatting(vanillaName).trim()))
                     || (f5StatusOnly && !isF5StatusLine(plainText))) {
                 continue;
             }
@@ -222,7 +219,9 @@ public final class ApolloNametagRenderer {
             for (int index = 0; index < displayLines.size(); index++) {
                 String line = displayLines.get(index);
                 int width = minecraft.fontRendererObj.getStringWidth(line);
-                int yOffset = -10 - (index * 10);
+                // First server line occupies the vanilla name's baseline;
+                // subsequent Apollo lines stack above it.
+                int yOffset = -(index * 10);
 
                 // Match vanilla 1.8.9 sneaking nametags: translucent black
                 // backing (25%) and translucent white text (alpha 0x20).
