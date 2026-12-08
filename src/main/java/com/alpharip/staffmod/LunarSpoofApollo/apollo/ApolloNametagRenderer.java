@@ -163,13 +163,25 @@ public final class ApolloNametagRenderer {
             }
 
             String plainText = stripFormatting(text).trim();
-            if (plainText.isEmpty()
-                    || (f5StatusOnly && !isF5StatusLine(plainText))) {
+            if (plainText.isEmpty()) {
                 continue;
             }
 
+            if (f5StatusOnly) {
+                // The first non-status Apollo line is the server-provided name.
+                // Keep it at the vanilla name baseline, then show only selected
+                // ModMode/Vanish/Faction/DTR lines above it.
+                if (displayLines.isEmpty() && !isF5StatusLine(plainText)) {
+                    displayLines.add(text.trim());
+                    continue;
+                }
+                if (!isF5StatusLine(plainText)) {
+                    continue;
+                }
+            }
+
             displayLines.add(text.trim());
-            if (displayLines.size() >= MAX_EXTRA_LINES) {
+            if (displayLines.size() >= (f5StatusOnly ? MAX_EXTRA_LINES + 1 : MAX_EXTRA_LINES)) {
                 break;
             }
         }
