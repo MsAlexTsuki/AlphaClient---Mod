@@ -75,7 +75,9 @@ public final class ApolloNametagRenderer {
 
         Minecraft minecraft = Minecraft.getMinecraft();
         if (minecraft != null && entity == minecraft.thePlayer) {
-            return AlphaClientConfig.isApolloNametagsEnabled();
+            AlphaModule nameViewer = AlphaModuleRegistry.find("name-viewer");
+            return AlphaClientConfig.isApolloNametagsEnabled()
+                    && nameViewer != null && nameViewer.isUnlocked() && nameViewer.isEnabled();
         }
 
         AlphaModule factionNametags = AlphaModuleRegistry.find("faction-nametags");
