@@ -212,7 +212,7 @@ public final class ApolloNametagRenderer {
 
             int visibilityIndex = sourceIndex;
             if (localThirdPersonNametag) {
-                boolean msLine = plainText.toUpperCase(java.util.Locale.ROOT).startsWith("[MS");
+                boolean msLine = isPingLine(plainText);
                 boolean playerNameLine = (!localPlayerName.isEmpty()
                         && plainText.toLowerCase(java.util.Locale.ROOT)
                                 .contains(localPlayerName.toLowerCase(java.util.Locale.ROOT)))
@@ -245,7 +245,7 @@ public final class ApolloNametagRenderer {
 
             for (int index = 0; index < displayLines.size(); index++) {
                 String plainLine = stripFormatting(displayLines.get(index)).trim();
-                boolean isMsLine = plainLine.toUpperCase(java.util.Locale.ROOT).startsWith("[MS");
+                boolean isMsLine = isPingLine(plainLine);
                 if (msIndex < 0 && isMsLine) {
                     msIndex = index;
                 }
@@ -581,6 +581,14 @@ public final class ApolloNametagRenderer {
             }
         }
         return bestCode;
+    }
+
+    /**
+     * Apollo ping nametag text contains a numeric latency followed by the ms unit.
+     * The ping value comes before "ms"; it is not an [MS...] prefix.
+     */
+    private static boolean isPingLine(String value) {
+        return value != null && value.matches("(?i).*\\d+\\s*ms\\b.*");
     }
 
     private static String stripFormatting(String value) {
