@@ -1,6 +1,7 @@
 // --- Made By MsAlexTsuki ---
 package com.alpharip.staffmod.LunarSpoofApollo.apollo;
 
+import com.alpharip.staffmod.config.AlphaClientConfig;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -68,7 +69,8 @@ public final class ApolloNametagRenderer {
     private static void queueNametag(RenderManager renderManager, Entity entity, String vanillaName,
                                      double x, double y, double z, boolean allowInvisible) {
         Minecraft minecraft = Minecraft.getMinecraft();
-        if (renderManager == null || minecraft == null || minecraft.theWorld == null
+        if (!AlphaClientConfig.isApolloNametagsEnabled()
+                || renderManager == null || minecraft == null || minecraft.theWorld == null
                 || minecraft.fontRendererObj == null || !(entity instanceof EntityPlayer)
                 || (entity.isInvisible() && !allowInvisible)
                 || ApolloNametagCache.get(entity.getUniqueID()).isEmpty()) {
@@ -146,7 +148,8 @@ public final class ApolloNametagRenderer {
     private static void renderNow(RenderManager renderManager, Entity entity, String vanillaName,
                                   double x, double y, double z, boolean allowInvisible) {
         Minecraft minecraft = Minecraft.getMinecraft();
-        if (renderManager == null || minecraft == null || minecraft.theWorld == null
+        if (!AlphaClientConfig.isApolloNametagsEnabled()
+                || renderManager == null || minecraft == null || minecraft.theWorld == null
                 || minecraft.fontRendererObj == null || !(entity instanceof EntityPlayer)) {
             return;
         }
