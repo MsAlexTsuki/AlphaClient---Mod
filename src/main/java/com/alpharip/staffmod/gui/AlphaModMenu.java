@@ -4,6 +4,7 @@ package com.alpharip.staffmod.gui;
 import com.alpharip.staffmod.modules.AlphaModule;
 import com.alpharip.staffmod.modules.AlphaModuleFeature;
 import com.alpharip.staffmod.modules.AlphaModuleRegistry;
+import com.alpharip.staffmod.config.AlphaClientConfig;
 import com.alpharip.staffmod.pvp.LegacyPvpFeatureCatalog;
 import com.alpharip.staffmod.pvp.LegacyPvpSettings;
 import com.alpharip.staffmod.pvp.LegacyPvpTransformer;
@@ -1124,6 +1125,9 @@ public final class AlphaModMenu extends AlphaGuiScreen {
         } else if ("world-edit-rogue".equals(id)) {
             addSettingButton(50, x, y, w,
                     "SURVIVAL CHEATS: " + onOff(WorldEditCheatSettings.areCheatsEnabled()));
+        } else if ("name-viewer".equals(id)) {
+            addSettingButton(1, x, y, w,
+                    "APOLLO NAMETAGS: " + onOff(AlphaClientConfig.isApolloNametagsEnabled()));
         }
     }
 
@@ -1231,7 +1235,12 @@ public final class AlphaModMenu extends AlphaGuiScreen {
         if(!specialized)drawWrappedTextLimited(module.getDescription(),x,panelTop+111,right-x-4,0xFFB8BDC8,3);
         if(!module.isImplemented())drawString(fontRendererObj,"This module is not implemented yet.",x,panelTop+154,0xFFFFD866);
         else if(!module.isUnlocked())drawString(fontRendererObj,"Your current rank does not unlock this module.",x,panelTop+154,0xFFFFD866);
-        if("name-viewer".equals(id))drawWrappedTextLimited("Displays the extra name and rank display above your own player.",x,panelTop+111,right-x-4,0xFFB8BDC8,3);
+        if("name-viewer".equals(id)) {
+            drawWrappedTextLimited("Displays your own name and Alpha rank above your player in third person.",
+                    x, panelTop + 140, right - x - 4, 0xFFB8BDC8, 3);
+            drawWrappedTextLimited("Apollo nametags are custom lines sent by supported servers and displayed above players.",
+                    x, panelTop + 184, right - x - 4, 0xFFB8BDC8, 4);
+        }
         if("faction-nametags".equals(id))drawWrappedTextLimited(
                 "Controls server-provided Apollo nametag lines above other players. Turn this off to hide their Apollo lines without changing your own Name Viewer setting.",
                 x,panelTop+111,right-x-4,0xFFB8BDC8,4);
@@ -1385,6 +1394,8 @@ public final class AlphaModMenu extends AlphaGuiScreen {
             else if(setting==22)KeystrokesMod.adjustBorderThickness(0.5F);else if(setting==23){settingsSubpage="keystrokes-colors";initGui();}
         } else if ("world-edit-rogue".equals(id) && setting == 50) {
             WorldEditCheatSettings.setCheatsEnabled(!WorldEditCheatSettings.areCheatsEnabled());
+        } else if ("name-viewer".equals(id) && setting == 1) {
+            AlphaClientConfig.setApolloNametagsEnabled(!AlphaClientConfig.isApolloNametagsEnabled());
         }
     }
 
