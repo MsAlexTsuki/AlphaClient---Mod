@@ -1076,6 +1076,27 @@ public final class AlphaModMenu extends AlphaGuiScreen {
                 moduleToggleLabel, module.isEnabled()));
         y += 25;
         String id = module.getId();
+        if ("faction-nametags".equals(id)) {
+            int columnGap = 6;
+            int columnWidth = (w - columnGap) / 2;
+            int firstColumn = x;
+            int secondColumn = x + columnWidth + columnGap;
+            int rowOne = y + 2;
+            int rowTwo = y + 27;
+            int rowThree = y + 52;
+
+            buttonList.add(new ApolloLineToggle(SETTINGS_BASE + 1, firstColumn, rowOne,
+                    columnWidth, 20, "Player Name", AlphaClientConfig.isApolloNametagLineEnabled(0)));
+            buttonList.add(new ApolloLineToggle(SETTINGS_BASE + 2, secondColumn, rowOne,
+                    columnWidth, 20, "Faction / DTR", AlphaClientConfig.isApolloNametagLineEnabled(1)));
+            buttonList.add(new ApolloLineToggle(SETTINGS_BASE + 3, firstColumn, rowTwo,
+                    columnWidth, 20, "HP", AlphaClientConfig.isApolloNametagLineEnabled(2)));
+            buttonList.add(new ApolloLineToggle(SETTINGS_BASE + 4, secondColumn, rowTwo,
+                    columnWidth, 20, "CPS", AlphaClientConfig.isApolloNametagLineEnabled(3)));
+            buttonList.add(new ApolloLineToggle(SETTINGS_BASE + 5, firstColumn, rowThree,
+                    columnWidth, 20, "MS", AlphaClientConfig.isApolloNametagLineEnabled(4)));
+            return;
+        }
         if ("fps".equals(id)) {
             addSettingButton(1,x,y,w,"HUD BACKGROUND: "+onOff(FpsMod.isShowBackground())); y+=24;
             addSettingButton(2,x,y,w,"TEXT COLOR: "+FpsMod.getColorName());
@@ -1394,6 +1415,10 @@ public final class AlphaModMenu extends AlphaGuiScreen {
             else if(setting==22)KeystrokesMod.adjustBorderThickness(0.5F);else if(setting==23){settingsSubpage="keystrokes-colors";initGui();}
         } else if ("world-edit-rogue".equals(id) && setting == 50) {
             WorldEditCheatSettings.setCheatsEnabled(!WorldEditCheatSettings.areCheatsEnabled());
+        } else if ("faction-nametags".equals(id) && setting >= 1 && setting <= 5) {
+            int lineIndex = setting - 1;
+            AlphaClientConfig.setApolloNametagLineEnabled(lineIndex,
+                    !AlphaClientConfig.isApolloNametagLineEnabled(lineIndex));
         } else if ("name-viewer".equals(id) && setting == 1) {
             AlphaClientConfig.setApolloNametagsEnabled(!AlphaClientConfig.isApolloNametagsEnabled());
         }
@@ -1976,4 +2001,40 @@ public final class AlphaModMenu extends AlphaGuiScreen {
 
     @Override
     public boolean doesGuiPauseGame() { return false; }
+
+    /** Compact horizontal toggle used only by the Factions Nametags settings. */
+    private static final class ApolloLineToggle extends GuiButton {
+        private final String label;
+        private final boolean active;
+
+        private ApolloLineToggle(int id, int x, int y, int width, int height,
+                                 String label, boolean active) {
+            super(id, x, y, width, height, "");
+            this.label = label;
+            this.active = active;
+        }
+
+        @Override
+        public void drawButton(Minecraft minecraft, int mouseX, int mouseY) {
+            if (!visible || minecraft == null || minecraft.fontRendererObj == null) return;
+            hovered = mouseX >= xPosition && mouseY >= yPosition
+                    && mouseX < xPosition + width && mouseY < yPosition + height;
+
+            int labelColor = hovered ? 0xFFFFD866 : 0xFFE6E8ED;
+            minecraft.fontRendererObj.drawString(label, xPosition + 7,
+                    yPosition + (height - 8) / 2, labelColor);
+
+            int trackX = xPosition + width - 32;
+            int trackY = yPosition + (height - 12) / 2;
+            int trackColor = active ? 0xFFD6A83E : 0xFF343A45;
+            AlphaMenuRender.roundedRect(trackX, trackY, trackX + 25, trackY + 12, 6.0F, trackColor);
+            AlphaMenuRender.roundedOutline(trackX, trackY, trackX + 25, trackY + 12,
+                    6.0F, active ? 0xFFFFD866 : 0x66515A68);
+
+            int knobX = active ? trackX + 14 : trackX + 3;
+            AlphaMenuRender.roundedRect(knobX, trackY + 2, knobX + 8, trackY + 10,
+                    4.0F, 0xFFF4F5F7);
+        }
+    }
+
 }
