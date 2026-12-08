@@ -2,6 +2,7 @@ package com.alpharip.staffmod.emotes.mixin;
 
 import com.alpharip.staffmod.LunarSpoofApollo.apollo.ApolloNametagRenderer;
 import com.alpharip.staffmod.LunarSpoofApollo.apollo.ApolloNametagCache;
+import com.alpharip.staffmod.config.AlphaClientConfig;
 import com.alpharip.staffmod.modules.AlphaModule;
 import com.alpharip.staffmod.modules.AlphaModuleRegistry;
 import com.alpharip.staffmod.rankviewer.RankViewerRenderer;
@@ -27,7 +28,8 @@ public abstract class PlayerNametagMixin {
     private static boolean alphaclient$apolloErrorLogged;
 
     private static boolean alphaclient$hasApolloNametag(Entity entity) {
-        if (entity == null || ApolloNametagCache.get(entity.getUniqueID()).isEmpty()) {
+        if (!AlphaClientConfig.isApolloNametagsEnabled()
+                || entity == null || ApolloNametagCache.get(entity.getUniqueID()).isEmpty()) {
             return false;
         }
 
