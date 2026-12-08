@@ -167,21 +167,9 @@ public final class ApolloNametagRenderer {
                 continue;
             }
 
-            if (f5StatusOnly) {
-                // Keep the vanilla local-player nameplate as the single name line.
-                // Apollo data in F5 is limited to selected status lines; treating
-                // the first arbitrary Apollo component as a name can render tags
-                // such as "ms" and duplicate the local player's vanilla name.
-                if (!isF5StatusLine(plainText)) {
-                    continue;
-                }
-                displayLines.add(text.trim());
-                if (displayLines.size() >= MAX_EXTRA_LINES) {
-                    break;
-                }
-                continue;
-            }
-
+            // Keep every server-provided Apollo line in local F5 as well.
+            // Local vanilla name remains at its own baseline; shift Apollo lines
+            // upward so status text (including [mod mode]) cannot overlap it.
             displayLines.add(text.trim());
             if (displayLines.size() >= MAX_EXTRA_LINES) {
                 break;
@@ -235,7 +223,7 @@ public final class ApolloNametagRenderer {
                 int width = minecraft.fontRendererObj.getStringWidth(line);
                 // First server line occupies the vanilla name's baseline;
                 // subsequent Apollo lines stack above it.
-                int yOffset = -(index * 10);
+                int yOffset = -(index * 10) - (f5StatusOnly ? 10 : 0);
 
                 // Match vanilla 1.8.9 sneaking nametags: translucent black
                 // backing (25%) and translucent white text (alpha 0x20).
@@ -321,15 +309,6 @@ public final class ApolloNametagRenderer {
             this.z = z;
             this.f5StatusOnly = f5StatusOnly;
         }
-    }
-
-    /**
-     * F5 on the local player shows only the requested staff/faction status
-     * categories. Other Apollo nametags keep their complete server-provided lines.
-     */
-    private static boolean isF5StatusLine(String plainText) {
-        String normalized = plainText.toLowerCase(java.util.Locale.ROOT);
-        return normalized.matches("(?s).*(mod\\s*[-_]?\\s*mode|vanish|faction|\\bdtr\\b).*");
     }
 
     private static String extractText(String json) {
