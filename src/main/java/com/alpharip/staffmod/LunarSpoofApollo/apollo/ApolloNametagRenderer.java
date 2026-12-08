@@ -182,22 +182,14 @@ public final class ApolloNametagRenderer {
             return;
         }
 
-        List<String> displayLines = new ArrayList<String>();
-        boolean localThirdPersonNametag = entity == minecraft.thePlayer
-                && minecraft.gameSettings != null && minecraft.gameSettings.thirdPersonView != 0;
-        String localPlayerName = "";
-        String localDisplayName = "";
-        if (localThirdPersonNametag) {
-            EntityPlayer localPlayer = (EntityPlayer) entity;
-            localPlayerName = localPlayer.getName();
-            localDisplayName = stripFormatting(
-                    localPlayer.getDisplayName().getUnformattedText()).trim();
-        }
+        List<RankedNametagLine> rankedLines = new ArrayList<RankedNametagLine>();
+        EntityPlayer taggedPlayer = (EntityPlayer) entity;
+        String playerName = taggedPlayer.getName();
+        String displayName = stripFormatting(
+                taggedPlayer.getDisplayName().getUnformattedText()).trim();
 
-        // Remote nametags retain Apollo's positional visibility mapping.
-        // For the local F5 nametag, visibility is semantic: the player's name
-        // uses the Player Name toggle and [MS: ping] uses the MS toggle,
-        // regardless of which positions Apollo puts those entries in.
+        // Apollo sends an ordered list of Adventure components, not semantic line IDs.
+        // Identify known line types from their rendered content, then order them consistently.
         for (int sourceIndex = 0; sourceIndex < sourceLines.size(); sourceIndex++) {
             String jsonLine = sourceLines.get(sourceIndex);
             String text = extractText(jsonLine);
@@ -210,74 +202,34 @@ public final class ApolloNametagRenderer {
                 continue;
             }
 
-            int visibilityIndex = sourceIndex;
-            if (localThirdPersonNametag) {
-                boolean msLine = isPingLine(plainText);
-                boolean playerNameLine = (!localPlayerName.isEmpty()
-                        && plainText.toLowerCase(java.util.Locale.ROOT)
-                                .contains(localPlayerName.toLowerCase(java.util.Locale.ROOT)))
-                        || (!localDisplayName.isEmpty()
-                                && plainText.equalsIgnoreCase(localDisplayName));
-                if (msLine) {
-                    visibilityIndex = 4;
-                } else if (playerNameLine) {
-                    visibilityIndex = 0;
-                }
-            }
-
-            if (!AlphaClientConfig.isApolloNametagLineEnabled(visibilityIndex)) {
+            int visibilityIndex = getApolloNametagVisibilityIndex(
+                    plainText, playerName, displayName);
+            if (visibilityIndex >= 0
+                    && !AlphaClientConfig.isApolloNametagLineEnabled(visibilityIndex)) {
                 continue;
             }
 
-            // Preserve every non-empty server-provided Apollo line. The first
-            // line replaces the vanilla name; following lines are stacked above it.
-            displayLines.add(text.trim());
+            rankedLines.add(new RankedNametagLine(text.trim(),
+                    getApolloNametagDisplayOrder(visibilityIndex), sourceIndex));
         }
 
-        if (entity == minecraft.thePlayer && minecraft.gameSettings != null
-                && minecraft.gameSettings.thirdPersonView != 0 && displayLines.size() > 1) {
-            EntityPlayer localPlayer = (EntityPlayer) entity;
-            String playerName = localPlayer.getName();
-            String displayName = stripFormatting(
-                    localPlayer.getDisplayName().getUnformattedText()).trim();
-            int playerNameIndex = -1;
-            int msIndex = -1;
+        // The list is rendered bottom-to-top: CPS, HP, faction/DTR, username, then MS.
+        // Unknown server-provided lines are retained between faction/DTR and username.
+        java.util.Collections.sort(rankedLines,
+                new java.util.Comparator<RankedNametagLine>() {
+                    @Override
+                    public int compare(RankedNametagLine left, RankedNametagLine right) {
+                        if (left.displayOrder != right.displayOrder) {
+                            return left.displayOrder < right.displayOrder ? -1 : 1;
+                        }
+                        return left.sourceIndex < right.sourceIndex ? -1
+                                : (left.sourceIndex == right.sourceIndex ? 0 : 1);
+                    }
+                });
 
-            for (int index = 0; index < displayLines.size(); index++) {
-                String plainLine = stripFormatting(displayLines.get(index)).trim();
-                boolean isMsLine = isPingLine(plainLine);
-                if (msIndex < 0 && isMsLine) {
-                    msIndex = index;
-                }
-                // Apollo may include prefixes/suffixes (for example a rank or
-                // formatting component) on the name line, so exact equality is
-                // not sufficient to identify the local player's name.
-                if (playerNameIndex < 0 && !isMsLine
-                        && ((!playerName.isEmpty() && plainLine.toLowerCase(java.util.Locale.ROOT)
-                                .contains(playerName.toLowerCase(java.util.Locale.ROOT)))
-                        || (!displayName.isEmpty() && plainLine.equalsIgnoreCase(displayName)))) {
-                    playerNameIndex = index;
-                }
-            }
-
-            // With the negative Y scale used below, higher list indexes render
-            // visually higher. Keep the local player's name at index 0 (bottom)
-            // and the [MS: ping] line at index 1 (directly above the name).
-            // If Apollo supplies exactly these two lines, the non-MS line is the
-            // player's name even when its formatting differs from the profile name.
-            if (playerNameIndex < 0 && msIndex >= 0 && displayLines.size() == 2) {
-                playerNameIndex = msIndex == 0 ? 1 : 0;
-            }
-
-            if (playerNameIndex >= 0 && msIndex >= 0 && playerNameIndex != msIndex) {
-                String playerNameLine = displayLines.get(playerNameIndex);
-                String msLine = displayLines.get(msIndex);
-
-                displayLines.remove(Math.max(playerNameIndex, msIndex));
-                displayLines.remove(Math.min(playerNameIndex, msIndex));
-                displayLines.add(0, playerNameLine);
-                displayLines.add(1, msLine);
-            }
+        List<String> displayLines = new ArrayList<String>();
+        for (RankedNametagLine line : rankedLines) {
+            displayLines.add(line.text);
         }
 
         if (displayLines.isEmpty()) {
@@ -587,6 +539,66 @@ public final class ApolloNametagRenderer {
      * Apollo ping nametag text contains a numeric latency followed by the ms unit.
      * The ping value comes before "ms"; it is not an [MS...] prefix.
      */
+    /**
+     * Returns the existing settings index for a semantically identified Apollo line.
+     * Unknown lines return -1 and remain visible without being tied to a toggle.
+     */
+    private static int getApolloNametagVisibilityIndex(String value,
+                                                        String playerName,
+                                                        String displayName) {
+        String normalized = value == null ? "" : value.toLowerCase(java.util.Locale.ROOT);
+        String normalizedPlayer = playerName == null ? "" : playerName.toLowerCase(java.util.Locale.ROOT);
+        String normalizedDisplay = displayName == null ? "" : displayName.toLowerCase(java.util.Locale.ROOT);
+
+        if ((!normalizedPlayer.isEmpty() && normalized.contains(normalizedPlayer))
+                || (!normalizedDisplay.isEmpty() && normalized.equals(normalizedDisplay))) {
+            return 0; // Player Name
+        }
+        if (isPingLine(value)) {
+            return 4; // MS
+        }
+        if (normalized.matches("(?s).*(\\\\bcps\\\\b|\\\\bclicks?\\\\b).*")) {
+            return 3; // CPS
+        }
+        if (normalized.matches("(?s).*(\\\\bhp\\\\b|\\\\bhealth\\\\b).*")
+                || value.indexOf('\\u2764') >= 0
+                || value.indexOf('\\u2665') >= 0
+                || value.indexOf('\\u2661') >= 0) {
+            return 2; // HP
+        }
+        if (normalized.matches("(?s).*(\\\\bdtr\\\\b|\\\\bfaction\\\\b).*")) {
+            return 1; // Faction / DTR
+        }
+        return -1;
+    }
+
+    /**
+     * Apollo's lines are drawn from the baseline upward. Keep the requested
+     * stack order and place optional MS above the username, never below it.
+     */
+    private static int getApolloNametagDisplayOrder(int visibilityIndex) {
+        switch (visibilityIndex) {
+            case 3: return 0; // CPS
+            case 2: return 1; // HP
+            case 1: return 2; // Faction / DTR
+            case 0: return 4; // Player Name
+            case 4: return 5; // MS
+            default: return 3; // Preserve unrecognized server lines between faction and name.
+        }
+    }
+
+    private static final class RankedNametagLine {
+        private final String text;
+        private final int displayOrder;
+        private final int sourceIndex;
+
+        private RankedNametagLine(String text, int displayOrder, int sourceIndex) {
+            this.text = text;
+            this.displayOrder = displayOrder;
+            this.sourceIndex = sourceIndex;
+        }
+    }
+
     private static boolean isPingLine(String value) {
         return value != null && value.matches("(?i).*\\d+\\s*ms\\b.*");
     }
