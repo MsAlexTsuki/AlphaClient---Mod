@@ -17,6 +17,7 @@ import java.io.FileWriter;
 /** Persists module enable states to config/alphaclient.json. */
 public final class AlphaClientConfig {
     private static boolean loading = false;
+    private static boolean apolloNametagsEnabled = true;
 
     private AlphaClientConfig() {
     }
@@ -34,6 +35,13 @@ public final class AlphaClientConfig {
             JsonElement root = new JsonParser().parse(reader);
             if (root != null && root.isJsonObject()) {
                 JsonObject rootObject = root.getAsJsonObject();
+                JsonElement apolloNametags = rootObject.get("apolloNametagsEnabled");
+                if (apolloNametags != null && apolloNametags.isJsonPrimitive()) {
+                    try {
+                        apolloNametagsEnabled = apolloNametags.getAsBoolean();
+                    } catch (Exception ignored) {
+                    }
+                }
                 JsonObject modules = rootObject.getAsJsonObject("modules");
                 if (modules != null) {
                     for (AlphaModule module : AlphaModuleRegistry.getAll()) {
@@ -62,6 +70,17 @@ public final class AlphaClientConfig {
         if (!loading) save();
     }
 
+    public static synchronized boolean isApolloNametagsEnabled() {
+        return apolloNametagsEnabled;
+    }
+
+    public static synchronized void setApolloNametagsEnabled(boolean enabled) {
+        if (apolloNametagsEnabled != enabled) {
+            apolloNametagsEnabled = enabled;
+            save();
+        }
+    }
+
     public static synchronized void save() {
         File file = getConfigFile();
         File parent = file.getParentFile();
@@ -70,6 +89,7 @@ public final class AlphaClientConfig {
             return;
         }
         JsonObject root = new JsonObject();
+        root.addProperty("apolloNametagsEnabled", apolloNametagsEnabled);
         JsonObject modules = new JsonObject();
         for (AlphaModule module : AlphaModuleRegistry.getAll()) {
             modules.addProperty(module.getId(), module.isConfiguredEnabled());
