@@ -7,7 +7,10 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.nio.FloatBuffer;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.Tessellator;
@@ -29,9 +32,11 @@ import org.lwjgl.opengl.GL14;
  * name when Apollo supplies a custom nametag.
  */
 public final class ApolloNametagRenderer {
-    private static final int MAX_EXTRA_LINES = 3;
     private static final FloatBuffer COLOR_BUFFER = BufferUtils.createFloatBuffer(16);
-    private static final List<PendingNametag> PENDING = new ArrayList<PendingNametag>();
+    // A player can reach more than one render callback in a frame. Keep only
+    // the latest position per UUID so the same Apollo label is never drawn twice.
+    private static final Map<UUID, PendingNametag> PENDING =
+            new LinkedHashMap<UUID, PendingNametag>();
 
     public ApolloNametagRenderer() {
     }
@@ -47,8 +52,8 @@ public final class ApolloNametagRenderer {
     }
 
     /**
-     * Queues only the local player's selected Apollo status lines while the
-     * player model is actually visible in third-person (F5) view.
+     * Queues the local player's complete Apollo nametag while its world model
+     * is visible in third-person (F5) view.
      */
     private static void renderLocalThirdPerson(RenderManager renderManager, EntityPlayer player,
                                                String vanillaName, double x, double y, double z) {
@@ -61,18 +66,18 @@ public final class ApolloNametagRenderer {
     }
 
     private static void queueNametag(RenderManager renderManager, Entity entity, String vanillaName,
-                                     double x, double y, double z, boolean f5StatusOnly) {
+                                     double x, double y, double z, boolean allowInvisible) {
         Minecraft minecraft = Minecraft.getMinecraft();
         if (renderManager == null || minecraft == null || minecraft.theWorld == null
                 || minecraft.fontRendererObj == null || !(entity instanceof EntityPlayer)
-                || (entity.isInvisible() && !f5StatusOnly)
+                || (entity.isInvisible() && !allowInvisible)
                 || ApolloNametagCache.get(entity.getUniqueID()).isEmpty()) {
             return;
         }
 
         synchronized (PENDING) {
-            PENDING.add(new PendingNametag(renderManager, entity, vanillaName,
-                    x, y, z, f5StatusOnly));
+            PENDING.put(entity.getUniqueID(), new PendingNametag(renderManager, entity, vanillaName,
+                    x, y, z, allowInvisible));
         }
     }
 
@@ -83,14 +88,14 @@ public final class ApolloNametagRenderer {
             if (PENDING.isEmpty()) {
                 return;
             }
-            frameNametags = new ArrayList<PendingNametag>(PENDING);
+            frameNametags = new ArrayList<PendingNametag>(PENDING.values());
             PENDING.clear();
         }
 
         for (PendingNametag nametag : frameNametags) {
             try {
                 renderNow(nametag.renderManager, nametag.entity, nametag.vanillaName,
-                        nametag.x, nametag.y, nametag.z, nametag.f5StatusOnly);
+                        nametag.x, nametag.y, nametag.z, nametag.allowInvisible);
             } catch (RuntimeException exception) {
                 System.err.println("[AlphaClient] Deferred Apollo nametag rendering failed:");
                 exception.printStackTrace();
@@ -139,14 +144,14 @@ public final class ApolloNametagRenderer {
     }
 
     private static void renderNow(RenderManager renderManager, Entity entity, String vanillaName,
-                                  double x, double y, double z, boolean f5StatusOnly) {
+                                  double x, double y, double z, boolean allowInvisible) {
         Minecraft minecraft = Minecraft.getMinecraft();
         if (renderManager == null || minecraft == null || minecraft.theWorld == null
                 || minecraft.fontRendererObj == null || !(entity instanceof EntityPlayer)) {
             return;
         }
 
-        if (entity.isInvisible() && !f5StatusOnly) {
+        if (entity.isInvisible() && !allowInvisible) {
             return;
         }
 
@@ -167,13 +172,9 @@ public final class ApolloNametagRenderer {
                 continue;
             }
 
-            // Keep every server-provided Apollo line in local F5 as well.
-            // Local vanilla name remains at its own baseline; shift Apollo lines
-            // upward so status text (including [mod mode]) cannot overlap it.
+            // Preserve every non-empty server-provided Apollo line. The first
+            // line replaces the vanilla name; following lines are stacked above it.
             displayLines.add(text.trim());
-            if (displayLines.size() >= MAX_EXTRA_LINES) {
-                break;
-            }
         }
 
         if (displayLines.isEmpty()) {
@@ -221,9 +222,9 @@ public final class ApolloNametagRenderer {
             for (int index = 0; index < displayLines.size(); index++) {
                 String line = displayLines.get(index);
                 int width = minecraft.fontRendererObj.getStringWidth(line);
-                // First server line occupies the vanilla name's baseline;
-                // subsequent Apollo lines stack above it.
-                int yOffset = -(index * 10) - (f5StatusOnly ? 10 : 0);
+                // The first server line replaces the vanilla name at its baseline.
+                // Each additional line is placed 10 font pixels above the previous one.
+                int yOffset = -(index * 10);
 
                 // Match vanilla 1.8.9 sneaking nametags: translucent black
                 // backing (25%) and translucent white text (alpha 0x20).
@@ -297,17 +298,17 @@ public final class ApolloNametagRenderer {
         private final double x;
         private final double y;
         private final double z;
-        private final boolean f5StatusOnly;
+        private final boolean allowInvisible;
 
         private PendingNametag(RenderManager renderManager, Entity entity, String vanillaName,
-                               double x, double y, double z, boolean f5StatusOnly) {
+                               double x, double y, double z, boolean allowInvisible) {
             this.renderManager = renderManager;
             this.entity = entity;
             this.vanillaName = vanillaName;
             this.x = x;
             this.y = y;
             this.z = z;
-            this.f5StatusOnly = f5StatusOnly;
+            this.allowInvisible = allowInvisible;
         }
     }
 

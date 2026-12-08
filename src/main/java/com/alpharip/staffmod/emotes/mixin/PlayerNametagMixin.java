@@ -2,6 +2,8 @@ package com.alpharip.staffmod.emotes.mixin;
 
 import com.alpharip.staffmod.LunarSpoofApollo.apollo.ApolloNametagRenderer;
 import com.alpharip.staffmod.LunarSpoofApollo.apollo.ApolloNametagCache;
+import com.alpharip.staffmod.modules.AlphaModule;
+import com.alpharip.staffmod.modules.AlphaModuleRegistry;
 import com.alpharip.staffmod.rankviewer.RankViewerRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
@@ -24,10 +26,22 @@ public abstract class PlayerNametagMixin {
     private static boolean alphaclient$decorationErrorLogged;
     private static boolean alphaclient$apolloErrorLogged;
 
-    private static boolean alphaclient$hasRemoteApolloNametag(Entity entity) {
+    private static boolean alphaclient$hasApolloNametag(Entity entity) {
+        if (entity == null || ApolloNametagCache.get(entity.getUniqueID()).isEmpty()) {
+            return false;
+        }
+
         Minecraft minecraft = Minecraft.getMinecraft();
-        return entity != null && (minecraft == null || entity != minecraft.thePlayer)
-                && !ApolloNametagCache.get(entity.getUniqueID()).isEmpty();
+        if (minecraft == null || entity != minecraft.thePlayer) {
+            return true;
+        }
+
+        if (minecraft.gameSettings == null || minecraft.gameSettings.thirdPersonView == 0) {
+            return false;
+        }
+
+        AlphaModule nameViewer = AlphaModuleRegistry.find("name-viewer");
+        return nameViewer != null && nameViewer.isEnabled() && nameViewer.isUnlocked();
     }
 
     /**
@@ -44,7 +58,7 @@ public abstract class PlayerNametagMixin {
                                                           Entity entity, String name,
                                                           double renderX, double renderY,
                                                           double renderZ, int maxDistance) {
-        if (alphaclient$hasRemoteApolloNametag(entity)) {
+        if (alphaclient$hasApolloNametag(entity)) {
             return 0;
         }
         return fontRenderer.drawString(text, x, y, color);
