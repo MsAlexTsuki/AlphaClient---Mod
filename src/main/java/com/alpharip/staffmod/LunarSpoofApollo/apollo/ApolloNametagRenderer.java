@@ -2,6 +2,8 @@
 package com.alpharip.staffmod.LunarSpoofApollo.apollo;
 
 import com.alpharip.staffmod.config.AlphaClientConfig;
+import com.alpharip.staffmod.modules.AlphaModule;
+import com.alpharip.staffmod.modules.AlphaModuleRegistry;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -66,10 +68,25 @@ public final class ApolloNametagRenderer {
         queueNametag(renderManager, player, vanillaName, x, y, z, true);
     }
 
+    private static boolean isApolloNametagEnabledFor(Entity entity) {
+        if (entity == null) {
+            return false;
+        }
+
+        Minecraft minecraft = Minecraft.getMinecraft();
+        if (minecraft != null && entity == minecraft.thePlayer) {
+            return AlphaClientConfig.isApolloNametagsEnabled();
+        }
+
+        AlphaModule factionNametags = AlphaModuleRegistry.find("faction-nametags");
+        return factionNametags != null && factionNametags.isImplemented()
+                && factionNametags.isEnabled();
+    }
+
     private static void queueNametag(RenderManager renderManager, Entity entity, String vanillaName,
                                      double x, double y, double z, boolean allowInvisible) {
         Minecraft minecraft = Minecraft.getMinecraft();
-        if (!AlphaClientConfig.isApolloNametagsEnabled()
+        if (!isApolloNametagEnabledFor(entity)
                 || renderManager == null || minecraft == null || minecraft.theWorld == null
                 || minecraft.fontRendererObj == null || !(entity instanceof EntityPlayer)
                 || (entity.isInvisible() && !allowInvisible)
@@ -148,7 +165,7 @@ public final class ApolloNametagRenderer {
     private static void renderNow(RenderManager renderManager, Entity entity, String vanillaName,
                                   double x, double y, double z, boolean allowInvisible) {
         Minecraft minecraft = Minecraft.getMinecraft();
-        if (!AlphaClientConfig.isApolloNametagsEnabled()
+        if (!isApolloNametagEnabledFor(entity)
                 || renderManager == null || minecraft == null || minecraft.theWorld == null
                 || minecraft.fontRendererObj == null || !(entity instanceof EntityPlayer)) {
             return;
