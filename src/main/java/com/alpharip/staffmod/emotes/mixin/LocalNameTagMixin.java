@@ -6,6 +6,7 @@ import com.alpharip.staffmod.modules.AlphaModule;
 import com.alpharip.staffmod.modules.AlphaModuleRegistry;
 import com.alpharip.staffmod.rankviewer.RankViewerRenderer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.client.renderer.entity.RendererLivingEntity;
@@ -44,10 +45,26 @@ public abstract class LocalNameTagMixin {
             callback.setReturnValue(true);
         }
     }
-    /**
-     * Always finish vanilla's sneaking nameplate batch. Apollo adds separate
-     * lines and must not suppress the player's vanilla name.
-     */
+    /** Replace a remote sneaking player's vanilla label with Apollo's server label. */
+    @Redirect(
+            method = "renderName",
+            at = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/client/gui/FontRenderer;drawString(Ljava/lang/String;III)I")
+    )
+    private int alphaclient$replaceSneakingVanillaNameWithApollo(FontRenderer fontRenderer,
+                                                                  String text, int x, int y, int color,
+                                                                  EntityLivingBase entity,
+                                                                  double renderX, double renderY,
+                                                                  double renderZ) {
+        Minecraft minecraft = Minecraft.getMinecraft();
+        if (entity instanceof EntityPlayer && minecraft != null && entity != minecraft.thePlayer
+                && !ApolloNametagCache.get(entity.getUniqueID()).isEmpty()) {
+            return 0;
+        }
+        return fontRenderer.drawString(text, x, y, color);
+    }
+
+    /** Always finish vanilla's sneaking nameplate batch to avoid leaving it open. */
     @Redirect(
             method = "renderName",
             at = @At(value = "INVOKE",
