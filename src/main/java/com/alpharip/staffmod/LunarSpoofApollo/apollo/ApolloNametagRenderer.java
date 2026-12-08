@@ -557,16 +557,16 @@ public final class ApolloNametagRenderer {
         if (isPingLine(value)) {
             return 4; // MS
         }
-        if (normalized.matches("(?s).*(\\\\bcps\\\\b|\\\\bclicks?\\\\b).*")) {
+        if (normalized.matches("(?s).*(\\bcps\\b|\\bclicks?\\b).*")) {
             return 3; // CPS
         }
-        if (normalized.matches("(?s).*(\\\\bhp\\\\b|\\\\bhealth\\\\b).*")
-                || value.indexOf('\\u2764') >= 0
-                || value.indexOf('\\u2665') >= 0
-                || value.indexOf('\\u2661') >= 0) {
+        if (normalized.matches("(?s).*(\\bhp\\b|\\bhealth\\b).*")
+                || value.indexOf(0x2764) >= 0
+                || value.indexOf(0x2665) >= 0
+                || value.indexOf(0x2661) >= 0) {
             return 2; // HP
         }
-        if (normalized.matches("(?s).*(\\\\bdtr\\\\b|\\\\bfaction\\\\b).*")) {
+        if (normalized.matches("(?s).*(\\bdtr\\b|\\bfaction\\b).*")) {
             return 1; // Faction / DTR
         }
         return -1;
