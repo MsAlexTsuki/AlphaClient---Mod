@@ -569,17 +569,18 @@ public final class ApolloNametagRenderer {
     }
 
     /**
-     * Apollo's lines are drawn from the baseline upward. Keep the requested
-     * stack order and place optional MS above the username, never below it.
+     * Rendering starts at the bottom baseline and places higher list indexes
+     * above it. These values therefore produce this visual order, top to bottom:
+     * MS (when present), CPS, HP, Faction / DTR, Username.
      */
     private static int getApolloNametagDisplayOrder(int visibilityIndex) {
         switch (visibilityIndex) {
-            case 3: return 0; // CPS
-            case 2: return 1; // HP
+            case 4: return 5; // MS — top, when supplied
+            case 3: return 4; // CPS
+            case 2: return 3; // HP
             case 1: return 2; // Faction / DTR
-            case 0: return 4; // Player Name
-            case 4: return 5; // MS
-            default: return 3; // Preserve unrecognized server lines between faction and name.
+            case 0: return 0; // Username — bottom
+            default: return 1; // Keep unrecognized server lines between faction and username.
         }
     }
 
