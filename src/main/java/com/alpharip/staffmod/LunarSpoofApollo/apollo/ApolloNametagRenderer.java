@@ -203,15 +203,6 @@ public final class ApolloNametagRenderer {
             return;
         }
 
-        // Apollo lines are drawn from the vanilla nameplate baseline upward.
-        // Swap the first two baseline lines so the visible top-to-bottom order is:
-        // CPS, faction/DTR, HP, player name.
-        if (displayLines.size() >= 2) {
-            String playerNameLine = displayLines.get(0);
-            displayLines.set(0, displayLines.get(1));
-            displayLines.set(1, playerNameLine);
-        }
-
         boolean depthEnabled = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
         boolean lightingEnabled = GL11.glIsEnabled(GL11.GL_LIGHTING);
         boolean textureEnabled = GL11.glIsEnabled(GL11.GL_TEXTURE_2D);
