@@ -183,7 +183,14 @@ public final class ApolloNametagRenderer {
         }
 
         List<String> displayLines = new ArrayList<String>();
-        for (String jsonLine : sourceLines) {
+        // Apollo sends nametag entries as an ordered list. The first five slots
+        // correspond to the five user-configurable AlphaClient visibility rules.
+        // Any additional server-provided lines remain visible for compatibility.
+        for (int sourceIndex = 0; sourceIndex < sourceLines.size(); sourceIndex++) {
+            if (!AlphaClientConfig.isApolloNametagLineEnabled(sourceIndex)) {
+                continue;
+            }
+            String jsonLine = sourceLines.get(sourceIndex);
             String text = extractText(jsonLine);
             if (text == null) {
                 continue;
