@@ -217,12 +217,18 @@ public final class ApolloNametagRenderer {
 
             for (int index = 0; index < displayLines.size(); index++) {
                 String plainLine = stripFormatting(displayLines.get(index)).trim();
-                if (playerNameIndex < 0 && (plainLine.equalsIgnoreCase(playerName)
-                        || plainLine.equalsIgnoreCase(displayName))) {
-                    playerNameIndex = index;
-                }
-                if (msIndex < 0 && plainLine.toUpperCase(java.util.Locale.ROOT).contains("[MS]")) {
+                boolean isMsLine = plainLine.toUpperCase(java.util.Locale.ROOT).contains("[MS]");
+                if (msIndex < 0 && isMsLine) {
                     msIndex = index;
+                }
+                // Apollo may include prefixes/suffixes (for example a rank or
+                // formatting component) on the name line, so exact equality is
+                // not sufficient to identify the local player's name.
+                if (playerNameIndex < 0 && !isMsLine
+                        && ((!playerName.isEmpty() && plainLine.toLowerCase(java.util.Locale.ROOT)
+                                .contains(playerName.toLowerCase(java.util.Locale.ROOT)))
+                        || (!displayName.isEmpty() && plainLine.equalsIgnoreCase(displayName)))) {
+                    playerNameIndex = index;
                 }
             }
 
