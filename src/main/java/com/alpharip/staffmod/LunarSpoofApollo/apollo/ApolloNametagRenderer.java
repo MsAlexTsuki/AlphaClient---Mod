@@ -217,7 +217,7 @@ public final class ApolloNametagRenderer {
 
             for (int index = 0; index < displayLines.size(); index++) {
                 String plainLine = stripFormatting(displayLines.get(index)).trim();
-                boolean isMsLine = plainLine.toUpperCase(java.util.Locale.ROOT).contains("[MS]");
+                boolean isMsLine = plainLine.toUpperCase(java.util.Locale.ROOT).startsWith("[MS");
                 if (msIndex < 0 && isMsLine) {
                     msIndex = index;
                 }
