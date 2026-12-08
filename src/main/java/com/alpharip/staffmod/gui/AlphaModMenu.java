@@ -1264,7 +1264,7 @@ public final class AlphaModMenu extends AlphaGuiScreen {
         }
         if("faction-nametags".equals(id))drawWrappedTextLimited(
                 "Controls server-provided Apollo nametag lines above other players. Turn this off to hide their Apollo lines without changing your own Name Viewer setting.",
-                x,panelTop+111,right-x-4,0xFFB8BDC8,4);
+                x,panelTop+184,right-x-4,0xFFB8BDC8,4);
         if("potion-hud-info".equals(id)){
             PotionHudInfoModule p=PotionHudInfoModule.getInstance();
             drawString(fontRendererObj,"Opacity: "+p.getOpacity()+" / 255",x,panelTop+252,0xFFE7E9EE);
