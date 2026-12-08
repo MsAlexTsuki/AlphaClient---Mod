@@ -232,12 +232,23 @@ public final class ApolloNametagRenderer {
                 }
             }
 
-            // In the local player's F5 nametag, keep the player's name and [MS]
-            // on their intended lines instead of rendering them in each other's positions.
+            // With the negative Y scale used below, higher list indexes render
+            // visually higher. Keep the local player's name at index 0 (bottom)
+            // and the [MS: ping] line at index 1 (directly above the name).
+            // If Apollo supplies exactly these two lines, the non-MS line is the
+            // player's name even when its formatting differs from the profile name.
+            if (playerNameIndex < 0 && msIndex >= 0 && displayLines.size() == 2) {
+                playerNameIndex = msIndex == 0 ? 1 : 0;
+            }
+
             if (playerNameIndex >= 0 && msIndex >= 0 && playerNameIndex != msIndex) {
                 String playerNameLine = displayLines.get(playerNameIndex);
-                displayLines.set(playerNameIndex, displayLines.get(msIndex));
-                displayLines.set(msIndex, playerNameLine);
+                String msLine = displayLines.get(msIndex);
+
+                displayLines.remove(Math.max(playerNameIndex, msIndex));
+                displayLines.remove(Math.min(playerNameIndex, msIndex));
+                displayLines.add(0, playerNameLine);
+                displayLines.add(1, msLine);
             }
         }
 
