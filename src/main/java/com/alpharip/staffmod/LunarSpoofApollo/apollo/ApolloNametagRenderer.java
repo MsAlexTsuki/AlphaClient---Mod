@@ -183,13 +183,22 @@ public final class ApolloNametagRenderer {
         }
 
         List<String> displayLines = new ArrayList<String>();
-        // Apollo sends nametag entries as an ordered list. The first five slots
-        // correspond to the five user-configurable AlphaClient visibility rules.
-        // Any additional server-provided lines remain visible for compatibility.
+        boolean localThirdPersonNametag = entity == minecraft.thePlayer
+                && minecraft.gameSettings != null && minecraft.gameSettings.thirdPersonView != 0;
+        String localPlayerName = "";
+        String localDisplayName = "";
+        if (localThirdPersonNametag) {
+            EntityPlayer localPlayer = (EntityPlayer) entity;
+            localPlayerName = localPlayer.getName();
+            localDisplayName = stripFormatting(
+                    localPlayer.getDisplayName().getUnformattedText()).trim();
+        }
+
+        // Remote nametags retain Apollo's positional visibility mapping.
+        // For the local F5 nametag, visibility is semantic: the player's name
+        // uses the Player Name toggle and [MS: ping] uses the MS toggle,
+        // regardless of which positions Apollo puts those entries in.
         for (int sourceIndex = 0; sourceIndex < sourceLines.size(); sourceIndex++) {
-            if (!AlphaClientConfig.isApolloNametagLineEnabled(sourceIndex)) {
-                continue;
-            }
             String jsonLine = sourceLines.get(sourceIndex);
             String text = extractText(jsonLine);
             if (text == null) {
@@ -198,6 +207,25 @@ public final class ApolloNametagRenderer {
 
             String plainText = stripFormatting(text).trim();
             if (plainText.isEmpty()) {
+                continue;
+            }
+
+            int visibilityIndex = sourceIndex;
+            if (localThirdPersonNametag) {
+                boolean msLine = plainText.toUpperCase(java.util.Locale.ROOT).startsWith("[MS");
+                boolean playerNameLine = (!localPlayerName.isEmpty()
+                        && plainText.toLowerCase(java.util.Locale.ROOT)
+                                .contains(localPlayerName.toLowerCase(java.util.Locale.ROOT)))
+                        || (!localDisplayName.isEmpty()
+                                && plainText.equalsIgnoreCase(localDisplayName));
+                if (msLine) {
+                    visibilityIndex = 4;
+                } else if (playerNameLine) {
+                    visibilityIndex = 0;
+                }
+            }
+
+            if (!AlphaClientConfig.isApolloNametagLineEnabled(visibilityIndex)) {
                 continue;
             }
 
