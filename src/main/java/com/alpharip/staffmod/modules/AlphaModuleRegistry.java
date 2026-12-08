@@ -104,6 +104,17 @@ public final class AlphaModuleRegistry {
         );
         MODULES.add(nameViewer);
 
+        // Enabled by default to preserve the existing visibility of other players' Apollo nametags.
+        AlphaModule factionNametags = new AlphaModule(
+                "faction-nametags",
+                "Faction Nametags",
+                "Show or hide server-provided Apollo nametag lines above other players.",
+                AlphaModule.Category.PUBLIC,
+                true,
+                true
+        );
+        MODULES.add(factionNametags);
+
         AlphaModule minimap = new AlphaModule(
                 "minimap",
                 "Minimap",
