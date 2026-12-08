@@ -209,8 +209,22 @@ public final class ApolloNametagRenderer {
                 continue;
             }
 
-            rankedLines.add(new RankedNametagLine(text.trim(),
-                    getApolloNametagDisplayOrder(visibilityIndex), sourceIndex));
+            boolean isLocalNameViewer = entity == minecraft.thePlayer;
+            int displayOrder = getApolloNametagDisplayOrder(visibilityIndex);
+            if (isLocalNameViewer) {
+                if (isModModeLine(plainText)) {
+                    // The local Name Viewer must show [Mod Mode] directly above the username.
+                    displayOrder = 1;
+                } else if (visibilityIndex >= 0) {
+                    // Keep the existing local nametag order, shifted up to reserve
+                    // the slot immediately above the username for [Mod Mode].
+                    displayOrder++;
+                } else {
+                    displayOrder = 2;
+                }
+            }
+
+            rankedLines.add(new RankedNametagLine(text.trim(), displayOrder, sourceIndex));
         }
 
         // The list is rendered bottom-to-top: CPS, HP, faction/DTR, username, then MS.
@@ -533,6 +547,15 @@ public final class ApolloNametagRenderer {
             }
         }
         return bestCode;
+    }
+
+    private static boolean isModModeLine(String value) {
+        if (value == null) {
+            return false;
+        }
+        String normalized = stripFormatting(value).trim()
+                .toLowerCase(java.util.Locale.ROOT);
+        return normalized.equals("[mod mode]") || normalized.equals("mod mode");
     }
 
     /**
