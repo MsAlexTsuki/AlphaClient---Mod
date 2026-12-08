@@ -1068,8 +1068,11 @@ public final class AlphaModMenu extends AlphaGuiScreen {
         int y = panelTop + 82;
         int w = Math.max(90, panelLeft + panelWidth - x - 12);
         if (module == null || !module.isUnlocked() || !module.isImplemented()) return;
+        String moduleToggleLabel = "faction-nametags".equals(module.getId())
+                ? "OTHER PLAYERS' APOLLO NAMETAGS: " + onOff(module.isEnabled())
+                : "MODULE: " + onOff(module.isEnabled());
         buttonList.add(new AlphaMenuButton(SETTINGS_BASE, x, y, w, 20,
-                module.isEnabled() ? "MODULE: ON" : "MODULE: OFF", module.isEnabled()));
+                moduleToggleLabel, module.isEnabled()));
         y += 25;
         String id = module.getId();
         if ("fps".equals(id)) {
@@ -1224,11 +1227,14 @@ public final class AlphaModMenu extends AlphaGuiScreen {
         String id=module.getId();
         boolean specialized="fps".equals(id)||"ping".equals(id)||"cps".equals(id)||"combo-counter".equals(id)
                 ||"armor-hud-info".equals(id)||"potion-hud-info".equals(id)||"keystrokes".equals(id)
-                ||"legacy-pvp".equals(id)||"name-viewer".equals(id);
+                ||"legacy-pvp".equals(id)||"name-viewer".equals(id)||"faction-nametags".equals(id);
         if(!specialized)drawWrappedTextLimited(module.getDescription(),x,panelTop+111,right-x-4,0xFFB8BDC8,3);
         if(!module.isImplemented())drawString(fontRendererObj,"This module is not implemented yet.",x,panelTop+154,0xFFFFD866);
         else if(!module.isUnlocked())drawString(fontRendererObj,"Your current rank does not unlock this module.",x,panelTop+154,0xFFFFD866);
         if("name-viewer".equals(id))drawWrappedTextLimited("Displays the extra name and rank display above your own player.",x,panelTop+111,right-x-4,0xFFB8BDC8,3);
+        if("faction-nametags".equals(id))drawWrappedTextLimited(
+                "Controls server-provided Apollo nametag lines above other players. Turn this off to hide their Apollo lines without changing your own Name Viewer setting.",
+                x,panelTop+111,right-x-4,0xFFB8BDC8,4);
         if("potion-hud-info".equals(id)){
             PotionHudInfoModule p=PotionHudInfoModule.getInstance();
             drawString(fontRendererObj,"Opacity: "+p.getOpacity()+" / 255",x,panelTop+252,0xFFE7E9EE);
