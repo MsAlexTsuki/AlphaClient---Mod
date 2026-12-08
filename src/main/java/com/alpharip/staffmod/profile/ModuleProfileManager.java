@@ -1490,10 +1490,14 @@ public class ModuleProfileManager {
                  * to OFF. This also covers modules added after the profile was made.
                  * Existing explicit ON/OFF choices are never overwritten.
                  */
-                boolean enabled = defaultProfile ? false : module.isConfiguredEnabled();
+                // Preserve the existing default-on Apollo nametag behavior when the
+                // new Faction Nametags opt-out module is first added to the Default profile.
+                boolean enabled = defaultProfile
+                        ? "faction-nametags".equals(module.getId())
+                        : module.isConfiguredEnabled();
                 settings.addProperty("enabled", enabled);
                 if (defaultProfile) {
-                    module.restoreEnabledState(false);
+                    module.restoreEnabledState(enabled);
                 }
             }
             // Every registered feature has its own profile toggle, independent of its parent module.
