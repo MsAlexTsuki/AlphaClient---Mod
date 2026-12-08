@@ -536,10 +536,6 @@ public final class ApolloNametagRenderer {
     }
 
     /**
-     * Apollo ping nametag text contains a numeric latency followed by the ms unit.
-     * The ping value comes before "ms"; it is not an [MS...] prefix.
-     */
-    /**
      * Returns the existing settings index for a semantically identified Apollo line.
      * Unknown lines return -1 and remain visible without being tied to a toggle.
      */
@@ -599,6 +595,10 @@ public final class ApolloNametagRenderer {
         }
     }
 
+    /**
+     * Apollo ping nametag text contains a numeric latency followed by the ms unit.
+     * The ping value comes before "ms"; it is not an [MS...] prefix.
+     */
     private static boolean isPingLine(String value) {
         return value != null && value.matches("(?i).*\\d+\\s*ms\\b.*");
     }
