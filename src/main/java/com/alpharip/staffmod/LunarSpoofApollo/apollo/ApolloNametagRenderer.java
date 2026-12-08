@@ -167,21 +167,11 @@ public final class ApolloNametagRenderer {
                 continue;
             }
 
-            if (f5StatusOnly) {
-                // Keep the vanilla local-player nameplate as the single name line.
-                // Apollo data in F5 is limited to selected status lines; treating
-                // the first arbitrary Apollo component as a name can render tags
-                // such as "ms" and duplicate the local player's vanilla name.
-                if (!isF5StatusLine(plainText)) {
-                    continue;
-                }
-                displayLines.add(text.trim());
-                if (displayLines.size() >= MAX_EXTRA_LINES) {
-                    break;
-                }
-                continue;
-            }
-
+            // Render the complete server-provided Apollo nametag for both remote
+            // players and the local player in F5. Local vanilla-name suppression
+            // is handled by LocalNameTagMixin when Name Viewer is active and Apollo
+            // data exists; filtering here would discard legitimate custom Apollo
+            // name/tag lines.
             displayLines.add(text.trim());
             if (displayLines.size() >= MAX_EXTRA_LINES) {
                 break;
