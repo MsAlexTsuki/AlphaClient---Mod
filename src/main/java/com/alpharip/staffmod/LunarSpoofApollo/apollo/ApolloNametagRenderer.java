@@ -168,20 +168,22 @@ public final class ApolloNametagRenderer {
             }
 
             if (f5StatusOnly) {
-                // The first non-status Apollo line is the server-provided name.
-                // Keep it at the vanilla name baseline, then show only selected
-                // ModMode/Vanish/Faction/DTR lines above it.
-                if (displayLines.isEmpty() && !isF5StatusLine(plainText)) {
-                    displayLines.add(text.trim());
-                    continue;
-                }
+                // Keep the vanilla local-player nameplate as the single name line.
+                // Apollo data in F5 is limited to selected status lines; treating
+                // the first arbitrary Apollo component as a name can render tags
+                // such as "ms" and duplicate the local player's vanilla name.
                 if (!isF5StatusLine(plainText)) {
                     continue;
                 }
+                displayLines.add(text.trim());
+                if (displayLines.size() >= MAX_EXTRA_LINES) {
+                    break;
+                }
+                continue;
             }
 
             displayLines.add(text.trim());
-            if (displayLines.size() >= (f5StatusOnly ? MAX_EXTRA_LINES + 1 : MAX_EXTRA_LINES)) {
+            if (displayLines.size() >= MAX_EXTRA_LINES) {
                 break;
             }
         }
