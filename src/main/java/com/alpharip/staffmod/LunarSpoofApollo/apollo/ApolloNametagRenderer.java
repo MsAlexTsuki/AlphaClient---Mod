@@ -206,6 +206,35 @@ public final class ApolloNametagRenderer {
             displayLines.add(text.trim());
         }
 
+        if (entity == minecraft.thePlayer && minecraft.gameSettings != null
+                && minecraft.gameSettings.thirdPersonView != 0 && displayLines.size() > 1) {
+            EntityPlayer localPlayer = (EntityPlayer) entity;
+            String playerName = localPlayer.getName();
+            String displayName = stripFormatting(
+                    localPlayer.getDisplayName().getUnformattedText()).trim();
+            int playerNameIndex = -1;
+            int msIndex = -1;
+
+            for (int index = 0; index < displayLines.size(); index++) {
+                String plainLine = stripFormatting(displayLines.get(index)).trim();
+                if (playerNameIndex < 0 && (plainLine.equalsIgnoreCase(playerName)
+                        || plainLine.equalsIgnoreCase(displayName))) {
+                    playerNameIndex = index;
+                }
+                if (msIndex < 0 && plainLine.toUpperCase(java.util.Locale.ROOT).contains("[MS]")) {
+                    msIndex = index;
+                }
+            }
+
+            // In the local player's F5 nametag, keep the player's name and [MS]
+            // on their intended lines instead of rendering them in each other's positions.
+            if (playerNameIndex >= 0 && msIndex >= 0 && playerNameIndex != msIndex) {
+                String playerNameLine = displayLines.get(playerNameIndex);
+                displayLines.set(playerNameIndex, displayLines.get(msIndex));
+                displayLines.set(msIndex, playerNameLine);
+            }
+        }
+
         if (displayLines.isEmpty()) {
             return;
         }
