@@ -57,8 +57,19 @@ public abstract class LocalNameTagMixin {
                                                                   double renderX, double renderY,
                                                                   double renderZ) {
         Minecraft minecraft = Minecraft.getMinecraft();
-        if (entity instanceof EntityPlayer && minecraft != null && entity != minecraft.thePlayer
-                && !ApolloNametagCache.get(entity.getUniqueID()).isEmpty()) {
+        if (!(entity instanceof EntityPlayer) || minecraft == null || minecraft.thePlayer == null) {
+            return fontRenderer.drawString(text, x, y, color);
+        }
+
+        boolean remoteApolloName = entity != minecraft.thePlayer
+                && !ApolloNametagCache.get(entity.getUniqueID()).isEmpty();
+        boolean localApolloNameViewer = entity == minecraft.thePlayer
+                && minecraft.gameSettings != null && minecraft.gameSettings.thirdPersonView != 0
+                && AlphaModuleRegistry.find("name-viewer") != null
+                && AlphaModuleRegistry.find("name-viewer").isEnabled()
+                && AlphaModuleRegistry.find("name-viewer").isUnlocked()
+                && !ApolloNametagCache.get(entity.getUniqueID()).isEmpty();
+        if (remoteApolloName || localApolloNameViewer) {
             return 0;
         }
         return fontRenderer.drawString(text, x, y, color);
