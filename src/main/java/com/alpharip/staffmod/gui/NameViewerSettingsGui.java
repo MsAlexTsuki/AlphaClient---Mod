@@ -50,7 +50,7 @@ public final class NameViewerSettingsGui extends AlphaGuiScreen {
                 width / 2, top + 78, 0xFFB8BDC8);
         drawCenteredString(fontRendererObj, "Apollo lets servers send custom lines above player names.",
                 width / 2, top + 162, 0xFFB8BDC8);
-        drawCenteredString(fontRendererObj, "This option shows or hides those server-provided lines.",
+        drawCenteredString(fontRendererObj, "This option controls Apollo lines above your own player in third person.",
                 width / 2, top + 174, 0xFFB8BDC8);
         super.drawScreen(mouseX, mouseY, partialTicks);
     }
