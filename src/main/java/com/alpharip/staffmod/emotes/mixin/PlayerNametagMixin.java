@@ -4,6 +4,7 @@ import com.alpharip.staffmod.LunarSpoofApollo.apollo.ApolloNametagRenderer;
 import com.alpharip.staffmod.LunarSpoofApollo.apollo.ApolloNametagCache;
 import com.alpharip.staffmod.rankviewer.RankViewerRenderer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.entity.Render;
 import net.minecraft.entity.Entity;
@@ -30,9 +31,26 @@ public abstract class PlayerNametagMixin {
     }
 
     /**
-     * Always finish vanilla's nameplate batch. Apollo renders additional lines
-     * separately and must not replace the player's vanilla name.
+     * Replace the vanilla player label when Apollo has server-provided text.
+     * The Apollo renderer draws that text at the vanilla nameplate position.
      */
+    @Redirect(
+            method = "renderLivingLabel",
+            at = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/client/gui/FontRenderer;drawString(Ljava/lang/String;III)I")
+    )
+    private int alphaclient$replaceVanillaNameWithApollo(FontRenderer fontRenderer, String text,
+                                                          int x, int y, int color,
+                                                          Entity entity, String name,
+                                                          double renderX, double renderY,
+                                                          double renderZ, int maxDistance) {
+        if (alphaclient$hasRemoteApolloNametag(entity)) {
+            return 0;
+        }
+        return fontRenderer.drawString(text, x, y, color);
+    }
+
+    /** Always finish the active vanilla nameplate batch to avoid leaving it open. */
     @Redirect(
             method = "renderLivingLabel",
             at = @At(value = "INVOKE",
