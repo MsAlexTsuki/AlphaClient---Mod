@@ -28,22 +28,24 @@ public abstract class PlayerNametagMixin {
     private static boolean alphaclient$apolloErrorLogged;
 
     private static boolean alphaclient$hasApolloNametag(Entity entity) {
-        if (!AlphaClientConfig.isApolloNametagsEnabled()
-                || entity == null || ApolloNametagCache.get(entity.getUniqueID()).isEmpty()) {
+        if (entity == null || ApolloNametagCache.get(entity.getUniqueID()).isEmpty()) {
             return false;
         }
 
         Minecraft minecraft = Minecraft.getMinecraft();
-        if (minecraft == null || entity != minecraft.thePlayer) {
-            return true;
+        if (minecraft != null && entity == minecraft.thePlayer) {
+            if (!AlphaClientConfig.isApolloNametagsEnabled()
+                    || minecraft.gameSettings == null || minecraft.gameSettings.thirdPersonView == 0) {
+                return false;
+            }
+
+            AlphaModule nameViewer = AlphaModuleRegistry.find("name-viewer");
+            return nameViewer != null && nameViewer.isEnabled() && nameViewer.isUnlocked();
         }
 
-        if (minecraft.gameSettings == null || minecraft.gameSettings.thirdPersonView == 0) {
-            return false;
-        }
-
-        AlphaModule nameViewer = AlphaModuleRegistry.find("name-viewer");
-        return nameViewer != null && nameViewer.isEnabled() && nameViewer.isUnlocked();
+        AlphaModule factionNametags = AlphaModuleRegistry.find("faction-nametags");
+        return factionNametags != null && factionNametags.isImplemented()
+                && factionNametags.isEnabled();
     }
 
     /**
