@@ -327,6 +327,51 @@
           "alphastaffmod:cosmetics/textures/pixelgarden/frame_31.png"
         ]
       }
+    },
+    {
+      "id": "water_light_cape",
+      "name": "Water Light Cape",
+      "type": "CAPE",
+      "description": "A looping water-light-themed cape.",
+      "model": "alphastaffmod:cosmetics/models/cape.obj",
+      "texture": "alphastaffmod:cosmetics/textures/water-light/frame_00.png",
+      "animation": {
+        "frameDurationMs": 100,
+        "frames": [
+          "alphastaffmod:cosmetics/textures/water-light/frame_00.png",
+          "alphastaffmod:cosmetics/textures/water-light/frame_01.png",
+          "alphastaffmod:cosmetics/textures/water-light/frame_02.png",
+          "alphastaffmod:cosmetics/textures/water-light/frame_03.png",
+          "alphastaffmod:cosmetics/textures/water-light/frame_04.png",
+          "alphastaffmod:cosmetics/textures/water-light/frame_05.png",
+          "alphastaffmod:cosmetics/textures/water-light/frame_06.png",
+          "alphastaffmod:cosmetics/textures/water-light/frame_07.png",
+          "alphastaffmod:cosmetics/textures/water-light/frame_08.png",
+          "alphastaffmod:cosmetics/textures/water-light/frame_09.png",
+          "alphastaffmod:cosmetics/textures/water-light/frame_10.png",
+          "alphastaffmod:cosmetics/textures/water-light/frame_11.png",
+          "alphastaffmod:cosmetics/textures/water-light/frame_12.png",
+          "alphastaffmod:cosmetics/textures/water-light/frame_13.png",
+          "alphastaffmod:cosmetics/textures/water-light/frame_14.png",
+          "alphastaffmod:cosmetics/textures/water-light/frame_15.png",
+          "alphastaffmod:cosmetics/textures/water-light/frame_16.png",
+          "alphastaffmod:cosmetics/textures/water-light/frame_17.png",
+          "alphastaffmod:cosmetics/textures/water-light/frame_18.png",
+          "alphastaffmod:cosmetics/textures/water-light/frame_19.png",
+          "alphastaffmod:cosmetics/textures/water-light/frame_20.png",
+          "alphastaffmod:cosmetics/textures/water-light/frame_21.png",
+          "alphastaffmod:cosmetics/textures/water-light/frame_22.png",
+          "alphastaffmod:cosmetics/textures/water-light/frame_23.png",
+          "alphastaffmod:cosmetics/textures/water-light/frame_24.png",
+          "alphastaffmod:cosmetics/textures/water-light/frame_25.png",
+          "alphastaffmod:cosmetics/textures/water-light/frame_26.png",
+          "alphastaffmod:cosmetics/textures/water-light/frame_27.png",
+          "alphastaffmod:cosmetics/textures/water-light/frame_28.png",
+          "alphastaffmod:cosmetics/textures/water-light/frame_29.png",
+          "alphastaffmod:cosmetics/textures/water-light/frame_30.png",
+          "alphastaffmod:cosmetics/textures/water-light/frame_31.png"
+        ]
+      }
     }
   ]
 }
