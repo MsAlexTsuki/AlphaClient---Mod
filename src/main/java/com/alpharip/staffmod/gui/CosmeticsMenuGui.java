@@ -637,6 +637,9 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
                         GL11.glPopMatrix();
                     }
                 }
+                // Keep the local player's username visible alongside the rank badge in emote thumbnails.
+                drawCenteredString(fontRendererObj, mc.thePlayer.getName(),
+                        cardX + cardWidth / 2, cardY + 5, 0xFFF0F1F4);
                 drawCenteredString(fontRendererObj, truncate(definition.getDisplayName(), 18),
                         cardX + cardWidth / 2, cardY + rowHeight - fontRendererObj.FONT_HEIGHT - 5,
                         nameColor);
@@ -753,6 +756,9 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
             }
             if (isEmotePreview) {
                 int previewTextCenter = previewCenterX;
+                // Keep the local player's username visible alongside the rank badge in the main preview.
+                drawCenteredString(fontRendererObj, mc.thePlayer.getName(),
+                        previewTextCenter, panelTop + 31, 0xFFF0F1F4);
                 drawCenteredString(fontRendererObj, selected.getDisplayName(),
                         previewTextCenter, bottom - 108, 0xFFF0F1F4);
                 boolean owned = playerData != null && playerData.owns(selected.getId());
