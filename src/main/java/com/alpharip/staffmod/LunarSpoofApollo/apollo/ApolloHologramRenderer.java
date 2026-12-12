@@ -13,12 +13,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
-import net.minecraft.block.Block;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.Entity;
-import net.minecraft.util.AxisAlignedBB;
-import net.minecraft.util.BlockPos;
-import net.minecraft.util.MathHelper;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.WorldRenderer;
@@ -65,24 +59,9 @@ public final class ApolloHologramRenderer {
             }
         });
 
-        float yawRadians = (float) Math.toRadians(renderManager.playerViewY);
-        float pitchRadians = (float) Math.toRadians(renderManager.playerViewX);
-        double cosYaw = Math.cos(yawRadians);
-        double sinYaw = Math.sin(yawRadians);
-        double cosPitch = Math.cos(pitchRadians);
-        double sinPitch = Math.sin(pitchRadians);
-
-        // Match the exact OpenGL transform order in renderHologram:
-        // rotate(-yaw, Y) followed by rotate(pitch, X).
-        // Transforming local billboard X and Y through that matrix gives:
-        double rightX = cosYaw;
-        double rightY = 0.0D;
-        double rightZ = sinYaw;
-        double upX = -sinYaw * sinPitch;
-        double upY = cosPitch;
-        double upZ = cosYaw * sinPitch;
-
-        List<PlacedText> placedTexts = new ArrayList<PlacedText>();
+        // Render each hologram at its fixed server-provided world position.
+        // A small fixed lift gives the text a little clearance from the attached model.
+        final double verticalLift = 0.12D;
         for (DisplayHologramMessage hologram : orderedHolograms) {
             try {
                 if (hologram == null || !hologram.hasLocation()
@@ -91,36 +70,10 @@ public final class ApolloHologramRenderer {
                 }
 
                 double worldX = hologram.getLocation().getX();
-                double worldY = resolveAnchorY(minecraft, worldX,
-                        hologram.getLocation().getY(), hologram.getLocation().getZ());
+                double worldY = hologram.getLocation().getY() + verticalLift;
                 double worldZ = hologram.getLocation().getZ();
 
-                TextMetrics metrics = measureText(minecraft, hologram);
-                if (metrics.lineCount == 0) {
-                    continue;
-                }
-
-                double relativeX = worldX - renderManager.viewerPosX;
-                double relativeY = worldY - renderManager.viewerPosY;
-                double relativeZ = worldZ - renderManager.viewerPosZ;
-                double screenX = relativeX * rightX + relativeY * rightY + relativeZ * rightZ;
-                double screenY = relativeX * upX + relativeY * upY + relativeZ * upZ;
-
-                double halfWidth = metrics.width * TEXT_SCALE * 0.5D + 0.025D;
-                double textBottom = screenY + 0.05D;
-                double textTop = screenY + metrics.lineCount * LINE_HEIGHT * TEXT_SCALE;
-                double verticalOffset = resolveVisualOverlap(placedTexts,
-                        screenX - halfWidth, screenX + halfWidth, textBottom, textTop);
-
-                placedTexts.add(new PlacedText(
-                        screenX - halfWidth, screenX + halfWidth,
-                        textBottom + verticalOffset, textTop + verticalOffset
-                ));
-
-                renderHologram(minecraft, renderManager, hologram,
-                        worldX + upX * verticalOffset,
-                        worldY + upY * verticalOffset,
-                        worldZ + upZ * verticalOffset);
+                renderHologram(minecraft, renderManager, hologram, worldX, worldY, worldZ);
             } catch (RuntimeException exception) {
                 System.err.println("[AlphaClient] Apollo hologram rendering failed for ID '"
                         + (hologram == null ? "null" : hologram.getId()) + "':");
@@ -219,133 +172,6 @@ public final class ApolloHologramRenderer {
             GlStateManager.color(red, green, blue, alpha);
             GlStateManager.popMatrix();
         }
-    }
-
-    private static TextMetrics measureText(Minecraft minecraft,
-                                            DisplayHologramMessage hologram) {
-        int lineCount = 0;
-        int maxWidth = 0;
-        for (String jsonLine : hologram.getAdventureJsonLinesList()) {
-            String formatted = toLegacyText(jsonLine);
-            if (formatted != null && !formatted.trim().isEmpty()) {
-                lineCount++;
-                maxWidth = Math.max(maxWidth, minecraft.fontRendererObj.getStringWidth(formatted));
-            }
-        }
-        return new TextMetrics(lineCount, maxWidth);
-    }
-
-    /**
-     * Resolves collisions between the actual camera-facing text rectangles.
-     * A hologram is moved only when its rendered text would overlap text already
-     * placed during this frame. The offset is measured in billboard-plane units.
-     */
-    private static double resolveVisualOverlap(List<PlacedText> placedTexts,
-                                               double left, double right,
-                                               double bottom, double top) {
-        double totalOffset = 0.0D;
-        for (int pass = 0; pass <= placedTexts.size(); pass++) {
-            double requiredOffset = 0.0D;
-            for (PlacedText placed : placedTexts) {
-                boolean horizontalOverlap = right > placed.left && left < placed.right;
-                boolean verticalOverlap = top + totalOffset > placed.bottom
-                        && bottom + totalOffset < placed.top;
-                if (horizontalOverlap && verticalOverlap) {
-                    requiredOffset = Math.max(requiredOffset,
-                            placed.top + STACK_GAP - (bottom + totalOffset));
-                }
-            }
-
-            if (requiredOffset <= 1.0E-4D) {
-                break;
-            }
-            totalOffset += requiredOffset;
-        }
-        return totalOffset;
-    }
-
-    private static final class TextMetrics {
-        private final int lineCount;
-        private final int width;
-
-        private TextMetrics(int lineCount, int width) {
-            this.lineCount = lineCount;
-            this.width = width;
-        }
-    }
-
-    private static final class PlacedText {
-        private final double left;
-        private final double right;
-        private final double bottom;
-        private final double top;
-
-        private PlacedText(double left, double right, double bottom, double top) {
-            this.left = left;
-            this.right = right;
-            this.bottom = bottom;
-            this.top = top;
-        }
-    }
-
-    /**
-     * Keeps a server-provided hologram anchor from being buried inside the block or
-     * entity it is attached to. The server coordinates remain untouched; only the
-     * render anchor is raised when that exact point is inside a collision box.
-     */
-    private static double resolveAnchorY(Minecraft minecraft, double x, double y, double z) {
-        if (minecraft == null || minecraft.theWorld == null) {
-            return y;
-        }
-
-        final double epsilon = 1.0E-4D;
-        double resolvedY = y;
-        BlockPos basePos = new BlockPos(
-                MathHelper.floor_double(x),
-                MathHelper.floor_double(y),
-                MathHelper.floor_double(z)
-        );
-
-        // Check nearby block collision boxes, including partial-height blocks such as chests.
-        for (int offsetX = -1; offsetX <= 1; offsetX++) {
-            for (int offsetY = -1; offsetY <= 1; offsetY++) {
-                for (int offsetZ = -1; offsetZ <= 1; offsetZ++) {
-                    BlockPos pos = basePos.add(offsetX, offsetY, offsetZ);
-                    IBlockState state = minecraft.theWorld.getBlockState(pos);
-                    Block block = state.getBlock();
-                    AxisAlignedBB box = block.getCollisionBoundingBox(minecraft.theWorld, pos, state);
-                    if (containsAnchor(box, x, y, z, epsilon)) {
-                        resolvedY = Math.max(resolvedY, box.maxY);
-                    }
-                }
-            }
-        }
-
-        // Also handle clickable NPCs and other entities whose bounding box contains the anchor.
-        AxisAlignedBB anchorBounds = new AxisAlignedBB(
-                x - epsilon, y - epsilon, z - epsilon,
-                x + epsilon, y + epsilon, z + epsilon
-        );
-        List<Entity> entities = minecraft.theWorld.getEntitiesWithinAABBExcludingEntity(null, anchorBounds);
-        for (Entity entity : entities) {
-            if (entity == null) {
-                continue;
-            }
-            AxisAlignedBB box = entity.getEntityBoundingBox();
-            if (containsAnchor(box, x, y, z, epsilon)) {
-                resolvedY = Math.max(resolvedY, box.maxY);
-            }
-        }
-
-        return resolvedY;
-    }
-
-    private static boolean containsAnchor(AxisAlignedBB box, double x, double y, double z,
-                                          double epsilon) {
-        return box != null
-                && x >= box.minX - epsilon && x <= box.maxX + epsilon
-                && y >= box.minY - epsilon && y < box.maxY - epsilon
-                && z >= box.minZ - epsilon && z <= box.maxZ + epsilon;
     }
 
     private static void drawBackground(int textWidth, int yOffset) {
