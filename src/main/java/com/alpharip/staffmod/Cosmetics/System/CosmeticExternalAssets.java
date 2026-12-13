@@ -115,7 +115,7 @@ public final class CosmeticExternalAssets {
      */
     public static synchronized CosmeticRegistry downloadLiveVaultCapes(Minecraft minecraft,
                                                                           String accountId,
-                                                                          JsonArray rows) throws IOException {
+                                                                          JsonArray rows) throws Exception {
         if (minecraft == null || minecraft.mcDataDir == null || accountId == null
                 || accountId.trim().isEmpty() || rows == null || !isReady()) {
             throw new IOException("The authenticated Live Cape Vault catalog is not ready.");
