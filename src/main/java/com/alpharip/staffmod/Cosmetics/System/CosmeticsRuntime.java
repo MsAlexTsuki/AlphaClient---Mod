@@ -44,6 +44,7 @@ public final class CosmeticsRuntime {
     private static final CosmeticsRuntime INSTANCE = new CosmeticsRuntime();
     private static final long ACCOUNT_REFRESH_INTERVAL_MS = 10000L;
     private static final long REMOTE_CAPE_REFRESH_INTERVAL_MS = 10000L;
+    private static final long LIVE_CAPE_CATALOG_REFRESH_INTERVAL_MS = 30000L;
     private static final FloatBuffer COLOR_BUFFER = org.lwjgl.BufferUtils.createFloatBuffer(16);
 
     private volatile CosmeticRegistry registry = new CosmeticRegistry();
@@ -54,6 +55,9 @@ public final class CosmeticsRuntime {
     private volatile Map<String, String> remoteEquippedCapes = Collections.emptyMap();
     private volatile boolean loadingRemoteCapes;
     private volatile long lastRemoteCapeRefresh;
+    private volatile boolean loadingLiveCapeCatalog;
+    private volatile long lastLiveCapeCatalogRefresh;
+    private volatile Set<String> liveVaultCapeIds = Collections.emptySet();
     private volatile CosmeticDefinition guiPreviewDefinition;
     private volatile boolean guiPreviewRendering;
     private final Map<String, CosmeticObjModel> modelCache = new HashMap<String, CosmeticObjModel>();
@@ -235,10 +239,13 @@ public final class CosmeticsRuntime {
             lastAccountRefresh = 0L;
             remoteEquippedCapes = Collections.emptyMap();
             lastRemoteCapeRefresh = 0L;
+            lastLiveCapeCatalogRefresh = 0L;
         }
 
         long now = System.currentTimeMillis();
-        refreshRemoteCapeSelections(Minecraft.getMinecraft(), currentAccountId, now);
+        Minecraft minecraft = Minecraft.getMinecraft();
+        refreshRemoteCapeSelections(minecraft, currentAccountId, now);
+        refreshLiveCapeCatalog(minecraft, currentAccountId, now);
         if (loadingAccount || now - lastAccountRefresh < ACCOUNT_REFRESH_INTERVAL_MS) return;
 
         loadingAccount = true;
@@ -270,6 +277,63 @@ public final class CosmeticsRuntime {
                 }
             }
         }, "AlphaClient-Cosmetics-Account");
+        loader.setDaemon(true);
+        loader.start();
+    }
+
+    /**
+     * Refreshes the in-game catalog from Cape Vault rows whose Store status is Live.
+     * Metadata and private PNG frames are fetched with the current Alpha Account session.
+     */
+    private void refreshLiveCapeCatalog(final Minecraft minecraft, final String requestedAccountId,
+                                        long now) {
+        if (minecraft == null || !CosmeticExternalAssets.isReady()
+                || loadingLiveCapeCatalog
+                || now - lastLiveCapeCatalogRefresh < LIVE_CAPE_CATALOG_REFRESH_INTERVAL_MS) return;
+
+        lastLiveCapeCatalogRefresh = now;
+        loadingLiveCapeCatalog = true;
+        Thread loader = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    JsonArray rows = SupabaseCommunityService.getLiveCapeCatalog(requestedAccountId);
+                    CosmeticRegistry vaultRegistry =
+                            CosmeticExternalAssets.downloadLiveVaultCapes(minecraft, requestedAccountId, rows);
+                    if (!requestedAccountId.equals(SupabaseCommunityService.getSignedInUserId())) return;
+
+                    CosmeticRegistry current = registry;
+                    Set<String> previousVaultIds = liveVaultCapeIds;
+                    CosmeticRegistry merged = new CosmeticRegistry();
+                    for (CosmeticDefinition definition : current.getAll()) {
+                        if (!previousVaultIds.contains(definition.getId())) merged.register(definition);
+                    }
+
+                    Set<String> refreshedVaultIds = new HashSet<String>();
+                    for (CosmeticDefinition definition : vaultRegistry.getAll()) {
+                        if (merged.contains(definition.getId())) {
+                            System.err.println("[AlphaClient] Live Cape Vault ID conflicts with an existing cosmetic: "
+                                    + definition.getId());
+                            continue;
+                        }
+                        merged.register(definition);
+                        refreshedVaultIds.add(definition.getId());
+                    }
+                    merged.mergeAdditionalCategoriesFrom(current);
+                    registry = merged;
+                    liveVaultCapeIds = Collections.unmodifiableSet(refreshedVaultIds);
+                    lastAccountRefresh = 0L;
+                    System.out.println("[AlphaClient] Synchronized " + refreshedVaultIds.size()
+                            + " Live Cape Vault capes into the in-game cosmetics catalog.");
+                } catch (Exception exception) {
+                    System.err.println("[AlphaClient] Live Cape Vault catalog refresh failed: "
+                            + exception.getMessage());
+                } finally {
+                    lastLiveCapeCatalogRefresh = System.currentTimeMillis();
+                    loadingLiveCapeCatalog = false;
+                }
+            }
+        }, "AlphaClient-Live-Cape-Catalog");
         loader.setDaemon(true);
         loader.start();
     }
