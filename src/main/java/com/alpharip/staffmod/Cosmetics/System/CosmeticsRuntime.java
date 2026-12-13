@@ -58,6 +58,7 @@ public final class CosmeticsRuntime {
     private volatile boolean loadingLiveCapeCatalog;
     private volatile long lastLiveCapeCatalogRefresh;
     private volatile Set<String> liveVaultCapeIds = Collections.emptySet();
+    private volatile String liveCapeCatalogFingerprint;
     private volatile CosmeticDefinition guiPreviewDefinition;
     private volatile boolean guiPreviewRendering;
     private final Map<String, CosmeticObjModel> modelCache = new HashMap<String, CosmeticObjModel>();
@@ -192,6 +193,8 @@ public final class CosmeticsRuntime {
                     // while the bundled catalog remains the source of built-in category assignments.
                     externalRegistry.mergeAdditionalCategoriesFrom(registry);
                     registry = externalRegistry;
+                    liveVaultCapeIds = Collections.emptySet();
+                    liveCapeCatalogFingerprint = null;
                     loadedAccountId = null;
                     playerData = null;
                     lastAccountRefresh = 0L;
@@ -298,6 +301,9 @@ public final class CosmeticsRuntime {
             public void run() {
                 try {
                     JsonArray rows = SupabaseCommunityService.getLiveCapeCatalog(requestedAccountId);
+                    String catalogFingerprint = rows.toString();
+                    if (catalogFingerprint.equals(liveCapeCatalogFingerprint)) return;
+
                     CosmeticRegistry vaultRegistry =
                             CosmeticExternalAssets.downloadLiveVaultCapes(minecraft, requestedAccountId, rows);
                     if (!requestedAccountId.equals(SupabaseCommunityService.getSignedInUserId())) return;
@@ -322,6 +328,7 @@ public final class CosmeticsRuntime {
                     merged.mergeAdditionalCategoriesFrom(current);
                     registry = merged;
                     liveVaultCapeIds = Collections.unmodifiableSet(refreshedVaultIds);
+                    liveCapeCatalogFingerprint = catalogFingerprint;
                     lastAccountRefresh = 0L;
                     System.out.println("[AlphaClient] Synchronized " + refreshedVaultIds.size()
                             + " Live Cape Vault capes into the in-game cosmetics catalog.");
