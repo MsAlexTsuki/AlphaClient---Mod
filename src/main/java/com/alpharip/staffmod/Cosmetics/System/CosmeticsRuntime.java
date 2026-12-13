@@ -645,6 +645,8 @@ public final class CosmeticsRuntime {
             GlStateManager.rotate(180.0F, 0.0F, 1.0F, 0.0F);
             // OBJ vertices are expressed in the same 1/16-block pixel units as ModelPlayer's cape.
             GlStateManager.scale(0.0625F, 0.0625F, 0.0625F);
+            // Match ModelPlayer's vanilla cape pivot: its model origin sits two pixels behind the back.
+            GlStateManager.translate(0.0F, 0.0F, 0.125F);
             GlStateManager.enableTexture2D();
             GlStateManager.enableBlend();
             GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
