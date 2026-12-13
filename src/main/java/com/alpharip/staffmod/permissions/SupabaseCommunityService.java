@@ -12,6 +12,7 @@ import com.google.gson.JsonPrimitive;
 import net.minecraft.client.Minecraft;
 import java.util.UUID;
 import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
@@ -287,6 +288,65 @@ public final class SupabaseCommunityService {
         String path = "/rest/v1/cosmetic_ownership?select=cosmetic_id,acquired_at&user_id=eq."
                 + java.net.URLEncoder.encode(userId, "UTF-8") + "&order=acquired_at.asc";
         return requestArray("GET", path, token);
+    }
+
+    /** Loads only Cape Vault entries currently published as Live in the Store. */
+    public static synchronized JsonArray getLiveCapeCatalog(String expectedUserId) throws Exception {
+        String token = requireCosmeticSession(expectedUserId);
+        return requestArray("GET",
+                "/rest/v1/capes?select=id,name,asset_path,frames,frame_ms,store_item_id&status=eq.Live&order=added.desc",
+                token);
+    }
+
+    /** Downloads one private Cape Vault PNG using the active Alpha Account session. */
+    public static synchronized byte[] downloadLiveCapeAsset(String expectedUserId, String objectPath) throws Exception {
+        String token = requireCosmeticSession(expectedUserId);
+        if (objectPath == null || objectPath.trim().isEmpty()
+                || objectPath.startsWith("/") || objectPath.indexOf('\\') >= 0) {
+            throw new IllegalArgumentException("Invalid Cape Vault asset path.");
+        }
+
+        String[] parts = objectPath.split("/", -1);
+        StringBuilder encodedPath = new StringBuilder();
+        for (String part : parts) {
+            if (part.isEmpty() || ".".equals(part) || "..".equals(part)
+                    || !part.matches("[A-Za-z0-9._-]+")) {
+                throw new IllegalArgumentException("Invalid Cape Vault asset path.");
+            }
+            if (encodedPath.length() > 0) encodedPath.append('/');
+            encodedPath.append(java.net.URLEncoder.encode(part, "UTF-8").replace("+", "%20"));
+        }
+
+        HttpURLConnection connection = open("GET",
+                "/storage/v1/object/authenticated/capes/" + encodedPath, token);
+        connection.setRequestProperty("Accept", "image/png");
+        try {
+            int code = connection.getResponseCode();
+            if (code != HttpURLConnection.HTTP_OK) {
+                String detail = readResponse(connection);
+                throw new IllegalStateException("Cape Vault asset download failed (HTTP " + code + "): " + detail);
+            }
+            long declaredLength = connection.getContentLengthLong();
+            if (declaredLength > 50L * 1024L * 1024L) {
+                throw new IllegalStateException("Cape Vault asset exceeds the 50 MB limit.");
+            }
+            try (InputStream input = connection.getInputStream();
+                 ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+                byte[] buffer = new byte[16384];
+                int read;
+                long total = 0L;
+                while ((read = input.read(buffer)) != -1) {
+                    total += read;
+                    if (total > 50L * 1024L * 1024L) {
+                        throw new IllegalStateException("Cape Vault asset exceeds the 50 MB limit.");
+                    }
+                    output.write(buffer, 0, read);
+                }
+                return output.toByteArray();
+            }
+        } finally {
+            connection.disconnect();
+        }
     }
 
     /** Loads the equipped cosmetic slots for the signed-in Alpha Account. */
