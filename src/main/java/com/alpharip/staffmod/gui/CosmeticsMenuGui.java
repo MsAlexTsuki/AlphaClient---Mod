@@ -40,6 +40,7 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
     private final GuiScreen parent;
     private final boolean ownedOnly;
     private final List<CosmeticDefinition> visibleCosmetics = new ArrayList<CosmeticDefinition>();
+    private CosmeticRegistry renderedRegistry;
     private volatile boolean ownershipRefreshPending;
     private CosmeticType selectedType;
     private String selectedCosmeticId;
@@ -155,6 +156,7 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
     private void refreshVisibleCosmetics() {
         visibleCosmetics.clear();
         CosmeticRegistry registry = CosmeticsRuntime.getInstance().getRegistry();
+        renderedRegistry = registry;
         if (registry == null) return;
         Collection<CosmeticDefinition> definitions = selectedType == null
                 ? registry.getAll() : registry.getByType(selectedType);
@@ -461,6 +463,9 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         if (ownershipRefreshPending) {
             ownershipRefreshPending = false;
+            initGui();
+        }
+        if (!loading && CosmeticsRuntime.getInstance().getRegistry() != renderedRegistry) {
             initGui();
         }
         drawRect(0, 0, width, height, 0x18000000);
