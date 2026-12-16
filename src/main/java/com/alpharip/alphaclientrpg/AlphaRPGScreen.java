@@ -6,6 +6,8 @@ import net.minecraft.client.gui.GuiScreen;
 
 import java.io.IOException;
 
+import com.alpharip.alphaclientrpg.progression.AlphaRPGProgression;
+
 /**
  * First in-game interface for AlphaClient RPG.
  * The screen is deliberately self-contained and does not copy Pixel Garden code.
@@ -26,6 +28,7 @@ public final class AlphaRPGScreen extends GuiScreen {
 
     private Page selectedPage = Page.WORLD;
     private PlayerClass selectedClass;
+    private final AlphaRPGProgression progression = AlphaRPGProgression.load();
 
     private enum PlayerClass {
         WARRIOR("Warrior"),
@@ -234,6 +237,12 @@ public final class AlphaRPGScreen extends GuiScreen {
         drawString(fontRendererObj,
                 "Your class will have a major influence on how your story unfolds.",
                 x + 16, y + 59, COLOR_MUTED);
+        drawString(fontRendererObj, "LEVEL  " + progression.getLevel(),
+                x + 16, y + 82, COLOR_TEXT);
+        drawString(fontRendererObj, "XP  " + progression.getExperience() + " / "
+                + progression.getXpForNextLevel(), x + 16, y + 96, COLOR_MUTED);
+        drawString(fontRendererObj, "AVAILABLE STAT POINTS  "
+                + progression.getAvailableStatPoints(), x + 16, y + 110, COLOR_GOLD);
 
         String selection = selectedClass == null
                 ? "No class selected"
