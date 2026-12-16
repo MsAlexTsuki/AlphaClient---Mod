@@ -19,7 +19,8 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
             HISTORY_BOOK = 11, TIME_TRAVEL_1850 = 12, TOWN_1850 = 13,
             KNIGHT_TALK = 14, HOSTEL = 15, DARK_EVENT = 16,
             RETURN_TEN_MINUTES = 17, DEMON_BATTLE = 18, DEMON_VICTORY = 19, CAFE_1850 = 20, CAFE_ENTER = 21,
-            GUILD_INTRO = 22, GUILD_CLASS_SELECT = 23, CLASS_SELECTED = 24;
+            GUILD_INTRO = 22, GUILD_CLASS_SELECT = 23, CLASS_SELECTED = 24,
+            DEMON_AWAKENING = 25, DEMON_VOICE = 26, DEMON_REVELATION = 27;
     private static final int CONTINUE = 1, ACCEPT_RIDE = 2, DECLINE_RIDE = 3;
     private static final int CLASS_BUTTON_BASE = 10;
     private static final int W = 20, H = 12;
@@ -31,6 +32,7 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
     private int npcX = 12, npcY = 5;
     private boolean firstSpiritDefeated;
     private boolean demonDefeated;
+    private boolean demonRouteAwakened;
     private String selectedClass = "";
     private String status = "Walk through the meadow.";
     private final char[][] meadowOne = createMap();
@@ -89,7 +91,8 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
                 || stage == TURN_AROUND || stage == DRUNK_TALK || stage == HISTORY_BOOK
                 || stage == TIME_TRAVEL_1850 || stage == KNIGHT_TALK || stage == HOSTEL
                 || stage == DARK_EVENT || stage == RETURN_TEN_MINUTES || stage == DEMON_VICTORY || stage == CAFE_ENTER
-                || stage == GUILD_INTRO || stage == CLASS_SELECTED) {
+                || stage == GUILD_INTRO || stage == CLASS_SELECTED || stage == DEMON_AWAKENING
+                || stage == DEMON_VOICE || stage == DEMON_REVELATION) {
             String label = stage == TURN_AROUND ? "TURN AROUND"
                     : stage == HOSTEL ? "RESERVE BED (FREE)"
                     : stage == DARK_EVENT ? "USE THE WATCH"
@@ -162,8 +165,19 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
         } else if (stage == GUILD_INTRO && button.id == CONTINUE) {
             stage = GUILD_CLASS_SELECT;
         } else if (stage == CLASS_SELECTED && button.id == CONTINUE) {
+            if ("Demon".equals(selectedClass)) stage = DEMON_AWAKENING;
+            else {
+                stage = TOWN_1850;
+                status = "The Guild has registered you as a " + selectedClass + ". The Knights remain with you.";
+            }
+        } else if (stage == DEMON_AWAKENING && button.id == CONTINUE) {
+            stage = DEMON_VOICE;
+        } else if (stage == DEMON_VOICE && button.id == CONTINUE) {
+            stage = DEMON_REVELATION;
+        } else if (stage == DEMON_REVELATION && button.id == CONTINUE) {
+            demonRouteAwakened = true;
             stage = TOWN_1850;
-            status = "The Guild has registered you as a " + selectedClass + ". The Knights remain with you.";
+            status = "Your Demon class has awakened. Something dark now lives within you.";
         }
         initGui();
     }
@@ -323,7 +337,8 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
                 || stage == HISTORY_BOOK || stage == TIME_TRAVEL_1850 || stage == KNIGHT_TALK
                 || stage == HOSTEL || stage == DARK_EVENT || stage == RETURN_TEN_MINUTES
                 || stage == DEMON_VICTORY || stage == CAFE_ENTER
-                || stage == GUILD_INTRO || stage == CLASS_SELECTED;
+                || stage == GUILD_INTRO || stage == CLASS_SELECTED || stage == DEMON_AWAKENING
+                || stage == DEMON_VOICE || stage == DEMON_REVELATION;
     }
 
     private void drawStoryPanel() {
@@ -346,11 +361,16 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
             case RETURN_TEN_MINUTES: title = "TEN MINUTES EARLIER"; body = "You turn the watch back ten minutes and rush outside. A dark, black cloud is engulfing a person. A demon is possessing them! Two Knights rush to your side."; break;
             case GUILD_INTRO: title = "THE GUILD"; body = "The two Knights escort you to the town Guild. Inside, the Guildmaster explains the six available classes: Warrior, Mage, Archer, Saint, Detective and Demon. You recognise the names immediately. They sound strangely modern for 1850. Why do they seem so familiar?"; break;
             case CLASS_SELECTED: title = "CLASS REGISTERED"; body = "Guildmaster: Very well. You will be registered as a " + selectedClass + ". The name still sounds strangely familiar..."; break;
+            case DEMON_AWAKENING: title = "SOMETHING STIRS WITHIN YOU"; body = "As soon as the Guildmaster records your choice, the watch grows cold. A dark presence stirs inside your body. It feels exactly like the demon you defeated. You realise the demon was not completely destroyed."; break;
+            case DEMON_VOICE: title = "THE DEMON'S VOICE"; body = "A voice echoes inside your mind: \"You believed you had defeated me. You only drove me deeper inside you. Now you have chosen my name... and given me a way back.\" Your body feels harder to control. For a moment, the demon takes over."; break;
+            case DEMON_REVELATION: title = "YOUR DARK SIDE"; body = "The presence releases its grip, but it does not leave. You can feel it beneath your thoughts. The anger, cruelty and hunger for power do not feel entirely foreign. You were never as pure as you believed. Your darker side is finally coming to the surface."; break;
             default: title = "THE DEMON IS DEFEATED"; body = "With the help of the two Knights, you defeat the demon. The possessed person is free."; break;
         }
         drawCenteredString(fontRendererObj, title, width / 2, 82, GOLD);
         drawWrapped(body, 42, 120, width - 84, TEXT);
         if (stage == RETURN_TEN_MINUTES) drawPossessionCloud();
+        if (stage == DEMON_AWAKENING || stage == DEMON_VOICE || stage == DEMON_REVELATION)
+            drawDemonPossessionEffect();
         if (stage == CARRIAGE_APPROACH || stage == CARRIAGE_STOP)
             drawCarriage(stage == CARRIAGE_APPROACH ? width - 92 : width / 2, height / 2 + 55);
         if (stage == DEMON_VICTORY && demonDefeated)
@@ -416,8 +436,9 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
             drawRect(left + knightTwoX * size + 5, top + y * size + 5,
                     left + (knightTwoX + 1) * size - 5, top + (y + 1) * size - 5, 0xFF8D9AA8);
         }
+        int playerColor = demonRouteAwakened ? 0xFF8F343D : GOLD;
         drawRect(left + x * size + 3, top + y * size + 3,
-                left + (x + 1) * size - 3, top + (y + 1) * size - 3, GOLD);
+                left + (x + 1) * size - 3, top + (y + 1) * size - 3, playerColor);
     }
 
     /** Abstract environmental effect; character sprite positions remain open for custom art. */
@@ -430,6 +451,16 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
         drawRect(cx + 78, cy - 8, cx + 112, cy + 24, 0xCC050609);
         drawCenteredString(fontRendererObj, "POSSESSED CIVILIAN", cx, cy + 66, 0xFFD0D4DC);
         drawCenteredString(fontRendererObj, "A DEMON HIDES IN THE BLACK CLOUD", cx, cy + 80, 0xFF9A9AA8);
+    }
+
+    private void drawDemonPossessionEffect() {
+        int cx = width / 2, cy = height / 2 + 34;
+        drawRect(cx - 100, cy - 35, cx + 100, cy + 42, 0xDD080609);
+        drawRect(cx - 72, cy - 52, cx + 72, cy + 56, 0xCC16080D);
+        drawRect(cx - 42, cy - 62, cx + 42, cy + 62, 0xBB080609);
+        drawRect(cx - 18, cy - 8, cx - 8, cy, 0xFFFF3434);
+        drawRect(cx + 8, cy - 8, cx + 18, cy, 0xFFFF3434);
+        drawCenteredString(fontRendererObj, "THE DEMON IS INSIDE YOU", cx, cy + 75, 0xFFE7A0A0);
     }
 
     private void drawGuildClassSelection() {
