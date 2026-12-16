@@ -9,6 +9,7 @@ import com.alpharip.alphaclientrpg.story.AlphaRPGPrologueScreen;
 import java.io.IOException;
 
 import com.alpharip.alphaclientrpg.progression.AlphaRPGProgression;
+import com.alpharip.alphaclientrpg.progression.AlphaRPGClassSelection;
 import com.alpharip.alphaclientrpg.inventory.AlphaRPGInventory;
 import com.alpharip.alphaclientrpg.inventory.AlphaRPGItemStack;
 import org.lwjgl.input.Mouse;
@@ -50,6 +51,11 @@ public final class AlphaRPGScreen extends GuiScreen {
         PlayerClass(String label) {
             this.label = label;
         }
+
+        private static PlayerClass fromLabel(String label) {
+            for (PlayerClass value : values()) if (value.label.equals(label)) return value;
+            return null;
+        }
     }
 
     private enum Page {
@@ -72,6 +78,7 @@ public final class AlphaRPGScreen extends GuiScreen {
     @Override
     public void initGui() {
         buttonList.clear();
+        selectedClass = PlayerClass.fromLabel(AlphaRPGClassSelection.load());
 
         int navY = HEADER_HEIGHT + 22;
         int navWidth = SIDEBAR_WIDTH - 22;
@@ -114,7 +121,8 @@ public final class AlphaRPGScreen extends GuiScreen {
 
         if (button.id >= CLASS_BUTTON_BASE
                 && button.id < CLASS_BUTTON_BASE + PlayerClass.values().length) {
-            selectedClass = PlayerClass.values()[button.id - CLASS_BUTTON_BASE];
+            PlayerClass chosen = PlayerClass.values()[button.id - CLASS_BUTTON_BASE];
+            if (AlphaRPGClassSelection.save(chosen.label)) selectedClass = chosen;
             return;
         }
 
