@@ -35,7 +35,16 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
     private static final int STORY_RETURN_1980 = 6;
     private static final int STORY_REALIZATION = 7;
     private static final int STORY_COMPLETE = 8;
+    private static final int STORY_YEAR_REALIZATION = 9;
+    private static final int STORY_BAKER_DISCOVERY = 10;
+    private static final int STORY_BAKER_NAME = 11;
+    private static final int STORY_AGE_MYSTERY = 12;
+    private static final int STORY_FINAL_THOUGHT = 13;
+    private static final int STORY_BAKER_COMPLETE = 14;
     private static final int STORY_CONTINUE_BUTTON = 90;
+
+    private static final int BAKER_STREET_X = 28;
+    private static final int BAKER_STREET_Y = 10;
 
     private final GuiScreen parent;
     private int area = BUILDING;
@@ -202,14 +211,26 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
         } else if (storyStage == STORY_RETURN_1980) {
             storyStage = STORY_REALIZATION;
         } else if (storyStage == STORY_REALIZATION) {
+            storyStage = STORY_YEAR_REALIZATION;
+        } else if (storyStage == STORY_YEAR_REALIZATION) {
             storyStage = STORY_COMPLETE;
-            status = "You are back in London, 1980. The watch has far more power than you imagined.";
+            status = "LONDON, 1980. Make your way to Baker Street 31B.";
+        } else if (storyStage == STORY_BAKER_DISCOVERY) {
+            storyStage = STORY_BAKER_NAME;
+        } else if (storyStage == STORY_BAKER_NAME) {
+            storyStage = STORY_AGE_MYSTERY;
+        } else if (storyStage == STORY_AGE_MYSTERY) {
+            storyStage = STORY_FINAL_THOUGHT;
+        } else if (storyStage == STORY_FINAL_THOUGHT) {
+            storyStage = STORY_BAKER_COMPLETE;
+            status = "Baker Street 31B. You have seen Sherlock Holmes and John Watson with your own eyes.";
         }
         initGui();
     }
 
     private boolean isStoryOverlay() {
-        return storyStage >= STORY_RADIO_MESSAGE && storyStage <= STORY_REALIZATION;
+        return (storyStage >= STORY_RADIO_MESSAGE && storyStage <= STORY_REALIZATION)
+                || (storyStage >= STORY_YEAR_REALIZATION && storyStage <= STORY_FINAL_THOUGHT);
     }
 
     @Override
@@ -265,6 +286,13 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
                 && !secondGuardDefeated) {
             status = "The guard catches up with you in the street!";
             mc.displayGuiScreen(new AlphaRPGCombatScreen(this, RETURNING_GUARD));
+            return;
+        }
+
+        if (area == LONDON && storyStage == STORY_COMPLETE
+                && playerX == BAKER_STREET_X && playerY == BAKER_STREET_Y) {
+            storyStage = STORY_BAKER_DISCOVERY;
+            initGui();
             return;
         }
 
@@ -474,6 +502,14 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
             drawCenteredString(fontRendererObj, "EXIT", mapX + EXIT_X * tileSize,
                     mapY + EXIT_Y * tileSize - 5, GOLD);
         } else {
+            if (storyStage == STORY_COMPLETE) {
+                int bakerX = mapX + BAKER_STREET_X * tileSize;
+                int bakerY = mapY + BAKER_STREET_Y * tileSize;
+                drawRect(bakerX + 2, bakerY + 2, bakerX + tileSize - 2,
+                        bakerY + tileSize - 2, 0xFF8A6A35);
+                drawCenteredString(fontRendererObj, "BAKER STREET 31B",
+                        bakerX + tileSize / 2, bakerY - 10, GOLD);
+            }
             if (storyStage == STORY_RADIO_AVAILABLE && !radioCollected) {
                 int radioX = mapX + STREET_X * tileSize;
                 int radioY = mapY + STREET_Y * tileSize;
@@ -517,7 +553,8 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
             drawCenteredString(fontRendererObj, "1560", width / 2, 34, 0xFFFFFFFF);
         } else {
             drawGradientRect(0, 0, width, height, 0xFF080D14, 0xFF182A35);
-            if (storyStage == STORY_RETURN_1980 || storyStage == STORY_REALIZATION) {
+            if (storyStage == STORY_RETURN_1980 || storyStage == STORY_REALIZATION
+                    || storyStage >= STORY_YEAR_REALIZATION) {
                 drawRect(0, height / 2, width, height, 0xFF27343A);
                 for (int i = 0; i < 7; i++) {
                     int buildingWidth = Math.max(24, width / 12);
@@ -560,10 +597,30 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
             title = "BACK TO 1980";
             body = "You experiment with the buttons on the watch. The meadow vanishes and London returns around you.";
             detail = "You have found a way to travel back.";
-        } else {
+        } else if (storyStage == STORY_REALIZATION) {
             title = "THE WATCH'S POWER";
             body = "You are startled by what just happened. Then you begin to understand what this watch could mean.";
             detail = "\"I can do so much with this...\"";
+        } else if (storyStage == STORY_YEAR_REALIZATION) {
+            title = "FORTY YEARS";
+            body = "You begin to understand how you arrived in this year.";
+            detail = "\"So this is how I came to 1980... I live in the year 2020...\"";
+        } else if (storyStage == STORY_BAKER_DISCOVERY) {
+            title = "BAKER STREET 31B";
+            body = "You arrive at Baker Street 31B. Walking along the street, you see Sherlock Holmes beside John Watson.";
+            detail = "Sherlock Holmes is real. You always believed his stories were fictional.";
+        } else if (storyStage == STORY_BAKER_NAME) {
+            title = "A FAMILIAR NAME";
+            body = "You watch Sherlock Holmes and John Watson walking together.";
+            detail = "\"That's insane... that's how I know the name Mycroft!\"";
+        } else if (storyStage == STORY_AGE_MYSTERY) {
+            title = "THE AGE MYSTERY";
+            body = "Sherlock looks 28 years old. Mycroft is ten years older: 38.";
+            detail = "\"How can Mycroft still look like he's 30 in 2020... while Sherlock and Mycroft are 28 and 38 here...\"";
+        } else {
+            title = "AN UNANSWERED QUESTION";
+            body = "The connection between the two brothers and the man you met in 2020 makes no sense.";
+            detail = "\"I need to figure out how this... is possible...\"";
         }
 
         drawCenteredString(fontRendererObj, title, width / 2, 92, GOLD);
