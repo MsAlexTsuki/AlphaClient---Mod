@@ -683,7 +683,11 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
         String title;
         String body;
         String detail = "";
-        if (storyStage == STORY_RETURN_BUILDING) {
+        if (storyStage == STORY_CHAPTER_ONE_COMPLETE) {
+            title = "CHAPTER ONE COMPLETE";
+            body = "You leave the hospital and begin your journey towards another city.";
+            detail = "Your next destination lies beyond the meadows.";
+        } else if (storyStage == STORY_RETURN_BUILDING) {
             title = "BACK TO THE GOVERNMENT BUILDING";
             body = "You return to the building to investigate the mystery. You walk straight into enemy territory.";
             detail = "Three Security Guards block your way.";
