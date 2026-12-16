@@ -542,7 +542,7 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
         String detail = "";
         if (storyStage == STORY_RADIO_MESSAGE) {
             title = "THE SECURITY GUARD'S RADIO";
-            body = "The radio crackles to life. An unfamiliar voice comes through: "
+            body = "You pick up the Security Guard's radio. It crackles to life, and an unfamiliar voice comes through: "
                     + "\"Did you catch him? Mycroft says he has THAT project\"";
         } else if (storyStage == STORY_SELF_LINE) {
             title = "THE WATCH";
