@@ -46,10 +46,21 @@ public final class AlphaRPGCombatScreen extends GuiScreen {
     }
 
     public AlphaRPGCombatScreen(GuiScreen parent, AlphaRPGEnemy enemy) {
-        this(parent, enemy, false);
+        this(parent, enemy, new AlphaRPGPartyMember[0]);
+    }
+
+    /** Story battles can temporarily add companions without saving them to the roster. */
+    public AlphaRPGCombatScreen(GuiScreen parent, AlphaRPGEnemy enemy,
+                                AlphaRPGPartyMember... temporaryMembers) {
+        this(parent, enemy, false, temporaryMembers);
     }
 
     private AlphaRPGCombatScreen(GuiScreen parent, AlphaRPGEnemy enemy, boolean tutorial) {
+        this(parent, enemy, tutorial, new AlphaRPGPartyMember[0]);
+    }
+
+    private AlphaRPGCombatScreen(GuiScreen parent, AlphaRPGEnemy enemy, boolean tutorial,
+                                 AlphaRPGPartyMember[] temporaryMembers) {
         this.parent = parent;
         this.enemy = enemy;
         this.enemyName = enemy.getName();
@@ -59,6 +70,11 @@ public final class AlphaRPGCombatScreen extends GuiScreen {
         this.xpReward = enemy.getExperienceReward();
         this.tutorial = tutorial;
         this.party = AlphaRPGParty.load(progression.getLevel());
+        if (temporaryMembers != null) {
+            for (AlphaRPGPartyMember companion : temporaryMembers) {
+                if (companion != null) party.addTemporaryMember(companion);
+            }
+        }
         for (AlphaRPGPartyMember member : party.getMembers()) {
             member.resetForBattle();
         }
