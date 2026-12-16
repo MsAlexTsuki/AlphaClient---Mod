@@ -35,6 +35,7 @@ public final class GovermentBuildingRPG extends GuiScreen {
                     Arrays.asList(new AlphaRPGEnemy(
                             "Government Guard", 45, 5, 8, 35, 1)));
     private boolean watchFound;
+    private boolean mycroftDefeated;
     private String status = "Find the hidden watch. Explore the building and speak to staff.";
 
     private static final BuildingNPC[] NPCS = {
@@ -59,6 +60,13 @@ public final class GovermentBuildingRPG extends GuiScreen {
 
     public GovermentBuildingRPG(AlphaRPGPrologueScreen parent) {
         this.parent = parent;
+    }
+
+    public void onMycroftDefeated() {
+        mycroftDefeated = true;
+        watchFound = true;
+        status = "Mycroft is defeated. Take the watch from the Research cabinet.";
+        initGui();
     }
 
     private static char[][] createMap() {
@@ -232,9 +240,15 @@ public final class GovermentBuildingRPG extends GuiScreen {
                         if (Math.abs(playerX - spot.x) + Math.abs(playerY - spot.y) > 2) {
                             status = "Move closer to search the " + spot.label.toLowerCase() + ".";
                         } else if (spot.containsWatch) {
-                            watchFound = true;
-                            status = "You found the watch. The time-travel machine is yours.";
-                            initGui();
+                            if (!mycroftDefeated) {
+                                status = "Mycroft Holmes has caught you in the Research department!";
+                                mc.displayGuiScreen(new AlphaRPGCombatScreen(this,
+                                        "Mycroft Holmes", 60, 4, 50, true));
+                            } else {
+                                watchFound = true;
+                                status = "You found the watch. Take it to continue.";
+                                initGui();
+                            }
                         } else {
                             status = "You searched the " + spot.label.toLowerCase()
                                     + ". Nothing useful was inside.";
