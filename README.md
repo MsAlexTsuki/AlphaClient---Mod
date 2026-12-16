@@ -57,11 +57,12 @@ The status labels below describe the code currently present on this branch. **Im
 - Custom dark in-game RPG interface with gold accents.
 - Navigation pages for World, Character, Inventory, Journal, NPCs, Shop, Map and Settings.
 - World page with a pixel-style landscape preview and a Start Story entry point.
-- Character page with selectable Warrior, Mage, Archer, Saint, Detective and Demon classes.
+- Character page with selectable Warrior, Mage, Archer, Saint, Detective and Demon classes; the selected class is stored locally.
 - Character page displays the saved level, current XP and available stat points.
 
 **Partially implemented / missing**
-- Class selection is temporary and is not saved when the interface is closed.
+- The Guild in Chapter Two provides the story class selection and saves the chosen class locally in config/AlphaClientRPG/character.properties.
+- Class-specific stats, abilities, combat rules and story consequences are not yet implemented.
 - The six classes do not yet have their final class-specific stats, abilities, combat rules or story consequences.
 - The Inventory page now displays a persistent nine-slot starting inventory. Item use, equipment, and integrations with level-up, shop and boss rewards are still incomplete.
 - The Journal, NPCs, Shop, Map and Settings pages remain interface placeholders or partial foundations, not completed gameplay systems.
@@ -203,7 +204,7 @@ Chapter One begins in **London, 1980**. Unlike the Prologue, the chapter is desi
 This checklist records the systems still needed to turn the current foundation into the intended full RPG. Items are not marked complete merely because a placeholder page, data class or entry point exists.
 
 ### Core RPG systems
-- [ ] Persist the selected character class.
+- [x] Persist the selected character class.
 - [ ] Define the final stat model and class-specific starting stats.
 - [ ] Implement class-specific automatic level growth and progression rules.
 - [ ] Add an in-game stat allocation interface.
@@ -243,6 +244,7 @@ This checklist records the systems still needed to turn the current foundation i
 - [x] Implement Chapter Two's two meadow maps, region-specific Rabbit/Rabbit Spirit encounters, carriage journey, Spooky Town introduction, first Spirit battle and subsequent town Spirit encounters.
 - [x] Add the ruined present-day café, drunk resident, 1850 history-book time jump, restored café, Knight and free hostel story sequence.
 - [x] Add the sudden nightfall, ten-minute rewind and possessed-person demon battle with two temporary Knight companions.
+- [x] Add the post-demon Guild visit and selection of one of the six existing classes; save the selected class locally.
 - [ ] Develop the supernatural events that occur throughout the different periods.
 - [ ] Add the NPC conversations, choices, clues and quests required by each area.
 - [ ] Add functional searchable objects, chests, pickups, puzzles and environmental interactions.
@@ -277,6 +279,7 @@ src/main/java/com/alpharip/alphaclientrpg/
 - inventory/AlphaRPGInventory.java
 - inventory/AlphaRPGItemStack.java
 - progression/AlphaRPGProgression.java
+- progression/AlphaRPGClassSelection.java
 
 src/main/resources/
 - mcmod.info
@@ -286,12 +289,12 @@ src/main/resources/
 | File | Responsibility |
 | --- | --- |
 | core/AlphaClientRPG.java | Forge entry point, addon metadata, RPG key binding and opening the main interface. |
-| gui/AlphaRPGScreen.java | Main RPG interface, navigation, temporary class selection and progression summary. |
+| gui/AlphaRPGScreen.java | Main RPG interface, navigation, saved class selection display and progression summary. |
 | story/AlphaRPGPrologueScreen.java | Prologue story sequence and transition into Chapter One. |
 | story/AlphaRPGChapterTitleScreen.java | Chapter One title card. |
 | exploration/GovermentBuildingRPG.java | Prologue government-building map, NPCs, search interactions, Mycroft trigger and local Guard encounters. |
 | exploration/AlphaRPGChapterOneScreen.java | Chapter One Government Building and London maps, NPC interactions, guard chase, training regions, Baker Street 31B destination and its Sherlock/John Watson story sequence.
-| exploration/AlphaRPGChapterTwoScreen.java | Chapter Two meadow maps, Spooky Town, ruined/restored café, 1850 time jump, Knight and hostel scenes, and the possessed demon encounter. |
+| exploration/AlphaRPGChapterTwoScreen.java | Chapter Two meadow maps, Spooky Town, ruined/restored café, 1850 time jump, Knight and hostel scenes, possessed demon encounter, Guild visit and class selection. |
 | exploration/AlphaRPGEncounterRegion.java | Region-specific random encounter configuration and selection. |
 | exploration/AlphaRPGExplorationScreen.java | Older standalone movement prototype; not the active Prologue escape map. |
 | combat/AlphaRPGCombatScreen.java | Turn-based battle interface, party turns, commands, enemy turns and XP rewards. |
@@ -303,6 +306,7 @@ src/main/resources/
 | inventory/AlphaRPGInventory.java | Nine-slot starting inventory, persistent item slots, item storage/removal and expandable capacity through addSlots(int). |
 | inventory/AlphaRPGItemStack.java | Item ID, display name and quantity stored in an inventory slot. |
 | progression/AlphaRPGProgression.java | Local level, XP, stat-point and stat persistence. |
+| progression/AlphaRPGClassSelection.java | Validates and persists the player's selected class. |
 
 ## Local save files
 
@@ -311,6 +315,7 @@ The current progression, party and inventory foundations use the Minecraft insta
 - config/AlphaClientRPG/progression.properties — level, XP, available stat points and named stats.
 - config/AlphaClientRPG/party.properties — recruited companion data.
 - config/AlphaClientRPG/inventory.properties — inventory capacity and saved item stacks.
+- config/AlphaClientRPG/character.properties — selected player class.
 
 These files currently cover only their respective progression and party data. They are not yet a complete RPG save system; story flags, chapter state, currency, equipment and persistent battle condition still need to be connected. Inventory capacity starts at nine slots and can be expanded through addSlots(int); the number of slots granted by level-ups, shop purchases and boss rewards is intentionally undecided. The project owner must choose and configure those amounts later.
 
