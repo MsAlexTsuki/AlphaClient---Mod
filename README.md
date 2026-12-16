@@ -329,3 +329,10 @@ These files currently cover only their respective progression and party data. Th
 - Define enemies per region; do not automatically scale all enemy stats or encounter pools to the player's level.
 - Custom character artwork is supplied by the project owner. Keep sprite positions available rather than adding substitute character sprites.
 - A source inspection is not a build or an in-game test. Record those verification results separately when they have actually been performed.
+
+
+### Demon Class Route
+- Choosing Demon at the Chapter Two Guild triggers a dedicated possession sequence.
+- The demon defeated earlier reveals that it survived and takes control of the player briefly.
+- The player realises the demon remains within them and that their darker side is emerging.
+- The route is represented in the Chapter Two story flow; class-specific combat abilities and later branching consequences are not implemented yet.
