@@ -80,11 +80,11 @@ public final class AlphaRPGPrologueScreen extends GuiScreen {
             sceneIndex--;
             initGui();
         } else if (button.id == CONTINUE_BUTTON) {
-            if (sceneIndex < SCENES.length - 1) {
+            if (sceneIndex == 2) {
+                mc.displayGuiScreen(new AlphaRPGExplorationScreen(this));
+            } else if (sceneIndex < SCENES.length - 1) {
                 sceneIndex++;
                 initGui();
-            } else if (sceneIndex == 2) {
-                mc.displayGuiScreen(new AlphaRPGExplorationScreen(this));
             } else {
                 mc.displayGuiScreen(parent);
             }
