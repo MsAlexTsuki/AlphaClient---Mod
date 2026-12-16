@@ -70,15 +70,21 @@ public final class AlphaRPGCombatScreen extends GuiScreen {
     @Override
     public void initGui() {
         buttonList.clear();
+        int panelTop = height - 150;
+        int commandX = 18;
+        int commandY = panelTop + 17;
+        int commandWidth = Math.min(148, Math.max(112, width / 6));
         if (finished) {
-            buttonList.add(new GuiButton(CONTINUE, width / 2 - 65, height - 48,
-                    130, 24, tutorial ? "FINISH TRAINING" : "CONTINUE"));
+            buttonList.add(new GuiButton(CONTINUE, commandX, commandY + 8,
+                    commandWidth, 24, tutorial ? "FINISH TRAINING" : "CONTINUE"));
         } else {
-            int y = height - 48;
-            buttonList.add(new GuiButton(ATTACK, width / 2 - 156, y, 100, 24, "ATTACK"));
-            buttonList.add(new GuiButton(DEFEND, width / 2 - 50, y, 100, 24, "DEFEND"));
+            buttonList.add(new GuiButton(ATTACK, commandX, commandY,
+                    commandWidth, 22, "ATTACK"));
+            buttonList.add(new GuiButton(DEFEND, commandX, commandY + 27,
+                    commandWidth, 22, "DEFEND"));
             if (!tutorial) {
-                buttonList.add(new GuiButton(FLEE, width / 2 + 56, y, 100, 24, "FLEE"));
+                buttonList.add(new GuiButton(FLEE, commandX, commandY + 54,
+                        commandWidth, 22, "FLEE"));
             }
         }
     }
@@ -172,45 +178,106 @@ public final class AlphaRPGCombatScreen extends GuiScreen {
 
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-        drawGradientRect(0, 0, width, height, 0xFF0A111B, 0xFF080D14);
-        drawRect(0, 0, width, 54, 0xF0101722);
-        drawRect(0, 52, width, 54, GOLD);
-        drawCenteredString(fontRendererObj, tutorial ? "COMBAT TRAINING" : "RANDOM ENCOUNTER",
-                width / 2, 17, GOLD);
-        drawCenteredString(fontRendererObj, tutorial ? "MYCROFT HOLMES" : enemyName,
-                width / 2, 31, TEXT);
+        drawGradientRect(0, 0, width, height, 0xFF101A20, 0xFF17251C);
 
-        int panelWidth = Math.min(420, width - 36);
-        int left = (width - panelWidth) / 2;
-        int top = 88;
-        drawRect(left, top, left + panelWidth, top + 150, 0xF0141D29);
-        drawString(fontRendererObj, "PLAYER  -  LEVEL " + progression.getLevel(),
-                left + 18, top + 18, TEXT);
-        drawRect(left + 18, top + 34, left + panelWidth - 18, top + 43, 0xFF354052);
-        drawRect(left + 18, top + 34,
-                left + 18 + (panelWidth - 36) * playerHp / getMaxPlayerHp(),
-                top + 43, 0xFF4AAB75);
-        drawString(fontRendererObj, "HP " + playerHp + " / " + getMaxPlayerHp(),
-                left + 18, top + 49, MUTED);
+        // Battle arena: party stays on the left, enemies stay on the right.
+        int arenaBottom = height - 158;
+        drawRect(0, 0, width, arenaBottom, 0xFF263B2A);
+        drawGradientRect(0, 48, width, arenaBottom, 0x00283D2B, 0x663B281C);
+        drawRect(0, arenaBottom - 5, width, arenaBottom, 0xFF493A27);
+        drawRect(0, 0, width, 48, 0xE8101722);
+        drawCenteredString(fontRendererObj, tutorial ? "COMBAT TRAINING" : "BATTLE",
+                width / 2, 9, GOLD);
+        drawCenteredString(fontRendererObj, tutorial ? "MYCROFT HOLMES" : "ENCOUNTER",
+                width / 2, 25, TEXT);
 
-        drawString(fontRendererObj, enemyName.toUpperCase(), left + 18, top + 76, TEXT);
-        drawRect(left + 18, top + 92, left + panelWidth - 18, top + 101, 0xFF354052);
-        drawRect(left + 18, top + 92,
-                left + 18 + (panelWidth - 36) * enemyHp / enemyMaxHp,
-                top + 101, 0xFFB65A5A);
-        drawString(fontRendererObj, "HP " + enemyHp + " / " + enemyMaxHp,
-                left + 18, top + 107, MUTED);
+        int groundY = arenaBottom - 34;
+        drawRect(0, groundY, width, arenaBottom, 0x3320160F);
 
-        drawRect(18, height - 88, width - 18, height - 60, 0xF0141D29);
-        drawCenteredString(fontRendererObj, message, width / 2, height - 78,
-                finished ? GOLD : TEXT);
+        // Party formation on the left. Character art can replace these placeholders later.
+        int partyX = Math.max(74, width / 5);
+        int enemyX = width - Math.max(100, width / 5);
+        drawCombatantPlaceholder(partyX, groundY - 65, 0xFF4D83B8, 0xFFE2B88A, false);
+        drawCenteredString(fontRendererObj, "YOU", partyX, groundY + 5, TEXT);
+
+        // Enemy formation on the right.
+        drawCombatantPlaceholder(enemyX, groundY - 65, 0xFF9B4242, 0xFFB8C5D3, true);
+        drawCenteredString(fontRendererObj, enemyName.toUpperCase(), enemyX,
+                groundY + 5, TEXT);
+
+        // Enemy health is displayed above the enemy side of the battlefield.
+        int enemyBarWidth = Math.min(210, Math.max(130, width / 4));
+        int enemyBarX = Math.max(12, width - enemyBarWidth - 18);
+        drawString(fontRendererObj, enemyName + "  HP " + enemyHp + " / " + enemyMaxHp,
+                enemyBarX, 56, TEXT);
+        drawRect(enemyBarX, 69, enemyBarX + enemyBarWidth, 78, 0xFF26313B);
+        drawRect(enemyBarX, 69, enemyBarX + enemyBarWidth * enemyHp / enemyMaxHp,
+                78, 0xFFB64E54);
+
+        // Lower command and party-status interface.
+        int panelTop = height - 150;
+        drawRect(0, panelTop, width, height, 0xF00A111B);
+        drawRect(0, panelTop, width, panelTop + 2, GOLD);
+        drawRect(10, panelTop + 9, Math.min(width - 10, 174), height - 10, 0xFF172432);
+        drawString(fontRendererObj, "COMMAND", 20, panelTop + 12, GOLD);
+
+        int statusX = 190;
+        int available = Math.max(100, width - statusX - 16);
+        int cardGap = 8;
+        int cardWidth = Math.max(100, (available - cardGap) / 2);
+        drawPartyStatusCard(statusX, panelTop + 12, cardWidth, 116,
+                "PLAYER", playerHp, getMaxPlayerHp(), 0xFF4AAB75, 0xFF4D83B8);
+        drawPartyStatusCard(statusX + cardWidth + cardGap, panelTop + 12,
+                cardWidth, 116, enemyName, enemyHp, enemyMaxHp,
+                0xFFB64E54, 0xFF9B4242);
+
         if (finished) {
-            drawCenteredString(fontRendererObj, resultText, width / 2, height - 100, victory ? GOLD : MUTED);
-        } else if (tutorial) {
-            drawCenteredString(fontRendererObj, "ATTACK deals damage. DEFEND halves the next enemy hit.",
-                    width / 2, height - 104, MUTED);
+            drawCenteredString(fontRendererObj, resultText, width / 2,
+                    panelTop - 18, victory ? GOLD : MUTED);
+        }
+        drawRect(184, height - 25, width - 12, height - 9, 0xD9141D29);
+        drawString(fontRendererObj, message, 192, height - 20,
+                finished ? GOLD : TEXT);
+        if (tutorial && !finished) {
+            drawString(fontRendererObj, "ATTACK deals damage. DEFEND reduces the next hit.",
+                    192, panelTop + 4, MUTED);
         }
         super.drawScreen(mouseX, mouseY, partialTicks);
+    }
+
+    private void drawPartyStatusCard(int x, int y, int cardWidth, int cardHeight,
+                                     String name, int hp, int maxHp,
+                                     int barColor, int portraitColor) {
+        drawRect(x, y, x + cardWidth, y + cardHeight, 0xFF172432);
+        drawRect(x, y, x + cardWidth, y + 2, portraitColor);
+        drawRect(x + 9, y + 12, x + 43, y + 46, 0xFF263747);
+        drawRect(x + 18, y + 18, x + 34, y + 40, portraitColor);
+        drawString(fontRendererObj, name, x + 50, y + 12, TEXT);
+        drawString(fontRendererObj, "HP", x + 50, y + 29, MUTED);
+        int barX = x + 70;
+        int barWidth = Math.max(20, cardWidth - 82);
+        drawRect(barX, y + 29, barX + barWidth, y + 37, 0xFF354052);
+        drawRect(barX, y + 29, barX + barWidth * hp / maxHp, y + 37, barColor);
+        drawString(fontRendererObj, hp + " / " + maxHp, x + 50, y + 42, TEXT);
+        drawString(fontRendererObj, "LV " + progression.getLevel(),
+                x + 50, y + 57, MUTED);
+    }
+
+    /**
+     * Temporary pixel-style battle marker. Replace with character/enemy sprites
+     * when the RPG sprite assets are added.
+     */
+    private void drawCombatantPlaceholder(int centerX, int topY, int bodyColor,
+                                          int headColor, boolean enemy) {
+        int direction = enemy ? 1 : -1;
+        drawRect(centerX - 10, topY, centerX + 10, topY + 19, headColor);
+        drawRect(centerX - 14, topY + 19, centerX + 14, topY + 49, bodyColor);
+        drawRect(centerX - 20, topY + 23, centerX - 14, topY + 43, bodyColor);
+        drawRect(centerX + 14, topY + 23, centerX + 20, topY + 43, bodyColor);
+        drawRect(centerX - 12, topY + 49, centerX - 3, topY + 65, 0xFF20252C);
+        drawRect(centerX + 3, topY + 49, centerX + 12, topY + 65, 0xFF20252C);
+        drawRect(centerX + direction * 5, topY + 7, centerX + direction * 8 + 3,
+                topY + 10, 0xFF17202A);
     }
 
     @Override
