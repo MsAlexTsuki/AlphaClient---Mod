@@ -126,6 +126,16 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
         for (int y = 1; y < MAP_HEIGHT - 1; y++) map[y][10] = '.';
         map[8][25] = '.';
         map[14][21] = '.';
+        // Walkable entrances to the shops and a clear open market training square.
+        map[6][5] = '.';
+        map[7][5] = '.';
+        map[8][5] = '.';
+        map[14][5] = '.';
+        map[13][5] = '.';
+        map[12][5] = '.';
+        for (int y = 13; y <= 17; y++) {
+            for (int x = 23; x <= 29; x++) map[y][x] = '.';
+        }
         return map;
     }
 
