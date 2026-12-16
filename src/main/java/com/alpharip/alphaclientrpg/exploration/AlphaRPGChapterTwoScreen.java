@@ -206,6 +206,10 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
             drawWrapped(body, 42, 142, width - 84, TEXT);
             if (stage == JOURNEY) drawCenteredString(fontRendererObj,
                     "Driver: This is the spooky town.", width / 2, 206, MUTED);
+            if (stage == CARRIAGE_APPROACH || stage == CARRIAGE_STOP) {
+                drawCarriage(stage == CARRIAGE_APPROACH ? width - 92 : width / 2,
+                        height / 2 + 38);
+            }
         } else {
             drawRect(0, 0, width, 42, 0xE8101722);
             drawString(fontRendererObj, stage == TOWN ? "SPOOKY TOWN" : "MEADOW " + (stage == MEADOW_ONE ? "I" : "II"),
@@ -232,6 +236,24 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
         }
         drawRect(left + x * size + 3, top + y * size + 3,
                 left + (x + 1) * size - 3, top + (y + 1) * size - 3, GOLD);
+    }
+
+
+    /** Simple in-GUI carriage artwork; the user's custom sprites can replace it later. */
+    private void drawCarriage(int centerX, int groundY) {
+        // Horse
+        drawRect(centerX - 72, groundY - 25, centerX - 35, groundY - 8, 0xFF79563C);
+        drawRect(centerX - 42, groundY - 36, centerX - 25, groundY - 20, 0xFF79563C);
+        drawRect(centerX - 29, groundY - 32, centerX - 21, groundY - 25, 0xFF2A2522);
+        drawRect(centerX - 67, groundY - 8, centerX - 61, groundY + 5, 0xFF3A2D27);
+        drawRect(centerX - 43, groundY - 8, centerX - 37, groundY + 5, 0xFF3A2D27);
+        // Carriage body and wheels
+        drawRect(centerX - 18, groundY - 40, centerX + 43, groundY - 8, 0xFF8A6538);
+        drawRect(centerX - 12, groundY - 34, centerX + 36, groundY - 25, 0xFFB88A4A);
+        drawRect(centerX - 10, groundY - 8, centerX + 2, groundY + 4, 0xFF252525);
+        drawRect(centerX + 27, groundY - 8, centerX + 39, groundY + 4, 0xFF252525);
+        drawRect(centerX - 7, groundY - 5, centerX - 1, groundY + 1, 0xFF9AA9BA);
+        drawRect(centerX + 30, groundY - 5, centerX + 36, groundY + 1, 0xFF9AA9BA);
     }
 
     private int tileSize() { return Math.max(12, Math.min(24, Math.min((width - 48) / W, (height - 110) / H))); }
