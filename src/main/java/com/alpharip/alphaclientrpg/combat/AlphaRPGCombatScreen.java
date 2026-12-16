@@ -227,6 +227,10 @@ public final class AlphaRPGCombatScreen extends GuiScreen {
                 ((com.alpharip.alphaclientrpg.exploration.AlphaRPGChapterOneScreen) parent)
                         .onCombatVictory(enemyName);
             }
+            if (parent instanceof com.alpharip.alphaclientrpg.exploration.AlphaRPGChapterTwoScreen) {
+                ((com.alpharip.alphaclientrpg.exploration.AlphaRPGChapterTwoScreen) parent)
+                        .onCombatVictory(enemyName);
+            }
             if (tutorial && parent instanceof com.alpharip.alphaclientrpg.exploration.GovermentBuildingRPG) {
                 ((com.alpharip.alphaclientrpg.exploration.GovermentBuildingRPG) parent)
                         .onMycroftDefeated();
