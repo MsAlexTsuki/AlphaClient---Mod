@@ -303,6 +303,7 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
         }
         drawCenteredString(fontRendererObj, title, width / 2, 82, GOLD);
         drawWrapped(body, 42, 120, width - 84, TEXT);
+        if (stage == RETURN_TEN_MINUTES) drawPossessionCloud();
         if (stage == CARRIAGE_APPROACH || stage == CARRIAGE_STOP)
             drawCarriage(stage == CARRIAGE_APPROACH ? width - 92 : width / 2, height / 2 + 55);
         if (stage == DEMON_VICTORY && demonDefeated)
@@ -337,6 +338,15 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
                         top + 6 * size, TEXT);
                 drawRect(left + 14 * size, top + 7 * size, left + 16 * size, top + 9 * size, 0xFF8A6749);
                 drawCenteredString(fontRendererObj, "HOSTEL", left + 15 * size, top + 9 * size, TEXT);
+                // Small civilian markers make the 1850 streets feel populated.
+                drawRect(left + 6 * size + 5, top + 3 * size + 5,
+                        left + 6 * size + size - 5, top + 3 * size + size - 5, 0xFFB7A28A);
+                drawRect(left + 8 * size + 5, top + 7 * size + 5,
+                        left + 8 * size + size - 5, top + 7 * size + size - 5, 0xFF8F9DA8);
+                drawRect(left + 17 * size + 5, top + 4 * size + 5,
+                        left + 17 * size + size - 5, top + 4 * size + size - 5, 0xFFB7A28A);
+                drawRect(left + 5 * size + 5, top + 9 * size + 5,
+                        left + 5 * size + size - 5, top + 9 * size + size - 5, 0xFF8F9DA8);
             }
             if (stage == TOWN) {
                 drawRect(left + npcX * size + 3, top + npcY * size + 3,
@@ -347,6 +357,18 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
         }
         drawRect(left + x * size + 3, top + y * size + 3,
                 left + (x + 1) * size - 3, top + (y + 1) * size - 3, GOLD);
+    }
+
+    /** Abstract environmental effect; character sprite positions remain open for custom art. */
+    private void drawPossessionCloud() {
+        int cx = width / 2, cy = height / 2 + 34;
+        drawRect(cx - 88, cy - 22, cx + 88, cy + 42, 0xDD050609);
+        drawRect(cx - 64, cy - 39, cx + 64, cy + 52, 0xCC080A0F);
+        drawRect(cx - 42, cy - 52, cx + 42, cy + 58, 0xBB050609);
+        drawRect(cx - 112, cy - 4, cx - 78, cy + 28, 0xCC050609);
+        drawRect(cx + 78, cy - 8, cx + 112, cy + 24, 0xCC050609);
+        drawCenteredString(fontRendererObj, "POSSESSED CIVILIAN", cx, cy + 66, 0xFFD0D4DC);
+        drawCenteredString(fontRendererObj, "A DEMON HIDES IN THE BLACK CLOUD", cx, cy + 80, 0xFF9A9AA8);
     }
 
     private void drawCafe(boolean restored) {
