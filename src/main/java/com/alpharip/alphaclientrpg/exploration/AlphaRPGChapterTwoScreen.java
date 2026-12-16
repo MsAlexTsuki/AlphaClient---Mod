@@ -3,6 +3,7 @@ package com.alpharip.alphaclientrpg.exploration;
 import com.alpharip.alphaclientrpg.combat.AlphaRPGCombatScreen;
 import com.alpharip.alphaclientrpg.combat.AlphaRPGEnemy;
 import com.alpharip.alphaclientrpg.combat.AlphaRPGPartyMember;
+import com.alpharip.alphaclientrpg.progression.AlphaRPGClassSelection;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import org.lwjgl.input.Keyboard;
@@ -17,8 +18,10 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
             NPC_TALK = 7, TURN_AROUND = 8, CAFE_CURRENT = 9, DRUNK_TALK = 10,
             HISTORY_BOOK = 11, TIME_TRAVEL_1850 = 12, TOWN_1850 = 13,
             KNIGHT_TALK = 14, HOSTEL = 15, DARK_EVENT = 16,
-            RETURN_TEN_MINUTES = 17, DEMON_BATTLE = 18, DEMON_VICTORY = 19, CAFE_1850 = 20, CAFE_ENTER = 21;
+            RETURN_TEN_MINUTES = 17, DEMON_BATTLE = 18, DEMON_VICTORY = 19, CAFE_1850 = 20, CAFE_ENTER = 21,
+            GUILD_INTRO = 22, GUILD_CLASS_SELECT = 23, CLASS_SELECTED = 24;
     private static final int CONTINUE = 1, ACCEPT_RIDE = 2, DECLINE_RIDE = 3;
+    private static final int CLASS_BUTTON_BASE = 10;
     private static final int W = 20, H = 12;
     private static final int GOLD = 0xFFFFC83D, TEXT = 0xFFF1F4F8, MUTED = 0xFF9AA9BA;
     private final GuiScreen parent;
@@ -28,6 +31,7 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
     private int npcX = 12, npcY = 5;
     private boolean firstSpiritDefeated;
     private boolean demonDefeated;
+    private String selectedClass = "";
     private String status = "Walk through the meadow.";
     private final char[][] meadowOne = createMap();
     private final char[][] meadowTwo = createMap();
@@ -84,13 +88,25 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
         else if (stage == CARRIAGE_APPROACH || stage == JOURNEY || stage == NPC_TALK
                 || stage == TURN_AROUND || stage == DRUNK_TALK || stage == HISTORY_BOOK
                 || stage == TIME_TRAVEL_1850 || stage == KNIGHT_TALK || stage == HOSTEL
-                || stage == DARK_EVENT || stage == RETURN_TEN_MINUTES || stage == DEMON_VICTORY || stage == CAFE_ENTER) {
+                || stage == DARK_EVENT || stage == RETURN_TEN_MINUTES || stage == DEMON_VICTORY || stage == CAFE_ENTER
+                || stage == GUILD_INTRO || stage == CLASS_SELECTED) {
             String label = stage == TURN_AROUND ? "TURN AROUND"
                     : stage == HOSTEL ? "RESERVE BED (FREE)"
                     : stage == DARK_EVENT ? "USE THE WATCH"
                     : stage == RETURN_TEN_MINUTES ? "RUN OUTSIDE"
                     : stage == DEMON_VICTORY ? "CONTINUE" : "CONTINUE";
             addButton(CONTINUE, label);
+        } else if (stage == GUILD_CLASS_SELECT) {
+            int buttonWidth = Math.min(210, (width - 72) / 2);
+            int left = width / 2 - buttonWidth - 8;
+            int top = height / 2 - 43;
+            for (int i = 0; i < AlphaRPGClassSelection.CLASSES.length; i++) {
+                int column = i % 2;
+                int row = i / 2;
+                buttonList.add(new GuiButton(CLASS_BUTTON_BASE + i,
+                        left + column * (buttonWidth + 16), top + row * 34,
+                        buttonWidth, 26, AlphaRPGClassSelection.CLASSES[i]));
+            }
         } else if (stage == CARRIAGE_STOP) {
             buttonList.add(new GuiButton(ACCEPT_RIDE, width / 2 - 112, height - 48, 104, 24, "YES, PLEASE"));
             buttonList.add(new GuiButton(DECLINE_RIDE, width / 2 + 8, height - 48, 104, 24, "NOT YET"));
@@ -103,6 +119,16 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
 
     @Override protected void actionPerformed(GuiButton button) throws IOException {
         if (button == null) return;
+        if (stage == GUILD_CLASS_SELECT && button.id >= CLASS_BUTTON_BASE
+                && button.id < CLASS_BUTTON_BASE + AlphaRPGClassSelection.CLASSES.length) {
+            String chosen = AlphaRPGClassSelection.CLASSES[button.id - CLASS_BUTTON_BASE];
+            if (AlphaRPGClassSelection.save(chosen)) {
+                selectedClass = chosen;
+                stage = CLASS_SELECTED;
+            }
+            initGui();
+            return;
+        }
         if (stage == TITLE && button.id == CONTINUE) {
             stage = MEADOW_ONE; status = "MEADOW. Find your way through the open fields.";
         } else if (stage == CARRIAGE_APPROACH && button.id == CONTINUE) stage = CARRIAGE_STOP;
@@ -130,8 +156,13 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
                     KNIGHT_ONE, KNIGHT_TWO));
             return;
         } else if (stage == DEMON_VICTORY && button.id == CONTINUE) {
+            stage = TOWN_1850; x = 9; y = 6;
+            status = "The Knights escort you to the Guild. Find its entrance in town.";
+        } else if (stage == GUILD_INTRO && button.id == CONTINUE) {
+            stage = GUILD_CLASS_SELECT;
+        } else if (stage == CLASS_SELECTED && button.id == CONTINUE) {
             stage = TOWN_1850;
-            status = "The demon has been defeated. The two Knights stand with you.";
+            status = "The Guild has registered you as a " + selectedClass + ". The Knights remain with you.";
         }
         initGui();
     }
@@ -159,7 +190,8 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
         if (nx < 1 || ny < 1 || nx >= W - 1 || ny >= H - 1 || map[ny][nx] == '#') return false;
         if ((stage == TOWN || stage == TOWN_1850)
                 && ((nx == npcX && ny == npcY) || (nx == 3 && ny == 5)
-                || (stage == TOWN_1850 && (nx == 15 && ny == 8)))) return false;
+                || (stage == TOWN_1850 && (nx == 15 && ny == 8
+                || (demonDefeated && nx == 8 && ny == 5))))) return false;
         x = nx; y = ny; return true;
     }
 
@@ -214,6 +246,12 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
                     } else { stage = NPC_TALK; initGui(); }
                     return;
                 }
+                if (stage == TOWN_1850 && demonDefeated && tx == 8 && ty == 5) {
+                    if (Math.abs(x - tx) + Math.abs(y - ty) <= 2) {
+                        stage = GUILD_INTRO; initGui();
+                    } else status = "Walk closer to the Guild entrance.";
+                    return;
+                }
                 if (stage == TOWN_1850 && tx == 11 && ty == 5) {
                     if (Math.abs(x - tx) + Math.abs(y - ty) <= 2) { stage = KNIGHT_TALK; initGui(); }
                     else status = "Walk closer to the Knight.";
@@ -259,6 +297,8 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
             drawStoryPanel();
         } else if (stage == CAFE_CURRENT) {
             drawCafe(false);
+        } else if (stage == GUILD_CLASS_SELECT) {
+            drawGuildClassSelection();
         } else if (stage == CAFE_1850) {
             drawCafe(true);
         } else {
@@ -280,7 +320,8 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
                 || stage == NPC_TALK || stage == TURN_AROUND || stage == DRUNK_TALK
                 || stage == HISTORY_BOOK || stage == TIME_TRAVEL_1850 || stage == KNIGHT_TALK
                 || stage == HOSTEL || stage == DARK_EVENT || stage == RETURN_TEN_MINUTES
-                || stage == DEMON_VICTORY || stage == CAFE_ENTER;
+                || stage == DEMON_VICTORY || stage == CAFE_ENTER
+                || stage == GUILD_INTRO || stage == CLASS_SELECTED;
     }
 
     private void drawStoryPanel() {
@@ -301,6 +342,8 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
             case HOSTEL: title = "THE HOSTEL"; body = "You enter the hostel and reserve a bed. The stay is free; it is part of your journey."; break;
             case DARK_EVENT: title = "THE NIGHT FALLS"; body = "The daylight vanishes in an instant. The sky turns dark. People scream and panic spreads through the town."; break;
             case RETURN_TEN_MINUTES: title = "TEN MINUTES EARLIER"; body = "You turn the watch back ten minutes and rush outside. A dark, black cloud is engulfing a person. A demon is possessing them! Two Knights rush to your side."; break;
+            case GUILD_INTRO: title = "THE GUILD"; body = "The two Knights escort you to the town Guild. Inside, the Guildmaster studies you. Guildmaster: Your names for these paths sound strange... Warrior, Mage, Archer, Saint, Detective, Demon. They sound almost modern. Where did these titles come from?"; break;
+            case CLASS_SELECTED: title = "CLASS REGISTERED"; body = "Guildmaster: Very well. You will be registered as a " + selectedClass + ". The name still sounds strangely familiar..."; break;
             default: title = "THE DEMON IS DEFEATED"; body = "With the help of the two Knights, you defeat the demon. The possessed person is free."; break;
         }
         drawCenteredString(fontRendererObj, title, width / 2, 82, GOLD);
@@ -339,6 +382,12 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
                 drawCenteredString(fontRendererObj, "KNIGHT", left + 11 * size + size / 2,
                         top + 6 * size, TEXT);
                 drawRect(left + 14 * size, top + 7 * size, left + 16 * size, top + 9 * size, 0xFF8A6749);
+                if (demonDefeated) {
+                    drawRect(left + 7 * size, top + 4 * size, left + 10 * size, top + 6 * size, 0xFF795B43);
+                    drawRect(left + 8 * size, top + 4 * size, left + 9 * size, top + 5 * size, 0xFFFFC56A);
+                    drawCenteredString(fontRendererObj, "GUILD", left + 8 * size + size / 2,
+                            top + 6 * size, GOLD);
+                }
                 drawCenteredString(fontRendererObj, "HOSTEL", left + 15 * size, top + 9 * size, TEXT);
                 // Small civilian markers make the 1850 streets feel populated.
                 drawRect(left + 6 * size + 5, top + 3 * size + 5,
@@ -357,6 +406,14 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
                         top + npcY * size + size, TEXT);
             }
         }
+        if (stage == TOWN_1850 && demonDefeated) {
+            int knightOneX = Math.max(1, x - 1);
+            int knightTwoX = Math.min(W - 2, x + 1);
+            drawRect(left + knightOneX * size + 5, top + y * size + 5,
+                    left + (knightOneX + 1) * size - 5, top + (y + 1) * size - 5, 0xFFB7C7D8);
+            drawRect(left + knightTwoX * size + 5, top + y * size + 5,
+                    left + (knightTwoX + 1) * size - 5, top + (y + 1) * size - 5, 0xFF8D9AA8);
+        }
         drawRect(left + x * size + 3, top + y * size + 3,
                 left + (x + 1) * size - 3, top + (y + 1) * size - 3, GOLD);
     }
@@ -371,6 +428,20 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
         drawRect(cx + 78, cy - 8, cx + 112, cy + 24, 0xCC050609);
         drawCenteredString(fontRendererObj, "POSSESSED CIVILIAN", cx, cy + 66, 0xFFD0D4DC);
         drawCenteredString(fontRendererObj, "A DEMON HIDES IN THE BLACK CLOUD", cx, cy + 80, 0xFF9A9AA8);
+    }
+
+    private void drawGuildClassSelection() {
+        drawRect(20, 42, width - 20, height - 38, 0xE8101722);
+        drawRect(20, 42, width - 20, 45, GOLD);
+        drawCenteredString(fontRendererObj, "THE GUILD — CHOOSE YOUR CLASS", width / 2, 64, GOLD);
+        drawCenteredString(fontRendererObj, "The class names sound oddly familiar for the year 1850.",
+                width / 2, 84, TEXT);
+        drawCenteredString(fontRendererObj, "Choose one path. Your selection will be saved to your character.",
+                width / 2, 101, MUTED);
+        String saved = AlphaRPGClassSelection.load();
+        if (!saved.isEmpty())
+            drawCenteredString(fontRendererObj, "CURRENT CLASS: " + saved,
+                    width / 2, height - 55, GOLD);
     }
 
     private void drawCafe(boolean restored) {
