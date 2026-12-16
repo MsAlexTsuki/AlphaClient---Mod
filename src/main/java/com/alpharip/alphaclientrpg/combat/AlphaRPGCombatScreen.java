@@ -81,6 +81,13 @@ public final class AlphaRPGCombatScreen extends GuiScreen {
         }
         if (finished) return;
 
+        boolean enemyActed = false;
+        if (enemyActsFirst()) {
+            enemyTurn();
+            enemyActed = true;
+            if (playerHp <= 0) return;
+        }
+
         if (button.id == ATTACK) {
             int damage = 12 + progression.getLevel() * 2;
             enemyHp = Math.max(0, enemyHp - damage);
@@ -89,11 +96,11 @@ public final class AlphaRPGCombatScreen extends GuiScreen {
                 finish(true);
                 return;
             }
-            enemyTurn();
+            if (!enemyActed) enemyTurn();
         } else if (button.id == DEFEND) {
             defending = true;
             message = "You take a defensive stance. Incoming damage is reduced.";
-            enemyTurn();
+            if (!enemyActed) enemyTurn();
         } else if (button.id == FLEE && !tutorial) {
             message = "You retreat from the encounter.";
             finished = true;
@@ -103,14 +110,16 @@ public final class AlphaRPGCombatScreen extends GuiScreen {
         }
     }
 
-    private void enemyTurn() {
-        // Both combatants use the shared Speed ordering; the player acts first on ties.
+    private boolean enemyActsFirst() {
         List<TurnParticipant> participants = new ArrayList<TurnParticipant>();
         participants.add(new TurnParticipant("PLAYER", 10));
         participants.add(new TurnParticipant(enemyName, tutorial ? 7 : 8));
         List<TurnParticipant> order = AlphaRPGTurnOrder.sortBySpeed(participants);
+        return !order.isEmpty() && enemyName.equals(order.get(0).name);
+    }
 
-        if (!order.isEmpty() && enemyHp > 0) {
+    private void enemyTurn() {
+        if (enemyHp > 0) {
             int damage = defending ? Math.max(1, enemyDamage / 2) : enemyDamage;
             defending = false;
             playerHp = Math.max(0, playerHp - damage);
