@@ -2,6 +2,7 @@ package com.alpharip.alphaclientrpg.exploration;
 
 import com.alpharip.alphaclientrpg.combat.AlphaRPGCombatScreen;
 import com.alpharip.alphaclientrpg.combat.AlphaRPGEnemy;
+import com.alpharip.alphaclientrpg.combat.AlphaRPGPartyMember;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import org.lwjgl.input.Keyboard;
@@ -11,8 +12,12 @@ import java.util.Arrays;
 
 /** Chapter Two: Fear of Death. All scenes and maps stay inside Minecraft's GUI. */
 public final class AlphaRPGChapterTwoScreen extends GuiScreen {
-    private static final int TITLE = 0, MEADOW_ONE = 1, MEADOW_TWO = 2, CARRIAGE_APPROACH = 3,
-            CARRIAGE_STOP = 4, JOURNEY = 5, TOWN = 6, NPC_TALK = 7, TURN_AROUND = 8;
+    private static final int TITLE = 0, MEADOW_ONE = 1, MEADOW_TWO = 2,
+            CARRIAGE_APPROACH = 3, CARRIAGE_STOP = 4, JOURNEY = 5, TOWN = 6,
+            NPC_TALK = 7, TURN_AROUND = 8, CAFE_CURRENT = 9, DRUNK_TALK = 10,
+            HISTORY_BOOK = 11, TIME_TRAVEL_1850 = 12, TOWN_1850 = 13,
+            KNIGHT_TALK = 14, HOSTEL = 15, DARK_EVENT = 16,
+            RETURN_TEN_MINUTES = 17, DEMON_BATTLE = 18, DEMON_VICTORY = 19;
     private static final int CONTINUE = 1, ACCEPT_RIDE = 2, DECLINE_RIDE = 3;
     private static final int W = 20, H = 12;
     private static final int GOLD = 0xFFFFC83D, TEXT = 0xFFF1F4F8, MUTED = 0xFF9AA9BA;
@@ -22,6 +27,7 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
     private int npcAttempts;
     private int npcX = 12, npcY = 5;
     private boolean firstSpiritDefeated;
+    private boolean demonDefeated;
     private String status = "Walk through the meadow.";
     private final char[][] meadowOne = createMap();
     private final char[][] meadowTwo = createMap();
@@ -33,15 +39,22 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
     private static final AlphaRPGEnemy SPIRIT =
             new AlphaRPGEnemy("Spirit", 35, 13, 25, 10, 45, 1, false, true, 5);
 
+    // Provisional encounter values; the planned in-game configuration terminal can replace them.
+    private static final AlphaRPGEnemy POSSESSED_DEMON =
+            new AlphaRPGEnemy("Possessed Demon", 180, 18, 40, 11, 120, 1, false, true, 8);
+    private static final AlphaRPGPartyMember KNIGHT_ONE =
+            new AlphaRPGPartyMember("spooky-town-knight-one", "Sir Alden", "Knight",
+                    125, 20, 19, 5, 12);
+    private static final AlphaRPGPartyMember KNIGHT_TWO =
+            new AlphaRPGPartyMember("spooky-town-knight-two", "Sir Rowan", "Knight",
+                    115, 25, 17, 8, 10);
+
     private static final AlphaRPGEncounterRegion MEADOW_ONE_ENCOUNTERS =
-            new AlphaRPGEncounterRegion("Chapter Two Meadow One", 5, 15,
-                    Arrays.asList(RABBIT));
+            new AlphaRPGEncounterRegion("Chapter Two Meadow One", 5, 15, Arrays.asList(RABBIT));
     private static final AlphaRPGEncounterRegion MEADOW_TWO_ENCOUNTERS =
-            new AlphaRPGEncounterRegion("Chapter Two Meadow Two", 5, 15,
-                    Arrays.asList(RABBIT_SPIRIT));
+            new AlphaRPGEncounterRegion("Chapter Two Meadow Two", 5, 15, Arrays.asList(RABBIT_SPIRIT));
     private static final AlphaRPGEncounterRegion SPOOKY_TOWN_ENCOUNTERS =
-            new AlphaRPGEncounterRegion("Spooky Town", 5, 15,
-                    Arrays.asList(SPIRIT));
+            new AlphaRPGEncounterRegion("Spooky Town", 5, 15, Arrays.asList(SPIRIT));
 
     public AlphaRPGChapterTwoScreen(GuiScreen parent) { this.parent = parent; }
 
@@ -49,8 +62,7 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
         char[][] map = new char[H][W];
         for (int row = 0; row < H; row++) {
             for (int col = 0; col < W; col++) {
-                map[row][col] = (row == 0 || col == 0 || row == H - 1 || col == W - 1)
-                        ? '#' : '.';
+                map[row][col] = (row == 0 || col == 0 || row == H - 1 || col == W - 1) ? '#' : '.';
             }
         }
         for (int col = 4; col < 9; col++) map[3][col] = '#';
@@ -60,43 +72,64 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
 
     @Override public void initGui() {
         buttonList.clear();
-        if (stage == TITLE) {
-            buttonList.add(new GuiButton(CONTINUE, width / 2 - 78, height - 54, 156, 26, "BEGIN CHAPTER TWO"));
-        } else if (stage == CARRIAGE_APPROACH || stage == JOURNEY || stage == NPC_TALK
-                || stage == TURN_AROUND) {
-            buttonList.add(new GuiButton(CONTINUE, width / 2 - 72, height - 48, 144, 24,
-                    stage == TURN_AROUND ? "TURN AROUND" : "CONTINUE"));
+        if (stage == TITLE) addButton(CONTINUE, "BEGIN CHAPTER TWO");
+        else if (stage == CARRIAGE_APPROACH || stage == JOURNEY || stage == NPC_TALK
+                || stage == TURN_AROUND || stage == DRUNK_TALK || stage == HISTORY_BOOK
+                || stage == TIME_TRAVEL_1850 || stage == KNIGHT_TALK || stage == HOSTEL
+                || stage == DARK_EVENT || stage == RETURN_TEN_MINUTES || stage == DEMON_VICTORY) {
+            String label = stage == TURN_AROUND ? "TURN AROUND"
+                    : stage == HOSTEL ? "RESERVE BED (FREE)"
+                    : stage == DARK_EVENT ? "USE THE WATCH"
+                    : stage == RETURN_TEN_MINUTES ? "RUN OUTSIDE"
+                    : stage == DEMON_VICTORY ? "CONTINUE" : "CONTINUE";
+            addButton(CONTINUE, label);
         } else if (stage == CARRIAGE_STOP) {
             buttonList.add(new GuiButton(ACCEPT_RIDE, width / 2 - 112, height - 48, 104, 24, "YES, PLEASE"));
             buttonList.add(new GuiButton(DECLINE_RIDE, width / 2 + 8, height - 48, 104, 24, "NOT YET"));
         }
     }
 
+    private void addButton(int id, String label) {
+        buttonList.add(new GuiButton(id, width / 2 - 82, height - 48, 164, 24, label));
+    }
+
     @Override protected void actionPerformed(GuiButton button) throws IOException {
         if (button == null) return;
         if (stage == TITLE && button.id == CONTINUE) {
             stage = MEADOW_ONE; status = "MEADOW. Find your way through the open fields.";
-        } else if (stage == CARRIAGE_APPROACH && button.id == CONTINUE) {
-            stage = CARRIAGE_STOP;
-        } else if (stage == CARRIAGE_STOP && button.id == ACCEPT_RIDE) {
-            stage = JOURNEY;
-        } else if (stage == CARRIAGE_STOP && button.id == DECLINE_RIDE) {
+        } else if (stage == CARRIAGE_APPROACH && button.id == CONTINUE) stage = CARRIAGE_STOP;
+        else if (stage == CARRIAGE_STOP && button.id == ACCEPT_RIDE) stage = JOURNEY;
+        else if (stage == CARRIAGE_STOP && button.id == DECLINE_RIDE) {
             stage = MEADOW_TWO; status = "The carriage waits nearby. You can speak to the driver again.";
         } else if (stage == JOURNEY && button.id == CONTINUE) {
             stage = TOWN; x = 2; y = 6;
             status = "SPOOKY TOWN. The carriage driver has brought you here.";
-        } else if (stage == NPC_TALK && button.id == CONTINUE) {
-            stage = TURN_AROUND;
-        } else if (stage == TURN_AROUND && button.id == CONTINUE) {
-            mc.displayGuiScreen(new AlphaRPGCombatScreen(this, SPIRIT));
+        } else if (stage == NPC_TALK && button.id == CONTINUE) stage = TURN_AROUND;
+        else if (stage == TURN_AROUND && button.id == CONTINUE) {
+            mc.displayGuiScreen(new AlphaRPGCombatScreen(this, SPIRIT)); return;
+        } else if (stage == DRUNK_TALK && button.id == CONTINUE) stage = CAFE_CURRENT;
+        else if (stage == HISTORY_BOOK && button.id == CONTINUE) stage = TIME_TRAVEL_1850;
+        else if (stage == TIME_TRAVEL_1850 && button.id == CONTINUE) {
+            stage = TOWN_1850; x = 2; y = 6;
+            status = "SPOOKY TOWN, 1850. The town is alive, and the café has been restored.";
+        } else if (stage == KNIGHT_TALK && button.id == CONTINUE) stage = TOWN_1850;
+        else if (stage == HOSTEL && button.id == CONTINUE) stage = DARK_EVENT;
+        else if (stage == DARK_EVENT && button.id == CONTINUE) stage = RETURN_TEN_MINUTES;
+        else if (stage == RETURN_TEN_MINUTES && button.id == CONTINUE) {
+            stage = DEMON_BATTLE;
+            mc.displayGuiScreen(new AlphaRPGCombatScreen(this, POSSESSED_DEMON,
+                    KNIGHT_ONE, KNIGHT_TWO));
             return;
+        } else if (stage == DEMON_VICTORY && button.id == CONTINUE) {
+            stage = TOWN_1850;
+            status = "The demon has been defeated. The two Knights stand with you.";
         }
         initGui();
     }
 
     @Override public void updateScreen() {
         super.updateScreen();
-        if (stage != MEADOW_ONE && stage != MEADOW_TWO && stage != TOWN) return;
+        if (stage != MEADOW_ONE && stage != MEADOW_TWO && stage != TOWN && stage != TOWN_1850) return;
         if (cooldown > 0) cooldown--;
         if (cooldown != 0) return;
         int dx = 0, dy = 0;
@@ -114,7 +147,9 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
         int nx = x + dx, ny = y + dy;
         char[][] map = stage == MEADOW_ONE ? meadowOne : meadowTwo;
         if (nx < 1 || ny < 1 || nx >= W - 1 || ny >= H - 1 || map[ny][nx] == '#') return false;
-        if (stage == TOWN && nx == npcX && ny == npcY) return false;
+        if ((stage == TOWN || stage == TOWN_1850)
+                && ((nx == npcX && ny == npcY) || (nx == 3 && ny == 5)
+                || (stage == TOWN_1850 && (nx == 15 && ny == 8)))) return false;
         x = nx; y = ny; return true;
     }
 
@@ -125,7 +160,7 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
                 status = "MEADOW TWO. Strange movement can be seen in the grass.";
             } else {
                 stage = CARRIAGE_APPROACH;
-                status = "A carriage appears behind you. It follows along the meadow path and gradually comes closer.";
+                status = "A carriage appears behind you and gradually comes closer.";
                 initGui(); return;
             }
         }
@@ -134,39 +169,55 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
             AlphaRPGEnemy encounter = (stage == MEADOW_ONE
                     ? MEADOW_ONE_ENCOUNTERS : MEADOW_TWO_ENCOUNTERS).rollEncounter(steps);
             if (encounter != null) {
-                steps = 0;
-                status = encounter.getName() + " approaches!";
-                mc.displayGuiScreen(new AlphaRPGCombatScreen(this, encounter));
-                return;
+                steps = 0; mc.displayGuiScreen(new AlphaRPGCombatScreen(this, encounter)); return;
             }
         } else if (stage == TOWN && firstSpiritDefeated) {
             AlphaRPGEnemy encounter = SPOOKY_TOWN_ENCOUNTERS.rollEncounter(++steps);
             if (encounter != null) {
-                steps = 0;
-                status = "A spirit emerges nearby!";
-                mc.displayGuiScreen(new AlphaRPGCombatScreen(this, encounter));
-                return;
+                steps = 0; mc.displayGuiScreen(new AlphaRPGCombatScreen(this, encounter)); return;
             }
         }
-        if (stage == TOWN) status = "SPOOKY TOWN. Speak with the resident near the houses.";
+        if (stage == TOWN) status = "SPOOKY TOWN. The ruined café stands on the left side of town.";
+        if (stage == TOWN_1850) status = "SPOOKY TOWN, 1850. The café is open and fully built.";
     }
 
     @Override protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
-        if (mouseButton == 0 && stage == TOWN) {
+        if (mouseButton == 0 && (stage == TOWN || stage == TOWN_1850)) {
             int size = tileSize(), left = mapLeft(size), top = mapTop(size);
             int tx = (mouseX - left) / size, ty = (mouseY - top) / size;
-            if (mouseX >= left && mouseY >= top && tx == npcX && ty == npcY) {
-                if (Math.abs(x - npcX) + Math.abs(y - npcY) > 2) {
-                    status = "Move closer to the town resident.";
-                } else if (npcAttempts < 2) {
-                    npcAttempts++;
-                    npcX = Math.min(W - 3, npcX + 2);
-                    status = "The resident is startled, runs inside and disappears from view. Try approaching again.";
-                } else {
-                    stage = NPC_TALK;
-                    initGui();
+            if (mouseX >= left && mouseY >= top) {
+                if (stage == TOWN && tx == 3 && ty == 5 && firstSpiritDefeated) {
+                    if (Math.abs(x - 3) + Math.abs(y - 5) <= 2) {
+                        stage = CAFE_CURRENT; initGui(); return;
+                    }
+                    status = "Walk closer to the ruined café entrance."; return;
                 }
-                return;
+                if (stage == TOWN && tx == npcX && ty == npcY) {
+                    if (Math.abs(x - npcX) + Math.abs(y - npcY) > 2) status = "Move closer to the town resident.";
+                    else if (npcAttempts < 2) {
+                        npcAttempts++; npcX = Math.min(W - 3, npcX + 2);
+                        status = "The resident is startled and runs inside. Try approaching again.";
+                    } else { stage = NPC_TALK; initGui(); }
+                    return;
+                }
+                if (stage == TOWN_1850 && tx == 11 && ty == 5) {
+                    if (Math.abs(x - tx) + Math.abs(y - ty) <= 2) { stage = KNIGHT_TALK; initGui(); }
+                    else status = "Walk closer to the Knight.";
+                    return;
+                }
+                if (stage == TOWN_1850 && tx == 15 && ty == 8) {
+                    if (Math.abs(x - tx) + Math.abs(y - ty) <= 2) { stage = HOSTEL; initGui(); }
+                    else status = "Walk closer to the hostel entrance.";
+                    return;
+                }
+            }
+        } else if (mouseButton == 0 && stage == CAFE_CURRENT) {
+            int cx = width / 2, cy = height / 2;
+            if (mouseX >= cx - 120 && mouseX <= cx - 20 && mouseY >= cy - 25 && mouseY <= cy + 55) {
+                stage = DRUNK_TALK; initGui(); return;
+            }
+            if (mouseX >= cx + 35 && mouseX <= cx + 120 && mouseY >= cy - 70 && mouseY <= cy - 5) {
+                stage = HISTORY_BOOK; initGui(); return;
             }
         }
         super.mouseClicked(mouseX, mouseY, mouseButton);
@@ -174,10 +225,10 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
 
     public void onCombatVictory(String enemyName) {
         if ("Spirit".equals(enemyName) && stage == TURN_AROUND) {
-            firstSpiritDefeated = true;
-            stage = TOWN;
-            steps = 0;
-            status = "You defeated the Spirit. Spirits now roam Spooky Town and can appear as random encounters.";
+            firstSpiritDefeated = true; stage = TOWN; steps = 0;
+            status = "You defeated the Spirit. Spirits now roam Spooky Town. The ruined café is on the left.";
+        } else if ("Possessed Demon".equals(enemyName) && stage == DEMON_BATTLE) {
+            demonDefeated = true; stage = DEMON_VICTORY; initGui();
         }
     }
 
@@ -188,72 +239,138 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
             drawCenteredString(fontRendererObj, "CHAPTER TWO", width / 2, height / 2 - 32, GOLD);
             drawCenteredString(fontRendererObj, "FEAR OF DEATH", width / 2, height / 2, TEXT);
             drawCenteredString(fontRendererObj, "THE MEADOWS", width / 2, height / 2 + 28, MUTED);
-        } else if (stage == CARRIAGE_APPROACH || stage == CARRIAGE_STOP
-                || stage == JOURNEY || stage == NPC_TALK || stage == TURN_AROUND) {
-            drawRect(20, 68, width - 20, height - 68, 0xE8101722);
-            drawRect(20, 68, width - 20, 71, GOLD);
-            String title = stage == CARRIAGE_APPROACH ? "A CARRIAGE APPROACHES"
-                    : stage == CARRIAGE_STOP ? "THE CARRIAGE STOPS"
-                    : stage == JOURNEY ? "ONE DAY LATER"
-                    : stage == NPC_TALK ? "A TOWN RESIDENT" : "SOMETHING BEHIND YOU";
-            String body = stage == CARRIAGE_APPROACH
-                    ? "A carriage follows behind you, draws closer and finally pulls up beside you."
-                    : stage == CARRIAGE_STOP ? "Driver: Do you need to go somewhere?"
-                    : stage == JOURNEY ? "The carriage journey lasts one full day. As you arrive, the driver speaks."
-                    : stage == NPC_TALK ? "Resident: They call this Spooky Town because spirits live here. People avoid going out alone."
-                    : "You turn around after the conversation. A Spirit is suddenly standing right behind you!";
-            drawCenteredString(fontRendererObj, title, width / 2, 100, GOLD);
-            drawWrapped(body, 42, 142, width - 84, TEXT);
-            if (stage == JOURNEY) drawCenteredString(fontRendererObj,
-                    "Driver: This is the spooky town.", width / 2, 206, MUTED);
-            if (stage == CARRIAGE_APPROACH || stage == CARRIAGE_STOP) {
-                drawCarriage(stage == CARRIAGE_APPROACH ? width - 92 : width / 2,
-                        height / 2 + 38);
-            }
+        } else if (isStoryStage()) {
+            drawStoryPanel();
+        } else if (stage == CAFE_CURRENT) {
+            drawCafe(false);
         } else {
             drawRect(0, 0, width, 42, 0xE8101722);
-            drawString(fontRendererObj, stage == TOWN ? "SPOOKY TOWN" : "MEADOW " + (stage == MEADOW_ONE ? "I" : "II"),
-                    16, 13, GOLD);
-            drawMap(stage == MEADOW_ONE ? meadowOne : meadowTwo, tileSize(), mapLeft(tileSize()), mapTop(tileSize()));
+            String heading = stage == TOWN ? "SPOOKY TOWN"
+                    : stage == TOWN_1850 ? "SPOOKY TOWN — 1850"
+                    : "MEADOW " + (stage == MEADOW_ONE ? "I" : "II");
+            drawString(fontRendererObj, heading, 16, 13, GOLD);
+            drawMap(stage == MEADOW_ONE ? meadowOne : stage == MEADOW_TWO ? meadowTwo : createMap(),
+                    tileSize(), mapLeft(tileSize()), mapTop(tileSize()));
             drawRect(12, height - 62, width - 12, height - 12, 0xE8101722);
             drawWrapped(status, 22, height - 49, width - 44, TEXT);
         }
         super.drawScreen(mouseX, mouseY, partialTicks);
     }
 
+    private boolean isStoryStage() {
+        return stage == CARRIAGE_APPROACH || stage == CARRIAGE_STOP || stage == JOURNEY
+                || stage == NPC_TALK || stage == TURN_AROUND || stage == DRUNK_TALK
+                || stage == HISTORY_BOOK || stage == TIME_TRAVEL_1850 || stage == KNIGHT_TALK
+                || stage == HOSTEL || stage == DARK_EVENT || stage == RETURN_TEN_MINUTES
+                || stage == DEMON_VICTORY;
+    }
+
+    private void drawStoryPanel() {
+        drawRect(20, 54, width - 20, height - 62, 0xE8101722);
+        drawRect(20, 54, width - 20, 57, GOLD);
+        String title, body;
+        switch (stage) {
+            case CARRIAGE_APPROACH: title = "A CARRIAGE APPROACHES"; body = "A carriage follows behind you, draws closer and finally pulls up beside you."; break;
+            case CARRIAGE_STOP: title = "THE CARRIAGE STOPS"; body = "Driver: Do you need to go somewhere?"; break;
+            case JOURNEY: title = "ONE DAY LATER"; body = "After a full day of travel, the carriage reaches its destination. Driver: This is the spooky town."; break;
+            case NPC_TALK: title = "A TOWN RESIDENT"; body = "Resident: They call this Spooky Town because spirits live here. People are afraid to walk alone."; break;
+            case TURN_AROUND: title = "SOMETHING BEHIND YOU"; body = "You turn around. A Spirit is suddenly standing right behind you!"; break;
+            case DRUNK_TALK: title = "THE MAN ON THE FLOOR"; body = "The man is barely able to speak. He mutters in fear about Spirits roaming the streets and says he is terrified of them.\n\nYou think: Spirits... like the one I just defeated?"; break;
+            case HISTORY_BOOK: title = "THE HISTORY OF SPOOKY TOWN"; body = "You find an old history book. It says the town has been haunted by Spirits since 1850. You adjust the watch and choose 1850."; break;
+            case TIME_TRAVEL_1850: title = "SPOOKY TOWN, 1850"; body = "You arrive just before the haunting begins. The café is newly built, intact and cheerful. Outside, the town is full of people."; break;
+            case KNIGHT_TALK: title = "A REAL KNIGHT"; body = "You approach a man carrying a sword. He introduces himself as a town Knight and explains that the town is peaceful, though the people have noticed strange signs lately."; break;
+            case HOSTEL: title = "THE HOSTEL"; body = "You enter the hostel and reserve a bed. The stay is free; it is part of your journey."; break;
+            case DARK_EVENT: title = "THE NIGHT FALLS"; body = "The daylight vanishes in an instant. The sky turns dark. People scream and panic spreads through the town."; break;
+            case RETURN_TEN_MINUTES: title = "TEN MINUTES EARLIER"; body = "You turn the watch back ten minutes and rush outside. A dark, black cloud is engulfing a person. A demon is possessing them! Two Knights rush to your side."; break;
+            default: title = "THE DEMON IS DEFEATED"; body = "With the help of the two Knights, you defeat the demon. The possessed person is free."; break;
+        }
+        drawCenteredString(fontRendererObj, title, width / 2, 82, GOLD);
+        drawWrapped(body, 42, 120, width - 84, TEXT);
+        if (stage == CARRIAGE_APPROACH || stage == CARRIAGE_STOP)
+            drawCarriage(stage == CARRIAGE_APPROACH ? width - 92 : width / 2, height / 2 + 55);
+        if (stage == DEMON_VICTORY && demonDefeated)
+            drawCenteredString(fontRendererObj, "SIR ALDEN  •  SIR ROWAN", width / 2, height - 88, MUTED);
+    }
+
     private void drawMap(char[][] map, int size, int left, int top) {
         for (int row = 0; row < H; row++) for (int col = 0; col < W; col++) {
             int px = left + col * size, py = top + row * size;
             int color = map[row][col] == '#' ? 0xFF34433A
-                    : stage == TOWN ? 0xFF393640 : 0xFF526C45;
+                    : (stage == TOWN || stage == TOWN_1850) ? (stage == TOWN_1850 ? 0xFF536B50 : 0xFF393640)
+                    : 0xFF526C45;
             drawRect(px, py, px + size - 1, py + size - 1, color);
         }
-        if (stage == TOWN) {
-            drawRect(left + npcX * size + 3, top + npcY * size + 3,
-                    left + (npcX + 1) * size - 3, top + (npcY + 1) * size - 3, 0xFF6D8CA8);
-            drawCenteredString(fontRendererObj, "NPC", left + npcX * size + size / 2,
-                    top + npcY * size + size, TEXT);
+        if (stage == TOWN || stage == TOWN_1850) {
+            // Café occupies the western side. Its 1850 exterior is intact and lit;
+            // the present-day version is visibly broken down.
+            int cafeColor = stage == TOWN_1850 ? 0xFFB88A4A : 0xFF4A4140;
+            drawRect(left + 2 * size, top + 4 * size, left + 5 * size, top + 6 * size, cafeColor);
+            drawRect(left + 3 * size, top + 4 * size, left + 4 * size, top + 5 * size,
+                    stage == TOWN_1850 ? 0xFFFFD978 : 0xFF17191D);
+            if (stage == TOWN) {
+                drawRect(left + 2 * size, top + 4 * size, left + 5 * size, top + 4 * size + 3, 0xFF201D20);
+                drawRect(left + 4 * size, top + 3 * size, left + 5 * size, top + 4 * size, 0xFF282326);
+                drawCenteredString(fontRendererObj, "RUINED CAFE", left + 3 * size, top + 6 * size, MUTED);
+            } else {
+                drawRect(left + 2 * size, top + 4 * size - 3, left + 5 * size, top + 4 * size, 0xFF70452B);
+                drawCenteredString(fontRendererObj, "CAFE", left + 3 * size, top + 6 * size, GOLD);
+                drawRect(left + 10 * size + 3, top + 4 * size + 3,
+                        left + 11 * size - 3, top + 5 * size - 3, 0xFF9AADB9);
+                drawCenteredString(fontRendererObj, "KNIGHT", left + 10 * size, top + 5 * size, TEXT);
+                drawRect(left + 14 * size, top + 7 * size, left + 16 * size, top + 9 * size, 0xFF8A6749);
+                drawCenteredString(fontRendererObj, "HOSTEL", left + 15 * size, top + 9 * size, TEXT);
+            }
+            if (stage == TOWN) {
+                drawRect(left + npcX * size + 3, top + npcY * size + 3,
+                        left + (npcX + 1) * size - 3, top + (npcY + 1) * size - 3, 0xFF6D8CA8);
+                drawCenteredString(fontRendererObj, "NPC", left + npcX * size + size / 2,
+                        top + npcY * size + size, TEXT);
+            }
         }
         drawRect(left + x * size + 3, top + y * size + 3,
                 left + (x + 1) * size - 3, top + (y + 1) * size - 3, GOLD);
     }
 
+    private void drawCafe(boolean restored) {
+        drawGradientRect(0, 0, width, height, restored ? 0xFF6D4930 : 0xFF17191D,
+                restored ? 0xFFB58B56 : 0xFF302A2A);
+        drawRect(24, 48, width - 24, height - 58, restored ? 0xFF9B7048 : 0xFF514544);
+        drawRect(32, 56, width - 32, height - 66, restored ? 0xFFBD9562 : 0xFF3B3536);
+        drawRect(width / 2 - 150, 88, width / 2 + 150, 116, restored ? 0xFF70452B : 0xFF292528);
+        drawRect(width / 2 - 142, 94, width / 2 + 142, 98, restored ? 0xFFFFD978 : 0xFF6B5550);
+        // Tables, stools and a counter. The 1850 room is whole and warmly lit;
+        // the present-day room has broken furniture and missing floor sections.
+        drawRect(width / 2 - 125, height / 2 - 5, width / 2 - 35, height / 2 + 8,
+                restored ? 0xFF7C4C2E : 0xFF302729);
+        drawRect(width / 2 + 42, height / 2 + 35, width / 2 + 122, height / 2 + 47,
+                restored ? 0xFF7C4C2E : 0xFF302729);
+        drawRect(width / 2 - 110, height / 2 + 8, width / 2 - 102, height / 2 + 34, 0xFF38251D);
+        drawRect(width / 2 + 52, height / 2 + 47, width / 2 + 60, height / 2 + 69, 0xFF38251D);
+        if (!restored) {
+            drawRect(width / 2 - 20, height / 2 + 55, width / 2 + 12, height / 2 + 64, 0xFF181719);
+            drawRect(width / 2 + 90, 72, width / 2 + 142, 83, 0xFF211F20);
+            drawRect(width / 2 - 154, height / 2 + 18, width / 2 - 132, height / 2 + 29, 0xFF181719);
+            drawCenteredString(fontRendererObj, "BROKEN CAFE", width / 2, 65, 0xFFD4B7A0);
+            drawCenteredString(fontRendererObj, "DRUNK MAN", width / 2 - 70, height / 2 + 62, TEXT);
+            drawCenteredString(fontRendererObj, "HISTORY BOOK", width / 2 + 78, height / 2 - 42, GOLD);
+            drawCenteredString(fontRendererObj, "Click the man, then the book.", width / 2, height - 36, TEXT);
+        } else {
+            drawRect(width / 2 - 20, height / 2 - 55, width / 2 + 12, height / 2 - 43, 0xFFFFD978);
+            drawCenteredString(fontRendererObj, "THE NEWLY BUILT CAFE — 1850", width / 2, 65, GOLD);
+            drawCenteredString(fontRendererObj, "A cheerful, intact café.", width / 2, height - 36, TEXT);
+        }
+    }
 
-    /** Simple in-GUI carriage artwork; the user's custom sprites can replace it later. */
     private void drawCarriage(int centerX, int groundY) {
-        // Horse
         drawRect(centerX - 72, groundY - 25, centerX - 35, groundY - 8, 0xFF79563C);
         drawRect(centerX - 42, groundY - 36, centerX - 25, groundY - 20, 0xFF79563C);
         drawRect(centerX - 29, groundY - 32, centerX - 21, groundY - 25, 0xFF2A2522);
         drawRect(centerX - 67, groundY - 8, centerX - 61, groundY + 5, 0xFF3A2D27);
         drawRect(centerX - 43, groundY - 8, centerX - 37, groundY + 5, 0xFF3A2D27);
-        // Carriage body and wheels
         drawRect(centerX - 18, groundY - 40, centerX + 43, groundY - 8, 0xFF8A6538);
         drawRect(centerX - 12, groundY - 34, centerX + 36, groundY - 25, 0xFFB88A4A);
         drawRect(centerX - 10, groundY - 8, centerX + 2, groundY + 4, 0xFF252525);
         drawRect(centerX + 27, groundY - 8, centerX + 39, groundY + 4, 0xFF252525);
-        drawRect(centerX - 7, groundY - 5, centerX - 1, groundY + 1, 0xFF9AA9BA);
-        drawRect(centerX + 30, groundY - 5, centerX + 36, groundY + 1, 0xFF9AA9BA);
     }
 
     private int tileSize() { return Math.max(12, Math.min(24, Math.min((width - 48) / W, (height - 110) / H))); }
