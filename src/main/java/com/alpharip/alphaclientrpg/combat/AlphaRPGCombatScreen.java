@@ -30,6 +30,7 @@ public final class AlphaRPGCombatScreen extends GuiScreen {
     private final AlphaRPGParty party;
 
     private int enemyHp;
+    private int enemyMana;
     private boolean finished;
     private boolean victory;
     private String message;
@@ -54,6 +55,7 @@ public final class AlphaRPGCombatScreen extends GuiScreen {
         this.enemyName = enemy.getName();
         this.enemyMaxHp = enemy.getMaxHp();
         this.enemyHp = enemy.getMaxHp();
+        this.enemyMana = enemy.getMaxMana();
         this.xpReward = enemy.getExperienceReward();
         this.tutorial = tutorial;
         this.party = AlphaRPGParty.load(progression.getLevel());
@@ -184,8 +186,20 @@ public final class AlphaRPGCombatScreen extends GuiScreen {
         // Target selection rotates through living party members instead of
         // allowing the enemy to ignore the rest of the party.
         AlphaRPGPartyMember target = living.get((round - 1) % living.size());
-        int damage = target.receiveDamage(enemy.getDamage());
-        message = enemyName + " attacks " + target.getName() + " for " + damage + " damage.";
+        boolean castSpell = enemy.canCastSpells()
+                && enemyMana >= enemy.getSpellManaCost()
+                && (!enemy.canUseNormalAttack() || round % 2 == 0);
+        if (castSpell) {
+            enemyMana -= enemy.getSpellManaCost();
+            int damage = target.receiveDamage(enemy.getDamage());
+            message = enemyName + " casts a spell on " + target.getName()
+                    + " for " + damage + " damage. (MP " + enemyMana + "/" + enemy.getMaxMana() + ")";
+        } else if (enemy.canUseNormalAttack()) {
+            int damage = target.receiveDamage(enemy.getDamage());
+            message = enemyName + " attacks " + target.getName() + " for " + damage + " damage.";
+        } else {
+            message = enemyName + " has no Mana left to cast a spell.";
+        }
         if (!hasLivingPartyMember()) finish(false);
     }
 
@@ -269,6 +283,13 @@ public final class AlphaRPGCombatScreen extends GuiScreen {
         drawRect(enemyBarX, 69, enemyBarX + enemyBarWidth, 78, 0xFF26313B);
         drawRect(enemyBarX, 69, enemyBarX + enemyBarWidth * enemyHp / enemyMaxHp,
                 78, 0xFFB64E54);
+        if (enemy.getMaxMana() > 0) {
+            drawString(fontRendererObj, "MP " + enemyMana + " / " + enemy.getMaxMana(),
+                    enemyBarX, 83, 0xFF72B8E8);
+            drawRect(enemyBarX, 96, enemyBarX + enemyBarWidth, 102, 0xFF26313B);
+            drawRect(enemyBarX, 96, enemyBarX + enemyBarWidth * enemyMana
+                    / enemy.getMaxMana(), 102, 0xFF4D9BD0);
+        }
 
         int panelTop = height - 150;
         drawRect(0, panelTop, width, height, 0xF00A111B);
