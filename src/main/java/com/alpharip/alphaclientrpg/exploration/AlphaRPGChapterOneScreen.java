@@ -1,6 +1,7 @@
 package com.alpharip.alphaclientrpg.exploration;
 
 import com.alpharip.alphaclientrpg.combat.AlphaRPGCombatScreen;
+import com.alpharip.alphaclientrpg.combat.AlphaRPGCaptureCombatScreen;
 import com.alpharip.alphaclientrpg.combat.AlphaRPGEnemy;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
