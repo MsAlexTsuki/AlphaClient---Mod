@@ -1,7 +1,6 @@
 package com.alpharip.alphaclientrpg.combat;
 
 import com.alpharip.alphaclientrpg.progression.AlphaRPGProgression;
-import com.alpharip.alphaclientrpg.story.AlphaRPGPrologueScreen;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 
@@ -77,7 +76,7 @@ public final class AlphaRPGCombatScreen extends GuiScreen {
         int commandWidth = Math.min(148, Math.max(112, width / 6));
         if (finished) {
             buttonList.add(new GuiButton(CONTINUE, commandX, commandY + 8,
-                    commandWidth, 24, tutorial ? "FINISH TRAINING" : "CONTINUE"));
+                    commandWidth, 24, "CONTINUE"));
         } else {
             buttonList.add(new GuiButton(ATTACK, commandX, commandY,
                     commandWidth, 22, "ATTACK"));
@@ -210,8 +209,9 @@ public final class AlphaRPGCombatScreen extends GuiScreen {
             resultText = "Victory! +" + xpReward + " XP";
             if (levels > 0) resultText += "  LEVEL UP! You reached level " + progression.getLevel() + ".";
             else resultText += "  Level " + progression.getLevel() + ".";
-            if (tutorial && parent instanceof AlphaRPGPrologueScreen) {
-                ((AlphaRPGPrologueScreen) parent).onMycroftTrainingComplete();
+            if (tutorial && parent instanceof com.alpharip.alphaclientrpg.exploration.GovermentBuildingRPG) {
+                ((com.alpharip.alphaclientrpg.exploration.GovermentBuildingRPG) parent)
+                        .onMycroftDefeated();
             }
         } else if (tutorial) {
             for (AlphaRPGPartyMember member : party.getMembers()) member.resetForBattle();
@@ -246,7 +246,7 @@ public final class AlphaRPGCombatScreen extends GuiScreen {
         drawGradientRect(0, 48, width, arenaBottom, 0x00283D2B, 0x663B281C);
         drawRect(0, arenaBottom - 5, width, arenaBottom, 0xFF493A27);
         drawRect(0, 0, width, 48, 0xE8101722);
-        drawCenteredString(fontRendererObj, tutorial ? "COMBAT TRAINING" : "BATTLE",
+        drawCenteredString(fontRendererObj, tutorial ? "MYCROFT'S CHALLENGE" : "BATTLE",
                 width / 2, 9, GOLD);
         drawCenteredString(fontRendererObj, "ROUND " + round, width / 2, 25, TEXT);
 
