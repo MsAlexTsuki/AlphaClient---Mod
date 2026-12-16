@@ -344,7 +344,7 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
             case HOSTEL: title = "THE HOSTEL"; body = "You enter the hostel and reserve a bed. The stay is free; it is part of your journey."; break;
             case DARK_EVENT: title = "THE NIGHT FALLS"; body = "The daylight vanishes in an instant. The sky turns dark. People scream and panic spreads through the town."; break;
             case RETURN_TEN_MINUTES: title = "TEN MINUTES EARLIER"; body = "You turn the watch back ten minutes and rush outside. A dark, black cloud is engulfing a person. A demon is possessing them! Two Knights rush to your side."; break;
-            case GUILD_INTRO: title = "THE GUILD"; body = "The two Knights escort you to the town Guild. Inside, the Guildmaster studies you. Guildmaster: Your names for these paths sound strange... Warrior, Mage, Archer, Saint, Detective, Demon. They sound almost modern. Where did these titles come from?"; break;
+            case GUILD_INTRO: title = "THE GUILD"; body = "The two Knights escort you to the town Guild. Inside, the Guildmaster explains the six available classes: Warrior, Mage, Archer, Saint, Detective and Demon. You recognise the names immediately. They sound strangely modern for 1850. Why do they seem so familiar?"; break;
             case CLASS_SELECTED: title = "CLASS REGISTERED"; body = "Guildmaster: Very well. You will be registered as a " + selectedClass + ". The name still sounds strangely familiar..."; break;
             default: title = "THE DEMON IS DEFEATED"; body = "With the help of the two Knights, you defeat the demon. The possessed person is free."; break;
         }
