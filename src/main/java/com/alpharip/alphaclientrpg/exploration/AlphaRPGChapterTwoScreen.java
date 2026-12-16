@@ -17,7 +17,7 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
             NPC_TALK = 7, TURN_AROUND = 8, CAFE_CURRENT = 9, DRUNK_TALK = 10,
             HISTORY_BOOK = 11, TIME_TRAVEL_1850 = 12, TOWN_1850 = 13,
             KNIGHT_TALK = 14, HOSTEL = 15, DARK_EVENT = 16,
-            RETURN_TEN_MINUTES = 17, DEMON_BATTLE = 18, DEMON_VICTORY = 19;
+            RETURN_TEN_MINUTES = 17, DEMON_BATTLE = 18, DEMON_VICTORY = 19, CAFE_1850 = 20;
     private static final int CONTINUE = 1, ACCEPT_RIDE = 2, DECLINE_RIDE = 3;
     private static final int W = 20, H = 12;
     private static final int GOLD = 0xFFFFC83D, TEXT = 0xFFF1F4F8, MUTED = 0xFF9AA9BA;
@@ -31,6 +31,7 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
     private String status = "Walk through the meadow.";
     private final char[][] meadowOne = createMap();
     private final char[][] meadowTwo = createMap();
+    private final char[][] townMap = createTownMap();
 
     private static final AlphaRPGEnemy RABBIT =
             new AlphaRPGEnemy("Rabbit", 30, 6, 5, 5, 20, 1, true, false, 0);
@@ -67,6 +68,13 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
         }
         for (int col = 4; col < 9; col++) map[3][col] = '#';
         for (int col = 12; col < 17; col++) map[8][col] = '#';
+        return map;
+    }
+
+    private static char[][] createTownMap() {
+        char[][] map = new char[H][W];
+        for (int row = 0; row < H; row++) for (int col = 0; col < W; col++)
+            map[row][col] = (row == 0 || col == 0 || row == H - 1 || col == W - 1) ? '#' : '.';
         return map;
     }
 
@@ -117,7 +125,7 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
         else if (stage == DARK_EVENT && button.id == CONTINUE) stage = RETURN_TEN_MINUTES;
         else if (stage == RETURN_TEN_MINUTES && button.id == CONTINUE) {
             stage = DEMON_BATTLE;
-            mc.displayGuiScreen(new AlphaRPGCombatScreen(this, POSSESSED_DEMON,
+            mc.displayGuiScreen(new AlphaRPGCombatScreen(this, POSSESSED_DEMON, true,
                     KNIGHT_ONE, KNIGHT_TWO));
             return;
         } else if (stage == DEMON_VICTORY && button.id == CONTINUE) {
@@ -145,7 +153,8 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
 
     private boolean move(int dx, int dy) {
         int nx = x + dx, ny = y + dy;
-        char[][] map = stage == MEADOW_ONE ? meadowOne : meadowTwo;
+        char[][] map = stage == MEADOW_ONE ? meadowOne
+                : (stage == TOWN || stage == TOWN_1850) ? townMap : meadowTwo;
         if (nx < 1 || ny < 1 || nx >= W - 1 || ny >= H - 1 || map[ny][nx] == '#') return false;
         if ((stage == TOWN || stage == TOWN_1850)
                 && ((nx == npcX && ny == npcY) || (nx == 3 && ny == 5)
@@ -186,6 +195,10 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
             int size = tileSize(), left = mapLeft(size), top = mapTop(size);
             int tx = (mouseX - left) / size, ty = (mouseY - top) / size;
             if (mouseX >= left && mouseY >= top) {
+                if (stage == TOWN_1850 && tx == 3 && ty == 5) {
+                    if (Math.abs(x - 3) + Math.abs(y - 5) <= 2) { stage = CAFE_1850; return; }
+                    status = "Walk closer to the restored café."; return;
+                }
                 if (stage == TOWN && tx == 3 && ty == 5 && firstSpiritDefeated) {
                     if (Math.abs(x - 3) + Math.abs(y - 5) <= 2) {
                         stage = CAFE_CURRENT; initGui(); return;
@@ -211,6 +224,8 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
                     return;
                 }
             }
+        } else if (mouseButton == 0 && stage == CAFE_1850) {
+            stage = TOWN_1850; return;
         } else if (mouseButton == 0 && stage == CAFE_CURRENT) {
             int cx = width / 2, cy = height / 2;
             if (mouseX >= cx - 120 && mouseX <= cx - 20 && mouseY >= cy - 25 && mouseY <= cy + 55) {
@@ -243,13 +258,15 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
             drawStoryPanel();
         } else if (stage == CAFE_CURRENT) {
             drawCafe(false);
+        } else if (stage == CAFE_1850) {
+            drawCafe(true);
         } else {
             drawRect(0, 0, width, 42, 0xE8101722);
             String heading = stage == TOWN ? "SPOOKY TOWN"
                     : stage == TOWN_1850 ? "SPOOKY TOWN — 1850"
                     : "MEADOW " + (stage == MEADOW_ONE ? "I" : "II");
             drawString(fontRendererObj, heading, 16, 13, GOLD);
-            drawMap(stage == MEADOW_ONE ? meadowOne : stage == MEADOW_TWO ? meadowTwo : createMap(),
+            drawMap(stage == MEADOW_ONE ? meadowOne : stage == MEADOW_TWO ? meadowTwo : townMap,
                     tileSize(), mapLeft(tileSize()), mapTop(tileSize()));
             drawRect(12, height - 62, width - 12, height - 12, 0xE8101722);
             drawWrapped(status, 22, height - 49, width - 44, TEXT);
