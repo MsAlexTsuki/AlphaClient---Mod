@@ -209,6 +209,10 @@ public final class AlphaRPGCombatScreen extends GuiScreen {
             resultText = "Victory! +" + xpReward + " XP";
             if (levels > 0) resultText += "  LEVEL UP! You reached level " + progression.getLevel() + ".";
             else resultText += "  Level " + progression.getLevel() + ".";
+            if (parent instanceof com.alpharip.alphaclientrpg.exploration.AlphaRPGChapterOneScreen) {
+                ((com.alpharip.alphaclientrpg.exploration.AlphaRPGChapterOneScreen) parent)
+                        .onCombatVictory(enemyName);
+            }
             if (tutorial && parent instanceof com.alpharip.alphaclientrpg.exploration.GovermentBuildingRPG) {
                 ((com.alpharip.alphaclientrpg.exploration.GovermentBuildingRPG) parent)
                         .onMycroftDefeated();
