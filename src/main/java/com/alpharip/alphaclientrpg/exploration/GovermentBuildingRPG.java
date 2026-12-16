@@ -27,7 +27,20 @@ public final class GovermentBuildingRPG extends GuiScreen {
     private int playerY = 4;
     private int movementCooldown;
     private boolean watchFound;
-    private String status = "Find the hidden watch. Explore the building and search furniture.";
+    private String status = "Find the hidden watch. Explore the building and speak to staff.";
+
+    private static final BuildingNPC[] NPCS = {
+            new BuildingNPC(5, 3, "SECURITY GUARD",
+                    "You are not supposed to be here. Return to the holding area."),
+            new BuildingNPC(25, 3, "RECORDS CLERK",
+                    "These records are restricted. I cannot let visitors search them."),
+            new BuildingNPC(4, 14, "OFFICE ASSISTANT",
+                    "The building is under strict security. Please keep moving."),
+            new BuildingNPC(14, 14, "SECURITY OFFICER",
+                    "This section is restricted. I have orders to keep it clear."),
+            new BuildingNPC(25, 14, "RESEARCHER",
+                    "I cannot discuss the work being carried out in this department.")
+    };
 
     private static final SearchSpot[] SEARCH_SPOTS = {
             new SearchSpot(25, 4, "ARCHIVE CABINET", false),
@@ -123,7 +136,8 @@ public final class GovermentBuildingRPG extends GuiScreen {
         int nextX = playerX + dx;
         int nextY = playerY + dy;
         if (nextX < 0 || nextY < 0 || nextX >= MAP_WIDTH || nextY >= MAP_HEIGHT
-                || map[nextY][nextX] == '#' || isFurniture(nextX, nextY)) {
+                || map[nextY][nextX] == '#' || isFurniture(nextX, nextY)
+                || isNPC(nextX, nextY)) {
             return false;
         }
 
@@ -133,6 +147,15 @@ public final class GovermentBuildingRPG extends GuiScreen {
                 ? "The watch is in your possession. Take it to continue."
                 : "Search the rooms for the hidden watch.";
         return true;
+    }
+
+    private boolean isNPC(int x, int y) {
+        for (BuildingNPC npc : NPCS) {
+            if (npc.x == x && npc.y == y) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private boolean isFurniture(int x, int y) {
@@ -172,6 +195,17 @@ public final class GovermentBuildingRPG extends GuiScreen {
             if (mouseX >= mapX && mouseY >= mapY
                     && tileX >= 0 && tileY >= 0
                     && tileX < MAP_WIDTH && tileY < MAP_HEIGHT) {
+                for (BuildingNPC npc : NPCS) {
+                    if (npc.x == tileX && npc.y == tileY) {
+                        if (Math.abs(playerX - npc.x) + Math.abs(playerY - npc.y) > 2) {
+                            status = "Move closer to speak to the " + npc.name.toLowerCase() + ".";
+                        } else {
+                            status = npc.name + ": " + npc.dialogue;
+                        }
+                        return;
+                    }
+                }
+
                 for (SearchSpot spot : SEARCH_SPOTS) {
                     if (spot.x == tileX && spot.y == tileY) {
                         if (Math.abs(playerX - spot.x) + Math.abs(playerY - spot.y) > 2) {
@@ -208,7 +242,7 @@ public final class GovermentBuildingRPG extends GuiScreen {
         drawRect(16, height - 48, width - 16, height - 14, 0xF0141D29);
         drawString(fontRendererObj, status, 26, height - 36,
                 watchFound ? COLOR_GOLD : COLOR_MUTED);
-        drawString(fontRendererObj, "WASD / ARROWS: MOVE  |  CLICK FURNITURE: SEARCH  |  ESC: BACK",
+        drawString(fontRendererObj, "WASD / ARROWS: MOVE  |  CLICK NPC: TALK  |  CLICK FURNITURE: SEARCH  |  ESC: BACK",
                 26, height - 22, COLOR_TEXT);
 
         super.drawScreen(mouseX, mouseY, partialTicks);
@@ -232,6 +266,14 @@ public final class GovermentBuildingRPG extends GuiScreen {
         drawRoomLabel("SECURITY", 13, 13, mapX, mapY, tileSize);
         drawRoomLabel("RESEARCH", 24, 13, mapX, mapY, tileSize);
         drawRoomLabel("MAIN HALL", 15, 8, mapX, mapY, tileSize);
+
+        for (BuildingNPC npc : NPCS) {
+            int left = mapX + npc.x * tileSize;
+            int top = mapY + npc.y * tileSize;
+            drawRect(left + 3, top + 3, left + tileSize - 3, top + tileSize - 3, 0xFF4C8DB8);
+            drawCenteredString(fontRendererObj, "NPC",
+                    left + tileSize / 2, top + tileSize + 1, COLOR_TEXT);
+        }
 
         for (SearchSpot spot : SEARCH_SPOTS) {
             int left = mapX + spot.x * tileSize;
@@ -272,6 +314,20 @@ public final class GovermentBuildingRPG extends GuiScreen {
     @Override
     public boolean doesGuiPauseGame() {
         return false;
+    }
+
+    private static final class BuildingNPC {
+        private final int x;
+        private final int y;
+        private final String name;
+        private final String dialogue;
+
+        private BuildingNPC(int x, int y, String name, String dialogue) {
+            this.x = x;
+            this.y = y;
+            this.name = name;
+            this.dialogue = dialogue;
+        }
     }
 
     private static final class SearchSpot {
