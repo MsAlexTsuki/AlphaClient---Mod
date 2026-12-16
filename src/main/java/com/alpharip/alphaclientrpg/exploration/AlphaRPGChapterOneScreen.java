@@ -242,7 +242,10 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
             mc.displayGuiScreen(new AlphaRPGCaptureCombatScreen(this));
             return;
         } else if (storyStage == STORY_CELL) storyStage = STORY_CELL_GUARD;
-        else if (storyStage == STORY_CELL_GUARD) storyStage = STORY_1974_ARRIVAL;
+        else if (storyStage == STORY_CELL_GUARD) {
+            in1974 = true;
+            storyStage = STORY_1974_ARRIVAL;
+        }
         else if (storyStage == STORY_1974_ARRIVAL) {
             storyStage = STORY_1974_GUARD_BATTLE;
             mc.displayGuiScreen(new AlphaRPGCombatScreen(this, RETURNING_GUARD));
@@ -687,8 +690,8 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
             detail = "A woman working there notices your injuries.";
         } else if (storyStage == STORY_HOSPITAL_HELP) {
             title = "THE HOSPITAL";
-            body = "A woman at the hospital helps treat your wounds and takes you in for recovery.";
-            detail = "You are safe here for now.";
+            body = "A nurse notices your injuries and helps treat your wounds. She takes you in for recovery.";
+            detail = "\"Nurse: You need rest. We will take care of you.\"";
         } else if (storyStage == STORY_HOSPITAL_TWO_DAYS) {
             title = "TWO DAYS LATER";
             body = "You spend two days in the hospital while your wounds are treated.";
