@@ -25,6 +25,7 @@ public final class AlphaRPGCombatScreen extends GuiScreen {
     private final String enemyName;
     private final int enemyMaxHp;
     private final int enemyDamage;
+    private final int enemySpeed;
     private final int xpReward;
     private final boolean tutorial;
     private final AlphaRPGProgression progression = AlphaRPGProgression.load();
@@ -39,17 +40,27 @@ public final class AlphaRPGCombatScreen extends GuiScreen {
 
     public AlphaRPGCombatScreen(GuiScreen parent, String enemyName, int enemyHp,
                                 int enemyDamage, int xpReward, boolean tutorial) {
+        this(parent, new AlphaRPGEnemy(enemyName, enemyHp, enemyDamage,
+                tutorial ? 7 : 8, xpReward, 1), tutorial);
+    }
+
+    public AlphaRPGCombatScreen(GuiScreen parent, AlphaRPGEnemy enemy) {
+        this(parent, enemy, false);
+    }
+
+    private AlphaRPGCombatScreen(GuiScreen parent, AlphaRPGEnemy enemy, boolean tutorial) {
         this.parent = parent;
-        this.enemyName = enemyName;
-        this.enemyMaxHp = enemyHp;
-        this.enemyHp = enemyHp;
-        this.enemyDamage = enemyDamage;
-        this.xpReward = xpReward;
+        this.enemyName = enemy.getName();
+        this.enemyMaxHp = enemy.getMaxHp();
+        this.enemyHp = enemy.getMaxHp();
+        this.enemyDamage = enemy.getDamage();
+        this.enemySpeed = enemy.getSpeed();
+        this.xpReward = enemy.getExperienceReward();
         this.tutorial = tutorial;
         this.playerHp = getMaxPlayerHp();
         this.message = tutorial
                 ? "Mycroft: Combat is turn-based. Choose ATTACK or DEFEND."
-                : "A guard blocks your path. Choose your action.";
+                : enemyName + " blocks your path. Choose your action.";
     }
 
     private int getMaxPlayerHp() {
@@ -113,7 +124,7 @@ public final class AlphaRPGCombatScreen extends GuiScreen {
     private boolean enemyActsFirst() {
         List<TurnParticipant> participants = new ArrayList<TurnParticipant>();
         participants.add(new TurnParticipant("PLAYER", 10));
-        participants.add(new TurnParticipant(enemyName, tutorial ? 7 : 8));
+        participants.add(new TurnParticipant(enemyName, enemySpeed));
         List<TurnParticipant> order = AlphaRPGTurnOrder.sortBySpeed(participants);
         return !order.isEmpty() && enemyName.equals(order.get(0).name);
     }
