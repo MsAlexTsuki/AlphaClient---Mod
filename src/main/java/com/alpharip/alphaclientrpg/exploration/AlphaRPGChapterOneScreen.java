@@ -26,6 +26,17 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
     private static final int EXIT_X = 29;
     private static final int EXIT_Y = 3;
 
+    private static final int STORY_NONE = 0;
+    private static final int STORY_RADIO_AVAILABLE = 1;
+    private static final int STORY_RADIO_MESSAGE = 2;
+    private static final int STORY_SELF_LINE = 3;
+    private static final int STORY_WATCH_PROMPT = 4;
+    private static final int STORY_YEAR_1560 = 5;
+    private static final int STORY_RETURN_1980 = 6;
+    private static final int STORY_REALIZATION = 7;
+    private static final int STORY_COMPLETE = 8;
+    private static final int STORY_CONTINUE_BUTTON = 90;
+
     private final GuiScreen parent;
     private int area = BUILDING;
     private final char[][] buildingMap = createBuildingMap();
@@ -38,6 +49,8 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
     private boolean secondGuardDefeated;
     private boolean secretHeard;
     private boolean guardChasing;
+    private boolean radioCollected;
+    private int storyStage = STORY_NONE;
     private String status = "1980. You have arrived in the same Research room. Find a way out.";
 
     private static final AlphaRPGEnemy FIRST_GUARD =
@@ -166,11 +179,43 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
     @Override
     public void initGui() {
         buttonList.clear();
+        if (isStoryOverlay()) {
+            String label = storyStage == STORY_WATCH_PROMPT ? "ACTIVATE WATCH"
+                    : storyStage == STORY_YEAR_1560 ? "RETURN TO 1980" : "CONTINUE";
+            buttonList.add(new GuiButton(STORY_CONTINUE_BUTTON,
+                    width / 2 - 70, height - 48, 140, 24, label));
+        }
+    }
+
+    @Override
+    protected void actionPerformed(GuiButton button) throws IOException {
+        if (button == null || button.id != STORY_CONTINUE_BUTTON) return;
+
+        if (storyStage == STORY_RADIO_MESSAGE) {
+            storyStage = STORY_SELF_LINE;
+        } else if (storyStage == STORY_SELF_LINE) {
+            storyStage = STORY_WATCH_PROMPT;
+        } else if (storyStage == STORY_WATCH_PROMPT) {
+            storyStage = STORY_YEAR_1560;
+        } else if (storyStage == STORY_YEAR_1560) {
+            storyStage = STORY_RETURN_1980;
+        } else if (storyStage == STORY_RETURN_1980) {
+            storyStage = STORY_REALIZATION;
+        } else if (storyStage == STORY_REALIZATION) {
+            storyStage = STORY_COMPLETE;
+            status = "You are back in London, 1980. The watch has far more power than you imagined.";
+        }
+        initGui();
+    }
+
+    private boolean isStoryOverlay() {
+        return storyStage >= STORY_RADIO_MESSAGE && storyStage <= STORY_REALIZATION;
     }
 
     @Override
     public void updateScreen() {
         super.updateScreen();
+        if (isStoryOverlay()) return;
         if (movementCooldown > 0) movementCooldown--;
         if (movementCooldown != 0) return;
 
@@ -269,7 +314,8 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
             } else if (guardChasing) {
                 secondGuardDefeated = true;
                 guardChasing = false;
-                status = "You defeated the same security guard again. The street is clear.";
+                storyStage = STORY_RADIO_AVAILABLE;
+                status = "The guard's radio is lying on the street. Move close and click it to pick it up.";
             }
         }
     }
@@ -292,6 +338,17 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
                             mc.displayGuiScreen(new AlphaRPGCombatScreen(this, FIRST_GUARD));
                         }
                     } else status = "Move closer to the building exit.";
+                    return;
+                }
+                if (area == LONDON && storyStage == STORY_RADIO_AVAILABLE
+                        && tileX == STREET_X && tileY == STREET_Y) {
+                    if (Math.abs(playerX - tileX) + Math.abs(playerY - tileY) <= 1) {
+                        radioCollected = true;
+                        storyStage = STORY_RADIO_MESSAGE;
+                        initGui();
+                    } else {
+                        status = "Move closer to the Security Guard's radio.";
+                    }
                     return;
                 }
                 if (area == LONDON) {
@@ -364,6 +421,12 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
 
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+        if (isStoryOverlay()) {
+            drawStoryScene();
+            super.drawScreen(mouseX, mouseY, partialTicks);
+            return;
+        }
+
         drawGradientRect(0, 0, width, height, 0xFF080D14, 0xFF111C27);
         drawRect(0, 0, width, 48, 0xF0101722);
         drawRect(0, 46, width, 48, GOLD);
@@ -411,6 +474,14 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
             drawCenteredString(fontRendererObj, "EXIT", mapX + EXIT_X * tileSize,
                     mapY + EXIT_Y * tileSize - 5, GOLD);
         } else {
+            if (storyStage == STORY_RADIO_AVAILABLE && !radioCollected) {
+                int radioX = mapX + STREET_X * tileSize;
+                int radioY = mapY + STREET_Y * tileSize;
+                drawRect(radioX + 5, radioY + tileSize / 2 - 2,
+                        radioX + tileSize - 5, radioY + tileSize / 2 + 2, GOLD);
+                drawCenteredString(fontRendererObj, "RADIO",
+                        radioX + tileSize / 2, radioY - 9, GOLD);
+            }
             drawTrainingSign("TRAINING AREA", "STREET", 5, 9, mapX, mapY, tileSize);
             drawTrainingSign("TRAINING AREA", "OLD MARKET", 26, 16, mapX, mapY, tileSize);
             for (CityNPC npc : CITY_NPCS) {
@@ -434,6 +505,82 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
         int py = mapY + playerY * tileSize;
         drawRect(px + 3, py + 3, px + tileSize - 3, py + tileSize - 3, GOLD);
         drawRect(px + 7, py + 7, px + tileSize - 7, py + tileSize - 7, 0xFF172231);
+    }
+
+    private void drawStoryScene() {
+        if (storyStage == STORY_YEAR_1560) {
+            drawGradientRect(0, 0, width, height, 0xFF6D9BB8, 0xFFB8D0D9);
+            drawRect(0, height / 2, width, height, 0xFF557B3D);
+            drawRect(0, height / 2 + 28, width, height, 0xFF668E45);
+            drawRect(0, height / 2 + 52, width, height, 0xFF789B50);
+            drawRect(0, height / 2 - 18, width, height / 2 + 5, 0xFF6D8650);
+            drawCenteredString(fontRendererObj, "1560", width / 2, 34, 0xFFFFFFFF);
+        } else {
+            drawGradientRect(0, 0, width, height, 0xFF080D14, 0xFF182A35);
+            if (storyStage == STORY_RETURN_1980 || storyStage == STORY_REALIZATION) {
+                drawRect(0, height / 2, width, height, 0xFF27343A);
+                for (int i = 0; i < 7; i++) {
+                    int buildingWidth = Math.max(24, width / 12);
+                    int left = i * (width / 7);
+                    int buildingHeight = 45 + (i % 3) * 22;
+                    drawRect(left, height / 2 - buildingHeight,
+                            left + buildingWidth, height / 2, 0xFF35434A);
+                    for (int window = 0; window < 3; window++) {
+                        drawRect(left + 6 + window * 7, height / 2 - buildingHeight + 10,
+                                left + 10 + window * 7, height / 2 - buildingHeight + 16,
+                                0xFFB69B59);
+                    }
+                }
+            }
+        }
+
+        drawRect(18, 68, width - 18, height - 68, 0xE8101722);
+        drawRect(18, 68, width - 18, 71, GOLD);
+
+        String title;
+        String body;
+        String detail = "";
+        if (storyStage == STORY_RADIO_MESSAGE) {
+            title = "THE SECURITY GUARD'S RADIO";
+            body = "The radio crackles to life. An unfamiliar voice comes through: "
+                    + "\"Did you catch him? Mycroft says he has THAT project\"";
+        } else if (storyStage == STORY_SELF_LINE) {
+            title = "THE WATCH";
+            body = "You look down at the watch in your hand.";
+            detail = "\"Does he mean... this?\"";
+        } else if (storyStage == STORY_WATCH_PROMPT) {
+            title = "ACTIVATE THE WATCH";
+            body = "You click the watch and activate its controls.";
+            detail = "The world around you begins to disappear.";
+        } else if (storyStage == STORY_YEAR_1560) {
+            title = "1560";
+            body = "You are standing in an open meadow. The street and everything around you in 1980 are completely gone.";
+            detail = "You are no longer in the same time.";
+        } else if (storyStage == STORY_RETURN_1980) {
+            title = "BACK TO 1980";
+            body = "You experiment with the buttons on the watch. The meadow vanishes and London returns around you.";
+            detail = "You have found a way to travel back.";
+        } else {
+            title = "THE WATCH'S POWER";
+            body = "You are startled by what just happened. Then you begin to understand what this watch could mean.";
+            detail = "\"I can do so much with this...\"";
+        }
+
+        drawCenteredString(fontRendererObj, title, width / 2, 92, GOLD);
+        drawStoryText(body, 42, 132, width - 84, TEXT);
+        if (!detail.isEmpty()) {
+            drawStoryText(detail, 42, 194, width - 84, MUTED);
+        }
+        super.drawScreen(0, 0, 0);
+    }
+
+    private void drawStoryText(String value, int x, int y, int maxWidth, int color) {
+        java.util.List<String> lines =
+                fontRendererObj.listFormattedStringToWidth(value, maxWidth);
+        for (String line : lines) {
+            drawCenteredString(fontRendererObj, line, width / 2, y, color);
+            y += fontRendererObj.FONT_HEIGHT + 5;
+        }
     }
 
     private void drawTrainingSign(String first, String second, int x, int y,
