@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Classic command-based, speed-ordered RPG combat screen. */
+/** Classic command-based RPG combat with individually controlled party members. */
 public final class AlphaRPGCombatScreen extends GuiScreen {
     private static final int ATTACK = 1;
     private static final int DEFEND = 2;
@@ -22,21 +22,22 @@ public final class AlphaRPGCombatScreen extends GuiScreen {
     private static final int MUTED = 0xFF9AA9BA;
 
     private final GuiScreen parent;
+    private final AlphaRPGEnemy enemy;
     private final String enemyName;
     private final int enemyMaxHp;
-    private final int enemyDamage;
-    private final int enemySpeed;
     private final int xpReward;
     private final boolean tutorial;
     private final AlphaRPGProgression progression = AlphaRPGProgression.load();
+    private final AlphaRPGParty party;
 
-    private int playerHp;
     private int enemyHp;
-    private boolean defending;
     private boolean finished;
     private boolean victory;
     private String message;
     private String resultText = "";
+    private List<BattleTurn> turnQueue = new ArrayList<BattleTurn>();
+    private int turnIndex;
+    private int round = 1;
 
     public AlphaRPGCombatScreen(GuiScreen parent, String enemyName, int enemyHp,
                                 int enemyDamage, int xpReward, boolean tutorial) {
@@ -50,21 +51,21 @@ public final class AlphaRPGCombatScreen extends GuiScreen {
 
     private AlphaRPGCombatScreen(GuiScreen parent, AlphaRPGEnemy enemy, boolean tutorial) {
         this.parent = parent;
+        this.enemy = enemy;
         this.enemyName = enemy.getName();
         this.enemyMaxHp = enemy.getMaxHp();
         this.enemyHp = enemy.getMaxHp();
-        this.enemyDamage = enemy.getDamage();
-        this.enemySpeed = enemy.getSpeed();
         this.xpReward = enemy.getExperienceReward();
         this.tutorial = tutorial;
-        this.playerHp = getMaxPlayerHp();
+        this.party = AlphaRPGParty.load(progression.getLevel());
+        for (AlphaRPGPartyMember member : party.getMembers()) {
+            member.resetForBattle();
+        }
         this.message = tutorial
-                ? "Mycroft: Combat is turn-based. Choose ATTACK or DEFEND."
-                : this.enemyName + " blocks your path. Choose your action.";
-    }
-
-    private int getMaxPlayerHp() {
-        return 100 + progression.getLevel() * 10;
+                ? "Mycroft: Each party member takes their own turn. Choose an action."
+                : this.enemyName + " blocks your path. Choose an action for your active character.";
+        startRound();
+        advanceToPlayerTurn();
     }
 
     @Override
@@ -72,7 +73,7 @@ public final class AlphaRPGCombatScreen extends GuiScreen {
         buttonList.clear();
         int panelTop = height - 150;
         int commandX = 18;
-        int commandY = panelTop + 17;
+        int commandY = panelTop + 29;
         int commandWidth = Math.min(148, Math.max(112, width / 6));
         if (finished) {
             buttonList.add(new GuiButton(CONTINUE, commandX, commandY + 8,
@@ -98,26 +99,23 @@ public final class AlphaRPGCombatScreen extends GuiScreen {
         }
         if (finished) return;
 
-        boolean enemyActed = false;
-        if (enemyActsFirst()) {
-            enemyTurn();
-            enemyActed = true;
-            if (playerHp <= 0) return;
-        }
+        BattleTurn activeTurn = getCurrentTurn();
+        if (activeTurn == null || activeTurn.enemyTurn) return;
+        AlphaRPGPartyMember actor = party.getMembers().get(activeTurn.partyIndex);
 
         if (button.id == ATTACK) {
-            int damage = 12 + progression.getLevel() * 2;
+            int damage = actor.getAttack();
             enemyHp = Math.max(0, enemyHp - damage);
-            message = "You attack " + enemyName + " for " + damage + " damage.";
+            message = actor.getName() + " attacks " + enemyName + " for " + damage + " damage.";
             if (enemyHp == 0) {
                 finish(true);
                 return;
             }
-            if (!enemyActed) enemyTurn();
+            advanceAfterAction();
         } else if (button.id == DEFEND) {
-            defending = true;
-            message = "You take a defensive stance. Incoming damage is reduced.";
-            if (!enemyActed) enemyTurn();
+            actor.defend();
+            message = actor.getName() + " takes a defensive stance.";
+            advanceAfterAction();
         } else if (button.id == FLEE && !tutorial) {
             message = "You retreat from the encounter.";
             finished = true;
@@ -127,22 +125,81 @@ public final class AlphaRPGCombatScreen extends GuiScreen {
         }
     }
 
-    private boolean enemyActsFirst() {
-        List<TurnParticipant> participants = new ArrayList<TurnParticipant>();
-        participants.add(new TurnParticipant("PLAYER", 10));
-        participants.add(new TurnParticipant(enemyName, enemySpeed));
-        List<TurnParticipant> order = AlphaRPGTurnOrder.sortBySpeed(participants);
-        return !order.isEmpty() && enemyName.equals(order.get(0).name);
+    private void startRound() {
+        turnQueue = new ArrayList<BattleTurn>();
+        for (int i = 0; i < party.getMembers().size(); i++) {
+            AlphaRPGPartyMember member = party.getMembers().get(i);
+            if (member.isAlive()) {
+                turnQueue.add(new BattleTurn(member.getName(), member.getSpeed(), i, false));
+            }
+        }
+        if (enemyHp > 0) {
+            turnQueue.add(new BattleTurn(enemyName, enemy.getSpeed(), -1, true));
+        }
+        turnQueue = AlphaRPGTurnOrder.sortBySpeed(turnQueue);
+        turnIndex = 0;
     }
 
-    private void enemyTurn() {
-        if (enemyHp > 0) {
-            int damage = defending ? Math.max(1, enemyDamage / 2) : enemyDamage;
-            defending = false;
-            playerHp = Math.max(0, playerHp - damage);
-            message += " " + enemyName + " acts for " + damage + " damage.";
-            if (playerHp == 0) finish(false);
+    private void advanceAfterAction() {
+        turnIndex++;
+        advanceToPlayerTurn();
+        initGui();
+    }
+
+    /** Automatically resolves enemy turns until the next living party member can act. */
+    private void advanceToPlayerTurn() {
+        while (!finished && enemyHp > 0) {
+            if (!hasLivingPartyMember()) {
+                finish(false);
+                return;
+            }
+            if (turnIndex >= turnQueue.size()) {
+                round++;
+                startRound();
+                continue;
+            }
+
+            BattleTurn turn = turnQueue.get(turnIndex);
+            if (!turn.enemyTurn) {
+                AlphaRPGPartyMember member = party.getMembers().get(turn.partyIndex);
+                if (member.isAlive()) return;
+                turnIndex++;
+                continue;
+            }
+
+            performEnemyTurn();
+            turnIndex++;
         }
+    }
+
+    private void performEnemyTurn() {
+        List<AlphaRPGPartyMember> living = new ArrayList<AlphaRPGPartyMember>();
+        for (AlphaRPGPartyMember member : party.getMembers()) {
+            if (member.isAlive()) living.add(member);
+        }
+        if (living.isEmpty()) {
+            finish(false);
+            return;
+        }
+
+        // Target selection rotates through living party members instead of
+        // allowing the enemy to ignore the rest of the party.
+        AlphaRPGPartyMember target = living.get((round - 1) % living.size());
+        int damage = target.receiveDamage(enemy.getDamage());
+        message = enemyName + " attacks " + target.getName() + " for " + damage + " damage.";
+        if (!hasLivingPartyMember()) finish(false);
+    }
+
+    private BattleTurn getCurrentTurn() {
+        if (turnIndex < 0 || turnIndex >= turnQueue.size()) return null;
+        return turnQueue.get(turnIndex);
+    }
+
+    private boolean hasLivingPartyMember() {
+        for (AlphaRPGPartyMember member : party.getMembers()) {
+            if (member.isAlive()) return true;
+        }
+        return false;
     }
 
     private void finish(boolean won) {
@@ -157,14 +214,17 @@ public final class AlphaRPGCombatScreen extends GuiScreen {
                 ((AlphaRPGPrologueScreen) parent).onMycroftTrainingComplete();
             }
         } else if (tutorial) {
-            playerHp = getMaxPlayerHp();
+            for (AlphaRPGPartyMember member : party.getMembers()) member.resetForBattle();
             enemyHp = enemyMaxHp;
             finished = false;
-            message = "Mycroft: Do not worry. Regroup and try again. Choose ATTACK or DEFEND.";
+            round = 1;
+            startRound();
+            message = "Mycroft: Regroup and try again. Choose an action for each party member.";
+            advanceToPlayerTurn();
+            initGui();
             return;
         } else {
-            playerHp = Math.max(1, getMaxPlayerHp() / 2);
-            resultText = "You were defeated. You recover with half HP. No XP was awarded.";
+            resultText = "Your party was defeated. No XP was awarded.";
         }
         initGui();
     }
@@ -180,7 +240,7 @@ public final class AlphaRPGCombatScreen extends GuiScreen {
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         drawGradientRect(0, 0, width, height, 0xFF101A20, 0xFF17251C);
 
-        // Battle arena: party stays on the left, enemies stay on the right.
+        // Battlefield layout: party formation on the left, enemy formation on the right.
         int arenaBottom = height - 158;
         drawRect(0, 0, width, arenaBottom, 0xFF263B2A);
         drawGradientRect(0, 48, width, arenaBottom, 0x00283D2B, 0x663B281C);
@@ -188,24 +248,16 @@ public final class AlphaRPGCombatScreen extends GuiScreen {
         drawRect(0, 0, width, 48, 0xE8101722);
         drawCenteredString(fontRendererObj, tutorial ? "COMBAT TRAINING" : "BATTLE",
                 width / 2, 9, GOLD);
-        drawCenteredString(fontRendererObj, tutorial ? "MYCROFT HOLMES" : "ENCOUNTER",
-                width / 2, 25, TEXT);
+        drawCenteredString(fontRendererObj, "ROUND " + round, width / 2, 25, TEXT);
 
+        // Sprite positions are intentionally left clear for the user's own artwork.
         int groundY = arenaBottom - 34;
         drawRect(0, groundY, width, arenaBottom, 0x3320160F);
+        drawString(fontRendererObj, "YOUR PARTY", 24, groundY - 16, TEXT);
+        drawString(fontRendererObj, enemyName.toUpperCase(),
+                width - fontRendererObj.getStringWidth(enemyName.toUpperCase()) - 24,
+                groundY - 16, TEXT);
 
-        // Party formation on the left. Character art can replace these placeholders later.
-        int partyX = Math.max(74, width / 5);
-        int enemyX = width - Math.max(100, width / 5);
-        drawCombatantPlaceholder(partyX, groundY - 65, 0xFF4D83B8, 0xFFE2B88A, false);
-        drawCenteredString(fontRendererObj, "YOU", partyX, groundY + 5, TEXT);
-
-        // Enemy formation on the right.
-        drawCombatantPlaceholder(enemyX, groundY - 65, 0xFF9B4242, 0xFFB8C5D3, true);
-        drawCenteredString(fontRendererObj, enemyName.toUpperCase(), enemyX,
-                groundY + 5, TEXT);
-
-        // Enemy health is displayed above the enemy side of the battlefield.
         int enemyBarWidth = Math.min(210, Math.max(130, width / 4));
         int enemyBarX = Math.max(12, width - enemyBarWidth - 18);
         drawString(fontRendererObj, enemyName + "  HP " + enemyHp + " / " + enemyMaxHp,
@@ -214,7 +266,6 @@ public final class AlphaRPGCombatScreen extends GuiScreen {
         drawRect(enemyBarX, 69, enemyBarX + enemyBarWidth * enemyHp / enemyMaxHp,
                 78, 0xFFB64E54);
 
-        // Lower command and party-status interface.
         int panelTop = height - 150;
         drawRect(0, panelTop, width, height, 0xF00A111B);
         drawRect(0, panelTop, width, panelTop + 2, GOLD);
@@ -223,9 +274,28 @@ public final class AlphaRPGCombatScreen extends GuiScreen {
 
         int statusX = 190;
         int available = Math.max(100, width - statusX - 16);
-        drawPartyStatusCard(statusX, panelTop + 12, available, 116,
-                "PLAYER", playerHp, getMaxPlayerHp(), 0xFF4AAB75, 0xFF4D83B8);
+        int cardGap = 5;
+        int cardWidth = Math.max(1, (available - cardGap * 3) / 4);
+        for (int i = 0; i < AlphaRPGParty.MAX_PARTY_SIZE; i++) {
+            int cardX = statusX + i * (cardWidth + cardGap);
+            if (i < party.getMembers().size()) {
+                AlphaRPGPartyMember member = party.getMembers().get(i);
+                BattleTurn active = getCurrentTurn();
+                boolean isActive = !finished && active != null && !active.enemyTurn
+                        && active.partyIndex == i;
+                drawPartyStatusCard(cardX, panelTop + 12, cardWidth, 116,
+                        member, isActive);
+            } else {
+                drawEmptyPartySlot(cardX, panelTop + 12, cardWidth, 116, i + 1);
+            }
+        }
 
+        BattleTurn active = getCurrentTurn();
+        if (!finished && active != null && !active.enemyTurn) {
+            AlphaRPGPartyMember actor = party.getMembers().get(active.partyIndex);
+            drawString(fontRendererObj, "TURN: " + actor.getName(),
+                    192, panelTop + 4, GOLD);
+        }
         if (finished) {
             drawCenteredString(fontRendererObj, resultText, width / 2,
                     panelTop - 18, victory ? GOLD : MUTED);
@@ -233,46 +303,57 @@ public final class AlphaRPGCombatScreen extends GuiScreen {
         drawRect(184, height - 25, width - 12, height - 9, 0xD9141D29);
         drawString(fontRendererObj, message, 192, height - 20,
                 finished ? GOLD : TEXT);
-        if (tutorial && !finished) {
-            drawString(fontRendererObj, "ATTACK deals damage. DEFEND reduces the next hit.",
-                    192, panelTop + 4, MUTED);
-        }
         super.drawScreen(mouseX, mouseY, partialTicks);
     }
 
     private void drawPartyStatusCard(int x, int y, int cardWidth, int cardHeight,
-                                     String name, int hp, int maxHp,
-                                     int barColor, int portraitColor) {
-        drawRect(x, y, x + cardWidth, y + cardHeight, 0xFF172432);
-        drawRect(x, y, x + cardWidth, y + 2, portraitColor);
-        drawRect(x + 9, y + 12, x + 43, y + 46, 0xFF263747);
-        drawRect(x + 18, y + 18, x + 34, y + 40, portraitColor);
-        drawString(fontRendererObj, name, x + 50, y + 12, TEXT);
-        drawString(fontRendererObj, "HP", x + 50, y + 29, MUTED);
-        int barX = x + 70;
-        int barWidth = Math.max(20, cardWidth - 82);
-        drawRect(barX, y + 29, barX + barWidth, y + 37, 0xFF354052);
-        drawRect(barX, y + 29, barX + barWidth * hp / maxHp, y + 37, barColor);
-        drawString(fontRendererObj, hp + " / " + maxHp, x + 50, y + 42, TEXT);
-        drawString(fontRendererObj, "LV " + progression.getLevel(),
-                x + 50, y + 57, MUTED);
+                                     AlphaRPGPartyMember member, boolean active) {
+        drawRect(x, y, x + cardWidth, y + cardHeight,
+                active ? 0xFF263449 : 0xFF172432);
+        drawRect(x, y, x + cardWidth, y + 2,
+                active ? GOLD : member.isAlive() ? 0xFF4D83B8 : 0xFF8A4141);
+        drawString(fontRendererObj, trimToWidth(member.getName(), cardWidth - 12),
+                x + 6, y + 9, active ? GOLD : TEXT);
+        drawBar(x + 6, y + 28, cardWidth - 12, member.getHp(),
+                member.getMaxHp(), 0xFF4AAB75);
+        drawString(fontRendererObj, "HP " + member.getHp() + "/" + member.getMaxHp(),
+                x + 6, y + 38, TEXT);
+        drawBar(x + 6, y + 59, cardWidth - 12, member.getMp(),
+                Math.max(1, member.getMaxMp()), 0xFF4D9BD0);
+        drawString(fontRendererObj, "MP " + member.getMp() + "/" + member.getMaxMp(),
+                x + 6, y + 69, TEXT);
+        drawString(fontRendererObj, trimToWidth(member.getCharacterClass(), cardWidth - 12),
+                x + 6, y + 91, MUTED);
+        if (!member.isAlive()) {
+            drawRect(x, y, x + cardWidth, y + cardHeight, 0x66300000);
+            drawCenteredString(fontRendererObj, "DOWN",
+                    x + cardWidth / 2, y + cardHeight / 2, 0xFFFF7777);
+        }
     }
 
-    /**
-     * Temporary pixel-style battle marker. Replace with character/enemy sprites
-     * when the RPG sprite assets are added.
-     */
-    private void drawCombatantPlaceholder(int centerX, int topY, int bodyColor,
-                                          int headColor, boolean enemy) {
-        int direction = enemy ? 1 : -1;
-        drawRect(centerX - 10, topY, centerX + 10, topY + 19, headColor);
-        drawRect(centerX - 14, topY + 19, centerX + 14, topY + 49, bodyColor);
-        drawRect(centerX - 20, topY + 23, centerX - 14, topY + 43, bodyColor);
-        drawRect(centerX + 14, topY + 23, centerX + 20, topY + 43, bodyColor);
-        drawRect(centerX - 12, topY + 49, centerX - 3, topY + 65, 0xFF20252C);
-        drawRect(centerX + 3, topY + 49, centerX + 12, topY + 65, 0xFF20252C);
-        drawRect(centerX + direction * 5, topY + 7, centerX + direction * 8 + 3,
-                topY + 10, 0xFF17202A);
+    private void drawEmptyPartySlot(int x, int y, int cardWidth, int cardHeight, int slot) {
+        drawRect(x, y, x + cardWidth, y + cardHeight, 0x99121B26);
+        drawRect(x, y, x + cardWidth, y + 2, 0xFF35465A);
+        drawCenteredString(fontRendererObj, "EMPTY",
+                x + cardWidth / 2, y + 43, MUTED);
+        drawCenteredString(fontRendererObj, "SLOT " + slot,
+                x + cardWidth / 2, y + 58, MUTED);
+    }
+
+    private void drawBar(int x, int y, int barWidth, int value, int maximum, int color) {
+        drawRect(x, y, x + barWidth, y + 6, 0xFF354052);
+        int filled = maximum <= 0 ? 0 : barWidth * Math.max(0, value) / maximum;
+        if (filled > 0) drawRect(x, y, x + filled, y + 6, color);
+    }
+
+    private String trimToWidth(String value, int maxWidth) {
+        if (fontRendererObj.getStringWidth(value) <= maxWidth) return value;
+        String result = value;
+        while (result.length() > 1
+                && fontRendererObj.getStringWidth(result + "...") > maxWidth) {
+            result = result.substring(0, result.length() - 1);
+        }
+        return result + "...";
     }
 
     @Override
@@ -280,13 +361,19 @@ public final class AlphaRPGCombatScreen extends GuiScreen {
         return false;
     }
 
-    private static final class TurnParticipant implements AlphaRPGTurnOrder.Combatant {
+    private static final class BattleTurn implements AlphaRPGTurnOrder.Combatant {
         private final String name;
         private final int speed;
-        private TurnParticipant(String name, int speed) {
+        private final int partyIndex;
+        private final boolean enemyTurn;
+
+        private BattleTurn(String name, int speed, int partyIndex, boolean enemyTurn) {
             this.name = name;
             this.speed = speed;
+            this.partyIndex = partyIndex;
+            this.enemyTurn = enemyTurn;
         }
+
         @Override
         public int getSpeed() { return speed; }
     }
