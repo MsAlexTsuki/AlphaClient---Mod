@@ -117,8 +117,18 @@ Chapter One begins in **London, 1980**. Unlike the Prologue, the chapter is desi
 - The player recognises Sherlock Holmes as someone they believed to be fictional and connects the name Mycroft to Sherlock.
 - The player observes Sherlock at 28 and Mycroft at 38, then questions why Mycroft still appears around 30 in 2020.
 - The Baker Street sequence ends with the player's intention to discover how this is possible.
-- Two marked London training areas with region-specific random encounters and XP rewards.
-- Combat victory callbacks update the first- and second-guard story progression.
+- A marked return route from Baker Street to the Government Building.
+- A mandatory encounter against three Security Guards; the scripted story outcome is capture, regardless of the player's combat actions.
+- A capture sequence in which the player is restrained and taken to a holding cell.
+- A watch activation scene while one guard is still restraining the player.
+- A transition to 1974 with the restraining Security Guard.
+- A one-on-one battle against that guard in the 1974 Government Building.
+- A 1974 escape route through the same building layout, presented as an ordinary and less-guarded building.
+- A 1974 London route to a hospital, with a visible nurse character marker.
+- A hospital story sequence in which a nurse treats the player's injuries and the player recovers for two days.
+- A closing Chapter One sequence in which the player leaves the hospital, travels towards an unnamed city and resolves to become stronger and find more companions.
+- Two marked London 1980 training areas with region-specific random encounters and XP rewards.
+- Combat victory callbacks update the guard encounters and story progression.
 
 **Partially implemented / missing**
 - Shopkeepers currently show dialogue and describe stock categories. They do not open a functional shop or complete purchases.
@@ -126,7 +136,10 @@ Chapter One begins in **London, 1980**. Unlike the Prologue, the chapter is desi
 - Weapons, potions and general supplies are not yet usable inventory items.
 - The London NPCs currently have fixed dialogue. Dialogue choices, branching conversations and broader quest progression are not implemented.
 - Chapter One story flags are held in the screen instance and are not persisted across game sessions.
-- The chapter currently contains the Government Building and the initial London map only. Baker Street 31B is represented as a destination within the existing London map, not as a separate map. Further areas and later chapters have not been implemented.
+- The 1974 section reuses the Government Building layout and the London city-map layout; it does not introduce a separate fully detailed 1974 city.
+- The hospital is represented through a marked location and story scenes, not a fully explorable hospital interior.
+- The next city is intentionally unnamed and is not playable yet.
+- Chapter Two has not been implemented.
 
 ### Combat and encounters
 
@@ -225,8 +238,8 @@ This checklist records the systems still needed to turn the current foundation i
 
 ### Story, maps and world content
 - [ ] Connect the six classes to meaningful story branches and progression, not only different combat numbers.
-- [ ] Implement the remaining Chapter One story progression after the current London events.
-- [ ] Add further areas and chapters across different time periods.
+- [x] Implement the Chapter One return to the Government Building, scripted capture, 1974 escape, hospital recovery and departure to another city.
+- [ ] Define and implement the next city and Chapter Two.
 - [ ] Develop the supernatural events that occur throughout the different periods.
 - [ ] Add the NPC conversations, choices, clues and quests required by each area.
 - [ ] Add functional searchable objects, chests, pickups, puzzles and environmental interactions.
@@ -253,6 +266,7 @@ src/main/java/com/alpharip/alphaclientrpg/
 - exploration/AlphaRPGEncounterRegion.java
 - exploration/AlphaRPGExplorationScreen.java
 - combat/AlphaRPGCombatScreen.java
+- combat/AlphaRPGCaptureCombatScreen.java
 - combat/AlphaRPGEnemy.java
 - combat/AlphaRPGParty.java
 - combat/AlphaRPGPartyMember.java
@@ -277,6 +291,7 @@ src/main/resources/
 | exploration/AlphaRPGEncounterRegion.java | Region-specific random encounter configuration and selection. |
 | exploration/AlphaRPGExplorationScreen.java | Older standalone movement prototype; not the active Prologue escape map. |
 | combat/AlphaRPGCombatScreen.java | Turn-based battle interface, party turns, commands, enemy turns and XP rewards. |
+| combat/AlphaRPGCaptureCombatScreen.java | Scripted three-guard Chapter One encounter that guarantees the required capture story outcome. |
 | combat/AlphaRPGEnemy.java | Fixed enemy attributes and encounter weight. |
 | combat/AlphaRPGParty.java | Party roster, story-recruitment entry point and local companion persistence. |
 | combat/AlphaRPGPartyMember.java | Individual party member combat attributes and runtime HP/MP state. |
