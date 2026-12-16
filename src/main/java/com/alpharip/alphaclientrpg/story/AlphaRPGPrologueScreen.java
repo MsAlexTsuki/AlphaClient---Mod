@@ -88,7 +88,7 @@ public final class AlphaRPGPrologueScreen extends GuiScreen {
                 sceneIndex++;
                 initGui();
             } else {
-                mc.displayGuiScreen(parent);
+                mc.displayGuiScreen(new AlphaRPGChapterTitleScreen(parent));
             }
         }
     }
