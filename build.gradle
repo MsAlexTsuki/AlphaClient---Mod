@@ -66,10 +66,10 @@ task generateBuildInfo {
     inputs.property("version", project.version)
     outputs.dir generatedVersionDir
     doLast {
-        def packageDir = new File(generatedVersionDir, "com/alpharip/alphaclientrpg")
+        def packageDir = new File(generatedVersionDir, "com/alpharip/alphaclientrpg/core")
         packageDir.mkdirs()
         new File(packageDir, "BuildInfo.java").text = """
-package com.alpharip.alphaclientrpg;
+package com.alpharip.alphaclientrpg.core;
 
 public final class BuildInfo {
     public static final String VERSION = "${project.version}";
