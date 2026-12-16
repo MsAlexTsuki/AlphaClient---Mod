@@ -139,7 +139,7 @@ Chapter One begins in **London, 1980**. Unlike the Prologue, the chapter is desi
 - The 1974 section reuses the Government Building layout and the London city-map layout; it does not introduce a separate fully detailed 1974 city.
 - The hospital is represented through a marked location and story scenes, not a fully explorable hospital interior.
 - The next city is intentionally unnamed and is not playable yet.
-- Chapter Two has not been implemented.
+- Chapter Two is partially implemented; the haunted café investigation, 1850 time jump, Knight interaction, hostel event and demon battle are also present on this branch.
 
 ### Combat and encounters
 
@@ -240,7 +240,7 @@ This checklist records the systems still needed to turn the current foundation i
 ### Story, maps and world content
 - [ ] Connect the six classes to meaningful story branches and progression, not only different combat numbers.
 - [x] Implement the Chapter One return to the Government Building, scripted capture, 1974 escape, hospital recovery and departure to another city.
-- [x] Implement Chapter Two's two meadow maps, region-specific Rabbit/Rabbit Spirit encounters, carriage journey, Spooky Town introduction, first Spirit battle and subsequent town Spirit encounters.
+- [x] Implement Chapter Two's two meadow maps, region-specific Rabbit/Rabbit Spirit encounters, carriage journey, Spooky Town introduction, first Spirit battle and subsequent town Spirit encounters.\n- [x] Add the ruined present-day café, drunk resident, 1850 history-book time jump, restored café, Knight and free hostel story sequence.\n- [x] Add the sudden nightfall, ten-minute rewind and possessed-person demon battle with two temporary Knight companions.
 - [ ] Develop the supernatural events that occur throughout the different periods.
 - [ ] Add the NPC conversations, choices, clues and quests required by each area.
 - [ ] Add functional searchable objects, chests, pickups, puzzles and environmental interactions.
@@ -288,7 +288,7 @@ src/main/resources/
 | story/AlphaRPGPrologueScreen.java | Prologue story sequence and transition into Chapter One. |
 | story/AlphaRPGChapterTitleScreen.java | Chapter One title card. |
 | exploration/GovermentBuildingRPG.java | Prologue government-building map, NPCs, search interactions, Mycroft trigger and local Guard encounters. |
-| exploration/AlphaRPGChapterOneScreen.java | Chapter One Government Building and London maps, NPC interactions, guard chase, training regions, Baker Street 31B destination and its Sherlock/John Watson story sequence. |
+| exploration/AlphaRPGChapterOneScreen.java | Chapter One Government Building and London maps, NPC interactions, guard chase, training regions, Baker Street 31B destination and its Sherlock/John Watson story sequence.\n| exploration/AlphaRPGChapterTwoScreen.java | Chapter Two meadow maps, Spooky Town, ruined/restored café, 1850 time jump, Knight and hostel scenes, and the possessed demon encounter. |
 | exploration/AlphaRPGEncounterRegion.java | Region-specific random encounter configuration and selection. |
 | exploration/AlphaRPGExplorationScreen.java | Older standalone movement prototype; not the active Prologue escape map. |
 | combat/AlphaRPGCombatScreen.java | Turn-based battle interface, party turns, commands, enemy turns and XP rewards. |
@@ -317,7 +317,7 @@ These files currently cover only their respective progression and party data. Th
 - Do not copy AlphaClient core classes into this project.
 - Keep RPG gameplay inside Minecraft's GUI.
 - The player controls their own character while exploring. Party companions are individually controlled only during battle.
-- The active party is limited to four members including the player.
+- The active party is limited to four members including the player. Story battles may add temporary companions without saving them to the persistent roster.
 - Companions are intended to join through story choices, not through a general-purpose party editor.
 - Define enemies per region; do not automatically scale all enemy stats or encounter pools to the player's level.
 - Custom character artwork is supplied by the project owner. Keep sprite positions available rather than adding substitute character sprites.
