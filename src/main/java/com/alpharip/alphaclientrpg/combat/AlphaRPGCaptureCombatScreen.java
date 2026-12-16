@@ -67,6 +67,13 @@ public final class AlphaRPGCaptureCombatScreen extends GuiScreen {
             return;
         }
 
+        int incomingDamage = 0;
+        for (int guard = 0; guard < 3; guard++) {
+            incomingDamage += actor.receiveDamage(5);
+        }
+        message += " All three guards counterattack. " + actor.getName()
+                + " takes " + incomingDamage + " damage.";
+
         memberIndex++;
         advanceToLivingMember();
         if (memberIndex >= party.getMembers().size()) resolveGuardOverrun();
@@ -105,6 +112,13 @@ public final class AlphaRPGCaptureCombatScreen extends GuiScreen {
         drawGuard(center, height / 2 - 30, "GUARD 2");
         drawGuard(center + 100, height / 2 - 30, "GUARD 3");
         drawCenteredString(fontRendererObj, "YOUR PARTY", center, height / 2 + 38, TEXT);
+        int partyY = height / 2 + 54;
+        for (AlphaRPGPartyMember member : party.getMembers()) {
+            drawCenteredString(fontRendererObj,
+                    member.getName() + "  HP " + member.getHp() + "/" + member.getMaxHp(),
+                    center, partyY, member.isAlive() ? TEXT : 0xFFFF7777);
+            partyY += 12;
+        }
 
         int y = height - 112;
         drawRect(0, y, width, height, 0xF00A111B);
