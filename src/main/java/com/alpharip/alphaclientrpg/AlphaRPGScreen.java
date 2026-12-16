@@ -1,0 +1,244 @@
+package com.alpharip.alphaclientrpg;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiButton;
+import net.minecraft.client.gui.GuiScreen;
+
+import java.io.IOException;
+
+/**
+ * First in-game interface for AlphaClient RPG.
+ * The screen is deliberately self-contained and does not copy Pixel Garden code.
+ */
+public final class AlphaRPGScreen extends GuiScreen {
+    private static final int SIDEBAR_WIDTH = 116;
+    private static final int HEADER_HEIGHT = 48;
+    private static final int CLOSE_BUTTON = 90;
+
+    private static final int COLOR_BACKGROUND = 0xFF080D14;
+    private static final int COLOR_PANEL = 0xF0141D29;
+    private static final int COLOR_PANEL_LIGHT = 0xFF1B2736;
+    private static final int COLOR_GOLD = 0xFFFFC83D;
+    private static final int COLOR_TEXT = 0xFFF1F4F8;
+    private static final int COLOR_MUTED = 0xFF9AA9BA;
+
+    private Page selectedPage = Page.WORLD;
+
+    private enum Page {
+        WORLD("WORLD"),
+        CHARACTER("CHARACTER"),
+        INVENTORY("INVENTORY"),
+        JOURNAL("JOURNAL"),
+        NPCS("NPCs"),
+        SHOP("SHOP"),
+        MAP("MAP"),
+        SETTINGS("SETTINGS");
+
+        private final String label;
+
+        Page(String label) {
+            this.label = label;
+        }
+    }
+
+    @Override
+    public void initGui() {
+        buttonList.clear();
+
+        int navY = HEADER_HEIGHT + 22;
+        int navWidth = SIDEBAR_WIDTH - 22;
+        for (Page page : Page.values()) {
+            buttonList.add(new RPGButton(page.ordinal(), 11, navY,
+                    navWidth, 25, page.label));
+            navY += 31;
+        }
+
+        buttonList.add(new RPGButton(CLOSE_BUTTON, width - 91, 13,
+                76, 22, "CLOSE"));
+    }
+
+    @Override
+    protected void actionPerformed(GuiButton button) throws IOException {
+        if (button == null) return;
+
+        if (button.id == CLOSE_BUTTON) {
+            mc.displayGuiScreen(null);
+            return;
+        }
+
+        if (button.id >= 0 && button.id < Page.values().length) {
+            selectedPage = Page.values()[button.id];
+            initGui();
+        }
+    }
+
+    @Override
+    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+        drawGradientRect(0, 0, width, height, 0xFF0A111B, COLOR_BACKGROUND);
+        drawHeader();
+        drawSidebar();
+
+        int contentX = SIDEBAR_WIDTH + 18;
+        int contentY = HEADER_HEIGHT + 18;
+        int contentWidth = Math.max(120, width - contentX - 18);
+        int contentHeight = Math.max(100, height - contentY - 22);
+
+        drawRect(contentX, contentY, contentX + contentWidth,
+                contentY + contentHeight, COLOR_PANEL);
+        drawRect(contentX, contentY, contentX + contentWidth,
+                contentY + 2, COLOR_GOLD);
+
+        if (selectedPage == Page.WORLD) {
+            drawWorldPage(contentX, contentY, contentWidth, contentHeight);
+        } else {
+            drawPlaceholderPage(contentX, contentY, contentWidth, contentHeight);
+        }
+
+        drawFooter();
+        super.drawScreen(mouseX, mouseY, partialTicks);
+    }
+
+    private void drawHeader() {
+        drawRect(0, 0, width, HEADER_HEIGHT, 0xF0101722);
+        drawRect(0, HEADER_HEIGHT - 2, width, HEADER_HEIGHT, COLOR_GOLD);
+        drawString(fontRendererObj, "ALPHA", 18, 12, COLOR_TEXT);
+        drawString(fontRendererObj, "CLIENT", 58, 12, COLOR_GOLD);
+        drawString(fontRendererObj, "RPG", 111, 12, COLOR_TEXT);
+        drawString(fontRendererObj, "A SEPARATE IN-GAME ADVENTURE",
+                18, 29, COLOR_MUTED);
+        drawString(fontRendererObj, "INTERFACE PROTOTYPE",
+                width - 190, 18, COLOR_GOLD);
+    }
+
+    private void drawSidebar() {
+        drawRect(0, HEADER_HEIGHT, SIDEBAR_WIDTH, height, 0xF00D141E);
+        drawRect(SIDEBAR_WIDTH - 1, HEADER_HEIGHT, SIDEBAR_WIDTH, height,
+                0xFF293648);
+        drawString(fontRendererObj, "GAME MENU", 13, HEADER_HEIGHT + 9, COLOR_MUTED);
+    }
+
+    private void drawWorldPage(int x, int y, int w, int h) {
+        drawString(fontRendererObj, "WORLD", x + 16, y + 13, COLOR_GOLD);
+        drawString(fontRendererObj, "Your adventure starts here.",
+                x + 16, y + 27, COLOR_MUTED);
+
+        int sceneX = x + 16;
+        int sceneY = y + 48;
+        int sceneW = Math.max(80, w - 32);
+        int sceneH = Math.max(55, h - 105);
+        drawPixelLandscape(sceneX, sceneY, sceneW, sceneH);
+
+        int infoY = sceneY + sceneH + 12;
+        drawString(fontRendererObj, "WORLD SYSTEM",
+                x + 16, infoY, COLOR_TEXT);
+        drawString(fontRendererObj, "The world view is the first active part of the RPG interface.",
+                x + 16, infoY + 13, COLOR_MUTED);
+    }
+
+    private void drawPixelLandscape(int x, int y, int w, int h) {
+        drawRect(x, y, x + w, y + h, 0xFF17283A);
+
+        int horizon = y + (h * 2 / 3);
+        drawRect(x, y, x + w, horizon, 0xFF263F5A);
+        drawRect(x, horizon, x + w, y + h, 0xFF243C31);
+
+        // Distant block-shaped ridges.
+        drawRect(x, horizon - 38, x + w / 5, horizon, 0xFF304B5B);
+        drawRect(x + w / 8, horizon - 57, x + w / 3, horizon, 0xFF304B5B);
+        drawRect(x + w / 3, horizon - 31, x + (w * 3 / 5), horizon, 0xFF355364);
+        drawRect(x + (w * 3 / 5), horizon - 49, x + w, horizon, 0xFF304B5B);
+
+        // Foreground terrain and a simple stone path.
+        drawRect(x, horizon + 9, x + w, y + h, 0xFF294936);
+        drawRect(x + w / 2 - 24, horizon + 9, x + w / 2 + 23, y + h, 0xFF59604B);
+        drawRect(x + w / 2 - 17, horizon + 18, x + w / 2 + 16, y + h, 0xFF77735A);
+
+        // Pixel trees along the edge of the scene.
+        drawPixelTree(x + 24, horizon - 4, 1);
+        drawPixelTree(x + w - 52, horizon - 4, 1);
+        drawPixelTree(x + w - 104, horizon + 5, 0);
+
+        // A time-rift motif establishes the game's visual identity without
+        // defining story events or gameplay rules.
+        int portalX = x + w / 2;
+        int portalY = horizon - 36;
+        drawRect(portalX - 19, portalY - 24, portalX + 19, portalY + 28, 0xFF6C4A9A);
+        drawRect(portalX - 13, portalY - 18, portalX + 13, portalY + 22, 0xFFB18AE8);
+        drawRect(portalX - 7, portalY - 12, portalX + 7, portalY + 16, 0xFF263F5A);
+        drawRect(portalX - 25, portalY - 28, portalX - 19, portalY + 31, COLOR_GOLD);
+        drawRect(portalX + 19, portalY - 28, portalX + 25, portalY + 31, COLOR_GOLD);
+
+        drawString(fontRendererObj, "WORLD PREVIEW",
+                x + 10, y + 9, COLOR_TEXT);
+    }
+
+    private void drawPixelTree(int x, int y, int scale) {
+        int unit = scale == 1 ? 8 : 6;
+        drawRect(x + unit, y - unit * 4, x + unit * 2, y + unit, 0xFF60452F);
+        drawRect(x, y - unit * 4, x + unit * 3, y - unit, 0xFF315D3E);
+        drawRect(x - unit, y - unit * 3, x + unit * 4, y, 0xFF3C7548);
+        drawRect(x + unit, y - unit * 5, x + unit * 2, y - unit * 2, 0xFF477F4F);
+    }
+
+    private void drawPlaceholderPage(int x, int y, int w, int h) {
+        drawString(fontRendererObj, selectedPage.label, x + 16, y + 16, COLOR_GOLD);
+
+        int cardX = x + 16;
+        int cardY = y + 43;
+        int cardW = Math.max(80, w - 32);
+        int cardH = Math.max(55, h - 60);
+        drawRect(cardX, cardY, cardX + cardW, cardY + cardH, COLOR_PANEL_LIGHT);
+        drawRect(cardX, cardY, cardX + 3, cardY + cardH, COLOR_GOLD);
+
+        String heading = selectedPage == Page.NPCS ? "NPC SYSTEM"
+                : selectedPage == Page.SHOP ? "SHOP SYSTEM"
+                : selectedPage == Page.INVENTORY ? "INVENTORY SYSTEM"
+                : selectedPage == Page.CHARACTER ? "CHARACTER SYSTEM"
+                : selectedPage == Page.JOURNAL ? "JOURNAL SYSTEM"
+                : selectedPage == Page.MAP ? "WORLD MAP SYSTEM"
+                : "GAME SETTINGS";
+
+        drawString(fontRendererObj, heading, cardX + 16, cardY + 18, COLOR_TEXT);
+        drawString(fontRendererObj, "This section is reserved for its own RPG system.",
+                cardX + 16, cardY + 38, COLOR_MUTED);
+        drawString(fontRendererObj, "Gameplay and data for this section have not been implemented yet.",
+                cardX + 16, cardY + 52, COLOR_MUTED);
+    }
+
+    private void drawFooter() {
+        drawRect(SIDEBAR_WIDTH, height - 18, width, height, 0xE00D141E);
+        drawString(fontRendererObj, "ALPHACLIENT RPG",
+                SIDEBAR_WIDTH + 12, height - 13, COLOR_MUTED);
+        drawString(fontRendererObj, "MINECRAFT 1.8.9",
+                width - 112, height - 13, COLOR_MUTED);
+    }
+
+    @Override
+    public boolean doesGuiPauseGame() {
+        return false;
+    }
+
+    private final class RPGButton extends GuiButton {
+        RPGButton(int id, int x, int y, int width, int height, String label) {
+            super(id, x, y, width, height, label);
+        }
+
+        @Override
+        public void drawButton(Minecraft minecraft, int mouseX, int mouseY) {
+            if (!visible) return;
+            hovered = mouseX >= xPosition && mouseY >= yPosition
+                    && mouseX < xPosition + width && mouseY < yPosition + height;
+
+            int background = hovered ? 0xFF26364A : 0xFF172231;
+            if (id == selectedPage.ordinal()) background = 0xFF34445A;
+            if (id == CLOSE_BUTTON) background = hovered ? 0xFF5B3434 : 0xFF38272B;
+
+            drawRect(xPosition, yPosition, xPosition + width, yPosition + height, background);
+            drawRect(xPosition, yPosition, xPosition + 2, yPosition + height,
+                    id == selectedPage.ordinal() ? COLOR_GOLD : 0xFF35465A);
+            drawCenteredString(fontRendererObj, displayString,
+                    xPosition + width / 2, yPosition + (height - 8) / 2,
+                    id == selectedPage.ordinal() ? COLOR_GOLD : COLOR_TEXT);
+        }
+    }
+}
