@@ -240,7 +240,9 @@ This checklist records the systems still needed to turn the current foundation i
 ### Story, maps and world content
 - [ ] Connect the six classes to meaningful story branches and progression, not only different combat numbers.
 - [x] Implement the Chapter One return to the Government Building, scripted capture, 1974 escape, hospital recovery and departure to another city.
-- [x] Implement Chapter Two's two meadow maps, region-specific Rabbit/Rabbit Spirit encounters, carriage journey, Spooky Town introduction, first Spirit battle and subsequent town Spirit encounters.\n- [x] Add the ruined present-day café, drunk resident, 1850 history-book time jump, restored café, Knight and free hostel story sequence.\n- [x] Add the sudden nightfall, ten-minute rewind and possessed-person demon battle with two temporary Knight companions.
+- [x] Implement Chapter Two's two meadow maps, region-specific Rabbit/Rabbit Spirit encounters, carriage journey, Spooky Town introduction, first Spirit battle and subsequent town Spirit encounters.
+- [x] Add the ruined present-day café, drunk resident, 1850 history-book time jump, restored café, Knight and free hostel story sequence.
+- [x] Add the sudden nightfall, ten-minute rewind and possessed-person demon battle with two temporary Knight companions.
 - [ ] Develop the supernatural events that occur throughout the different periods.
 - [ ] Add the NPC conversations, choices, clues and quests required by each area.
 - [ ] Add functional searchable objects, chests, pickups, puzzles and environmental interactions.
@@ -288,7 +290,8 @@ src/main/resources/
 | story/AlphaRPGPrologueScreen.java | Prologue story sequence and transition into Chapter One. |
 | story/AlphaRPGChapterTitleScreen.java | Chapter One title card. |
 | exploration/GovermentBuildingRPG.java | Prologue government-building map, NPCs, search interactions, Mycroft trigger and local Guard encounters. |
-| exploration/AlphaRPGChapterOneScreen.java | Chapter One Government Building and London maps, NPC interactions, guard chase, training regions, Baker Street 31B destination and its Sherlock/John Watson story sequence.\n| exploration/AlphaRPGChapterTwoScreen.java | Chapter Two meadow maps, Spooky Town, ruined/restored café, 1850 time jump, Knight and hostel scenes, and the possessed demon encounter. |
+| exploration/AlphaRPGChapterOneScreen.java | Chapter One Government Building and London maps, NPC interactions, guard chase, training regions, Baker Street 31B destination and its Sherlock/John Watson story sequence.
+| exploration/AlphaRPGChapterTwoScreen.java | Chapter Two meadow maps, Spooky Town, ruined/restored café, 1850 time jump, Knight and hostel scenes, and the possessed demon encounter. |
 | exploration/AlphaRPGEncounterRegion.java | Region-specific random encounter configuration and selection. |
 | exploration/AlphaRPGExplorationScreen.java | Older standalone movement prototype; not the active Prologue escape map. |
 | combat/AlphaRPGCombatScreen.java | Turn-based battle interface, party turns, commands, enemy turns and XP rewards. |
