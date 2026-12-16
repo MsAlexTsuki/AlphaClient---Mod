@@ -63,7 +63,8 @@ The status labels below describe the code currently present on this branch. **Im
 **Partially implemented / missing**
 - Class selection is temporary and is not saved when the interface is closed.
 - The six classes do not yet have their final class-specific stats, abilities, combat rules or story consequences.
-- The Inventory, Journal, NPCs, Shop, Map and Settings pages are interface placeholders, not completed gameplay systems.
+- The Inventory page now displays a persistent nine-slot starting inventory. Item use, equipment, and integrations with level-up, shop and boss rewards are still incomplete.
+- The Journal, NPCs, Shop, Map and Settings pages remain interface placeholders or partial foundations, not completed gameplay systems.
 - There is no completed character creation or class-change flow.
 
 ### Prologue
@@ -188,7 +189,12 @@ This checklist records the systems still needed to turn the current foundation i
 - [ ] Implement class-specific automatic level growth and progression rules.
 - [ ] Add an in-game stat allocation interface.
 - [ ] Connect stats to combat, skills, equipment and relevant story checks.
-- [ ] Implement a complete inventory with item storage, use, removal and persistence.
+- [x] Add a persistent inventory with nine starting slots, item storage, item removal and expandable capacity.
+- [ ] Decide and configure how many additional inventory slots are granted by each level-up.
+- [ ] Decide and configure how many additional inventory slots can be purchased in shops, including their prices.
+- [ ] Decide and configure how many additional inventory slots are awarded for defeating bosses.
+- [ ] Connect the configured level-up, shop-purchase and boss-reward events to the inventory capacity API.
+- [ ] Implement item use, equipment integration and item-specific behavior.
 - [ ] Implement equipment slots and weapon/armour effects.
 - [ ] Implement a currency system and persistent player balance.
 - [ ] Implement shop catalogues, item prices, purchase validation and payment.
@@ -245,6 +251,8 @@ src/main/java/com/alpharip/alphaclientrpg/
 - combat/AlphaRPGParty.java
 - combat/AlphaRPGPartyMember.java
 - combat/AlphaRPGTurnOrder.java
+- inventory/AlphaRPGInventory.java
+- inventory/AlphaRPGItemStack.java
 - progression/AlphaRPGProgression.java
 
 src/main/resources/
@@ -267,16 +275,19 @@ src/main/resources/
 | combat/AlphaRPGParty.java | Party roster, story-recruitment entry point and local companion persistence. |
 | combat/AlphaRPGPartyMember.java | Individual party member combat attributes and runtime HP/MP state. |
 | combat/AlphaRPGTurnOrder.java | Stable Speed-based turn ordering. |
+| inventory/AlphaRPGInventory.java | Nine-slot starting inventory, persistent item slots, item storage/removal and expandable capacity through addSlots(int). |
+| inventory/AlphaRPGItemStack.java | Item ID, display name and quantity stored in an inventory slot. |
 | progression/AlphaRPGProgression.java | Local level, XP, stat-point and stat persistence. |
 
 ## Local save files
 
-The current progression and party foundations use the Minecraft installation's configuration directory:
+The current progression, party and inventory foundations use the Minecraft installation's configuration directory:
 
 - config/AlphaClientRPG/progression.properties — level, XP, available stat points and named stats.
 - config/AlphaClientRPG/party.properties — recruited companion data.
+- config/AlphaClientRPG/inventory.properties — inventory capacity and saved item stacks.
 
-These files currently cover only their respective progression and party data. They are not yet a complete RPG save system; story flags, chapter state, inventory, currency, equipment and persistent battle condition still need to be connected.
+These files currently cover only their respective progression and party data. They are not yet a complete RPG save system; story flags, chapter state, currency, equipment and persistent battle condition still need to be connected. Inventory capacity starts at nine slots and can be expanded through addSlots(int); the number of slots granted by level-ups, shop purchases and boss rewards is intentionally undecided. The project owner must choose and configure those amounts later.
 
 ## Development and verification notes
 

@@ -9,6 +9,9 @@ import com.alpharip.alphaclientrpg.story.AlphaRPGPrologueScreen;
 import java.io.IOException;
 
 import com.alpharip.alphaclientrpg.progression.AlphaRPGProgression;
+import com.alpharip.alphaclientrpg.inventory.AlphaRPGInventory;
+import com.alpharip.alphaclientrpg.inventory.AlphaRPGItemStack;
+import org.lwjgl.input.Mouse;
 
 /**
  * First in-game interface for AlphaClient RPG.
@@ -31,6 +34,8 @@ public final class AlphaRPGScreen extends GuiScreen {
     private Page selectedPage = Page.WORLD;
     private PlayerClass selectedClass;
     private final AlphaRPGProgression progression = AlphaRPGProgression.load();
+    private final AlphaRPGInventory inventory = AlphaRPGInventory.load();
+    private int inventoryScrollRow;
 
     private enum PlayerClass {
         WARRIOR("Warrior"),
@@ -144,6 +149,8 @@ public final class AlphaRPGScreen extends GuiScreen {
             drawWorldPage(contentX, contentY, contentWidth, contentHeight);
         } else if (selectedPage == Page.CHARACTER) {
             drawCharacterPage(contentX, contentY, contentWidth, contentHeight);
+        } else if (selectedPage == Page.INVENTORY) {
+            drawInventoryPage(contentX, contentY, contentWidth, contentHeight);
         } else {
             drawPlaceholderPage(contentX, contentY, contentWidth, contentHeight);
         }
@@ -251,6 +258,81 @@ public final class AlphaRPGScreen extends GuiScreen {
                 : "Selected class: " + selectedClass.label;
         drawString(fontRendererObj, selection, x + 16, y + h - 29,
                 selectedClass == null ? COLOR_MUTED : COLOR_GOLD);
+    }
+
+
+    private void drawInventoryPage(int x, int y, int w, int h) {
+        drawString(fontRendererObj, "INVENTORY", x + 16, y + 13, COLOR_GOLD);
+        drawString(fontRendererObj, "SLOTS  " + inventory.getUsedSlots() + " / "
+                + inventory.getCapacity(), x + 16, y + 29, COLOR_TEXT);
+
+        int columns = 3;
+        int gap = 8;
+        int slotWidth = Math.max(48, (w - 32 - gap * (columns - 1)) / columns);
+        int slotHeight = 42;
+        int rowGap = 8;
+        int gridY = y + 49;
+        int visibleRows = Math.max(1, (y + h - gridY - 12) / (slotHeight + rowGap));
+        int totalRows = (inventory.getCapacity() + columns - 1) / columns;
+        int maxScrollRow = Math.max(0, totalRows - visibleRows);
+        inventoryScrollRow = Math.max(0, Math.min(inventoryScrollRow, maxScrollRow));
+
+        java.util.List<AlphaRPGItemStack> slots = inventory.getSlots();
+        int firstSlot = inventoryScrollRow * columns;
+        int lastSlot = Math.min(slots.size(), firstSlot + visibleRows * columns);
+
+        for (int slotIndex = firstSlot; slotIndex < lastSlot; slotIndex++) {
+            int relativeIndex = slotIndex - firstSlot;
+            int column = relativeIndex % columns;
+            int row = relativeIndex / columns;
+            int slotX = x + 16 + column * (slotWidth + gap);
+            int slotY = gridY + row * (slotHeight + rowGap);
+            drawRect(slotX, slotY, slotX + slotWidth, slotY + slotHeight,
+                    COLOR_PANEL_LIGHT);
+            drawRect(slotX, slotY, slotX + 2, slotY + slotHeight, 0xFF52647A);
+            drawString(fontRendererObj, "#" + (slotIndex + 1),
+                    slotX + 7, slotY + 5, COLOR_MUTED);
+
+            AlphaRPGItemStack stack = slots.get(slotIndex);
+            if (stack == null) {
+                drawString(fontRendererObj, "Empty",
+                        slotX + 7, slotY + 22, COLOR_MUTED);
+            } else {
+                String itemName = fontRendererObj.trimStringToWidth(
+                        stack.getDisplayName(), slotWidth - 14);
+                drawString(fontRendererObj, itemName,
+                        slotX + 7, slotY + 20, COLOR_TEXT);
+                drawString(fontRendererObj, "x" + stack.getAmount(),
+                        slotX + slotWidth - 7
+                                - fontRendererObj.getStringWidth("x" + stack.getAmount()),
+                        slotY + 5, COLOR_GOLD);
+            }
+        }
+
+        if (totalRows > visibleRows) {
+            drawString(fontRendererObj, "Scroll to view more slots",
+                    x + 16, y + h - 13, COLOR_MUTED);
+        } else if (inventory.getUsedSlots() == 0) {
+            drawString(fontRendererObj, "Your inventory is empty.",
+                    x + 16, y + h - 13, COLOR_MUTED);
+        }
+    }
+
+    @Override
+    protected void handleMouseInput() throws IOException {
+        super.handleMouseInput();
+        if (selectedPage != Page.INVENTORY) return;
+        int wheel = Mouse.getEventDWheel();
+        if (wheel == 0) return;
+
+        int contentY = HEADER_HEIGHT + 18;
+        int contentHeight = Math.max(100, height - contentY - 22);
+        int gridY = contentY + 49;
+        int visibleRows = Math.max(1, (contentY + contentHeight - gridY - 12) / 50);
+        int totalRows = (inventory.getCapacity() + 2) / 3;
+        int maxScrollRow = Math.max(0, totalRows - visibleRows);
+        inventoryScrollRow = Math.max(0, Math.min(maxScrollRow,
+                inventoryScrollRow + (wheel < 0 ? 1 : -1)));
     }
 
     private void drawPlaceholderPage(int x, int y, int w, int h) {
