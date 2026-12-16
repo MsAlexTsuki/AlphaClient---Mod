@@ -14,6 +14,7 @@ public final class AlphaRPGScreen extends GuiScreen {
     private static final int SIDEBAR_WIDTH = 116;
     private static final int HEADER_HEIGHT = 48;
     private static final int CLOSE_BUTTON = 90;
+    private static final int START_STORY_BUTTON = 91;
 
     private static final int COLOR_BACKGROUND = 0xFF080D14;
     private static final int COLOR_PANEL = 0xF0141D29;
@@ -55,11 +56,21 @@ public final class AlphaRPGScreen extends GuiScreen {
 
         buttonList.add(new RPGButton(CLOSE_BUTTON, width - 91, 13,
                 76, 22, "CLOSE"));
+
+        if (selectedPage == Page.WORLD) {
+            buttonList.add(new RPGButton(START_STORY_BUTTON, SIDEBAR_WIDTH + 34,
+                    height - 53, 124, 24, "START STORY"));
+        }
     }
 
     @Override
     protected void actionPerformed(GuiButton button) throws IOException {
         if (button == null) return;
+
+        if (button.id == START_STORY_BUTTON) {
+            mc.displayGuiScreen(new AlphaRPGPrologueScreen(this));
+            return;
+        }
 
         if (button.id == CLOSE_BUTTON) {
             mc.displayGuiScreen(null);
@@ -131,8 +142,7 @@ public final class AlphaRPGScreen extends GuiScreen {
         int infoY = sceneY + sceneH + 12;
         drawString(fontRendererObj, "WORLD SYSTEM",
                 x + 16, infoY, COLOR_TEXT);
-        drawString(fontRendererObj, "The world view is the first active part of the RPG interface.",
-                x + 16, infoY + 13, COLOR_MUTED);
+
     }
 
     private void drawPixelLandscape(int x, int y, int w, int h) {
