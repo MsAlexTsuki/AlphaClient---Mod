@@ -64,7 +64,8 @@ public final class AlphaRPGPrologueScreen extends GuiScreen {
             buttonList.add(new GuiButton(BACK_BUTTON, 18, buttonY, 92, 24, "BACK"));
         }
 
-        String continueLabel = sceneIndex == SCENES.length - 1 ? "RETURN" : "CONTINUE";
+        String continueLabel = sceneIndex == 2 ? "BEGIN ESCAPE"
+                : sceneIndex == SCENES.length - 1 ? "RETURN" : "CONTINUE";
         buttonList.add(new GuiButton(CONTINUE_BUTTON, width - 122, buttonY,
                 104, 24, continueLabel));
     }
@@ -82,10 +83,18 @@ public final class AlphaRPGPrologueScreen extends GuiScreen {
             if (sceneIndex < SCENES.length - 1) {
                 sceneIndex++;
                 initGui();
+            } else if (sceneIndex == 2) {
+                mc.displayGuiScreen(new AlphaRPGExplorationScreen(this));
             } else {
                 mc.displayGuiScreen(parent);
             }
         }
+    }
+
+    void continueAfterEscape() {
+        sceneIndex = 3;
+        initGui();
+        mc.displayGuiScreen(this);
     }
 
     @Override
