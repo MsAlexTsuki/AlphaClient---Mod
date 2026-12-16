@@ -17,7 +17,7 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
             NPC_TALK = 7, TURN_AROUND = 8, CAFE_CURRENT = 9, DRUNK_TALK = 10,
             HISTORY_BOOK = 11, TIME_TRAVEL_1850 = 12, TOWN_1850 = 13,
             KNIGHT_TALK = 14, HOSTEL = 15, DARK_EVENT = 16,
-            RETURN_TEN_MINUTES = 17, DEMON_BATTLE = 18, DEMON_VICTORY = 19, CAFE_1850 = 20;
+            RETURN_TEN_MINUTES = 17, DEMON_BATTLE = 18, DEMON_VICTORY = 19, CAFE_1850 = 20, CAFE_ENTER = 21;
     private static final int CONTINUE = 1, ACCEPT_RIDE = 2, DECLINE_RIDE = 3;
     private static final int W = 20, H = 12;
     private static final int GOLD = 0xFFFFC83D, TEXT = 0xFFF1F4F8, MUTED = 0xFF9AA9BA;
@@ -84,7 +84,7 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
         else if (stage == CARRIAGE_APPROACH || stage == JOURNEY || stage == NPC_TALK
                 || stage == TURN_AROUND || stage == DRUNK_TALK || stage == HISTORY_BOOK
                 || stage == TIME_TRAVEL_1850 || stage == KNIGHT_TALK || stage == HOSTEL
-                || stage == DARK_EVENT || stage == RETURN_TEN_MINUTES || stage == DEMON_VICTORY) {
+                || stage == DARK_EVENT || stage == RETURN_TEN_MINUTES || stage == DEMON_VICTORY || stage == CAFE_ENTER) {
             String label = stage == TURN_AROUND ? "TURN AROUND"
                     : stage == HOSTEL ? "RESERVE BED (FREE)"
                     : stage == DARK_EVENT ? "USE THE WATCH"
@@ -115,7 +115,8 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
         } else if (stage == NPC_TALK && button.id == CONTINUE) stage = TURN_AROUND;
         else if (stage == TURN_AROUND && button.id == CONTINUE) {
             mc.displayGuiScreen(new AlphaRPGCombatScreen(this, SPIRIT)); return;
-        } else if (stage == DRUNK_TALK && button.id == CONTINUE) stage = CAFE_CURRENT;
+        } else if (stage == CAFE_ENTER && button.id == CONTINUE) stage = CAFE_CURRENT;
+        else if (stage == DRUNK_TALK && button.id == CONTINUE) stage = CAFE_CURRENT;
         else if (stage == HISTORY_BOOK && button.id == CONTINUE) stage = TIME_TRAVEL_1850;
         else if (stage == TIME_TRAVEL_1850 && button.id == CONTINUE) {
             stage = TOWN_1850; x = 2; y = 6;
@@ -201,7 +202,7 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
                 }
                 if (stage == TOWN && tx == 3 && ty == 5 && firstSpiritDefeated) {
                     if (Math.abs(x - 3) + Math.abs(y - 5) <= 2) {
-                        stage = CAFE_CURRENT; initGui(); return;
+                        stage = CAFE_ENTER; initGui(); return;
                     }
                     status = "Walk closer to the ruined café entrance."; return;
                 }
@@ -279,7 +280,7 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
                 || stage == NPC_TALK || stage == TURN_AROUND || stage == DRUNK_TALK
                 || stage == HISTORY_BOOK || stage == TIME_TRAVEL_1850 || stage == KNIGHT_TALK
                 || stage == HOSTEL || stage == DARK_EVENT || stage == RETURN_TEN_MINUTES
-                || stage == DEMON_VICTORY;
+                || stage == DEMON_VICTORY || stage == CAFE_ENTER;
     }
 
     private void drawStoryPanel() {
@@ -292,6 +293,7 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
             case JOURNEY: title = "ONE DAY LATER"; body = "After a full day of travel, the carriage reaches its destination. Driver: This is the spooky town."; break;
             case NPC_TALK: title = "A TOWN RESIDENT"; body = "Resident: They call this Spooky Town because spirits live here. People are afraid to walk alone."; break;
             case TURN_AROUND: title = "SOMETHING BEHIND YOU"; body = "You turn around. A Spirit is suddenly standing right behind you!"; break;
+            case CAFE_ENTER: title = "THE ABANDONED CAFE"; body = "You step inside. The building is broken and falling apart. You think: What is this city... where have I ended up now? Looking around, you notice a man lying on the floor."; break;
             case DRUNK_TALK: title = "THE MAN ON THE FLOOR"; body = "The man is barely able to speak. He mutters in fear about Spirits roaming the streets and says he is terrified of them.\n\nYou think: Spirits... like the one I just defeated?"; break;
             case HISTORY_BOOK: title = "THE HISTORY OF SPOOKY TOWN"; body = "You find an old history book. It says the town has been haunted by Spirits since 1850. You adjust the watch and choose 1850."; break;
             case TIME_TRAVEL_1850: title = "SPOOKY TOWN, 1850"; body = "You arrive just before the haunting begins. The café is newly built, intact and cheerful. Outside, the town is full of people."; break;
