@@ -30,7 +30,7 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
     private int area = BUILDING;
     private final char[][] buildingMap = createBuildingMap();
     private final char[][] londonMap = createLondonMap();
-    private int playerX = 25;
+    private int playerX = 26;
     private int playerY = 15;
     private int movementCooldown;
     private int trainingSteps;
@@ -77,23 +77,47 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
     }
 
     private static char[][] createBuildingMap() {
+        // Reuse the Government Building's established room and corridor layout.
         char[][] map = new char[MAP_HEIGHT][MAP_WIDTH];
         for (int y = 0; y < MAP_HEIGHT; y++) {
-            for (int x = 0; x < MAP_WIDTH; x++) {
-                map[y][x] = (x == 0 || y == 0 || x == MAP_WIDTH - 1 || y == MAP_HEIGHT - 1)
-                        ? '#' : '.';
-            }
+            for (int x = 0; x < MAP_WIDTH; x++) map[y][x] = '#';
         }
-        // Research-room partitions and the corridor leading to the building exit.
-        for (int x = 20; x < 30; x++) map[11][x] = '#';
-        map[11][25] = '.';
-        for (int y = 4; y < 12; y++) map[y][20] = '#';
-        map[7][20] = '.';
-        for (int x = 4; x < 20; x++) map[4][x] = '#';
-        map[4][10] = '.';
-        for (int y = 4; y < 17; y++) map[y][10] = '#';
-        map[9][10] = '.';
+
+        carveRoom(map, 2, 2, 7, 6);       // Holding
+        carveRoom(map, 23, 2, 29, 6);     // Records
+        carveRoom(map, 2, 13, 7, 17);     // Offices
+        carveRoom(map, 12, 13, 18, 17);   // Security
+        carveRoom(map, 23, 13, 29, 17);   // Research
+        carveRoom(map, 8, 8, 26, 10);     // Main Hall
+
+        carveVertical(map, 8, 4, 8);
+        carveHorizontal(map, 22, 26, 8);
+        carveVertical(map, 26, 7, 8);
+        carveVertical(map, 8, 10, 13);
+        carveVertical(map, 15, 10, 13);
+        carveVertical(map, 23, 10, 13);
+
+        // The Records room's outer doorway is the Chapter One escape route.
+        map[3][29] = '.';
         return map;
+    }
+
+    private static void carveRoom(char[][] map, int left, int top, int right, int bottom) {
+        for (int y = top; y <= bottom; y++) {
+            for (int x = left; x <= right; x++) map[y][x] = '.';
+        }
+    }
+
+    private static void carveVertical(char[][] map, int x, int top, int bottom) {
+        for (int y = Math.min(top, bottom); y <= Math.max(top, bottom); y++) {
+            map[y][x] = '.';
+        }
+    }
+
+    private static void carveHorizontal(char[][] map, int left, int right, int y) {
+        for (int x = Math.min(left, right); x <= Math.max(left, right); x++) {
+            map[y][x] = '.';
+        }
     }
 
     private static char[][] createLondonMap() {
