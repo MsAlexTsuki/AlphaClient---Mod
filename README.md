@@ -111,6 +111,12 @@ Chapter One begins in **London, 1980**. Unlike the Prologue, the chapter is desi
 - Speaking to the Informant triggers the security-guard chase.
 - A second encounter with the same Security Guard in the marked street.
 - The returning guard has exactly twice the first guard's HP and damage: 90 HP and 10 damage instead of 45 HP and 5 damage. Its Speed and XP reward remain unchanged.
+- After the watch sequence, the player reflects that they came to 1980 from their own year, 2020.
+- Baker Street 31B is marked as the next destination on the London map and reached through player-controlled movement.
+- Arriving at Baker Street 31B starts a story scene in which Sherlock Holmes is seen walking with John Watson.
+- The player recognises Sherlock Holmes as someone they believed to be fictional and connects the name Mycroft to Sherlock.
+- The player observes Sherlock at 28 and Mycroft at 38, then questions why Mycroft still appears around 30 in 2020.
+- The Baker Street sequence ends with the player's intention to discover how this is possible.
 - Two marked London training areas with region-specific random encounters and XP rewards.
 - Combat victory callbacks update the first- and second-guard story progression.
 
@@ -120,7 +126,7 @@ Chapter One begins in **London, 1980**. Unlike the Prologue, the chapter is desi
 - Weapons, potions and general supplies are not yet usable inventory items.
 - The London NPCs currently have fixed dialogue. Dialogue choices, branching conversations and broader quest progression are not implemented.
 - Chapter One story flags are held in the screen instance and are not persisted across game sessions.
-- The chapter currently contains the Government Building and the initial London map only. Further areas and later chapters have not been implemented.
+- The chapter currently contains the Government Building and the initial London map only. Baker Street 31B is represented as a destination within the existing London map, not as a separate map. Further areas and later chapters have not been implemented.
 
 ### Combat and encounters
 
@@ -267,7 +273,7 @@ src/main/resources/
 | story/AlphaRPGPrologueScreen.java | Prologue story sequence and transition into Chapter One. |
 | story/AlphaRPGChapterTitleScreen.java | Chapter One title card. |
 | exploration/GovermentBuildingRPG.java | Prologue government-building map, NPCs, search interactions, Mycroft trigger and local Guard encounters. |
-| exploration/AlphaRPGChapterOneScreen.java | Chapter One Government Building and London maps, NPC interactions, guard chase and training regions. |
+| exploration/AlphaRPGChapterOneScreen.java | Chapter One Government Building and London maps, NPC interactions, guard chase, training regions, Baker Street 31B destination and its Sherlock/John Watson story sequence. |
 | exploration/AlphaRPGEncounterRegion.java | Region-specific random encounter configuration and selection. |
 | exploration/AlphaRPGExplorationScreen.java | Older standalone movement prototype; not the active Prologue escape map. |
 | combat/AlphaRPGCombatScreen.java | Turn-based battle interface, party turns, commands, enemy turns and XP rewards. |
