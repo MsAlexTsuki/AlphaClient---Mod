@@ -60,7 +60,7 @@ public final class AlphaRPGCombatScreen extends GuiScreen {
         this.playerHp = getMaxPlayerHp();
         this.message = tutorial
                 ? "Mycroft: Combat is turn-based. Choose ATTACK or DEFEND."
-                : enemyName + " blocks your path. Choose your action.";
+                : this.enemyName + " blocks your path. Choose your action.";
     }
 
     private int getMaxPlayerHp() {
