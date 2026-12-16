@@ -1,0 +1,14 @@
+[
+  {
+    "modid": "alphaclientrpg",
+    "name": "AlphaClient RPG",
+    "description": "Standalone RPG sister mod for Alpha Client.",
+    "version": "${version}",
+    "mcversion": "${mcversion}",
+    "url": "https://alpha.rip",
+    "updateUrl": "",
+    "authorList": ["MsAlexTsuki"],
+    "credits": "Alpha.Rip",
+    "dependencies": ["alphaclient"]
+  }
+]

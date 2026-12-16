@@ -1,0 +1,116 @@
+buildscript {
+    repositories {
+        jcenter()
+        maven {
+            name = "forge"
+            url = "https://files.minecraftforge.net/maven"
+        }
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle:2.1-SNAPSHOT'
+    }
+}
+
+apply plugin: 'net.minecraftforge.gradle.forge'
+apply plugin: 'idea'
+
+/*
+ * Independent addon version and build counter.
+ * The counter advances only when the Gradle "build" task is requested.
+ */
+def versionFile = file("buildnumber.txt")
+if (!versionFile.exists()) {
+    versionFile.text = "0"
+}
+def currentBuildNumber = Integer.parseInt(versionFile.text.trim())
+
+def versionMinor
+def versionPatch
+if (currentBuildNumber <= 100) {
+    versionMinor = 1
+    versionPatch = currentBuildNumber
+} else {
+    def postInitialBuild = currentBuildNumber - 101
+    versionMinor = 2 + (postInitialBuild / 101).intValue()
+    versionPatch = postInitialBuild % 101
+}
+
+version = "0." + versionMinor + "." + versionPatch
+group = "com.alpharip.alphaclientrpg"
+archivesBaseName = "AlphaClient-RPG"
+
+minecraft {
+    version = "1.8.9-11.15.1.2318-1.8.9"
+    runDir = "run"
+    mappings = "stable_20"
+    makeObfSourceJar = false
+}
+
+sourceCompatibility = '1.8'
+targetCompatibility = '1.8'
+compileJava.options.encoding = 'UTF-8'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // AlphaClient is provided by the Minecraft installation at runtime.
+    // Do not package or compile against a second copy of AlphaClient here.
+}
+
+def generatedVersionDir = file("$buildDir/generated/sources/version/java")
+sourceSets.main.java.srcDir generatedVersionDir
+
+task generateBuildInfo {
+    inputs.property("version", project.version)
+    outputs.dir generatedVersionDir
+    doLast {
+        def packageDir = new File(generatedVersionDir, "com/alpharip/alphaclientrpg")
+        packageDir.mkdirs()
+        new File(packageDir, "BuildInfo.java").text = """
+package com.alpharip.alphaclientrpg;
+
+public final class BuildInfo {
+    public static final String VERSION = "${project.version}";
+
+    private BuildInfo() {
+    }
+}
+"""
+    }
+}
+compileJava.dependsOn generateBuildInfo
+
+idea {
+    module {
+        sourceDirs += generatedVersionDir
+        excludeDirs -= generatedVersionDir
+        generatedSourceDirs += generatedVersionDir
+    }
+}
+
+processResources {
+    inputs.property("version", project.version)
+    inputs.property("mcversion", project.minecraft.version)
+
+    from(sourceSets.main.resources.srcDirs) {
+        include "mcmod.info"
+        expand(
+                "version": project.version,
+                "mcversion": project.minecraft.version
+        )
+    }
+
+    from(sourceSets.main.resources.srcDirs) {
+        exclude "mcmod.info"
+    }
+}
+
+jar.finalizedBy('reobfJar')
+
+gradle.taskGraph.whenReady { taskGraph ->
+    if (taskGraph.allTasks.any { it.name == "build" }) {
+        versionFile.text = (currentBuildNumber + 1).toString()
+    }
+}
