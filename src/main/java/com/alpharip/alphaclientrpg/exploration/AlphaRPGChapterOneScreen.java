@@ -3,6 +3,7 @@ package com.alpharip.alphaclientrpg.exploration;
 import com.alpharip.alphaclientrpg.combat.AlphaRPGCombatScreen;
 import com.alpharip.alphaclientrpg.combat.AlphaRPGCaptureCombatScreen;
 import com.alpharip.alphaclientrpg.combat.AlphaRPGEnemy;
+import com.alpharip.alphaclientrpg.exploration.AlphaRPGChapterTwoScreen;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import org.lwjgl.input.Keyboard;
@@ -208,10 +209,11 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
     @Override
     public void initGui() {
         buttonList.clear();
-        if (isStoryOverlay()) {
+        if (isStoryOverlay() || storyStage == STORY_CHAPTER_ONE_COMPLETE) {
             String label = storyStage == STORY_WATCH_PROMPT || storyStage == STORY_CELL_GUARD
                     ? "ACTIVATE WATCH"
-                    : storyStage == STORY_YEAR_1560 ? "RETURN TO 1980" : "CONTINUE";
+                    : storyStage == STORY_YEAR_1560 ? "RETURN TO 1980"
+                    : storyStage == STORY_CHAPTER_ONE_COMPLETE ? "BEGIN CHAPTER TWO" : "CONTINUE";
             buttonList.add(new GuiButton(STORY_CONTINUE_BUTTON,
                     width / 2 - 70, height - 48, 140, 24, label));
         }
@@ -220,6 +222,10 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
     @Override
     protected void actionPerformed(GuiButton button) throws IOException {
         if (button == null || button.id != STORY_CONTINUE_BUTTON) return;
+        if (storyStage == STORY_CHAPTER_ONE_COMPLETE) {
+            mc.displayGuiScreen(new AlphaRPGChapterTwoScreen(this));
+            return;
+        }
         if (storyStage == STORY_RADIO_MESSAGE) storyStage = STORY_SELF_LINE;
         else if (storyStage == STORY_SELF_LINE) storyStage = STORY_WATCH_PROMPT;
         else if (storyStage == STORY_WATCH_PROMPT) storyStage = STORY_YEAR_1560;
@@ -265,7 +271,8 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
         return (storyStage >= STORY_RADIO_MESSAGE && storyStage <= STORY_REALIZATION)
                 || (storyStage >= STORY_YEAR_REALIZATION && storyStage <= STORY_FINAL_THOUGHT)
                 || (storyStage >= STORY_RETURN_BUILDING && storyStage <= STORY_HOSPITAL_TWO_DAYS)
-                || storyStage == STORY_DEPARTURE;
+                || storyStage == STORY_DEPARTURE
+                || storyStage == STORY_CHAPTER_ONE_COMPLETE;
     }
 
     @Override
