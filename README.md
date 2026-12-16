@@ -59,11 +59,10 @@ The status labels below describe the code currently present on this branch. **Im
 - World page with a pixel-style landscape preview and a Start Story entry point.
 - Character page with selectable Warrior, Mage, Archer, Saint, Detective and Demon classes; the selected class is stored locally.
 - Character page displays the saved level, current XP and available stat points.
+- The Guild sequence after the demon battle lets the player choose one of the six classes and saves that choice in config/AlphaClientRPG/character.properties.
 
 **Partially implemented / missing**
-- The Guild in Chapter Two provides the story class selection and saves the chosen class locally in config/AlphaClientRPG/character.properties.
 - Class-specific stats, abilities, combat rules and story consequences are not yet implemented.
-- The six classes do not yet have their final class-specific stats, abilities, combat rules or story consequences.
 - The Inventory page now displays a persistent nine-slot starting inventory. Item use, equipment, and integrations with level-up, shop and boss rewards are still incomplete.
 - The Journal, NPCs, Shop, Map and Settings pages remain interface placeholders or partial foundations, not completed gameplay systems.
 - There is no completed character creation or class-change flow.
