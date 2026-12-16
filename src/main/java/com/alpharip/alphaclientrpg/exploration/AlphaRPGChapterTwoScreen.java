@@ -94,6 +94,7 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
                     : stage == HOSTEL ? "RESERVE BED (FREE)"
                     : stage == DARK_EVENT ? "USE THE WATCH"
                     : stage == RETURN_TEN_MINUTES ? "RUN OUTSIDE"
+                    : stage == GUILD_INTRO ? "CHOOSE CLASS"
                     : stage == DEMON_VICTORY ? "CONTINUE" : "CONTINUE";
             addButton(CONTINUE, label);
         } else if (stage == GUILD_CLASS_SELECT) {
@@ -246,7 +247,8 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
                     } else { stage = NPC_TALK; initGui(); }
                     return;
                 }
-                if (stage == TOWN_1850 && demonDefeated && tx == 8 && ty == 5) {
+                if (stage == TOWN_1850 && demonDefeated
+                        && tx >= 7 && tx <= 9 && ty >= 4 && ty <= 5) {
                     if (Math.abs(x - tx) + Math.abs(y - ty) <= 2) {
                         stage = GUILD_INTRO; initGui();
                     } else status = "Walk closer to the Guild entrance.";
