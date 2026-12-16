@@ -1,6 +1,6 @@
 package com.alpharip.alphaclientrpg.story;
 
-import com.alpharip.alphaclientrpg.exploration.AlphaRPGExplorationScreen;
+import com.alpharip.alphaclientrpg.exploration.GovermentBuildingRPG;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 
@@ -82,7 +82,7 @@ public final class AlphaRPGPrologueScreen extends GuiScreen {
             initGui();
         } else if (button.id == CONTINUE_BUTTON) {
             if (sceneIndex == 2) {
-                mc.displayGuiScreen(new AlphaRPGExplorationScreen(this));
+                mc.displayGuiScreen(new GovermentBuildingRPG(this));
             } else if (sceneIndex < SCENES.length - 1) {
                 sceneIndex++;
                 initGui();
@@ -92,7 +92,7 @@ public final class AlphaRPGPrologueScreen extends GuiScreen {
         }
     }
 
-    void continueAfterEscape() {
+    public void continueAfterWatch() {
         sceneIndex = 3;
         initGui();
         mc.displayGuiScreen(this);
