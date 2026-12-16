@@ -331,9 +331,10 @@ public final class AlphaRPGChapterTwoScreen extends GuiScreen {
             } else {
                 drawRect(left + 2 * size, top + 4 * size - 3, left + 5 * size, top + 4 * size, 0xFF70452B);
                 drawCenteredString(fontRendererObj, "CAFE", left + 3 * size, top + 6 * size, GOLD);
-                drawRect(left + 10 * size + 3, top + 4 * size + 3,
-                        left + 11 * size - 3, top + 5 * size - 3, 0xFF9AADB9);
-                drawCenteredString(fontRendererObj, "KNIGHT", left + 10 * size, top + 5 * size, TEXT);
+                drawRect(left + 11 * size + 3, top + 5 * size + 3,
+                        left + 12 * size - 3, top + 6 * size - 3, 0xFF9AADB9);
+                drawCenteredString(fontRendererObj, "KNIGHT", left + 11 * size + size / 2,
+                        top + 6 * size, TEXT);
                 drawRect(left + 14 * size, top + 7 * size, left + 16 * size, top + 9 * size, 0xFF8A6749);
                 drawCenteredString(fontRendererObj, "HOSTEL", left + 15 * size, top + 9 * size, TEXT);
             }
