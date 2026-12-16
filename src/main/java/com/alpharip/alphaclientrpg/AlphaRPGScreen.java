@@ -107,7 +107,7 @@ public final class AlphaRPGScreen extends GuiScreen {
         drawString(fontRendererObj, "A SEPARATE IN-GAME ADVENTURE",
                 18, 29, COLOR_MUTED);
         drawString(fontRendererObj, "INTERFACE PROTOTYPE",
-                width - 190, 18, COLOR_GOLD);
+                width - 245, 18, COLOR_GOLD);
     }
 
     private void drawSidebar() {
@@ -233,10 +233,12 @@ public final class AlphaRPGScreen extends GuiScreen {
             if (id == selectedPage.ordinal()) background = 0xFF34445A;
             if (id == CLOSE_BUTTON) background = hovered ? 0xFF5B3434 : 0xFF38272B;
 
-            drawRect(xPosition, yPosition, xPosition + width, yPosition + height, background);
-            drawRect(xPosition, yPosition, xPosition + 2, yPosition + height,
-                    id == selectedPage.ordinal() ? COLOR_GOLD : 0xFF35465A);
-            drawCenteredString(fontRendererObj, displayString,
+            AlphaRPGScreen.this.drawRect(xPosition, yPosition, xPosition + width, yPosition + height, background);
+            int accent = id == CLOSE_BUTTON ? 0xFFB65A5A
+                    : id == selectedPage.ordinal() ? COLOR_GOLD : 0xFF35465A;
+            AlphaRPGScreen.this.drawRect(xPosition, yPosition, xPosition + 2,
+                    yPosition + height, accent);
+            AlphaRPGScreen.this.drawCenteredString(fontRendererObj, displayString,
                     xPosition + width / 2, yPosition + (height - 8) / 2,
                     id == selectedPage.ordinal() ? COLOR_GOLD : COLOR_TEXT);
         }
