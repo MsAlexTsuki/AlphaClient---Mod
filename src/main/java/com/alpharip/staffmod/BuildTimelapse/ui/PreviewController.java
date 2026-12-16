@@ -1,1 +1,0 @@
-package com.alpharip.staffmod.BuildTimelapse.ui;import com.alpharip.staffmod.RecordingStudio.camera.*;public final class PreviewController {private final CameraPathInterpolator interpolator=new CameraPathInterpolator();public CameraPose sample(CameraPath path,double progress){return interpolator.sample(path,progress);}}
