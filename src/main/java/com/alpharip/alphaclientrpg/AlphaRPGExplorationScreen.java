@@ -15,7 +15,7 @@ public final class AlphaRPGExplorationScreen extends GuiScreen {
     private static final int COLOR_TEXT = 0xFFF1F4F8;
     private static final int COLOR_MUTED = 0xFF9AA9BA;
 
-    private final GuiScreen parent;
+    private final AlphaRPGPrologueScreen parent;
     private int playerX = 2;
     private int playerY = 4;
     private String status = "WASD: move    Click an object when nearby to interact.";
@@ -28,7 +28,7 @@ public final class AlphaRPGExplorationScreen extends GuiScreen {
             new Interactable(InteractableType.EXIT, 13, 4, "EXIT")
     };
 
-    public AlphaRPGExplorationScreen(GuiScreen parent) {
+    public AlphaRPGExplorationScreen(AlphaRPGPrologueScreen parent) {
         this.parent = parent;
     }
 
@@ -87,6 +87,8 @@ public final class AlphaRPGExplorationScreen extends GuiScreen {
                     if (Math.abs(playerX - object.x) + Math.abs(playerY - object.y) > 3) {
                         selected = null;
                         status = "Move closer before interacting with " + object.label + ".";
+                    } else if (object.type == InteractableType.EXIT) {
+                        parent.continueAfterEscape();
                     } else {
                         selected = object;
                         status = interactionMessage(object);
