@@ -1,6 +1,7 @@
 package com.alpharip.alphaclientrpg.combat;
 
 import com.alpharip.alphaclientrpg.progression.AlphaRPGProgression;
+import com.alpharip.alphaclientrpg.story.AlphaRPGPrologueScreen;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 
@@ -126,6 +127,9 @@ public final class AlphaRPGCombatScreen extends GuiScreen {
             resultText = "Victory! +" + xpReward + " XP";
             if (levels > 0) resultText += "  LEVEL UP! You reached level " + progression.getLevel() + ".";
             else resultText += "  Level " + progression.getLevel() + ".";
+            if (tutorial && parent instanceof AlphaRPGPrologueScreen) {
+                ((AlphaRPGPrologueScreen) parent).onMycroftTrainingComplete();
+            }
         } else if (tutorial) {
             playerHp = getMaxPlayerHp();
             enemyHp = enemyMaxHp;
