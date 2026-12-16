@@ -571,7 +571,6 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
         if (!detail.isEmpty()) {
             drawStoryText(detail, 42, 194, width - 84, MUTED);
         }
-        super.drawScreen(0, 0, 0);
     }
 
     private void drawStoryText(String value, int x, int y, int maxWidth, int color) {
