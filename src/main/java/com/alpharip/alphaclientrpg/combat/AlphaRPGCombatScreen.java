@@ -223,13 +223,8 @@ public final class AlphaRPGCombatScreen extends GuiScreen {
 
         int statusX = 190;
         int available = Math.max(100, width - statusX - 16);
-        int cardGap = 8;
-        int cardWidth = Math.max(100, (available - cardGap) / 2);
-        drawPartyStatusCard(statusX, panelTop + 12, cardWidth, 116,
+        drawPartyStatusCard(statusX, panelTop + 12, available, 116,
                 "PLAYER", playerHp, getMaxPlayerHp(), 0xFF4AAB75, 0xFF4D83B8);
-        drawPartyStatusCard(statusX + cardWidth + cardGap, panelTop + 12,
-                cardWidth, 116, enemyName, enemyHp, enemyMaxHp,
-                0xFFB64E54, 0xFF9B4242);
 
         if (finished) {
             drawCenteredString(fontRendererObj, resultText, width / 2,
