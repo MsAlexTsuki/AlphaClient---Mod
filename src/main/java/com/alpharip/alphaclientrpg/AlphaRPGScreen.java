@@ -15,6 +15,7 @@ public final class AlphaRPGScreen extends GuiScreen {
     private static final int HEADER_HEIGHT = 48;
     private static final int CLOSE_BUTTON = 90;
     private static final int START_STORY_BUTTON = 91;
+    private static final int CLASS_BUTTON_BASE = 100;
 
     private static final int COLOR_BACKGROUND = 0xFF080D14;
     private static final int COLOR_PANEL = 0xF0141D29;
@@ -24,6 +25,22 @@ public final class AlphaRPGScreen extends GuiScreen {
     private static final int COLOR_MUTED = 0xFF9AA9BA;
 
     private Page selectedPage = Page.WORLD;
+    private PlayerClass selectedClass;
+
+    private enum PlayerClass {
+        WARRIOR("Warrior"),
+        MAGE("Mage"),
+        ARCHER("Archer"),
+        SAINT("Saint"),
+        DETECTIVE("Detective"),
+        DEMON("Demon");
+
+        private final String label;
+
+        PlayerClass(String label) {
+            this.label = label;
+        }
+    }
 
     private enum Page {
         WORLD("WORLD"),
@@ -60,6 +77,19 @@ public final class AlphaRPGScreen extends GuiScreen {
         if (selectedPage == Page.WORLD) {
             buttonList.add(new RPGButton(START_STORY_BUTTON, SIDEBAR_WIDTH + 34,
                     height - 53, 124, 24, "START STORY"));
+        } else if (selectedPage == Page.CHARACTER) {
+            int contentX = SIDEBAR_WIDTH + 34;
+            int contentY = HEADER_HEIGHT + 18 + 78;
+            int contentWidth = Math.max(120, width - contentX - 34);
+            int buttonWidth = (contentWidth - 12) / 2;
+            PlayerClass[] classes = PlayerClass.values();
+            for (int i = 0; i < classes.length; i++) {
+                int column = i % 2;
+                int row = i / 2;
+                buttonList.add(new RPGButton(CLASS_BUTTON_BASE + i,
+                        contentX + column * (buttonWidth + 12),
+                        contentY + row * 35, buttonWidth, 27, classes[i].label));
+            }
         }
     }
 
@@ -69,6 +99,12 @@ public final class AlphaRPGScreen extends GuiScreen {
 
         if (button.id == START_STORY_BUTTON) {
             mc.displayGuiScreen(new AlphaRPGPrologueScreen(this));
+            return;
+        }
+
+        if (button.id >= CLASS_BUTTON_BASE
+                && button.id < CLASS_BUTTON_BASE + PlayerClass.values().length) {
+            selectedClass = PlayerClass.values()[button.id - CLASS_BUTTON_BASE];
             return;
         }
 
@@ -101,6 +137,8 @@ public final class AlphaRPGScreen extends GuiScreen {
 
         if (selectedPage == Page.WORLD) {
             drawWorldPage(contentX, contentY, contentWidth, contentHeight);
+        } else if (selectedPage == Page.CHARACTER) {
+            drawCharacterPage(contentX, contentY, contentWidth, contentHeight);
         } else {
             drawPlaceholderPage(contentX, contentY, contentWidth, contentHeight);
         }
@@ -190,6 +228,20 @@ public final class AlphaRPGScreen extends GuiScreen {
         drawRect(x + unit, y - unit * 5, x + unit * 2, y - unit * 2, 0xFF477F4F);
     }
 
+    private void drawCharacterPage(int x, int y, int w, int h) {
+        drawString(fontRendererObj, "CHARACTER", x + 16, y + 16, COLOR_GOLD);
+        drawString(fontRendererObj, "Choose your class", x + 16, y + 43, COLOR_TEXT);
+        drawString(fontRendererObj,
+                "Your class will have a major influence on how your story unfolds.",
+                x + 16, y + 59, COLOR_MUTED);
+
+        String selection = selectedClass == null
+                ? "No class selected"
+                : "Selected class: " + selectedClass.label;
+        drawString(fontRendererObj, selection, x + 16, y + h - 29,
+                selectedClass == null ? COLOR_MUTED : COLOR_GOLD);
+    }
+
     private void drawPlaceholderPage(int x, int y, int w, int h) {
         drawString(fontRendererObj, selectedPage.label, x + 16, y + 16, COLOR_GOLD);
 
@@ -242,15 +294,28 @@ public final class AlphaRPGScreen extends GuiScreen {
             int background = hovered ? 0xFF26364A : 0xFF172231;
             if (id == selectedPage.ordinal()) background = 0xFF34445A;
             if (id == CLOSE_BUTTON) background = hovered ? 0xFF5B3434 : 0xFF38272B;
+            if (id >= CLASS_BUTTON_BASE && id < CLASS_BUTTON_BASE + PlayerClass.values().length
+                    && selectedClass != null
+                    && PlayerClass.values()[id - CLASS_BUTTON_BASE] == selectedClass) {
+                background = hovered ? 0xFF66512A : 0xFF493B25;
+            }
 
             AlphaRPGScreen.this.drawRect(xPosition, yPosition, xPosition + width, yPosition + height, background);
             int accent = id == CLOSE_BUTTON ? 0xFFB65A5A
-                    : id == selectedPage.ordinal() ? COLOR_GOLD : 0xFF35465A;
+                    : id >= CLASS_BUTTON_BASE && id < CLASS_BUTTON_BASE + PlayerClass.values().length
+                    && selectedClass != null
+                    && PlayerClass.values()[id - CLASS_BUTTON_BASE] == selectedClass
+                    ? COLOR_GOLD : id == selectedPage.ordinal() ? COLOR_GOLD : 0xFF35465A;
             AlphaRPGScreen.this.drawRect(xPosition, yPosition, xPosition + 2,
                     yPosition + height, accent);
             AlphaRPGScreen.this.drawCenteredString(fontRendererObj, displayString,
                     xPosition + width / 2, yPosition + (height - 8) / 2,
-                    id == selectedPage.ordinal() ? COLOR_GOLD : COLOR_TEXT);
+                    (id == selectedPage.ordinal()
+                            || (id >= CLASS_BUTTON_BASE
+                            && id < CLASS_BUTTON_BASE + PlayerClass.values().length
+                            && selectedClass != null
+                            && PlayerClass.values()[id - CLASS_BUTTON_BASE] == selectedClass))
+                            ? COLOR_GOLD : COLOR_TEXT);
         }
     }
 }
