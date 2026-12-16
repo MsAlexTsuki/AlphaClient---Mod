@@ -64,6 +64,21 @@ public final class AlphaRPGParty {
         return party;
     }
 
+    /** Creates a player-plus-companions party without reading or changing the saved roster. */
+    public static AlphaRPGParty loadForStoryBattle(int playerLevel,
+                                                   AlphaRPGPartyMember... companions) {
+        AlphaRPGParty party = new AlphaRPGParty();
+        int safeLevel = Math.max(1, playerLevel);
+        party.members.add(new AlphaRPGPartyMember("player", "YOU", "Player",
+                100 + safeLevel * 10, 100, 12 + safeLevel * 2, 10, 10));
+        if (companions != null) {
+            for (AlphaRPGPartyMember companion : companions) {
+                if (companion != null) party.addTemporaryMember(companion);
+            }
+        }
+        return party;
+    }
+
     /**
      * Called by a story branch after the player chooses this character.
      * There is deliberately no general-purpose party editor.
