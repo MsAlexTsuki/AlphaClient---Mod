@@ -353,9 +353,17 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
         int mapY = getMapY(tileSize);
         drawMap(area == BUILDING ? buildingMap : londonMap, mapX, mapY, tileSize);
 
-        drawRect(12, height - 52, width - 12, height - 12, 0xF0141D29);
-        drawString(fontRendererObj, status, 22, height - 39,
-                guardChasing ? GOLD : MUTED);
+        drawRect(12, height - 82, width - 12, height - 12, 0xF0141D29);
+        java.util.List<String> statusLines =
+                fontRendererObj.listFormattedStringToWidth(status, Math.max(100, width - 48));
+        int statusY = height - 74;
+        int lineCount = Math.min(5, statusLines.size());
+        for (int i = 0; i < lineCount; i++) {
+            String line = statusLines.get(i);
+            if (i == 4 && statusLines.size() > 5) line += "...";
+            drawString(fontRendererObj, line, 22, statusY + i * 10,
+                    guardChasing ? GOLD : MUTED);
+        }
         drawString(fontRendererObj, "WASD / ARROWS: MOVE  |  CLICK NPCs AND SIGNS: INTERACT  |  ESC: EXIT",
                 22, height - 23, TEXT);
         super.drawScreen(mouseX, mouseY, partialTicks);
