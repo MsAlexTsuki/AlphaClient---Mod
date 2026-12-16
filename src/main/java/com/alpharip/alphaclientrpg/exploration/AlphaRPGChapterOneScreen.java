@@ -304,11 +304,15 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
     private void onPlayerMoved() {
         if (area == BUILDING) {
             if (playerX == EXIT_X && playerY == EXIT_Y) {
-                if (in1974 && storyStage == STORY_1974_EXIT) enter1974London();
-                else if (!firstGuardDefeated) {
+                if (in1974 && storyStage == STORY_1974_EXIT) {
+                    enter1974London();
+                } else if (in1974 && storyStage == STORY_1974_GUARD_BATTLE) {
+                    status = "The guard is still blocking the exit. You must defeat him first.";
+                    mc.displayGuiScreen(new AlphaRPGCombatScreen(this, RETURNING_GUARD));
+                } else if (!in1974 && !firstGuardDefeated) {
                     status = "A security guard blocks the exit and catches you!";
                     mc.displayGuiScreen(new AlphaRPGCombatScreen(this, FIRST_GUARD));
-                } else enterLondon();
+                } else if (!in1974) enterLondon();
             } else {
                 status = in1974
                         ? "The building is an ordinary, lightly guarded place in 1974. Find the exit."
@@ -424,8 +428,11 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
                 if (area == BUILDING && tileX == EXIT_X && tileY == EXIT_Y) {
                     if (Math.abs(playerX - tileX) + Math.abs(playerY - tileY) <= 1) {
                         if (in1974 && storyStage == STORY_1974_EXIT) enter1974London();
-                        else if (firstGuardDefeated) enterLondon();
-                        else {
+                        else if (in1974 && storyStage == STORY_1974_GUARD_BATTLE) {
+                            status = "The guard is still blocking the exit. You must defeat him first.";
+                            mc.displayGuiScreen(new AlphaRPGCombatScreen(this, RETURNING_GUARD));
+                        } else if (!in1974 && firstGuardDefeated) enterLondon();
+                        else if (!in1974) {
                             status = "The security guard stops you before you can leave.";
                             mc.displayGuiScreen(new AlphaRPGCombatScreen(this, FIRST_GUARD));
                         }
