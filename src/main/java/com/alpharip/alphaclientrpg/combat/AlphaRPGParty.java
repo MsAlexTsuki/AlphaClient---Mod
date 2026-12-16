@@ -75,7 +75,9 @@ public final class AlphaRPGParty {
             if (member.getId().equals(candidate.getId())) return false;
         }
         members.add(candidate);
-        return save();
+        if (save()) return true;
+        members.remove(candidate);
+        return false;
     }
 
     public List<AlphaRPGPartyMember> getMembers() {
