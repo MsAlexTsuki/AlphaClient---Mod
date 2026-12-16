@@ -1,6 +1,7 @@
 package com.alpharip.alphaclientrpg.story;
 
 import com.alpharip.alphaclientrpg.exploration.GovermentBuildingRPG;
+import com.alpharip.alphaclientrpg.combat.AlphaRPGCombatScreen;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 
@@ -23,6 +24,7 @@ public final class AlphaRPGPrologueScreen extends GuiScreen {
 
     private final GuiScreen parent;
     private int sceneIndex;
+    private boolean mycroftTrainingComplete;
 
     private static final StoryScene[] SCENES = {
             new StoryScene(
@@ -49,6 +51,11 @@ public final class AlphaRPGPrologueScreen extends GuiScreen {
                     "THROUGH TIME",
                     "You activate the watch and travel through time.",
                     "The journey exposes you to supernatural events across different periods of history."
+            ),
+            new StoryScene(
+                    "MYCROFT'S LESSON",
+                    "Mycroft Holmes confronts you and demonstrates how combat works.",
+                    "Learn the turn-based system: ATTACK to deal damage and DEFEND to reduce the next incoming hit. Faster combatants act first."
             )
     };
 
@@ -66,7 +73,9 @@ public final class AlphaRPGPrologueScreen extends GuiScreen {
         }
 
         String continueLabel = sceneIndex == 2 ? "BEGIN ESCAPE"
-                : sceneIndex == SCENES.length - 1 ? "RETURN" : "CONTINUE";
+                : sceneIndex == SCENES.length - 1
+                ? (mycroftTrainingComplete ? "FINISH" : "TRAIN WITH MYCROFT")
+                : "CONTINUE";
         buttonList.add(new GuiButton(CONTINUE_BUTTON, width - 122, buttonY,
                 104, 24, continueLabel));
     }
@@ -83,6 +92,9 @@ public final class AlphaRPGPrologueScreen extends GuiScreen {
         } else if (button.id == CONTINUE_BUTTON) {
             if (sceneIndex == 2) {
                 mc.displayGuiScreen(new GovermentBuildingRPG(this));
+            } else if (sceneIndex == SCENES.length - 1 && !mycroftTrainingComplete) {
+                mc.displayGuiScreen(new AlphaRPGCombatScreen(this,
+                        "Mycroft Holmes", 60, 4, 50, true));
             } else if (sceneIndex < SCENES.length - 1) {
                 sceneIndex++;
                 initGui();
@@ -96,6 +108,11 @@ public final class AlphaRPGPrologueScreen extends GuiScreen {
         sceneIndex = 3;
         initGui();
         mc.displayGuiScreen(this);
+    }
+
+    public void onMycroftTrainingComplete() {
+        mycroftTrainingComplete = true;
+        initGui();
     }
 
     @Override
