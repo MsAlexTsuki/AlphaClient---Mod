@@ -80,6 +80,17 @@ public final class AlphaRPGParty {
         return false;
     }
 
+    /** Adds a companion for one battle only; this does not alter the saved roster. */
+    public boolean addTemporaryMember(AlphaRPGPartyMember candidate) {
+        if (candidate == null || "player".equals(candidate.getId())
+                || members.size() >= MAX_PARTY_SIZE) return false;
+        for (AlphaRPGPartyMember member : members) {
+            if (member.getId().equals(candidate.getId())) return false;
+        }
+        members.add(candidate);
+        return true;
+    }
+
     public List<AlphaRPGPartyMember> getMembers() {
         return Collections.unmodifiableList(members);
     }
