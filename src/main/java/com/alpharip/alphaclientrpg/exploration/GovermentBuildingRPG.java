@@ -2,13 +2,13 @@ package com.alpharip.alphaclientrpg.exploration;
 
 import com.alpharip.alphaclientrpg.story.AlphaRPGPrologueScreen;
 import com.alpharip.alphaclientrpg.combat.AlphaRPGCombatScreen;
-import com.alpharip.alphaclientrpg.progression.AlphaRPGProgression;
+import com.alpharip.alphaclientrpg.combat.AlphaRPGEnemy;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import org.lwjgl.input.Keyboard;
 
 import java.io.IOException;
-import java.util.Random;
+import java.util.Arrays;
 
 /**
  * Top-down, walkable government-building map for the opening watch search.
@@ -30,7 +30,10 @@ public final class GovermentBuildingRPG extends GuiScreen {
     private int playerY = 4;
     private int movementCooldown;
     private int stepsSinceEncounter;
-    private final Random encounterRandom = new Random();
+    private static final AlphaRPGEncounterRegion ENCOUNTER_REGION =
+            new AlphaRPGEncounterRegion("Government Building", 5, 10,
+                    Arrays.asList(new AlphaRPGEnemy(
+                            "Government Guard", 45, 5, 8, 35, 1)));
     private boolean watchFound;
     private String status = "Find the hidden watch. Explore the building and speak to staff.";
 
@@ -140,15 +143,14 @@ public final class GovermentBuildingRPG extends GuiScreen {
 
     private void checkForRandomGuardEncounter() {
         stepsSinceEncounter++;
-        if (stepsSinceEncounter < 5 || encounterRandom.nextInt(10) != 0) {
+        AlphaRPGEnemy enemy = ENCOUNTER_REGION.rollEncounter(stepsSinceEncounter);
+        if (enemy == null) {
             return;
         }
 
         stepsSinceEncounter = 0;
-        int level = AlphaRPGProgression.load().getLevel();
         status = "A government guard has spotted you!";
-        mc.displayGuiScreen(new AlphaRPGCombatScreen(this, "Government Guard",
-                45 + level * 8, 5 + level, 35 + level * 5, false));
+        mc.displayGuiScreen(new AlphaRPGCombatScreen(this, enemy));
     }
 
     private boolean movePlayer(int dx, int dy) {
