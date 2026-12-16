@@ -228,7 +228,8 @@ This checklist records the systems still needed to turn the current foundation i
 - [ ] Add class-specific skills and abilities for Warrior, Mage, Archer, Saint, Detective and Demon.
 - [ ] Implement Magic actions and MP costs.
 - [ ] Implement item use during battle.
-- [ ] Add enemy abilities, status effects, targeting rules and more complete enemy AI.
+- [ ] Add further enemy abilities, status effects, targeting rules and more complete enemy AI.
+- [x] Add enemy Mana pools and configurable normal-attack/spell capability to encounter definitions.
 - [ ] Add multi-enemy battles and the required boss encounter mechanics.
 - [ ] Persist party HP/MP and define recovery between encounters.
 - [ ] Connect story recruitment choices to actual companion recruitment.
@@ -239,7 +240,7 @@ This checklist records the systems still needed to turn the current foundation i
 ### Story, maps and world content
 - [ ] Connect the six classes to meaningful story branches and progression, not only different combat numbers.
 - [x] Implement the Chapter One return to the Government Building, scripted capture, 1974 escape, hospital recovery and departure to another city.
-- [ ] Define and implement the next city and Chapter Two.
+- [x] Implement Chapter Two's two meadow maps, region-specific Rabbit/Rabbit Spirit encounters, carriage journey, Spooky Town introduction, first Spirit battle and subsequent town Spirit encounters.
 - [ ] Develop the supernatural events that occur throughout the different periods.
 - [ ] Add the NPC conversations, choices, clues and quests required by each area.
 - [ ] Add functional searchable objects, chests, pickups, puzzles and environmental interactions.
