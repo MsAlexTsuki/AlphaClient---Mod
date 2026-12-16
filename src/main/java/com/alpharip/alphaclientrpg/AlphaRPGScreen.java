@@ -82,7 +82,7 @@ public final class AlphaRPGScreen extends GuiScreen {
                     height - 53, 124, 24, "START STORY"));
         } else if (selectedPage == Page.CHARACTER) {
             int contentX = SIDEBAR_WIDTH + 34;
-            int contentY = HEADER_HEIGHT + 18 + 78;
+            int contentY = HEADER_HEIGHT + 18 + 132;
             int contentWidth = Math.max(120, width - contentX - 34);
             int buttonWidth = (contentWidth - 12) / 2;
             PlayerClass[] classes = PlayerClass.values();
