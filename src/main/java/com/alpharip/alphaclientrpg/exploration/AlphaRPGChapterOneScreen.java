@@ -16,6 +16,7 @@ import java.util.Arrays;
 public final class AlphaRPGChapterOneScreen extends GuiScreen {
     private static final int BUILDING = 0;
     private static final int LONDON = 1;
+    private static final int LONDON_1974 = 2;
     private static final int MAP_WIDTH = 32;
     private static final int MAP_HEIGHT = 20;
     private static final int GOLD = 0xFFFFC83D;
@@ -41,13 +42,31 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
     private static final int STORY_AGE_MYSTERY = 12;
     private static final int STORY_FINAL_THOUGHT = 13;
     private static final int STORY_BAKER_COMPLETE = 14;
+    private static final int STORY_RETURN_BUILDING = 15;
+    private static final int STORY_CELL = 16;
+    private static final int STORY_CELL_GUARD = 17;
+    private static final int STORY_1974_ARRIVAL = 18;
+    private static final int STORY_1974_GUARD_BATTLE = 19;
+    private static final int STORY_1974_EXIT = 20;
+    private static final int STORY_HOSPITAL_APPROACH = 21;
+    private static final int STORY_HOSPITAL_HELP = 22;
+    private static final int STORY_HOSPITAL_TWO_DAYS = 23;
+    private static final int STORY_DEPARTURE = 24;
+    private static final int STORY_CHAPTER_ONE_COMPLETE = 25;
     private static final int STORY_CONTINUE_BUTTON = 90;
+    private static final int GOVERNMENT_RETURN_X = 10;
+    private static final int GOVERNMENT_RETURN_Y = 10;
+    private static final int HOSPITAL_X = 22;
+    private static final int HOSPITAL_Y = 10;
+    private static final int NURSE_X = 24;
+    private static final int NURSE_Y = 10;
 
     private static final int BAKER_STREET_X = 28;
     private static final int BAKER_STREET_Y = 10;
 
     private final GuiScreen parent;
     private int area = BUILDING;
+    private boolean in1974;
     private final char[][] buildingMap = createBuildingMap();
     private final char[][] londonMap = createLondonMap();
     private int playerX = 26;
@@ -189,7 +208,8 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
     public void initGui() {
         buttonList.clear();
         if (isStoryOverlay()) {
-            String label = storyStage == STORY_WATCH_PROMPT ? "ACTIVATE WATCH"
+            String label = storyStage == STORY_WATCH_PROMPT || storyStage == STORY_CELL_GUARD
+                    ? "ACTIVATE WATCH"
                     : storyStage == STORY_YEAR_1560 ? "RETURN TO 1980" : "CONTINUE";
             buttonList.add(new GuiButton(STORY_CONTINUE_BUTTON,
                     width / 2 - 70, height - 48, 140, 24, label));
@@ -199,38 +219,49 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
     @Override
     protected void actionPerformed(GuiButton button) throws IOException {
         if (button == null || button.id != STORY_CONTINUE_BUTTON) return;
-
-        if (storyStage == STORY_RADIO_MESSAGE) {
-            storyStage = STORY_SELF_LINE;
-        } else if (storyStage == STORY_SELF_LINE) {
-            storyStage = STORY_WATCH_PROMPT;
-        } else if (storyStage == STORY_WATCH_PROMPT) {
-            storyStage = STORY_YEAR_1560;
-        } else if (storyStage == STORY_YEAR_1560) {
-            storyStage = STORY_RETURN_1980;
-        } else if (storyStage == STORY_RETURN_1980) {
-            storyStage = STORY_REALIZATION;
-        } else if (storyStage == STORY_REALIZATION) {
-            storyStage = STORY_YEAR_REALIZATION;
-        } else if (storyStage == STORY_YEAR_REALIZATION) {
+        if (storyStage == STORY_RADIO_MESSAGE) storyStage = STORY_SELF_LINE;
+        else if (storyStage == STORY_SELF_LINE) storyStage = STORY_WATCH_PROMPT;
+        else if (storyStage == STORY_WATCH_PROMPT) storyStage = STORY_YEAR_1560;
+        else if (storyStage == STORY_YEAR_1560) storyStage = STORY_RETURN_1980;
+        else if (storyStage == STORY_RETURN_1980) storyStage = STORY_REALIZATION;
+        else if (storyStage == STORY_REALIZATION) storyStage = STORY_YEAR_REALIZATION;
+        else if (storyStage == STORY_YEAR_REALIZATION) {
             storyStage = STORY_COMPLETE;
             status = "LONDON, 1980. Make your way to Baker Street 31B.";
-        } else if (storyStage == STORY_BAKER_DISCOVERY) {
-            storyStage = STORY_BAKER_NAME;
-        } else if (storyStage == STORY_BAKER_NAME) {
-            storyStage = STORY_AGE_MYSTERY;
-        } else if (storyStage == STORY_AGE_MYSTERY) {
-            storyStage = STORY_FINAL_THOUGHT;
-        } else if (storyStage == STORY_FINAL_THOUGHT) {
+        } else if (storyStage == STORY_BAKER_DISCOVERY) storyStage = STORY_BAKER_NAME;
+        else if (storyStage == STORY_BAKER_NAME) storyStage = STORY_AGE_MYSTERY;
+        else if (storyStage == STORY_AGE_MYSTERY) storyStage = STORY_FINAL_THOUGHT;
+        else if (storyStage == STORY_FINAL_THOUGHT) {
             storyStage = STORY_BAKER_COMPLETE;
-            status = "Baker Street 31B. You have seen Sherlock Holmes and John Watson with your own eyes.";
+            status = "Return to the Government Building. You need to investigate what you discovered.";
+        } else if (storyStage == STORY_RETURN_BUILDING) {
+            area = BUILDING;
+            in1974 = false;
+            playerX = 26;
+            playerY = 15;
+            mc.displayGuiScreen(new AlphaRPGCaptureCombatScreen(this));
+            return;
+        } else if (storyStage == STORY_CELL) storyStage = STORY_CELL_GUARD;
+        else if (storyStage == STORY_CELL_GUARD) storyStage = STORY_1974_ARRIVAL;
+        else if (storyStage == STORY_1974_ARRIVAL) {
+            storyStage = STORY_1974_GUARD_BATTLE;
+            mc.displayGuiScreen(new AlphaRPGCombatScreen(this, RETURNING_GUARD));
+            return;
+        } else if (storyStage == STORY_HOSPITAL_APPROACH) storyStage = STORY_HOSPITAL_HELP;
+        else if (storyStage == STORY_HOSPITAL_HELP) storyStage = STORY_HOSPITAL_TWO_DAYS;
+        else if (storyStage == STORY_HOSPITAL_TWO_DAYS) storyStage = STORY_DEPARTURE;
+        else if (storyStage == STORY_DEPARTURE) {
+            storyStage = STORY_CHAPTER_ONE_COMPLETE;
+            status = "You leave the hospital and begin your journey to another city.";
         }
         initGui();
     }
 
     private boolean isStoryOverlay() {
         return (storyStage >= STORY_RADIO_MESSAGE && storyStage <= STORY_REALIZATION)
-                || (storyStage >= STORY_YEAR_REALIZATION && storyStage <= STORY_FINAL_THOUGHT);
+                || (storyStage >= STORY_YEAR_REALIZATION && storyStage <= STORY_FINAL_THOUGHT)
+                || (storyStage >= STORY_RETURN_BUILDING && storyStage <= STORY_HOSPITAL_TWO_DAYS)
+                || storyStage == STORY_DEPARTURE;
     }
 
     @Override
@@ -270,33 +301,43 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
     private void onPlayerMoved() {
         if (area == BUILDING) {
             if (playerX == EXIT_X && playerY == EXIT_Y) {
-                if (!firstGuardDefeated) {
+                if (in1974 && storyStage == STORY_1974_EXIT) enter1974London();
+                else if (!firstGuardDefeated) {
                     status = "A security guard blocks the exit and catches you!";
                     mc.displayGuiScreen(new AlphaRPGCombatScreen(this, FIRST_GUARD));
-                } else {
-                    enterLondon();
-                }
+                } else enterLondon();
             } else {
-                status = "Find the building exit. The guard is searching the corridors.";
+                status = in1974
+                        ? "The building is an ordinary, lightly guarded place in 1974. Find the exit."
+                        : "Find the building exit. The guard is searching the corridors.";
             }
             return;
         }
-
-        if (guardChasing && playerX == STREET_X && playerY == STREET_Y
+        if (area == LONDON && guardChasing && playerX == STREET_X && playerY == STREET_Y
                 && !secondGuardDefeated) {
             status = "The guard catches up with you in the street!";
             mc.displayGuiScreen(new AlphaRPGCombatScreen(this, RETURNING_GUARD));
             return;
         }
-
         if (area == LONDON && storyStage == STORY_COMPLETE
                 && playerX == BAKER_STREET_X && playerY == BAKER_STREET_Y) {
             storyStage = STORY_BAKER_DISCOVERY;
             initGui();
             return;
         }
-
-        if (isInStreetTraining()) {
+        if (area == LONDON && storyStage == STORY_BAKER_COMPLETE
+                && playerX == GOVERNMENT_RETURN_X && playerY == GOVERNMENT_RETURN_Y) {
+            storyStage = STORY_RETURN_BUILDING;
+            initGui();
+            return;
+        }
+        if (area == LONDON_1974 && playerX == HOSPITAL_X && playerY == HOSPITAL_Y
+                && storyStage == STORY_HOSPITAL_APPROACH) {
+            storyStage = STORY_HOSPITAL_HELP;
+            initGui();
+            return;
+        }
+        if (area == LONDON && isInStreetTraining()) {
             trainingSteps++;
             AlphaRPGEnemy encounter = STREET_TRAINING.rollEncounter(trainingSteps);
             if (encounter != null) {
@@ -305,7 +346,7 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
                 mc.displayGuiScreen(new AlphaRPGCombatScreen(this, encounter));
                 return;
             }
-        } else if (isInMarketTraining()) {
+        } else if (area == LONDON && isInMarketTraining()) {
             trainingSteps++;
             AlphaRPGEnemy encounter = MARKET_TRAINING.rollEncounter(trainingSteps);
             if (encounter != null) {
@@ -314,37 +355,56 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
                 mc.displayGuiScreen(new AlphaRPGCombatScreen(this, encounter));
                 return;
             }
-        } else {
-            trainingSteps = 0;
-        }
+        } else trainingSteps = 0;
 
-        if (guardChasing) {
-            status = "The security guard is chasing you. Reach the marked street!";
-        } else {
-            status = "Explore London, speak with its residents and look for useful shops.";
-        }
+        if (guardChasing) status = "The security guard is chasing you. Reach the marked street!";
+        else if (area == LONDON_1974) status = "LONDON, 1974. You are injured. Find a hospital.";
+        else if (area == LONDON && storyStage == STORY_BAKER_COMPLETE)
+            status = "Return to the Government Building to investigate the mystery.";
+        else status = "Explore London, speak with its residents and look for useful shops.";
     }
 
     private void enterLondon() {
         area = LONDON;
+        in1974 = false;
         playerX = 2;
         playerY = 10;
         trainingSteps = 0;
         status = "LONDON, 1980. Explore the city, visit shops and speak with the locals.";
     }
 
+    private void enter1974London() {
+        area = LONDON_1974;
+        in1974 = true;
+        playerX = 2;
+        playerY = 10;
+        status = "LONDON, 1974. You are injured. Find a hospital.";
+    }
+
+    public void onCaptureBattleDefeat() {
+        area = BUILDING;
+        in1974 = false;
+        playerX = 26;
+        playerY = 15;
+        storyStage = STORY_CELL;
+        status = "You are taken to a holding cell inside the Government Building.";
+        initGui();
+    }
+
     /** Called by combat only after a confirmed victory. */
     public void onCombatVictory(String defeatedEnemyName) {
-        if ("Security Guard".equals(defeatedEnemyName)) {
-            if (area == BUILDING) {
-                firstGuardDefeated = true;
-                status = "The guard is down. The exit is clear; leave the building.";
-            } else if (guardChasing) {
-                secondGuardDefeated = true;
-                guardChasing = false;
-                storyStage = STORY_RADIO_AVAILABLE;
-                status = "The guard's radio is lying on the street. Move close and click it to pick it up.";
-            }
+        if (!"Security Guard".equals(defeatedEnemyName)) return;
+        if (storyStage == STORY_1974_GUARD_BATTLE && in1974) {
+            storyStage = STORY_1974_EXIT;
+            status = "You defeat the guard, but you are badly wounded. Find the building exit.";
+        } else if (area == BUILDING && !in1974) {
+            firstGuardDefeated = true;
+            status = "The guard is down. The exit is clear; leave the building.";
+        } else if (area == LONDON && guardChasing) {
+            secondGuardDefeated = true;
+            guardChasing = false;
+            storyStage = STORY_RADIO_AVAILABLE;
+            status = "The guard's radio is lying on the street. Move close and click it to pick it up.";
         }
     }
 
@@ -360,7 +420,8 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
                     && tileX < MAP_WIDTH && tileY < MAP_HEIGHT) {
                 if (area == BUILDING && tileX == EXIT_X && tileY == EXIT_Y) {
                     if (Math.abs(playerX - tileX) + Math.abs(playerY - tileY) <= 1) {
-                        if (firstGuardDefeated) enterLondon();
+                        if (in1974 && storyStage == STORY_1974_EXIT) enter1974London();
+                        else if (firstGuardDefeated) enterLondon();
                         else {
                             status = "The security guard stops you before you can leave.";
                             mc.displayGuiScreen(new AlphaRPGCombatScreen(this, FIRST_GUARD));
@@ -377,6 +438,13 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
                     } else {
                         status = "Move closer to the Security Guard's radio.";
                     }
+                    return;
+                }
+                if (area == LONDON_1974 && tileX == HOSPITAL_X && tileY == HOSPITAL_Y) {
+                    if (Math.abs(playerX - tileX) + Math.abs(playerY - tileY) <= 1) {
+                        storyStage = STORY_HOSPITAL_APPROACH;
+                        initGui();
+                    } else status = "Move closer to the hospital entrance.";
                     return;
                 }
                 if (area == LONDON) {
@@ -459,7 +527,8 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
         drawRect(0, 0, width, 48, 0xF0101722);
         drawRect(0, 46, width, 48, GOLD);
         drawString(fontRendererObj, area == BUILDING
-                ? "GOVERNMENT BUILDING - 1980" : "LONDON - 1980", 18, 9, TEXT);
+                ? "GOVERNMENT BUILDING - " + (in1974 ? "1974" : "1980")
+                : area == LONDON_1974 ? "LONDON - 1974" : "LONDON - 1980", 18, 9, TEXT);
         drawString(fontRendererObj, area == BUILDING
                 ? "ESCAPE THE BUILDING" : "EXPLORE THE CITY", 18, 27, GOLD);
 
@@ -501,7 +570,24 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
                     mapY + 15 * tileSize - 5, MUTED);
             drawCenteredString(fontRendererObj, "EXIT", mapX + EXIT_X * tileSize,
                     mapY + EXIT_Y * tileSize - 5, GOLD);
+        } else if (area == LONDON_1974) {
+            int hx = mapX + HOSPITAL_X * tileSize;
+            int hy = mapY + HOSPITAL_Y * tileSize;
+            drawRect(hx + 2, hy + 2, hx + tileSize - 2, hy + tileSize - 2, 0xFF4D83B8);
+            drawCenteredString(fontRendererObj, "HOSPITAL", hx + tileSize / 2, hy - 10, GOLD);
+            int nx = mapX + NURSE_X * tileSize;
+            int ny = mapY + NURSE_Y * tileSize;
+            drawRect(nx + 3, ny + 3, nx + tileSize - 3, ny + tileSize - 3, 0xFFE6A5B5);
+            drawCenteredString(fontRendererObj, "NURSE", nx + tileSize / 2, ny - 9, TEXT);
         } else {
+            if (storyStage == STORY_BAKER_COMPLETE) {
+                int targetX = mapX + GOVERNMENT_RETURN_X * tileSize;
+                int targetY = mapY + GOVERNMENT_RETURN_Y * tileSize;
+                drawRect(targetX + 2, targetY + 2, targetX + tileSize - 2,
+                        targetY + tileSize - 2, 0xFF8A6A35);
+                drawCenteredString(fontRendererObj, "GOVERNMENT BUILDING",
+                        targetX + tileSize / 2, targetY - 10, GOLD);
+            }
             if (storyStage == STORY_COMPLETE) {
                 int bakerX = mapX + BAKER_STREET_X * tileSize;
                 int bakerY = mapY + BAKER_STREET_Y * tileSize;
@@ -518,9 +604,11 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
                 drawCenteredString(fontRendererObj, "RADIO",
                         radioX + tileSize / 2, radioY - 9, GOLD);
             }
-            drawTrainingSign("TRAINING AREA", "STREET", 5, 9, mapX, mapY, tileSize);
-            drawTrainingSign("TRAINING AREA", "OLD MARKET", 26, 16, mapX, mapY, tileSize);
-            for (CityNPC npc : CITY_NPCS) {
+            if (area == LONDON) {
+                drawTrainingSign("TRAINING AREA", "STREET", 5, 9, mapX, mapY, tileSize);
+                drawTrainingSign("TRAINING AREA", "OLD MARKET", 26, 16, mapX, mapY, tileSize);
+            }
+            for (CityNPC npc : (area == LONDON ? CITY_NPCS : new CityNPC[0])) {
                 int left = mapX + npc.x * tileSize;
                 int top = mapY + npc.y * tileSize;
                 drawRect(left + 3, top + 3, left + tileSize - 3,
@@ -577,7 +665,39 @@ public final class AlphaRPGChapterOneScreen extends GuiScreen {
         String title;
         String body;
         String detail = "";
-        if (storyStage == STORY_RADIO_MESSAGE) {
+        if (storyStage == STORY_RETURN_BUILDING) {
+            title = "BACK TO THE GOVERNMENT BUILDING";
+            body = "You return to the building to investigate the mystery. You walk straight into enemy territory.";
+            detail = "Three Security Guards block your way.";
+        } else if (storyStage == STORY_CELL) {
+            title = "IN CUSTODY";
+            body = "The three guards overpower you, restrain you and take you to a holding cell.";
+            detail = "You are trapped inside the Government Building.";
+        } else if (storyStage == STORY_CELL_GUARD) {
+            title = "THE WATCH";
+            body = "One Security Guard is still holding you. You reach for your watch while he restrains you.";
+            detail = "Click the watch and activate it.";
+        } else if (storyStage == STORY_1974_ARRIVAL) {
+            title = "1974";
+            body = "The watch transports you to 1974. The Security Guard who was holding you has travelled with you.";
+            detail = "You must defeat him before you can escape.";
+        } else if (storyStage == STORY_HOSPITAL_APPROACH) {
+            title = "A PLACE TO RECOVER";
+            body = "Wounded and exhausted, you find a hospital nearby and make your way inside.";
+            detail = "A woman working there notices your injuries.";
+        } else if (storyStage == STORY_HOSPITAL_HELP) {
+            title = "THE HOSPITAL";
+            body = "A woman at the hospital helps treat your wounds and takes you in for recovery.";
+            detail = "You are safe here for now.";
+        } else if (storyStage == STORY_HOSPITAL_TWO_DAYS) {
+            title = "TWO DAYS LATER";
+            body = "You spend two days in the hospital while your wounds are treated.";
+            detail = "You are well enough to leave.";
+        } else if (storyStage == STORY_DEPARTURE) {
+            title = "THE NEXT JOURNEY";
+            body = "You leave the hospital and set out towards another city.";
+            detail = "\"I need to get stronger and have more people with me if I'm going to get through this.\"";
+        } else if (storyStage == STORY_RADIO_MESSAGE) {
             title = "THE SECURITY GUARD'S RADIO";
             body = "You pick up the Security Guard's radio. It crackles to life, and an unfamiliar voice comes through: "
                     + "\"Did you catch him? Mycroft says he has THAT project\"";
