@@ -52,15 +52,27 @@ public final class AlphaRPGCombatScreen extends GuiScreen {
     /** Story battles can temporarily add companions without saving them to the roster. */
     public AlphaRPGCombatScreen(GuiScreen parent, AlphaRPGEnemy enemy,
                                 AlphaRPGPartyMember... temporaryMembers) {
-        this(parent, enemy, false, temporaryMembers);
+        this(parent, enemy, false, temporaryMembers, false);
+    }
+
+    /** Creates a story-only battle party, ensuring the scripted companions always fit. */
+    public AlphaRPGCombatScreen(GuiScreen parent, AlphaRPGEnemy enemy,
+                                boolean useStoryOnlyParty, AlphaRPGPartyMember... companions) {
+        this(parent, enemy, false, companions, useStoryOnlyParty);
     }
 
     private AlphaRPGCombatScreen(GuiScreen parent, AlphaRPGEnemy enemy, boolean tutorial) {
-        this(parent, enemy, tutorial, new AlphaRPGPartyMember[0]);
+        this(parent, enemy, tutorial, new AlphaRPGPartyMember[0], false);
     }
 
     private AlphaRPGCombatScreen(GuiScreen parent, AlphaRPGEnemy enemy, boolean tutorial,
                                  AlphaRPGPartyMember[] temporaryMembers) {
+        this(parent, enemy, tutorial, temporaryMembers, false);
+    }
+
+    private AlphaRPGCombatScreen(GuiScreen parent, AlphaRPGEnemy enemy, boolean tutorial,
+                                 AlphaRPGPartyMember[] temporaryMembers,
+                                 boolean useStoryOnlyParty) {
         this.parent = parent;
         this.enemy = enemy;
         this.enemyName = enemy.getName();
@@ -69,8 +81,10 @@ public final class AlphaRPGCombatScreen extends GuiScreen {
         this.enemyMana = enemy.getMaxMana();
         this.xpReward = enemy.getExperienceReward();
         this.tutorial = tutorial;
-        this.party = AlphaRPGParty.load(progression.getLevel());
-        if (temporaryMembers != null) {
+        this.party = useStoryOnlyParty
+                ? AlphaRPGParty.loadForStoryBattle(progression.getLevel(), temporaryMembers)
+                : AlphaRPGParty.load(progression.getLevel());
+        if (!useStoryOnlyParty && temporaryMembers != null) {
             for (AlphaRPGPartyMember companion : temporaryMembers) {
                 if (companion != null) party.addTemporaryMember(companion);
             }
