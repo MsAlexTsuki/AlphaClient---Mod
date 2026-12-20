@@ -83,7 +83,7 @@ public final class AccountSwitchClient {
             }
             if (responseBody == null || responseBody.trim().isEmpty() || "null".equals(responseBody.trim())) return null;
             AlphaAccountSession session = GSON.fromJson(responseBody, AlphaAccountSession.class);
-            if (session == null || session.refreshToken == null || session.refreshToken.trim().isEmpty()
+            if (session == null || session.accessToken == null || session.accessToken.trim().isEmpty()
                     || session.userId == null || session.userId.trim().isEmpty()) {
                 throw new IllegalStateException("Alpha Launcher returned an incomplete Alpha Account session.");
             }
@@ -173,11 +173,13 @@ public final class AccountSwitchClient {
     }
 
     public static final class AlphaAccountSession {
-        String refreshToken;
+        String accessToken;
+        long expiresAt;
         String userId;
         String email;
         String alphaName;
-        public String getRefreshToken() { return refreshToken; }
+        public String getAccessToken() { return accessToken; }
+        public long getExpiresAt() { return expiresAt; }
         public String getUserId() { return userId; }
         public String getEmail() { return email; }
         public String getAlphaName() { return alphaName; }
