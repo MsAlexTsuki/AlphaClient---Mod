@@ -47,6 +47,7 @@ public final class SupabaseCommunityService {
 
     private static volatile String accessToken;
     private static volatile String refreshToken;
+    private static volatile boolean launcherSessionActive;
     private static volatile String signedInUserId;
     // A unique runtime session lets one Alpha account publish several Minecraft UUIDs
     // without treating any UUID as the permanent owner of the Alpha rank.
@@ -93,7 +94,10 @@ public final class SupabaseCommunityService {
                     AccountSwitchClient.AlphaAccountSession launcherSession =
                             AccountSwitchClient.getLauncherAlphaSession();
                     if (launcherSession != null) {
-                        refreshToken = launcherSession.getRefreshToken();
+                        refreshToken = null;
+                        launcherSessionActive = true;
+                        accessToken = launcherSession.getAccessToken();
+                        accessTokenExpiresAt = launcherSession.getExpiresAt();
                         signedInUserId = launcherSession.getUserId();
                         signedInEmail = launcherSession.getEmail();
                         signedInAlphaName = launcherSession.getAlphaName();
@@ -106,7 +110,12 @@ public final class SupabaseCommunityService {
                     } catch (Exception settingsError) {
                         System.err.println("[AlphaClient] Global Easter Egg settings could not be loaded: " + settingsError.getMessage());
                     }
-                    if (refreshToken != null) {
+                    if (launcherSessionActive && accessToken != null) {
+                        synchronizeVerifiedAccount();
+                        pixelGardenPrestigeBeginSession();
+                        pollRemoteEasterEggActivation();
+                        sessionStatus = "Alpha Account session restored from Alpha Launcher.";
+                    } else if (refreshToken != null) {
                         sessionStatus = "Restoring saved Alpha Account session...";
                         refreshSessionToken();
                         synchronizeVerifiedAccount();
@@ -129,6 +138,33 @@ public final class SupabaseCommunityService {
         });
         syncExecutor.scheduleWithFixedDelay(new Runnable() {
             @Override public void run() {
+                if (launcherSessionActive) {
+                    try {
+                        synchronized (SupabaseCommunityService.class) {
+                            AccountSwitchClient.AlphaAccountSession latest =
+                                    AccountSwitchClient.getLauncherAlphaSession();
+                            if (latest == null) {
+                                clearInMemorySession();
+                                launcherSessionActive = false;
+                                PermissionService.clearVerifiedOnlineRank();
+                                sessionStatus = "Alpha Launcher Alpha Account session ended.";
+                                return;
+                            }
+                            accessToken = latest.getAccessToken();
+                            accessTokenExpiresAt = latest.getExpiresAt();
+                            signedInUserId = latest.getUserId();
+                            signedInEmail = latest.getEmail();
+                            signedInAlphaName = latest.getAlphaName();
+                            synchronizeVerifiedAccount();
+                            synchronizeGlobalEasterEggSettings();
+                            pixelGardenPrestigeHeartbeat();
+                            pollRemoteEasterEggActivation();
+                        }
+                    } catch (Exception exception) {
+                        System.err.println("[AlphaClient] Launcher Alpha Account sync failed; will retry: " + exception.getMessage());
+                    }
+                    return;
+                }
                 if (refreshToken == null) {
                     try {
                         synchronizeGlobalEasterEggSettings();
