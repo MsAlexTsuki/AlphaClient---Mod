@@ -46,6 +46,53 @@ public final class AccountSwitchClient {
         }
     }
 
+    public static AlphaAccountSession getLauncherAlphaSession() throws Exception {
+        String portValue = System.getProperty("alphaclient.accountSwitchPort");
+        String secret = System.getProperty("alphaclient.accountSwitchSecret");
+        if (portValue == null || secret == null || secret.trim().isEmpty()) return null;
+        int port;
+        try { port = Integer.parseInt(portValue); }
+        catch (NumberFormatException exception) {
+            throw new IllegalStateException("The Alpha Launcher account bridge is not configured correctly.");
+        }
+        if (port < 1 || port > 65535) {
+            throw new IllegalStateException("The Alpha Launcher account bridge is not configured correctly.");
+        }
+
+        HttpURLConnection connection = null;
+        try {
+            connection = (HttpURLConnection) new URL("http://127.0.0.1:" + port + "/alpha-session").openConnection();
+            connection.setRequestMethod("POST");
+            connection.setConnectTimeout(5000);
+            connection.setReadTimeout(10000);
+            connection.setDoOutput(true);
+            connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+            connection.setRequestProperty("Connection", "close");
+            byte[] body = GSON.toJson(new AlphaSessionRequest(secret)).getBytes(StandardCharsets.UTF_8);
+            connection.setFixedLengthStreamingMode(body.length);
+            try (OutputStream output = connection.getOutputStream()) { output.write(body); }
+
+            int status = connection.getResponseCode();
+            InputStream responseStream = status >= 200 && status < 300
+                    ? connection.getInputStream() : connection.getErrorStream();
+            String responseBody = readFully(responseStream);
+            if (status < 200 || status >= 300) {
+                ErrorResponse error = GSON.fromJson(responseBody, ErrorResponse.class);
+                throw new IllegalStateException(error != null && error.error != null
+                        ? error.error : "Alpha Launcher could not provide the Alpha Account session.");
+            }
+            if (responseBody == null || responseBody.trim().isEmpty() || "null".equals(responseBody.trim())) return null;
+            AlphaAccountSession session = GSON.fromJson(responseBody, AlphaAccountSession.class);
+            if (session == null || session.refreshToken == null || session.refreshToken.trim().isEmpty()
+                    || session.userId == null || session.userId.trim().isEmpty()) {
+                throw new IllegalStateException("Alpha Launcher returned an incomplete Alpha Account session.");
+            }
+            return session;
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
+    }
+
     public static SwitchResult switchAccount(String email) throws Exception {
         String portValue = System.getProperty("alphaclient.accountSwitchPort");
         String secret = System.getProperty("alphaclient.accountSwitchSecret");
@@ -118,6 +165,22 @@ public final class AccountSwitchClient {
 
         public String getName() { return name; }
         public String getEmail() { return email; }
+    }
+
+    private static final class AlphaSessionRequest {
+        final String secret;
+        AlphaSessionRequest(String secret) { this.secret = secret; }
+    }
+
+    public static final class AlphaAccountSession {
+        String refreshToken;
+        String userId;
+        String email;
+        String alphaName;
+        public String getRefreshToken() { return refreshToken; }
+        public String getUserId() { return userId; }
+        public String getEmail() { return email; }
+        public String getAlphaName() { return alphaName; }
     }
 
     private static final class SwitchRequest {
