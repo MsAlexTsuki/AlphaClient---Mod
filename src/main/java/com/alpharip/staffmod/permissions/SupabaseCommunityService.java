@@ -91,8 +91,16 @@ public final class SupabaseCommunityService {
             @Override public void run() {
                 restoringSession = true;
                 try {
-                    AccountSwitchClient.AlphaAccountSession launcherSession =
-                            AccountSwitchClient.getLauncherAlphaSession();
+                    AccountSwitchClient.AlphaAccountSession launcherSession = null;
+                    try {
+                        launcherSession = AccountSwitchClient.getLauncherAlphaSession();
+                    } catch (Exception bridgeError) {
+                        if (!AccountSwitchClient.isLauncherBridgeConfigured()) throw bridgeError;
+                        launcherSessionActive = true;
+                        sessionStatus = "Waiting for Alpha Launcher authentication bridge...";
+                        System.err.println("[AlphaClient] Alpha Launcher authentication bridge is not ready yet: "
+                                + bridgeError.getMessage());
+                    }
                     if (launcherSession != null) {
                         refreshToken = null;
                         launcherSessionActive = true;
@@ -103,7 +111,7 @@ public final class SupabaseCommunityService {
                         signedInEmail = launcherSession.getEmail();
                         signedInAlphaName = launcherSession.getAlphaName();
                         sessionStatus = "Restoring Alpha Account session from Alpha Launcher...";
-                    } else {
+                    } else if (!launcherSessionActive) {
                         loadSavedRefreshToken();
                     }
                     try {
