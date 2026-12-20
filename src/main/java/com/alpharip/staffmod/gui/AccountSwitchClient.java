@@ -46,6 +46,12 @@ public final class AccountSwitchClient {
         }
     }
 
+    public static boolean isLauncherBridgeConfigured() {
+        String portValue = System.getProperty("alphaclient.accountSwitchPort");
+        String secret = System.getProperty("alphaclient.accountSwitchSecret");
+        return portValue != null && secret != null && !secret.trim().isEmpty();
+    }
+
     public static AlphaAccountSession getLauncherAlphaSession() throws Exception {
         String portValue = System.getProperty("alphaclient.accountSwitchPort");
         String secret = System.getProperty("alphaclient.accountSwitchSecret");
