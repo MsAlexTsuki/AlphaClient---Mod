@@ -99,6 +99,7 @@ public final class SupabaseCommunityService {
                         accessToken = launcherSession.getAccessToken();
                         accessTokenExpiresAt = launcherSession.getExpiresAt();
                         signedInUserId = launcherSession.getUserId();
+                        publicBadgeSessionId = UUID.randomUUID().toString();
                         signedInEmail = launcherSession.getEmail();
                         signedInAlphaName = launcherSession.getAlphaName();
                         sessionStatus = "Restoring Alpha Account session from Alpha Launcher...";
@@ -149,6 +150,9 @@ public final class SupabaseCommunityService {
                                 PermissionService.clearVerifiedOnlineRank();
                                 sessionStatus = "Alpha Launcher Alpha Account session ended.";
                                 return;
+                            }
+                            if (signedInUserId == null || !signedInUserId.equals(latest.getUserId())) {
+                                publicBadgeSessionId = UUID.randomUUID().toString();
                             }
                             accessToken = latest.getAccessToken();
                             accessTokenExpiresAt = latest.getExpiresAt();
