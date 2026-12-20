@@ -2,6 +2,7 @@
 package com.alpharip.staffmod.permissions;
 
 import com.alpharip.staffmod.AlphaClans.AlphaClanService;
+import com.alpharip.staffmod.gui.AccountSwitchClient;
 import com.alpharip.staffmod.hud.AfkTimerHud;
 import com.alpharip.staffmod.alphalevelsystem.AlphaLevelMiningTracker;
 import com.google.gson.JsonArray;
@@ -89,7 +90,17 @@ public final class SupabaseCommunityService {
             @Override public void run() {
                 restoringSession = true;
                 try {
-                    loadSavedRefreshToken();
+                    AccountSwitchClient.AlphaAccountSession launcherSession =
+                            AccountSwitchClient.getLauncherAlphaSession();
+                    if (launcherSession != null) {
+                        refreshToken = launcherSession.getRefreshToken();
+                        signedInUserId = launcherSession.getUserId();
+                        signedInEmail = launcherSession.getEmail();
+                        signedInAlphaName = launcherSession.getAlphaName();
+                        sessionStatus = "Restoring Alpha Account session from Alpha Launcher...";
+                    } else {
+                        loadSavedRefreshToken();
+                    }
                     try {
                         synchronizeGlobalEasterEggSettings();
                     } catch (Exception settingsError) {
