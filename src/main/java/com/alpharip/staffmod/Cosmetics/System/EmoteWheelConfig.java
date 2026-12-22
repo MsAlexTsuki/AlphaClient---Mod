@@ -28,7 +28,7 @@ public final class EmoteWheelConfig {
         loaded = true;
         File file = getFile();
         if (!file.isFile()) {
-            // Preserve the existing first-run behaviour: Wave is initially on the wheel.
+            // Keep Wave and add the new built-in Fly emote on first run.
             selectedEmotes.add("wave");
             selectedEmotes.add("fly");
             save();
