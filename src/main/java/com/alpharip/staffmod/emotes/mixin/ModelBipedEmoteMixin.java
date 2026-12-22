@@ -15,6 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ModelBiped.class)
 public abstract class ModelBipedEmoteMixin {
     @Shadow public ModelRenderer bipedHead;
+    @Shadow public ModelRenderer bipedBody;
     @Shadow public ModelRenderer bipedRightArm;
     @Shadow public ModelRenderer bipedLeftArm;
     @Shadow public ModelRenderer bipedRightLeg;
@@ -69,6 +70,7 @@ public abstract class ModelBipedEmoteMixin {
         // points down, so subtract the animated value from every body-part pivot.
         float rootYOffset = pose[15];
         if (bipedHead != null) bipedHead.rotationPointY -= rootYOffset;
+        if (bipedBody != null) bipedBody.rotationPointY -= rootYOffset;
         if (bipedRightArm != null) bipedRightArm.rotationPointY -= rootYOffset;
         if (bipedLeftArm != null) bipedLeftArm.rotationPointY -= rootYOffset;
         if (bipedRightLeg != null) bipedRightLeg.rotationPointY -= rootYOffset;
