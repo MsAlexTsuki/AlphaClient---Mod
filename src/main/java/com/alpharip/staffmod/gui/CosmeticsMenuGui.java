@@ -371,9 +371,14 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
         }
         if (button.id == WHEEL_TOGGLE) {
             CosmeticDefinition selected = getSelectedDefinition();
-            if (!ownedOnly || selected == null || selected.getType() != CosmeticType.EMOTE
-                    || playerData == null || !playerData.owns(selected.getId())) {
-                status = "Select an owned emote in the Owned tab first.";
+            boolean ownedEmote = selected != null && playerData != null
+                    && playerData.owns(selected.getId());
+            boolean builtInEmote = selected != null
+                    && selected.getType() == CosmeticType.EMOTE
+                    && EmoteController.isBuiltInEmote(selected.getId());
+            if (selected == null || selected.getType() != CosmeticType.EMOTE
+                    || (!ownedEmote && !builtInEmote)) {
+                status = "Select an owned or built-in emote first.";
                 return;
             }
             if (EmoteWheelConfig.contains(selected.getId())) {
@@ -512,7 +517,8 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
             }
             boolean owned = playerData != null && playerData.owns(selected.getId());
             boolean equipped = owned && selected.getId().equals(playerData.getEquippedId(selected.getType()));
-            String state = loading ? "CHECKING..." : equipped ? "EQUIPPED" : owned ? "OWNED" : "LOCKED";
+            String state = loading ? "CHECKING..." : equipped ? "EQUIPPED"
+                    : owned ? "OWNED" : selectedBuiltInEmote ? "AVAILABLE" : "LOCKED";
             if (!isEmotePreview) {
                 drawCenteredString(fontRendererObj, state,
                         previewLeft + (right - previewLeft - 9) / 2, bottom - 86,
@@ -544,6 +550,9 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
         boolean selectedOwnedEmote = ownedOnly && selected != null
                 && selected.getType() == CosmeticType.EMOTE
                 && playerData != null && playerData.owns(selected.getId());
+        boolean selectedBuiltInEmote = selected != null
+                && selected.getType() == CosmeticType.EMOTE
+                && EmoteController.isBuiltInEmote(selected.getId());
         for (Object value : buttonList) {
             GuiButton button = (GuiButton) value;
             if (button.id == EQUIP) {
@@ -556,8 +565,9 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
                 button.enabled = !loading && !saving && playerData != null && type != null
                         && playerData.getEquippedId(type) != null;
             } else if (button.id == WHEEL_TOGGLE) {
-                button.visible = selectedOwnedEmote;
-                button.enabled = !loading && !saving && selectedOwnedEmote;
+                boolean canAddToWheel = selectedOwnedEmote || selectedBuiltInEmote;
+                button.visible = canAddToWheel;
+                button.enabled = !loading && !saving && canAddToWheel;
                 button.displayString = selected != null && EmoteWheelConfig.contains(selected.getId())
                         ? "REMOVE FROM WHEEL" : "ADD TO WHEEL";
             }
@@ -768,7 +778,9 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
                         previewTextCenter, bottom - 108, 0xFFF0F1F4);
                 boolean owned = playerData != null && playerData.owns(selected.getId());
                 boolean equipped = owned && selected.getId().equals(playerData.getEquippedId(selected.getType()));
-                String state = loading ? "CHECKING..." : equipped ? "EQUIPPED" : owned ? "OWNED" : "LOCKED";
+                String state = loading ? "CHECKING..." : equipped ? "EQUIPPED"
+                        : owned ? "OWNED" : EmoteController.isBuiltInEmote(selected.getId())
+                        ? "AVAILABLE" : "LOCKED";
                 drawCenteredString(fontRendererObj, state,
                         previewTextCenter, bottom - 91,
                         owned ? 0xFF9CE2AC : 0xFFFF9A9A);
