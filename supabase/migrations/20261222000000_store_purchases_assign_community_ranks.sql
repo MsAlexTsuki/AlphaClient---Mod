@@ -31,7 +31,7 @@ DECLARE
           end
         ));
 
-        if v_type not in ('scout','rogue','elite','alpha','alpha_plus') then
+        if v_type is null or v_type not in ('scout','rogue','elite','alpha','alpha_plus') then
           raise exception 'Store rank item % has no supported community rank mapping.',v_item_id;
         end if;
         if not exists(select 1 from public.community_ranks r where r.rank_key=v_type) then
