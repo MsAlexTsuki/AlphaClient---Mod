@@ -55,8 +55,10 @@ public final class CosmeticAccountService {
             if (element == null || !element.isJsonObject()) continue;
             JsonElement idElement = element.getAsJsonObject().get("cosmetic_id");
             if (idElement == null || idElement.isJsonNull()) continue;
-            String id = idElement.getAsString();
-            if (id != null && !id.trim().isEmpty()) data.addOwned(id);
+            String storedId = idElement.getAsString();
+            if (storedId != null && !storedId.trim().isEmpty()) {
+                data.addOwned(toClientCosmeticId(storedId));
+            }
         }
 
         Map<CosmeticType, String> equipped = new EnumMap<CosmeticType, String>(CosmeticType.class);
@@ -75,7 +77,8 @@ public final class CosmeticAccountService {
                 continue;
             }
 
-            String id = idElement.getAsString();
+            String storedId = idElement.getAsString();
+            String id = toClientCosmeticId(storedId);
             CosmeticDefinition definition = registry.get(id);
             if (definition != null && definition.getType() == type && data.owns(definition.getId())) {
                 equipped.put(type, definition.getId());
@@ -93,7 +96,8 @@ public final class CosmeticAccountService {
         CosmeticDefinition definition = registry.get(cosmeticId);
         if (definition == null || !data.owns(definition.getId())) return false;
 
-        SupabaseCommunityService.equipMyCosmetic(accountId, definition.getType().name(), definition.getId());
+        SupabaseCommunityService.equipMyCosmetic(accountId, definition.getType().name(),
+                toStoredCosmeticId(definition));
         return data.equip(definition);
     }
 
@@ -104,6 +108,28 @@ public final class CosmeticAccountService {
 
         SupabaseCommunityService.unequipMyCosmetic(accountId, type.name());
         data.unequip(type);
+    }
+
+    /**
+     * The Store keeps its own item IDs in cosmetic_ownership. The client uses
+     * short built-in emote IDs internally, so translate only those two IDs at
+     * the account boundary rather than creating duplicate ownership rows.
+     */
+    private static String toClientCosmeticId(String storedId) {
+        String id = storedId == null ? "" : storedId.trim().toLowerCase(Locale.ROOT);
+        if ("emote_fly".equals(id)) return "fly";
+        if ("emote_wave".equals(id)) return "wave";
+        return id;
+    }
+
+    private static String toStoredCosmeticId(CosmeticDefinition definition) {
+        if (definition == null || definition.getType() != CosmeticType.EMOTE) {
+            return definition == null ? "" : definition.getId();
+        }
+        String id = definition.getId().trim().toLowerCase(Locale.ROOT);
+        if ("fly".equals(id)) return "emote_fly";
+        if ("wave".equals(id)) return "emote_wave";
+        return definition.getId();
     }
 
     private void requireLoadedData(CosmeticPlayerData data) {
