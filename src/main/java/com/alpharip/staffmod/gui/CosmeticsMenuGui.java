@@ -518,7 +518,8 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
             boolean owned = playerData != null && playerData.owns(selected.getId());
             boolean equipped = owned && selected.getId().equals(playerData.getEquippedId(selected.getType()));
             String state = loading ? "CHECKING..." : equipped ? "EQUIPPED"
-                    : owned ? "OWNED" : selectedBuiltInEmote ? "AVAILABLE" : "LOCKED";
+                    : owned ? "OWNED" : EmoteController.isBuiltInEmote(selected.getId())
+                    ? "AVAILABLE" : "LOCKED";
             if (!isEmotePreview) {
                 drawCenteredString(fontRendererObj, state,
                         previewLeft + (right - previewLeft - 9) / 2, bottom - 86,
