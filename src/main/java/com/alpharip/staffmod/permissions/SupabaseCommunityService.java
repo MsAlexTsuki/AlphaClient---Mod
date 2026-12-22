@@ -506,7 +506,8 @@ public final class SupabaseCommunityService {
         if (cosmeticType == null) return false;
         return "CAPE".equals(cosmeticType) || "WINGS".equals(cosmeticType)
                 || "HAT".equals(cosmeticType) || "PARTICLE".equals(cosmeticType)
-                || "AURA".equals(cosmeticType) || "TRAIL".equals(cosmeticType);
+                || "AURA".equals(cosmeticType) || "TRAIL".equals(cosmeticType)
+                || "EMOTE".equals(cosmeticType);
     }
 
     public static synchronized void signIn(String email, String password) throws Exception {
