@@ -212,7 +212,7 @@ public final class CosmeticsRuntime {
 
     private static void registerBuiltInEmotes(CosmeticRegistry target) {
         // The first built-in emote is a player animation, not an OBJ attachment.
-        // Its arm pose is applied by ModelBipedEmoteMixin during local-player rendering.
+        // Its animated model pose is applied by ModelBipedEmoteMixin during player rendering.
         if (!target.contains("wave")) {
             target.register(new CosmeticDefinition("wave", "Wave", CosmeticType.EMOTE,
                     "A one-shot 2.4-second player wave animation."));
