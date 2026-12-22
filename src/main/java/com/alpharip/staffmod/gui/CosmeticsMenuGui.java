@@ -523,7 +523,8 @@ public final class CosmeticsMenuGui extends AlphaGuiScreen {
             if (!isEmotePreview) {
                 drawCenteredString(fontRendererObj, state,
                         previewLeft + (right - previewLeft - 9) / 2, bottom - 86,
-                        owned ? 0xFF9CE2AC : 0xFFFF9A9A);
+                        (owned || EmoteController.isBuiltInEmote(selected.getId()))
+                                ? 0xFF9CE2AC : 0xFFFF9A9A);
             }
         }
 
