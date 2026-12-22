@@ -217,6 +217,10 @@ public final class CosmeticsRuntime {
             target.register(new CosmeticDefinition("wave", "Wave", CosmeticType.EMOTE,
                     "A one-shot 2.4-second player wave animation."));
         }
+        if (!target.contains("fly")) {
+            target.register(new CosmeticDefinition("fly", "Fly", CosmeticType.EMOTE,
+                    "A one-shot 3.6-second full-body flying animation."));
+        }
     }
 
     @SubscribeEvent
