@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alpha Launcher · Screenshots</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">A</span><span>ALPHA <small>LAUNCHER</small></span></div>
+      <div class="nav-label">LIBRARY</div>
+      <div class="nav-item"><span>⌂</span> Home</div>
+      <div class="nav-item"><span>▣</span> Mods</div>
+      <div class="nav-item active"><span>▧</span> Screenshots</div>
+      <div class="nav-item"><span>◎</span> Website</div>
+      <div class="sidebar-bottom"><span class="status-dot"></span> Prototype · Local session</div>
+    </aside>
+    <section class="content">
+      <header class="topbar"><div><div class="eyebrow">YOUR LIBRARY</div><h1>Screenshots</h1><p class="subtitle">Your Minecraft moments, collected in one place.</p></div><button id="importButton" class="primary">＋ Import screenshots</button><input id="fileInput" type="file" accept="image/*" multiple hidden></header>
+      <section class="toolbar">
+        <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Search screenshots…"></label>
+        <div class="sort-wrap"><label for="sortSelect">Sort by</label><select id="sortSelect"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="name">Name</option></select></div>
+      </section>
+      <section class="summary"><div><strong id="count">0</strong><span>SCREENSHOTS</span></div><div class="hint">Files stay on your device. Nothing is uploaded.</div></section>
+      <section id="dropZone" class="drop-zone"><div class="drop-icon">↥</div><strong>Drop screenshots here</strong><span>or use Import screenshots to choose image files</span></section>
+      <section id="gallery" class="gallery" aria-live="polite"></section>
+      <div id="emptyState" class="empty"><div class="empty-icon">▧</div><h2>No screenshots yet</h2><p>Import images from your Minecraft screenshots folder to see them here.</p><button id="emptyImport" class="secondary">Choose images</button></div>
+      <footer>ALPHA LAUNCHER <span>SCREENSHOTS PROTOTYPE</span></footer>
+    </section>
+  </main>
+  <div id="preview" class="preview hidden" role="dialog" aria-modal="true" aria-label="Screenshot preview"><div class="preview-panel"><button id="closePreview" class="close" aria-label="Close preview">×</button><img id="previewImage" alt="Screenshot preview"><div class="preview-meta"><div><strong id="previewName"></strong><span id="previewDate"></span></div><button id="openOriginal" class="secondary">Open original ↗</button></div></div></div>
+  <script src="app.js"></script>
+</body>
+</html>
