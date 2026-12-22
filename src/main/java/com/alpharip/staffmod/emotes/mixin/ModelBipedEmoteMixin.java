@@ -14,7 +14,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Applies the active emote pose after vanilla has calculated the player model pose. */
 @Mixin(ModelBiped.class)
 public abstract class ModelBipedEmoteMixin {
+    @Shadow public ModelRenderer bipedHead;
     @Shadow public ModelRenderer bipedRightArm;
+    @Shadow public ModelRenderer bipedLeftArm;
+    @Shadow public ModelRenderer bipedRightLeg;
+    @Shadow public ModelRenderer bipedLeftLeg;
 
     @Inject(method = "setRotationAngles", at = @At("TAIL"))
     private void alphaclient$applyEmotePose(float limbSwing, float limbSwingAmount,
@@ -26,9 +30,48 @@ public abstract class ModelBipedEmoteMixin {
             return;
         }
 
-        float[] rotation = EmoteController.getRightArmRotation((EntityPlayer) entityIn);
-        bipedRightArm.rotateAngleX = rotation[0];
-        bipedRightArm.rotateAngleY = rotation[1];
-        bipedRightArm.rotateAngleZ = rotation[2];
+        EntityPlayer player = (EntityPlayer) entityIn;
+        if (!EmoteController.isFlyLocal(player)) {
+            float[] rotation = EmoteController.getRightArmRotation(player);
+            bipedRightArm.rotateAngleX = rotation[0];
+            bipedRightArm.rotateAngleY = rotation[1];
+            bipedRightArm.rotateAngleZ = rotation[2];
+            return;
+        }
+
+        float[] pose = EmoteController.getModelPose(player);
+        bipedRightArm.rotateAngleX = pose[0];
+        bipedRightArm.rotateAngleY = pose[1];
+        bipedRightArm.rotateAngleZ = pose[2];
+
+        if (bipedLeftArm != null) {
+            bipedLeftArm.rotateAngleX = pose[3];
+            bipedLeftArm.rotateAngleY = pose[4];
+            bipedLeftArm.rotateAngleZ = pose[5];
+        }
+        if (bipedHead != null) {
+            bipedHead.rotateAngleX = pose[6];
+            bipedHead.rotateAngleY = pose[7];
+            bipedHead.rotateAngleZ = pose[8];
+        }
+        if (bipedRightLeg != null) {
+            bipedRightLeg.rotateAngleX = pose[9];
+            bipedRightLeg.rotateAngleY = pose[10];
+            bipedRightLeg.rotateAngleZ = pose[11];
+        }
+        if (bipedLeftLeg != null) {
+            bipedLeftLeg.rotateAngleX = pose[12];
+            bipedLeftLeg.rotateAngleY = pose[13];
+            bipedLeftLeg.rotateAngleZ = pose[14];
+        }
+
+        // Blockbench's root Y values are model pixels. Minecraft's model Y axis
+        // points down, so subtract the animated value from every body-part pivot.
+        float rootYOffset = pose[15];
+        if (bipedHead != null) bipedHead.rotationPointY -= rootYOffset;
+        if (bipedRightArm != null) bipedRightArm.rotationPointY -= rootYOffset;
+        if (bipedLeftArm != null) bipedLeftArm.rotationPointY -= rootYOffset;
+        if (bipedRightLeg != null) bipedRightLeg.rotationPointY -= rootYOffset;
+        if (bipedLeftLeg != null) bipedLeftLeg.rotationPointY -= rootYOffset;
     }
 }
