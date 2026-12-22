@@ -30,6 +30,7 @@ public final class EmoteWheelConfig {
         if (!file.isFile()) {
             // Preserve the existing first-run behaviour: Wave is initially on the wheel.
             selectedEmotes.add("wave");
+            selectedEmotes.add("fly");
             save();
             return;
         }
