@@ -3,10 +3,12 @@ package com.alpharip.staffmod.emotes.mixin;
 import com.alpharip.staffmod.Cosmetics.System.EmoteController;
 import net.minecraft.client.model.ModelBiped;
 import net.minecraft.client.model.ModelRenderer;
+import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -15,11 +17,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ModelBiped.class)
 public abstract class ModelBipedEmoteMixin {
     @Shadow public ModelRenderer bipedHead;
-    @Shadow public ModelRenderer bipedBody;
     @Shadow public ModelRenderer bipedRightArm;
     @Shadow public ModelRenderer bipedLeftArm;
     @Shadow public ModelRenderer bipedRightLeg;
     @Shadow public ModelRenderer bipedLeftLeg;
+
+    @Unique
+    private boolean alphaclient$flyRootTransformActive;
 
     @Inject(method = "setRotationAngles", at = @At("TAIL"))
     private void alphaclient$applyEmotePose(float limbSwing, float limbSwingAmount,
@@ -65,15 +69,38 @@ public abstract class ModelBipedEmoteMixin {
             bipedLeftLeg.rotateAngleY = pose[13];
             bipedLeftLeg.rotateAngleZ = pose[14];
         }
+    }
 
-        // Blockbench's root Y values are model pixels. Minecraft's model Y axis
-        // points down, so subtract the animated value from every body-part pivot.
-        float rootYOffset = pose[15];
-        if (bipedHead != null) bipedHead.rotationPointY -= rootYOffset;
-        if (bipedBody != null) bipedBody.rotationPointY -= rootYOffset;
-        if (bipedRightArm != null) bipedRightArm.rotationPointY -= rootYOffset;
-        if (bipedLeftArm != null) bipedLeftArm.rotationPointY -= rootYOffset;
-        if (bipedRightLeg != null) bipedRightLeg.rotationPointY -= rootYOffset;
-        if (bipedLeftLeg != null) bipedLeftLeg.rotationPointY -= rootYOffset;
+    /**
+     * ModelBiped.render calls setRotationAngles and then renders every body part.
+     * Apply the root translation around that complete render call instead of
+     * modifying rotationPointY, which vanilla does not reset for every part.
+     */
+    @Inject(method = "render", at = @At("HEAD"))
+    private void alphaclient$beginFlyRootTransform(Entity entityIn, float limbSwing,
+                                                   float limbSwingAmount, float ageInTicks,
+                                                   float netHeadYaw, float headPitch, float scale,
+                                                   CallbackInfo callbackInfo) {
+        alphaclient$flyRootTransformActive = false;
+        if (!(entityIn instanceof EntityPlayer)
+                || !EmoteController.isFlyLocal((EntityPlayer) entityIn)) {
+            return;
+        }
+
+        float[] pose = EmoteController.getModelPose((EntityPlayer) entityIn);
+        GlStateManager.pushMatrix();
+        GlStateManager.translate(0.0F, -pose[15] * scale, 0.0F);
+        alphaclient$flyRootTransformActive = true;
+    }
+
+    @Inject(method = "render", at = @At("RETURN"))
+    private void alphaclient$endFlyRootTransform(Entity entityIn, float limbSwing,
+                                                 float limbSwingAmount, float ageInTicks,
+                                                 float netHeadYaw, float headPitch, float scale,
+                                                 CallbackInfo callbackInfo) {
+        if (alphaclient$flyRootTransformActive) {
+            GlStateManager.popMatrix();
+            alphaclient$flyRootTransformActive = false;
+        }
     }
 }
