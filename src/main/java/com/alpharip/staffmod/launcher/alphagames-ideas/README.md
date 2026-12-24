@@ -15,5 +15,6 @@ Open each game's `index.html` directly in a modern browser.
 ## Prototype boundaries
 - These are UI/gameplay experiments only.
 - No Supabase, network calls, launcher integration, payment flow, or real AlphaCoins transactions.
-- Scores and daily records use browser localStorage and are local to the current browser profile.
+- Scores, collections, demo balances, and shop progress use browser localStorage and are local to the current browser profile.
+- Alpha Race and Alpha Tycoon share the illustrative `alphaGamesDemoCoins` browser key; this is not connected to the real AlphaCoins balance.
 - All coin values are illustrative prototype points, not redeemable currency.
