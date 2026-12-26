@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified inventory: **679 Java files** across **62 sibling folders**, plus **1 Java file** directly in the package root (**680 total**).
+- Current verified inventory: **1,013 Java files** across **83 prototype folders** (**1,013 total**).
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -2186,3 +2186,24 @@ Folder: `src/main/java/com/alpharip/staffmod/Prototypes/AlphaLevelSystem/`.
 **Integration example:** configure an `AlphaPermsRewardProvider` backed by the approved AlphaPerms integration, register it through `AlphaPermsLevelRewardHandler`, and pass the resulting `LevelRewardService` into `AlphaLevelSystem`. Assign any AlphaPerms ID to a level. When the host confirms that an account reached that level, it calls `AlphaLevelSystem.grantLevelRewards(accountId, level)`. The Alpha Level System does not need to know what the ID represents.
 
 **Current status:** ID-only reward assignment and dispatch through an AlphaPerms provider boundary are present in source. The actual AlphaPerms provider, durable reward assignments and delivery records, live level-up event, account identity adapter, and startup configuration for the terminal backend are not wired. The terminal reward adapter is available but must be configured by the host with a LevelRewardService and LevelCatalog. No Supabase, AlphaClient Core, `development`, or Alpha Launcher integration is included. Compilation and runtime behavior have not been verified.
+
+
+## Bow Accuracy Tracker
+
+Folder: `src/main/java/com/alpharip/staffmod/Prototypes/BowAccuracyTracker/`.
+
+- **BowAccuracyTracker.java** — Standalone entry point that owns configuration, the tracking service, and the GUI model.
+- **BowAccuracyConfig.java** — Defines the maximum shots per session and bounded in-memory history size.
+- **BowShotOutcome.java / BowShot.java** — Represents each manually recorded hit or miss and its timestamp.
+- **BowAccuracySession.java** — Tracks one practice session, supports undo and clear, and prevents recording after completion.
+- **BowAccuracySummary.java / BowAccuracyStats.java** — Calculates shot totals, hit percentage, best consecutive-hit streak, and session duration.
+- **BowAccuracySnapshot.java** — Exposes an immutable UI state snapshot.
+- **BowAccuracyHistory.java** — Keeps a bounded list of completed session summaries in memory.
+- **BowAccuracyService.java** — Coordinates session lifecycle, shot recording, summaries, and history.
+- **BowAccuracyFormatter.java / BowAccuracyValidator.java** — Formats accuracy and duration values and validates configuration limits.
+- **BowShotRecorder.java** — Defines a future integration boundary for verified Minecraft bow-hit events; it is not connected to Forge.
+- **BowAccuracyGuiModel.java / BowAccuracyGui.java** — Supplies display values and an initial Minecraft 1.8.9 screen with manual hit/miss, undo, clear, and finish controls.
+
+**Current status:** Manual hit/miss recording, session statistics, bounded in-memory history, and the initial GUI are present in source. The original idea placeholder has been replaced by this standalone prototype.
+
+**Still missing / not verified:** Automatic bow-shot and hit detection, a verified Minecraft/Forge event adapter, module/menu registration, persistent history, compilation, and in-game testing. The prototype does not infer a hit or miss from projectile behavior. No Supabase, AlphaClient Core, `development`, Alpha Launcher, or rank/permission integration is included.
