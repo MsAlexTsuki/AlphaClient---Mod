@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,535 Java files** across **109 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,553 Java files** across **110 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -2542,8 +2542,8 @@ The following eleven prototypes were created in `Prototypes/` from the correspon
 
 Snapshot: branch `mod-ideas`, read from the Git tree at the time this section was generated.
 
-- **109 top-level prototype folders** under `src/main/java/com/alpharip/staffmod/Prototypes/`.
-- **1,535 Java source files** across those folders (including nested Java files).
+- **110 top-level prototype folders** under `src/main/java/com/alpharip/staffmod/Prototypes/`.
+- **1,553 Java source files** across those folders (including nested Java files).
 - **1,780 total tracked files** under `Prototypes/` (Java and non-Java files).
 - The inventory below lists source paths exactly as present in the branch. A listed file proves source presence only; it does not prove compilation, registration, integration, or runtime correctness.
 - Nested files are shown relative to their top-level prototype folder. Non-Java documentation and placeholder files are not included in the Java file lists.
@@ -4296,3 +4296,22 @@ Folder: `AlphaStaffUtilitiesCore/`
 - **UtilitySettings.java / UtilityText.java** — Validated settings and shared input validation.
 
 **Scope:** This expands the shared utility foundation; it does not register or replace concrete StaffOps tools. Authorization remains an adapter contract and must be connected to the existing authoritative Alpha permission system before production use. Actor IDs are caller-supplied and are not authentication. No Minecraft/Forge hooks, GUI, persistent storage, Supabase, network transport, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, and in-game behavior have not been verified.
+
+
+## Alpha System Monitor
+
+Folder: `AlphaSystemMonitor/`
+
+- **AlphaSystemMonitor.java** — Preserves the original enabled-state and string-record API and exposes explicit metric sampling.
+- **SystemMetricsProvider.java / JvmSystemMetricsProvider.java** — Define the provider boundary and collect JVM metrics plus best-effort host CPU, physical-memory, and working-directory disk metrics.
+- **OperatingSystemMetrics.java** — Reflectively reads optional operating-system MXBean values; unsupported metrics are omitted.
+- **MetricType.java / MetricValue.java / MetricSnapshot.java** — Typed metric identifiers, units, values, and timestamped immutable snapshots.
+- **SystemIdentity.java** — Captures OS and Java runtime identity metadata.
+- **MonitorSettings.java / MonitorState.java** — Validated local sampling/history settings and monitor states.
+- **MonitorService.java** — Coordinates explicit synchronous sampling, bounded history, threshold evaluation, status, and reports.
+- **MetricHistory.java** — Keeps a bounded in-memory snapshot history.
+- **MetricThreshold.java / MetricThresholdEvaluator.java / MetricAlert.java / AlertSeverity.java** — Evaluate metric thresholds and represent warning/critical alert data.
+- **MonitorReport.java** — Immutable latest-snapshot and alert view.
+- **MetricFormatter.java / MetricFilter.java** — Format values and filter unavailable entries.
+
+**Scope:** This prototype samples JVM and best-effort host resource metrics only. Sampling is synchronous and must be scheduled by an approved host adapter; no background thread is started. Optional OS metrics may be absent on unsupported runtimes. Disk metrics refer only to the filesystem containing the process working directory. Minecraft/Forge hooks, GUI, automatic scheduling, persistent storage, Supabase, network calls, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, and rank/permission changes are not included. Compilation, automated tests, and in-game behavior have not been verified.
