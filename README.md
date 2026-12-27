@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,624 Java files** across **114 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,641 Java files** across **115 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -4392,3 +4392,23 @@ Folder: `AppealAssignment/`
 - **AppealAssignmentWorkload.java** — Staff workload summary and capacity indicator.
 
 **Scope:** Expands the source idea's simple string-record list into a dedicated appeal-reviewer assignment workflow. The existing `AppealReviewWorkspace` and its `AppealReviewerAssignment` remain untouched; this prototype adds a separate operational assignment layer. The access policy must be connected to the existing authoritative staff permission system; no rank rules are implemented or changed. The in-memory repository and audit buffer are process-local only, and the audit buffer is not yet automatically populated by the service. No GUI, Forge hooks, persistent storage, Supabase, telemetry, account integration, AlphaClient Core, `development`, Alpha Launcher, or production appeal-system integration is included. Compilation, automated tests, and in-game behavior have not been verified.
+
+## Appeal Decision Log
+
+Folder: `AppealDecisionLog/`
+
+- **AppealDecisionLog.java** — Preserves the original free-form string-record and enabled-state API while exposing the structured decision service and search service.
+- **AppealDecisionEntry.java** — Immutable decision record with appeal ID, decision-maker ID, outcome, rationale, timestamp, and optional superseded-decision reference.
+- **AppealDecisionType.java** — Defines approved, denied, information-requested, escalated, reopened, and other outcomes.
+- **AppealDecisionRequest.java / AppealDecisionResult.java** — Typed decision input and explicit recording result codes.
+- **AppealDecisionValidator.java** — Validates required identifiers, decision type, and rationale length.
+- **AppealDecisionRepository.java / InMemoryAppealDecisionRepository.java** — Append-only repository contract and synchronized process-local implementation.
+- **AppealDecisionAccessPolicy.java** — Fail-closed adapter boundary for recording decisions and viewing histories.
+- **AppealDecisionClock.java / AppealDecisionSettings.java** — Injectable timestamp source, enablement, rationale limit, and bounded search-result setting.
+- **AppealDecisionService.java** — Performs validation and authorization, verifies superseded-decision references belong to the same appeal, and appends immutable entries.
+- **AppealDecisionQuery.java / AppealDecisionSearchService.java** — Searches by appeal, decision maker, outcome, time range, and rationale text; returns newest-first bounded results.
+- **AppealDecisionHistory.java / AppealDecisionSnapshot.java** — Immutable per-appeal history view and outcome-count summary.
+- **AppealDecisionFormatter.java** — Formats structured entries for a future staff-facing history view or export adapter.
+
+**Scope:** Expands the source idea's enabled flag and free-form string list into a structured append-only decision audit layer. The existing `AppealReviewWorkspace` and its `AppealDecisionRecord` workflow remain unchanged; this prototype adds a separate repository, explicit authorization boundary, immutable entries, superseding references, and dedicated history search. The existing `AppealAssignment` prototype is also unchanged. The default repository is process-local, and structured writes are denied until an approved access-policy adapter is supplied. Actor IDs are caller-provided and are not authentication. No GUI, Forge hooks, appeal-status mutation, persistent storage, Supabase, network calls, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, and in-game behavior have not been verified.
+
