@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,388 Java files** across **102 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,453 Java files** across **105 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -2521,9 +2521,9 @@ The following eleven prototypes were created in `Prototypes/` from the correspon
 
 Snapshot: branch `mod-ideas`, read from the Git tree at the time this section was generated.
 
-- **102 top-level prototype folders** under `src/main/java/com/alpharip/staffmod/Prototypes/`.
-- **1,388 Java source files** across those folders (including nested Java files).
-- **1,455 total tracked files** under `Prototypes/` (Java and non-Java files).
+- **105 top-level prototype folders** under `src/main/java/com/alpharip/staffmod/Prototypes/`.
+- **1,453 Java source files** across those folders (including nested Java files).
+- **1,523 total tracked files** under `Prototypes/` (Java and non-Java files).
 - The inventory below lists source paths exactly as present in the branch. A listed file proves source presence only; it does not prove compilation, registration, integration, or runtime correctness.
 - Nested files are shown relative to their top-level prototype folder. Non-Java documentation and placeholder files are not included in the Java file lists.
 
@@ -4141,3 +4141,26 @@ Folder: `AlphaServerCore/`
 - **service/ServerSelectionController.java / ServerCoreListener.java** — Selection controller and directory event listener contract.
 
 **Scope:** This is a shared server data layer, not a second server manager UI. Favorites, recent servers, folders, and automatic server-profile loading remain separate. The existing `AutoLoadingServerProfiles` prototype is not changed. Minecraft/Forge hooks, GUI, ping/status polling, persistent disk storage, Supabase, production integration, and Alpha Launcher changes are not included. Compilation and in-game testing have not been performed.
+
+
+## Alpha Social Network Client
+
+Folder: `AlphaSocialNetworkClient/`
+
+- **AlphaSocialNetworkClient.java** — Preserves the original feature constants, enabled state, options, text-record methods, and record search; creates the local social-client service.
+- **config/SocialClientSettings.java** — Immutable enablement, queue-capacity, retry-attempt, and retry-delay settings.
+- **model/SocialConnectionState.java / SocialConnection.java** — Local service connection states and immutable connection records. A Connected value is not a live network check.
+- **model/SocialRequestType.java / SocialRequestStatus.java / SocialRequest.java** — Request intent, lifecycle state, and immutable queued-operation data.
+- **model/SocialClientEventType.java / SocialClientEvent.java** — Typed local connection and request lifecycle events.
+- **model/SocialClientSnapshot.java** — Immutable overview for a future UI.
+- **storage/SocialRequestStore.java / InMemorySocialRequestStore.java** — Replaceable request-storage contract and process-local implementation.
+- **queue/SocialRequestValidator.java / SocialRetryPolicy.java** — Request validation, retry eligibility, and bounded exponential retry-delay calculation.
+- **queue/SocialRequestFilter.java / SocialRequestSearchService.java** — Local filtering and text search of queued requests.
+- **queue/SocialRequestQueue.java** — Synchronized queue lifecycle, capacity checks, claim, completion, failure/retry, and cancellation.
+- **service/SocialConnectionService.java** — Local per-service connection-state registry.
+- **service/SocialRequestService.java** — Queue operation and discovery facade.
+- **service/SocialNetworkClientService.java** — Composition root and local lifecycle-event publication.
+- **service/SocialRequestTransport.java / SocialRequestTransportResult.java** — Future delivery boundary only; no network transport is implemented.
+- **event/SocialClientEventListener.java / SocialClientSubscription.java / SocialClientEventBus.java** — Local event observer contracts, subscriptions, and dispatch.
+
+**Scope:** This prototype models the connection-state and queued-request foundation described by the original idea. It does not implement a social feed, chat, friend management, authentication, remote API, or actual network connection. Existing `AlphaFriends` remains responsible for its friend-list/request/presence domain, and `AlphaCommunicationCore` remains the separate local communication pipeline. No Supabase, remote persistence, GUI, Forge hooks, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, live transport, and in-game behavior have not been verified.
