@@ -9,7 +9,8 @@ final class OperatingSystemMetrics {
     static Double read(String methodName) {
         try {
             Object bean = ManagementFactory.getOperatingSystemMXBean();
-            Method method = bean.getClass().getMethod(methodName);
+            Class<?> api = Class.forName("com.sun.management.OperatingSystemMXBean");
+            Method method = api.getMethod(methodName);
             Object result = method.invoke(bean);
             if (result instanceof Number) {
                 double value = ((Number) result).doubleValue();
