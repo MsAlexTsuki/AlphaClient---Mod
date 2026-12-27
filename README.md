@@ -2207,3 +2207,27 @@ Folder: `src/main/java/com/alpharip/staffmod/Prototypes/BowAccuracyTracker/`.
 **Current status:** Manual hit/miss recording, session statistics, bounded in-memory history, and the initial GUI are present in source. The original idea placeholder has been replaced by this standalone prototype.
 
 **Still missing / not verified:** Automatic bow-shot and hit detection, a verified Minecraft/Forge event adapter, module/menu registration, persistent history, compilation, and in-game testing. The prototype does not infer a hit or miss from projectile behavior. No Supabase, AlphaClient Core, `development`, Alpha Launcher, or rank/permission integration is included.
+
+
+## Rod Cooldown
+
+Folder: `src/main/java/com/alpharip/staffmod/Prototypes/RodCooldown/`.
+
+- **RodCooldown.java** — Standalone entry point that owns the cooldown configuration, tracker, GUI model, and GUI factory. The host must call `onRodCast(context)` after a successful local-player rod cast.
+- **RodCooldownConfig.java** — Holds the cooldown duration (250–60,000 ms), HUD visibility, millisecond display preference, and history limit (1–250 entries).
+- **RodCooldownState.java** — Defines the READY and COOLING_DOWN states.
+- **RodCooldownTimer.java** — Tracks the start/end timestamps, calculates remaining time, and clears an expired timer when queried.
+- **RodCooldownTracker.java** — Starts and resets the timer, validates cast context, counts recorded casts, and maintains the recent cast history.
+- **RodCooldownSnapshot.java** — Exposes the current state, remaining and total duration, cast count, and normalized progress.
+- **RodCooldownHistory.java / RodCooldownHistoryEntry.java** — Keep a bounded, newest-first in-memory list of cast contexts, timestamps, and configured durations.
+- **RodClock.java / SystemRodClock.java** — Provide an injectable clock boundary and a system-clock implementation.
+- **RodCooldownFormatter.java** — Formats remaining time and READY/cooling-down status text.
+- **RodCooldownHudPosition.java** — Holds non-negative HUD coordinates, initially at (8, 8).
+- **RodCooldownHudModel.java** — Prepares HUD visibility, position, status text, and ready/cooling-down colors; it does not draw the overlay.
+- **RodCooldownGuiModel.java** — Supplies cooldown snapshots, history size/latest context, configured duration, and the HUD model to the screen.
+- **RodCooldownGui.java** — Provides the initial Minecraft 1.8.9 demonstration screen with simulated cast, reset, and HUD-toggle controls.
+- **RodCastInputSource.java** — Defines the future successful-rod-cast callback boundary; no Forge item-use listener is registered.
+
+**Current status:** The standalone cooldown calculation, configurable duration, cast counter, bounded in-memory history, status formatting, HUD presentation model, and demonstration GUI are present in source. The GUI's simulated cast records demo data only.
+
+**Still missing / not verified:** Automatic fishing-rod use detection, Forge event registration, actual HUD rendering, user-adjustable HUD positioning through the GUI, disk persistence, module/menu registration, compilation, and Minecraft 1.8.9 runtime testing. No Supabase, AlphaClient Core, `development`, Alpha Launcher, or rank/permission integration is included.
