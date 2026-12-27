@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,164 Java files** across **92 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,184 Java files** across **93 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -435,6 +435,33 @@ Folder: `DateDisplayHud/`
 - **DateDisplaySettingsGui.java** — Provides a standalone demonstration screen for enablement and presentation settings.
 
 **Remaining integration:** register the feature through an approved HUD/module entry point, register the overlay handler, connect the settings screen to the approved menu, and verify rendering at supported GUI scales/resolutions. No persistence, Supabase, network calls, or time-of-day display are included. Compilation and in-game behavior remain unverified.
+
+## Date and Time HUD
+
+Folder: `DateTimeHud/`
+
+- **DateTimeHud.java** — Feature facade retaining the original enabled state, option access, record history, search, and clear behavior.
+- **DateTimeConfig.java** — Immutable date/time and HUD presentation settings.
+- **DateTimeConfigBuilder.java** — Configuration builder.
+- **DateTimeFormat.java** — ISO, numeric, long, US, and custom date formats.
+- **DateTimePosition.java** — Four HUD corner anchors.
+- **DateTimeColor.java** — Text color choices.
+- **DateTimeZoneMode.java** — System, UTC, and custom timezone modes.
+- **DateTimeClock.java** — Injectable clock boundary.
+- **SystemDateTimeClock.java** — System clock implementation.
+- **DateTimeFormatterService.java** — Date/time formatting and timezone resolution.
+- **DateTimeDisplaySnapshot.java** — Immutable formatted display payload.
+- **DateTimeDisplayService.java** — Clock and formatter coordination.
+- **DateTimeConfigValidator.java** — Configuration validation.
+- **DateTimeSettingsStore.java** — In-memory configuration and option storage.
+- **DateTimeRecordStore.java** — Thread-safe searchable record history.
+- **DateTimeRenderLayout.java** — HUD position calculation.
+- **DateTimeHudRenderer.java** — Minecraft 1.8.9 HUD drawing adapter.
+- **DateTimeHudEventHandler.java** — Forge overlay event adapter; registration is not performed.
+- **DateTimeSettingsGuiModel.java** — Demonstration settings model.
+- **DateTimeSettingsGui.java** — Standalone demonstration settings screen.
+
+**Remaining integration:** connect an approved HUD/module entry point, register the overlay handler, integrate the settings screen, and verify timezone and rendering behavior in-game. No persistent storage, Supabase, network calls, or remote clock service is included. Compilation and in-game behavior remain unverified.
 
 ## Package and integration checks
 
@@ -3102,6 +3129,29 @@ Snapshot: branch `mod-ideas`, read from the Git tree at the time this section wa
 - `DateDisplayGuiModel.java`
 - `DateDisplayPreview.java`
 - `DateDisplaySettingsGui.java`
+
+### `DateTimeHud/`
+
+- `DateTimeHud.java`
+- `DateTimeConfig.java`
+- `DateTimeConfigBuilder.java`
+- `DateTimeFormat.java`
+- `DateTimePosition.java`
+- `DateTimeColor.java`
+- `DateTimeZoneMode.java`
+- `DateTimeClock.java`
+- `SystemDateTimeClock.java`
+- `DateTimeFormatterService.java`
+- `DateTimeDisplaySnapshot.java`
+- `DateTimeDisplayService.java`
+- `DateTimeConfigValidator.java`
+- `DateTimeSettingsStore.java`
+- `DateTimeRecordStore.java`
+- `DateTimeRenderLayout.java`
+- `DateTimeHudRenderer.java`
+- `DateTimeHudEventHandler.java`
+- `DateTimeSettingsGuiModel.java`
+- `DateTimeSettingsGui.java`
 
 ### `EnchantGlintTuner/`
 
