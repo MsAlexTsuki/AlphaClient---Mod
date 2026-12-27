@@ -1,5 +1,7 @@
 package com.alpharip.staffmod.Prototypes.AlphaSocialNetworkClient;
 
+import com.alpharip.staffmod.Prototypes.AlphaSocialNetworkClient.config.SocialClientSettings;
+import com.alpharip.staffmod.Prototypes.AlphaSocialNetworkClient.service.SocialNetworkClientService;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
