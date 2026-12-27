@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,554 Java files** across **110 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,573 Java files** across **111 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -2542,8 +2542,8 @@ The following eleven prototypes were created in `Prototypes/` from the correspon
 
 Snapshot: branch `mod-ideas`, read from the Git tree at the time this section was generated.
 
-- **110 top-level prototype folders** under `src/main/java/com/alpharip/staffmod/Prototypes/`.
-- **1,554 Java source files** across those folders (including nested Java files).
+- **111 top-level prototype folders** under `src/main/java/com/alpharip/staffmod/Prototypes/`.
+- **1,573 Java source files** across those folders (including nested Java files).
 - **1,780 total tracked files** under `Prototypes/` (Java and non-Java files).
 - The inventory below lists source paths exactly as present in the branch. A listed file proves source presence only; it does not prove compilation, registration, integration, or runtime correctness.
 - Nested files are shown relative to their top-level prototype folder. Non-Java documentation and placeholder files are not included in the Java file lists.
@@ -4315,3 +4315,21 @@ Folder: `AlphaSystemMonitor/`
 - **MetricFormatter.java / MetricFilter.java** — Format values and filter unavailable entries.
 
 **Scope:** This prototype samples JVM and best-effort host resource metrics only. Sampling is synchronous and must be scheduled by an approved host adapter; no background thread is started. Optional OS metrics may be absent on unsupported runtimes. Disk metrics refer only to the filesystem containing the process working directory. Minecraft/Forge hooks, GUI, automatic scheduling, persistent storage, Supabase, network calls, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, and rank/permission changes are not included. Compilation, automated tests, and in-game behavior have not been verified.
+
+
+## Alpha Update Checker
+
+Folder: `AlphaUpdateChecker/`
+
+- **AlphaUpdateChecker.java** — Preserves the original enabled-state and string-record API and exposes explicit update checks.
+- **UpdateCheckRequest.java / UpdateCheckConfiguration.java** — Carry the installed version, selected release channel, manifest endpoint, and request limits.
+- **UpdateChannel.java / UpdatePolicy.java** — Define stable/beta channels and whether beta checks are permitted.
+- **Version.java** — Compares numeric dotted versions and basic prerelease suffixes.
+- **ManifestTransport.java / UrlConnectionManifestTransport.java** — Provide a replaceable transport and bounded HTTPS-only manifest retrieval with timeouts and redirects disabled.
+- **UpdateManifestParser.java / UpdateManifest.java** — Parse UTF-8 Java-properties release metadata into an immutable manifest.
+- **UpdateManifestClient.java** — Validates HTTPS manifest/download URLs and coordinates retrieval and parsing.
+- **UpdateCheckerService.java / UpdateCheckStatus.java / UpdateCheckResult.java** — Compare installed/latest versions and report available, required, current, disabled, or failed states.
+- **UpdateCheckCoordinator.java / UpdateCheckHistory.java** — Apply channel policy and keep bounded local result history.
+- **UpdateAvailability.java / UpdateResultMapper.java / UpdateCheckFormatter.java** — Provide UI-neutral availability mapping and status formatting.
+
+**Scope:** Checks only a caller-configured manifest endpoint; no production endpoint is configured. The manifest format is UTF-8 Java-properties. The prototype does not download, install, replace, or execute updates. Stable/beta channel policy, bounded response size, HTTPS-only URLs, request timeouts, and disabled redirects are included. Cryptographic manifest signatures, UI, scheduling, persistence, official endpoint hosting, production integration, AlphaClient Core, `development`, Alpha Launcher, and rank/permission changes are not included. Compilation, automated tests, and in-game behavior have not been verified.
