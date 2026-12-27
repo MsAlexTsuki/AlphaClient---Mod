@@ -15,6 +15,9 @@ import java.util.Properties;
 
 /** Collects JVM metrics and best-effort host metrics using Java runtime APIs. */
 public final class JvmSystemMetricsProvider implements SystemMetricsProvider {
+    private final boolean collectDiskMetrics;
+    public JvmSystemMetricsProvider() { this(true); }
+    public JvmSystemMetricsProvider(boolean collectDiskMetrics) { this.collectDiskMetrics = collectDiskMetrics; }
     public MetricSnapshot collect() {
         List<MetricValue> values = new ArrayList<MetricValue>();
         Runtime runtime = Runtime.getRuntime();
@@ -40,7 +43,7 @@ public final class JvmSystemMetricsProvider implements SystemMetricsProvider {
         addOptional(values, MetricType.SYSTEM_CPU_LOAD, OperatingSystemMetrics.read("getSystemCpuLoad"));
         addOptional(values, MetricType.SYSTEM_MEMORY_TOTAL_BYTES, OperatingSystemMetrics.read("getTotalPhysicalMemorySize"));
         addOptional(values, MetricType.SYSTEM_MEMORY_FREE_BYTES, OperatingSystemMetrics.read("getFreePhysicalMemorySize"));
-        addDiskMetrics(values);
+        if (collectDiskMetrics) addDiskMetrics(values);
         Properties p = System.getProperties();
         SystemIdentity identity = new SystemIdentity(p.getProperty("os.name"), p.getProperty("os.arch"),
                 p.getProperty("java.version"), p.getProperty("java.vendor"));
