@@ -4106,3 +4106,20 @@ Folder: `AlphaCrashReporter/`
 - **CrashReporterBootstrap.java / UncaughtExceptionHandlerAdapter.java** — Optional exception-handler integration boundary; it is not installed automatically.
 
 **Integration required:** connect approved client crash hooks and module instrumentation, decide startup/exception-handler lifecycle, validate privacy filtering, and complete build/runtime testing. No automatic registration, network upload, Supabase, telemetry, or production integration is included. Heuristic diagnoses are suggestions only.
+
+
+## Alpha Replay Core
+
+Folder: `AlphaReplayCore/`
+
+- **AlphaReplayCore.java** — Prototype entry point; preserves the original enabled-state and legacy string-record methods and exposes the replay manager.
+- **ReplayManager.java / ReplaySnapshot.java** — Compose the local replay services and expose a read-only overview.
+- **ReplaySession.java / ReplaySessionStatus.java / ReplayEvent.java / ReplayEventType.java / ReplayMarker.java** — Model replay sessions, lifecycle, timestamped typed events, and timeline markers.
+- **ReplayRecorder.java / ReplayRecorderState.java / ReplaySettings.java / ReplayClock.java / SystemReplayClock.java** — Explicit recording lifecycle, pause/resume, event limits, capture filters, and injectable time source.
+- **ReplayStorage.java / InMemoryReplayStorage.java** — Storage abstraction with process-local storage only.
+- **ReplayTimeline.java / ReplayStatistics.java / ReplaySearchQuery.java / ReplaySearchService.java** — Timeline access, session statistics, and local search.
+- **ReplayPlaybackController.java / ReplayPlaybackService.java / ReplayPlaybackState.java** — Load, play, pause, stop, seek, playback speed, and due-event retrieval.
+- **ReplayValidator.java** — Basic validation of session event ordering.
+- **ReplayListener.java / ReplayEventListener.java** — Listener contracts for future UI and runtime adapters.
+
+**Integration required:** connect approved Minecraft/Forge event capture, state serialization, replay rendering, UI/keybinds, persistent storage, and a validated file format. These are not included. The source idea contained only an enabled flag and a string-record list; the replay-session architecture is a prototype interpretation of its name. No production integration, rank enforcement, Supabase, network transport, or Alpha Launcher changes are included. Compilation and in-game testing have not been performed.
