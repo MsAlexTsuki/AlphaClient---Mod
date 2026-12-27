@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,208 Java files** across **94 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,230 Java files** across **95 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -31,6 +31,24 @@ Folder: `AccessReviewReminder/`
 - **AccessReviewReminder.java** — Owns the reminder instance and entry operations (load, list, add, update, mark reviewed, remove, due count, upcoming count). Finish the lifecycle and error handling around loading; connect it only to an approved local storage path and authorized staff data source.
 - **AccessReviewReminderGui.java** — Displays and manages review reminders. Complete selection, add/edit/remove/mark-reviewed interactions, empty/loading/error states, scrolling, and screen navigation; register it only through an approved Staff Dashboard entry and apply the real staff permission checks.
 - **AccessReviewStorage.java** — Handles reminder persistence. Verify its serialization format, malformed-file handling, safe writes, directory creation, and compatibility/versioning; test save/load round trips and recovery from a corrupt or missing file.
+
+## Alpha Control Center
+
+Folder: `AlphaControlCenter/`
+
+- **AlphaControlCenter.java** — Main local dashboard facade; preserves the original enabled-state and string-record API.
+- **ControlCenterModule.java / ControlCenterModuleRegistry.java** — Describes and registers modules with categories, availability, enabled state, and error state.
+- **ControlCenterService.java** — Provides module search, immutable dashboard snapshots, permission-checked toggles, preset application, and audit recording.
+- **ControlCenterAccessPolicy.java** — Authorization adapter contract. It must use the approved Alpha permission source; this prototype does not implement rank resolution.
+- **ControlCenterBulkActionService.java** — Bulk enable/disable operations using the same per-module permission checks as individual actions.
+- **ControlCenterPreset.java / ControlCenterPresetRegistry.java** — In-memory named configurations for module enabled states.
+- **ControlCenterAuditLog.java / ControlCenterAuditEntry.java** — Bounded local audit history for accepted and rejected control operations.
+- **ControlCenterSearchQuery.java** — Filters modules by text, category, and status.
+- **ControlCenterSnapshot.java / ControlCenterModuleSnapshot.java** — Immutable read models for a future dashboard UI.
+- **ControlCenterSettings.java** — Dashboard visibility, bulk confirmation preference, and audit retention settings.
+- **ControlCenterModuleActionHandler.java** — Adapter contract for future module-specific actions; it does not execute arbitrary commands.
+
+**Integration required:** register actual modules through an approved adapter, connect a real authorization policy, and implement the GUI/lifecycle integration. No production module is controlled by this prototype.
 
 ## Alpha Communication Core
 
@@ -1291,6 +1309,31 @@ This manifest is generated from the current Git tree. It excludes everything und
 - `AccessReviewReminder.java`
 - `AccessReviewReminderGui.java`
 - `AccessReviewStorage.java`
+
+### `AlphaControlCenter/`
+
+- `AlphaControlCenter.java`
+- `ControlCenterAccessPolicy.java`
+- `ControlCenterAction.java`
+- `ControlCenterAuditEntry.java`
+- `ControlCenterAuditLog.java`
+- `ControlCenterBulkAction.java`
+- `ControlCenterBulkActionService.java`
+- `ControlCenterCategory.java`
+- `ControlCenterModule.java`
+- `ControlCenterModuleActionHandler.java`
+- `ControlCenterModuleRegistry.java`
+- `ControlCenterModuleSnapshot.java`
+- `ControlCenterModuleStatus.java`
+- `ControlCenterPermission.java`
+- `ControlCenterPreset.java`
+- `ControlCenterPresetRegistry.java`
+- `ControlCenterRegistry.java`
+- `ControlCenterResult.java`
+- `ControlCenterSearchQuery.java`
+- `ControlCenterService.java`
+- `ControlCenterSettings.java`
+- `ControlCenterSnapshot.java`
 
 ### `AlphaCommunicationCore/`
 
