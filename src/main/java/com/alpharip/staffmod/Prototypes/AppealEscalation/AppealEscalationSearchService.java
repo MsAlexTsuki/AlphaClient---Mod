@@ -3,7 +3,7 @@ import java.util.*;
 public final class AppealEscalationSearchService {
  private final AppealEscalationRepository repository;private final AppealEscalationSettings settings;
  public AppealEscalationSearchService(AppealEscalationRepository r,AppealEscalationSettings s){if(r==null||s==null)throw new IllegalArgumentException("Dependencies required");repository=r;settings=s;}
- public List<AppealEscalationEntry> search(AppealEscalationQuery q){
+ List<AppealEscalationEntry> search(AppealEscalationQuery q){
   if(q==null)q=new AppealEscalationQuery(null,null,null,null,null,null);List<AppealEscalationEntry> out=new ArrayList<AppealEscalationEntry>();
   for(AppealEscalationEntry e:repository.findAll()){
    if(!q.getAppealId().isEmpty()&&!e.getAppealId().equalsIgnoreCase(q.getAppealId()))continue;
