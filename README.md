@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,453 Java files** across **105 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,479 Java files** across **106 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -49,6 +49,27 @@ Folder: `AlphaControlCenter/`
 - **ControlCenterModuleActionHandler.java** — Adapter contract for future module-specific actions; it does not execute arbitrary commands.
 
 **Integration required:** register actual modules through an approved adapter, connect a real authorization policy, and implement the GUI/lifecycle integration. No production module is controlled by this prototype.
+
+
+## Alpha Staff Center — StaffOps Workspace Expansion
+
+Folder: `AlphaStaffCenter/`
+
+- **AlphaStaffCenter.java** — Main workspace-shell facade; preserves the original enabled-state and string-entry API and composes the local workspace, panel, search, navigation, and event services.
+- **StaffWorkspace.java / StaffWorkspacePage.java** — Immutable workspace/page structure. Pages reference existing panel IDs rather than owning feature implementations.
+- **StaffPanelDescriptor.java / StaffPanelCategory.java / StaffPanelStatus.java** — Catalog metadata for existing StaffOps panels; status is supplied by a future adapter, not detected automatically.
+- **StaffPanelPlacement.java** — Render-neutral placement metadata for a future workspace layout.
+- **StaffWorkspaceRegistry.java / StaffPanelRegistry.java** — Separate in-memory registries for workspace definitions and panel descriptors.
+- **StaffWorkspaceService.java / StaffWorkspaceValidator.java** — Workspace validation, registration/removal, and storage coordination.
+- **StaffWorkspaceStore.java / InMemoryStaffWorkspaceStore.java** — Replaceable storage contract with process-local storage only.
+- **StaffPanelCatalogService.java** — Registers/removes descriptors for existing StaffOps tools.
+- **StaffNavigationRequest.java / StaffNavigationService.java** — Validates a requested workspace/page/panel relationship and publishes an event; it does not open a screen.
+- **StaffCenterSearchQuery.java / StaffCenterSearchService.java** — Searches panel descriptors by text and category.
+- **StaffCenterDashboardService.java / StaffCenterSnapshot.java / StaffCenterService.java** — Compose immutable overview snapshots and the workspace services.
+- **StaffCenterEvent.java / StaffCenterEventListener.java / StaffCenterSubscription.java / StaffCenterEventBus.java** — Local lifecycle and navigation events with explicit listener subscriptions.
+- **StaffCenterSettings.java** — Local display and workspace-history preferences.
+
+**Scope:** Alpha Staff Center is the workspace/navigation layer for existing StaffOps features. It does not duplicate Alpha Control Center module controls or replace the existing Staff Dashboard Expansion modules. Panel registration is explicit; navigation only validates and emits an event. No GUI, live module wiring, permission implementation, rank changes, Supabase, remote persistence, Forge registration, production integration, or Alpha Launcher changes are included. Compilation and in-game testing have not been performed.
 
 
 ## Alpha Module Manager — Mods Menu Expansion
@@ -2521,9 +2542,9 @@ The following eleven prototypes were created in `Prototypes/` from the correspon
 
 Snapshot: branch `mod-ideas`, read from the Git tree at the time this section was generated.
 
-- **105 top-level prototype folders** under `src/main/java/com/alpharip/staffmod/Prototypes/`.
-- **1,453 Java source files** across those folders (including nested Java files).
-- **1,523 total tracked files** under `Prototypes/` (Java and non-Java files).
+- **106 top-level prototype folders** under `src/main/java/com/alpharip/staffmod/Prototypes/`.
+- **1,479 Java source files** across those folders (including nested Java files).
+- **1,549 total tracked files** under `Prototypes/` (Java and non-Java files).
 - The inventory below lists source paths exactly as present in the branch. A listed file proves source presence only; it does not prove compilation, registration, integration, or runtime correctness.
 - Nested files are shown relative to their top-level prototype folder. Non-Java documentation and placeholder files are not included in the Java file lists.
 
@@ -3989,6 +4010,36 @@ Snapshot: branch `mod-ideas`, read from the Git tree at the time this section wa
 - `AnnualAlphaWrappedSession.java`
 - `AnnualAlphaWrappedSettings.java`
 - `AnnualAlphaWrappedSummary.java`
+
+
+### `AlphaStaffCenter/`
+
+- `AlphaStaffCenter.java`
+- `config/StaffCenterSettings.java`
+- `event/StaffCenterEventBus.java`
+- `event/StaffCenterEventListener.java`
+- `event/StaffCenterSubscription.java`
+- `model/StaffCenterEvent.java`
+- `model/StaffCenterSnapshot.java`
+- `model/StaffNavigationRequest.java`
+- `model/StaffPanelCategory.java`
+- `model/StaffPanelDescriptor.java`
+- `model/StaffPanelPlacement.java`
+- `model/StaffPanelStatus.java`
+- `model/StaffWorkspace.java`
+- `model/StaffWorkspacePage.java`
+- `registry/StaffPanelRegistry.java`
+- `registry/StaffWorkspaceRegistry.java`
+- `search/StaffCenterSearchQuery.java`
+- `search/StaffCenterSearchService.java`
+- `service/StaffCenterDashboardService.java`
+- `service/StaffCenterService.java`
+- `service/StaffNavigationService.java`
+- `service/StaffPanelCatalogService.java`
+- `service/StaffWorkspaceService.java`
+- `storage/InMemoryStaffWorkspaceStore.java`
+- `storage/StaffWorkspaceStore.java`
+- `validation/StaffWorkspaceValidator.java`
 
 
 ## Alpha Feature Flags
