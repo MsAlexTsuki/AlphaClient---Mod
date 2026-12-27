@@ -10,5 +10,7 @@ public final class AppealEscalationLog {
  public synchronized boolean isEnabled(){return service.settings().isEnabled();}public synchronized void setEnabled(boolean enabled){service.settings().setEnabled(enabled);}
  /** Clears only legacy text records; escalation audit history is retained. */
  public synchronized void clear(){records.clear();}
- public AppealEscalationService getService(){return service;}public AppealEscalationSearchService getSearchService(){return search;}
+ public AppealEscalationService getService(){return service;}
+ public List<AppealEscalationEntry> search(String actorId,AppealEscalationQuery query){return service.search(actorId,query);}
+ public AppealEscalationHistory history(String actorId,String escalationId){return service.history(actorId,escalationId);}
 }
