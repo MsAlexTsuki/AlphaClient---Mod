@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,641 Java files** across **115 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,661 Java files** across **116 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -4412,3 +4412,22 @@ Folder: `AppealDecisionLog/`
 
 **Scope:** Expands the source idea's enabled flag and free-form string list into a structured append-only decision audit layer. The existing `AppealReviewWorkspace` and its `AppealDecisionRecord` workflow remain unchanged; this prototype adds a separate repository, explicit authorization boundary, immutable entries, superseding references, and dedicated history search. The existing `AppealAssignment` prototype is also unchanged. The default repository is process-local, and structured writes are denied until an approved access-policy adapter is supplied. Actor IDs are caller-provided and are not authentication. No GUI, Forge hooks, appeal-status mutation, persistent storage, Supabase, network calls, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, and in-game behavior have not been verified.
 
+## Appeal Escalation
+
+Folder: `AppealEscalation/`
+
+- **AppealEscalationLog.java** — Preserves the original free-form record and enabled-state API while exposing the structured escalation service and search service.
+- **AppealEscalationEntry.java** — Immutable escalation snapshot with appeal ID, reason, creator, assigned reviewer, priority, status, resolution, and lifecycle timestamps.
+- **AppealEscalationRequest.java / AppealEscalationResult.java** — Typed creation request and explicit operation result codes.
+- **AppealEscalationStatus.java / AppealEscalationPriority.java / AppealEscalationEventType.java** — Escalation lifecycle, urgency levels, and audit event types.
+- **AppealEscalationEvent.java / AppealEscalationHistory.java** — Timestamped append-only history for creation, assignment, priority/status changes, notes, and closure.
+- **AppealEscalationValidator.java** — Validates required identifiers, reason/note lengths, and reviewer IDs.
+- **AppealEscalationAccessPolicy.java** — Authorization adapter boundary for creation, viewing, management, and assignment.
+- **AppealEscalationRepository.java / InMemoryAppealEscalationRepository.java** — Repository contract and synchronized process-local implementation with optimistic update checks.
+- **AppealEscalationClock.java / AppealEscalationSettings.java** — Injectable time source, enablement, and bounded input/search settings.
+- **AppealEscalationService.java** — Permission-gated escalation creation, reviewer assignment, priority changes, notes, and lifecycle transitions.
+- **AppealEscalationQuery.java / AppealEscalationSearchService.java** — Filters by appeal, reviewer, creator, status, priority, and text.
+- **AppealEscalationSnapshot.java** — Aggregate status and priority counts.
+- **AppealEscalationFormatter.java** — Compact text representation for a future staff-facing list or export adapter.
+
+**Scope:** Expands the source idea's enabled flag and free-form string records into a separate appeal-escalation case-management workflow. The existing `AppealReviewWorkspace` and its `AppealEscalationRecord` / `escalate(...)` operation remain unchanged. This prototype adds a separate escalation lifecycle, reviewer assignment, priority, resolution details, bounded search, and append-only event history. The default repository is process-local, and operations fail closed until an approved access-policy adapter is supplied. Actor IDs are caller-provided and are not authentication. The module does not mutate appeal status, define rank rules, or grant permissions. No GUI, Forge hooks, persistent storage, Supabase, network calls, telemetry, production registration, AlphaClient Core, `development`, or Alpha Launcher changes are included. Compilation, automated tests, and in-game behavior have not been verified.
