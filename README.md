@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,742 Java files** across **119 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,765 Java files** across **121 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -1512,6 +1512,32 @@ This manifest is generated from the current Git tree. It excludes everything und
 - `AimPatternStats.java`
 - `AimPatternValidator.java`
 
+### `AimAnalyzer/`
+
+- `AimAnalysisResult.java`
+- `AimAnalysisSettings.java`
+- `AimAnomaly.java`
+- `AimAnomalyType.java`
+- `AimAnalyzer.java`
+- `AimAnalyzerService.java`
+- `AimClock.java`
+- `AimEvent.java`
+- `AimEventType.java`
+- `AimFilter.java`
+- `AimFormatter.java`
+- `AimQuery.java`
+- `AimRepository.java`
+- `AimRotationDelta.java`
+- `AimSample.java`
+- `AimSampleResult.java`
+- `AimStatistics.java`
+- `AimSummary.java`
+- `AimTrend.java`
+- `AimValidator.java`
+- `AimWindow.java`
+- `InMemoryAimRepository.java`
+- `SystemAimClock.java`
+
 ### `AirHud/`
 
 - `AirHud.java`
@@ -2542,9 +2568,9 @@ The following eleven prototypes were created in `Prototypes/` from the correspon
 
 Snapshot: branch `mod-ideas`, read from the Git tree at the time this section was generated.
 
-- **119 top-level prototype folders** under `src/main/java/com/alpharip/staffmod/Prototypes/`.
-- **1,742 Java source files** across those folders (including nested Java files).
-- **2,029 total tracked files** under `Prototypes/` (Java and non-Java files).
+- **121 top-level prototype folders** under `src/main/java/com/alpharip/staffmod/Prototypes/`.
+- **1,765 Java source files** across those folders (including nested Java files).
+- **2,054 total tracked files** under `Prototypes/` (Java and non-Java files).
 - The inventory below lists source paths exactly as present in the branch. A listed file proves source presence only; it does not prove compilation, registration, integration, or runtime correctness.
 - Nested files are shown relative to their top-level prototype folder. Non-Java documentation and placeholder files are not included in the Java file lists.
 
@@ -2666,6 +2692,32 @@ Snapshot: branch `mod-ideas`, read from the Git tree at the time this section wa
 - `AimPatternSettings.java`
 - `AimPatternStats.java`
 - `AimPatternValidator.java`
+
+### `AimAnalyzer/`
+
+- `AimAnalysisResult.java`
+- `AimAnalysisSettings.java`
+- `AimAnomaly.java`
+- `AimAnomalyType.java`
+- `AimAnalyzer.java`
+- `AimAnalyzerService.java`
+- `AimClock.java`
+- `AimEvent.java`
+- `AimEventType.java`
+- `AimFilter.java`
+- `AimFormatter.java`
+- `AimQuery.java`
+- `AimRepository.java`
+- `AimRotationDelta.java`
+- `AimSample.java`
+- `AimSampleResult.java`
+- `AimStatistics.java`
+- `AimSummary.java`
+- `AimTrend.java`
+- `AimValidator.java`
+- `AimWindow.java`
+- `InMemoryAimRepository.java`
+- `SystemAimClock.java`
 
 ### `AirHud/`
 
@@ -4534,3 +4586,26 @@ Folder: `AppealHeadsUpAlert/`
 
 **Scope:** Expands the source's in-memory unseen-appeal list into a structured alert workflow while preserving the original simple API. Alert data is still supplied explicitly; no appeal event source, automatic detection, notification delivery, or case mutation is connected. The service and compatibility facade are separate data paths. Storage and history are process-local. Actor IDs are caller-provided and are not authentication. The source labels required access as `Unconfirmed`; this prototype does not decide rank access or alter existing rank rules. No GUI, Forge hooks, StaffMods registration, persistent storage, Supabase, network calls, telemetry, production registration, AlphaClient Core, `development`, or Alpha Launcher changes are included. Compilation, automated tests, and in-game behavior have not been verified.
 
+
+
+## Aim Analyzer
+
+Folder: `AimAnalyzer/`
+
+- **AimAnalyzer.java** — Preserves the original nested `Sample`, `add`, `getSamples`, and `clear` API; exposes the separate structured service.
+- **AimSample.java / AimSampleResult.java** — Immutable source-tagged yaw/pitch input and typed ingestion result.
+- **AimAnalysisSettings.java** — Enablement, bounded sample/window sizes, and optional angular-speed/acceleration thresholds.
+- **AimClock.java / SystemAimClock.java** — Injectable timestamp source and system-clock implementation.
+- **AimValidator.java** — Validates source IDs, non-negative timestamps, and finite yaw/pitch values.
+- **AimRepository.java / InMemoryAimRepository.java** — Replaceable storage contract and synchronized bounded process-local implementation.
+- **AimQuery.java / AimFilter.java** — Optional source/time filtering and chronological ordering.
+- **AimWindow.java** — Selects the latest configured number of samples.
+- **AimRotationDelta.java** — Calculates shortest-path yaw changes, pitch changes, elapsed time, per-axis angular rates, and combined angular speed.
+- **AimStatistics.java / AimTrend.java** — Descriptive angular-speed statistics and a coarse first-to-last trend.
+- **AimAnomalyType.java / AimAnomaly.java** — Configurable numerical threshold observations for angular speed and angular acceleration.
+- **AimAnalysisResult.java / AimSummary.java** — Immutable analysis output and aggregate counts.
+- **AimEventType.java / AimEvent.java** — Local sample/analysis/clear event records; no event bus or external delivery.
+- **AimFormatter.java** — Compact locale-neutral diagnostic summary.
+- **AimAnalyzerService.java** — Coordinates explicit ingestion, filtering, rolling-window analysis, statistics, threshold observations, and bounded local event history.
+
+**Scope:** Expands the source idea's timestamped yaw/pitch sample list into a bounded, source-aware rotation-analysis prototype while preserving the original facade API. The structured service calculates shortest-path yaw deltas, pitch deltas, angular rates, coarse angular acceleration, descriptive statistics, trends, and configurable numerical threshold observations. Samples are still caller-supplied; this does not collect live Minecraft rotations or determine cheating. The legacy facade list and structured repository are separate data paths. Storage is process-local. No GUI, Forge hooks, automatic collection, persistent storage, Supabase, network calls, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, and in-game behavior have not been verified.
