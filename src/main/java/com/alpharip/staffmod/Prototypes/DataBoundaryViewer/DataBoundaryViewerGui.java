@@ -35,11 +35,13 @@ public final class DataBoundaryViewerGui extends GuiScreen {
     @Override protected void actionPerformed(GuiButton button) throws IOException {
         if (button.id == 1) {
             DataBoundaryCategory[] values = DataBoundaryCategory.values();
-            categoryFilter = next(values, categoryFilter);
+            categoryFilter = categoryFilter == null ? values[0]
+                    : (categoryFilter == values[values.length - 1] ? null : next(values, categoryFilter));
             refreshFilter();
         } else if (button.id == 2) {
             DataSyncDirection[] values = DataSyncDirection.values();
-            syncFilter = next(values, syncFilter);
+            syncFilter = syncFilter == null ? values[0]
+                    : (syncFilter == values[values.length - 1] ? null : next(values, syncFilter));
             refreshFilter();
         } else if (button.id == 3) {
             mc.displayGuiScreen(null);
