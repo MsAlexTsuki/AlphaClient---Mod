@@ -1,0 +1,1 @@
+this is the readme for the launcher ideas. copy this into the central readme.
