@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,357 Java files** across **100 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,357 Java files** across **101 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -4034,3 +4034,19 @@ Folder: `AlphaMediaCore/`
 
 **Integration required:** persistent storage, actual media file handling, image/video processing, import/export serialization, UI rendering, and approved access enforcement. These are not connected in this prototype.
 
+
+
+## Alpha Crash Reporter
+
+Folder: `AlphaCrashReporter/`
+
+- **AlphaCrashReporter.java** — Standalone entry point; preserves the original enabled-state and legacy string-record API, and composes the local crash-reporting services.
+- **CrashReport.java / CrashSource.java / CrashCategory.java / CrashSeverity.java / CrashReportStatus.java / CrashEnvironment.java / CrashModuleInfo.java** — Structured crash data, origin, classification, severity, status, and environment context.
+- **CrashReportBuilder.java / CrashDetector.java / CrashCaptureException.java / CrashEventListener.java** — Explicit throwable capture, report construction, and listener boundary.
+- **CrashFingerprint.java / CrashPattern.java / CrashPatternGrouper.java / CrashAnalysisResult.java / CrashClassifier.java / CrashAnalyzer.java / CrashFixCatalog.java / SuggestedFix.java** — Duplicate grouping, heuristic classification, analysis results, and diagnostic suggestions.
+- **CrashReportRepository.java / FileCrashReportRepository.java / CrashReportCodec.java / CrashReportManager.java / CrashReporterConfig.java / CrashHistoryFilter.java** — Local report persistence, encoding, retention, filtering, and configuration.
+- **CrashPrivacyFilter.java / CrashExportService.java** — Best-effort sensitive-value redaction and manual text export.
+- **CrashReporterController.java / CrashReporterScreen.java / CrashReportDetailsScreen.java** — Local history and report-details screens.
+- **CrashReporterBootstrap.java / UncaughtExceptionHandlerAdapter.java** — Optional exception-handler integration boundary; it is not installed automatically.
+
+**Integration required:** connect approved client crash hooks and module instrumentation, decide startup/exception-handler lifecycle, validate privacy filtering, and complete build/runtime testing. No automatic registration, network upload, Supabase, telemetry, or production integration is included. Heuristic diagnoses are suggestions only.
