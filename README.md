@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,124 Java files** across **90 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,144 Java files** across **91 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -2235,7 +2235,7 @@ Folder: `src/main/java/com/alpharip/staffmod/Prototypes/RodCooldown/`.
 
 ## Recently Completed Standalone Prototypes
 
-The following nine prototypes were created in `Prototypes/` from the corresponding StaffOps ideas. Their original idea placeholders were removed after the prototypes were created. These are source-presence and scope notes, not a claim that the features are integrated, compiled, or runtime-tested.
+The following eleven prototypes were created in `Prototypes/` from the corresponding StaffOps ideas. Their original idea placeholders were removed after the prototypes were created. These are source-presence and scope notes, not a claim that the features are integrated, compiled, or runtime-tested.
 
 ### ReactionTimeTest
 
@@ -2285,6 +2285,13 @@ The following nine prototypes were created in `Prototypes/` from the correspondi
 - **Not connected / not verified:** automatic weapon identification, live combat event capture, server-authoritative damage validation, persistent history, menu registration, build compilation, and in-game behavior. The GUI records synthetic demo events only.
 - **Backend:** local/in-memory; no Supabase or network dependency.
 
+### DataBoundaryViewer
+
+- **Present:** a manually populated in-memory registry; immutable records and snapshots; validation; categories for feature type, storage, synchronization, sensitivity, retention, access scope, and evidence status; text search; structured filters; sorting; aggregate counts; and a Minecraft 1.8.9 demonstration GUI with synthetic example records.
+- **Evidence handling:** all bundled records are explicitly marked illustrative. The viewer does not claim that they represent actual AlphaClient storage or network behavior. Records can be marked verified, declared, illustrative, or unknown.
+- **Not connected / not verified:** automatic source-code scanning, runtime storage inspection, network observation, persistent storage, live feature declarations, Forge event registration, StaffMods menu registration, build compilation, and in-game behavior.
+- **Backend:** local/in-memory only; no Supabase, network calls, or server integration.
+
 ### EnchantGlintTuner
 
 - **Present:** enable/disable state, seven color presets, custom RGB color support through the service API, intensity and speed controls, Static/Diagonal/Pulse/Wave animation modes, style resolution, bounded in-memory settings history, and an initial Minecraft 1.8.9 GUI.
@@ -2303,9 +2310,9 @@ The following nine prototypes were created in `Prototypes/` from the correspondi
 
 Snapshot: branch `mod-ideas`, read from the Git tree at the time this section was generated.
 
-- **90 top-level prototype folders** under `src/main/java/com/alpharip/staffmod/Prototypes/`.
-- **1,124 Java source files** across those folders (including nested Java files).
-- **1,162 total tracked files** under `Prototypes/` (Java and non-Java files).
+- **91 top-level prototype folders** under `src/main/java/com/alpharip/staffmod/Prototypes/`.
+- **1,144 Java source files** across those folders (including nested Java files).
+- **1,201 total tracked files** under `Prototypes/` (Java and non-Java files).
 - The inventory below lists source paths exactly as present in the branch. A listed file proves source presence only; it does not prove compilation, registration, integration, or runtime correctness.
 - Nested files are shown relative to their top-level prototype folder. Non-Java documentation and placeholder files are not included in the Java file lists.
 
@@ -3022,6 +3029,29 @@ Snapshot: branch `mod-ideas`, read from the Git tree at the time this section wa
 - `WeaponDamageStats.java`
 - `WeaponDamageSummary.java`
 - `WeaponDamageTracker.java`
+
+### `DataBoundaryViewer/`
+
+- `DataAccessScope.java`
+- `DataBoundaryCategory.java`
+- `DataBoundaryDemoData.java`
+- `DataBoundaryEntry.java`
+- `DataBoundaryEntryBuilder.java`
+- `DataBoundaryEvidence.java`
+- `DataBoundaryFilter.java`
+- `DataBoundaryFormatter.java`
+- `DataBoundaryQuery.java`
+- `DataBoundaryRegistry.java`
+- `DataBoundarySnapshot.java`
+- `DataBoundarySortOrder.java`
+- `DataBoundarySummary.java`
+- `DataBoundaryValidator.java`
+- `DataBoundaryViewer.java`
+- `DataBoundaryViewerGui.java`
+- `DataRetentionPolicy.java`
+- `DataSensitivity.java`
+- `DataStorageType.java`
+- `DataSyncDirection.java`
 
 ### `EnchantGlintTuner/`
 
