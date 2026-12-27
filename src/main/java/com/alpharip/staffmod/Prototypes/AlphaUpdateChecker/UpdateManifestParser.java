@@ -2,6 +2,9 @@ package com.alpharip.staffmod.Prototypes.AlphaUpdateChecker;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.StringReader;
+import java.io.Reader;
 import java.util.Properties;
 
 /** Parses a small UTF-8 Java-properties manifest; no third-party JSON library is assumed. */
@@ -9,7 +12,7 @@ public final class UpdateManifestParser {
     public UpdateManifest parse(String content) throws IOException {
         if (content == null || content.trim().isEmpty()) throw new IOException("Manifest is empty");
         Properties properties = new Properties();
-        properties.load(new ByteArrayInputStream(content.getBytes("UTF-8")));
+        properties.load(new StringReader(content));
         try {
             Version latest = Version.parse(required(properties, "latestVersion"));
             String min = properties.getProperty("minimumSupportedVersion");
