@@ -16,7 +16,7 @@ import java.util.List;
 
 /** Local workspace shell that organizes existing StaffOps tools without replacing them. */
 public final class AlphaStaffCenter {
-    private boolean enabled = true;
+    private boolean enabled;
     private final List<String> entries = new ArrayList<String>();
     private final StaffCenterSettings settings = new StaffCenterSettings();
     private final StaffCenterEventBus events = new StaffCenterEventBus();
