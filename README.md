@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,606 Java files** across **113 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,623 Java files** across **114 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -4372,3 +4372,23 @@ Folder: `AnonymousStaffFeedback/`
 - **AnonymousFeedbackPrivacyPolicy.java** — Documents identity-field omission and the limits of anonymity guarantees.
 
 **Scope:** Expands the source idea's enabled flag and string records into categorized submissions and a local staff-review workflow. The in-memory repository is process-local only. A real authorization adapter, player/staff UI, persistence, retention policy, and tests are still required. No absolute anonymity guarantee is made: host/server/network logging outside this model may reveal contextual information. No Supabase, telemetry, account integration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, and in-game behavior have not been verified.
+
+
+## Appeal Assignment
+
+Folder: `AppealAssignment/`
+
+- **AppealAssignment.java** — Preserves the original record-list and enabled-state API while exposing the structured assignment service.
+- **AppealAssignmentEntry.java** — Immutable appeal/staff assignment with assigning actor, reviewer role, lifecycle status, timestamps, and optional note.
+- **AppealAssignmentRole.java / AppealAssignmentStatus.java** — Primary, secondary, and observer roles; active, completed, released, and reassigned states.
+- **AppealAssignmentRequest.java / AppealAssignmentResult.java** — Typed assignment requests and explicit result codes.
+- **AppealAssignmentValidator.java** — Validates required IDs, role, and note length.
+- **AppealAssignmentRepository.java / InMemoryAppealAssignmentRepository.java** — Replaceable repository contract and synchronized process-local implementation.
+- **AppealAssignmentAccessPolicy.java** — Fail-closed adapter boundary for assigning, viewing, and managing appeal assignments.
+- **AppealAssignmentClock.java / AppealAssignmentSettings.java** — Injectable time source, enablement, workload limit, and primary-reviewer configuration.
+- **AppealAssignmentService.java** — Creates assignments, prevents duplicate active role assignments, enforces workload/primary-reviewer constraints, and permission-gates lifecycle changes.
+- **AppealAssignmentQuery.java / AppealAssignmentSearchService.java** — Filters assignment records by appeal, staff member, role, and status.
+- **AppealAssignmentHistory.java / AppealAssignmentAuditLog.java** — Audit record model and bounded process-local audit buffer.
+- **AppealAssignmentWorkload.java** — Staff workload summary and capacity indicator.
+
+**Scope:** Expands the source idea's simple string-record list into a dedicated appeal-reviewer assignment workflow. The existing `AppealReviewWorkspace` and its `AppealReviewerAssignment` remain untouched; this prototype adds a separate operational assignment layer. The access policy must be connected to the existing authoritative staff permission system; no rank rules are implemented or changed. The in-memory repository and audit buffer are process-local only, and the audit buffer is not yet automatically populated by the service. No GUI, Forge hooks, persistent storage, Supabase, telemetry, account integration, AlphaClient Core, `development`, Alpha Launcher, or production appeal-system integration is included. Compilation, automated tests, and in-game behavior have not been verified.
