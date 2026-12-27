@@ -27,6 +27,7 @@ This prototype expands the original `AimAnalyzer` idea, which stores caller-supp
 - Angular acceleration is a coarse change in combined angular speed over elapsed time.
 - A threshold of zero disables the corresponding anomaly check. Threshold crossings are numerical observations only, not cheat detections or verdicts.
 - Out-of-order or same-timestamp sample pairs are retained as input but skipped when calculating a rotation interval.
+- The default service factory sizes its in-memory repository from `AimAnalysisSettings.maxSamples`; callers supplying a custom repository are responsible for configuring its capacity.
 - The in-memory repository drops its oldest entry when its configured capacity is reached.
 - The compatibility facade's original sample list and the structured repository are separate data paths; calls to the legacy `add` method do not populate the service repository.
 
