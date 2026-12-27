@@ -52,7 +52,18 @@ public final class AppealEscalationService {
   long now=clock.now();return appendEvent(e,actor,AppealEscalationEventType.NOTE_ADDED,note.trim(),now);
  }
  public boolean canView(String actor,String appealId){return access!=null&&actor!=null&&appealId!=null&&access.canView(actor,appealId);}
- AppealEscalationRepository repository(){return repository;}AppealEscalationSettings settings(){return settings;}
+ public java.util.List<AppealEscalationEntry> search(String actorId,AppealEscalationQuery query){
+  java.util.List<AppealEscalationEntry> visible=new java.util.ArrayList<AppealEscalationEntry>();
+  for(AppealEscalationEntry entry:new AppealEscalationSearchService(repository,settings).search(query))
+   if(canView(actorId,entry.getAppealId()))visible.add(entry);
+  return java.util.Collections.unmodifiableList(visible);
+ }
+ public AppealEscalationHistory history(String actorId,String escalationId){
+  AppealEscalationEntry entry=load(escalationId);
+  if(entry==null||!canView(actorId,entry.getAppealId()))return null;
+  return new AppealEscalationHistory(entry.getId(),repository.getEvents(entry.getId()));
+ }
+ AppealEscalationSettings settings(){return settings;}
  private AppealEscalationResult appendEvent(AppealEscalationEntry e,String actor,AppealEscalationEventType type,String detail,long now){
   AppealEscalationEvent ev=event(e.getId(),actor,type,detail,now);
   return repository.update(e,e.revise(e.getAssignedReviewer(),e.getResolution(),now,e.getClosedAt(),e.getPriority(),e.getStatus()),ev)?result(AppealEscalationResult.Code.UPDATED,e.getId(),"History event added"):result(AppealEscalationResult.Code.CONFLICT,e.getId(),"Escalation changed; refresh and retry");
