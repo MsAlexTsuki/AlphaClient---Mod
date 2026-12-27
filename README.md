@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,184 Java files** across **93 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,208 Java files** across **94 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -31,6 +31,37 @@ Folder: `AccessReviewReminder/`
 - **AccessReviewReminder.java** — Owns the reminder instance and entry operations (load, list, add, update, mark reviewed, remove, due count, upcoming count). Finish the lifecycle and error handling around loading; connect it only to an approved local storage path and authorized staff data source.
 - **AccessReviewReminderGui.java** — Displays and manages review reminders. Complete selection, add/edit/remove/mark-reviewed interactions, empty/loading/error states, scrolling, and screen navigation; register it only through an approved Staff Dashboard entry and apply the real staff permission checks.
 - **AccessReviewStorage.java** — Handles reminder persistence. Verify its serialization format, malformed-file handling, safe writes, directory creation, and compatibility/versioning; test save/load round trips and recovery from a corrupt or missing file.
+
+## Alpha Communication Core
+
+Folder: `AlphaCommunicationCore/`
+
+- **AlphaCommunicationCore.java** — Retains the original enabled-state and record-list API and exposes a local service factory. Verify compatibility with any future callers before integration.
+- **CommunicationAccessPolicy.java** — Defines the authorization boundary for sending to a channel. Connect it only to the approved authorization source; do not infer permissions from the prototype identity object.
+- **CommunicationChannel.java** — Defines General, Staff, Alerts, and System channels. Confirm the final channel list and visibility rules before production use.
+- **CommunicationEvent.java** — Carries immutable delivery, rejection, and history-clear event data. Verify event ordering and timestamp expectations.
+- **CommunicationEventBus.java** — Dispatches events to thread-safe subscriptions and isolates listener runtime failures. Test unsubscribe behavior and listener lifecycle.
+- **CommunicationEventListener.java** — Listener contract for consumers of communication events.
+- **CommunicationEventType.java** — Defines the supported event categories.
+- **CommunicationHistory.java** — Keeps a bounded in-memory history and supports filtered snapshots. Add approved persistence only if separately specified.
+- **CommunicationIdentity.java** — Holds sender ID and display name. It does not authenticate the sender or prove their rank.
+- **CommunicationMessage.java** — Immutable message envelope with ID, channel, type, priority, sender, content, and timestamp.
+- **CommunicationMessageFactory.java** — Creates validated message envelopes and assigns IDs/timestamps.
+- **CommunicationMessageFilter.java** — Filters history by channel, type, content/sender text, and timestamp.
+- **CommunicationMessagePriority.java** — Defines Low, Normal, High, and Critical priorities.
+- **CommunicationMessageType.java** — Defines Message, Announcement, Alert, and System message types.
+- **CommunicationMessageValidator.java** — Enforces required fields and a 500-character content limit; add tests for whitespace and boundary cases.
+- **CommunicationNotificationSink.java** — Defines a future UI notification adapter; it does not render notifications itself.
+- **CommunicationService.java** — Coordinates validation, authorization, transport, history, event publication, and optional notification delivery.
+- **CommunicationSettings.java** — Holds enabled state, notification preference, and bounded history size. Settings are in-memory only.
+- **CommunicationSnapshot.java** — Exposes an immutable read-only state for a future panel or diagnostic view.
+- **CommunicationSubscription.java** — Provides an explicit close operation for listener lifecycle management.
+- **CommunicationTransport.java** — Defines the message-delivery boundary. Keep remote/network delivery out of this prototype unless separately approved.
+- **CommunicationTransportResult.java** — Represents accepted or rejected delivery results.
+- **InMemoryCommunicationTransport.java** — Stores accepted messages in this process only; it performs no network operations.
+- **PrototypeCommunicationAccessPolicy.java** — Permissive policy for isolated demonstrations only. Replace it with a real authorization adapter before production use.
+
+**Integration required:** connect the service to an approved StaffOps entry point and real authorization source; decide final channel visibility and notification behavior; add lifecycle/bootstrap and UI adapters; test concurrent delivery, event ordering, history limits, and error handling. No production authorization, Forge registration, remote transport, or UI integration is included in this prototype.
 
 ## Accessibility Theme
 
@@ -1260,6 +1291,33 @@ This manifest is generated from the current Git tree. It excludes everything und
 - `AccessReviewReminder.java`
 - `AccessReviewReminderGui.java`
 - `AccessReviewStorage.java`
+
+### `AlphaCommunicationCore/`
+
+- `AlphaCommunicationCore.java`
+- `CommunicationAccessPolicy.java`
+- `CommunicationChannel.java`
+- `CommunicationEvent.java`
+- `CommunicationEventBus.java`
+- `CommunicationEventListener.java`
+- `CommunicationEventType.java`
+- `CommunicationHistory.java`
+- `CommunicationIdentity.java`
+- `CommunicationMessage.java`
+- `CommunicationMessageFactory.java`
+- `CommunicationMessageFilter.java`
+- `CommunicationMessagePriority.java`
+- `CommunicationMessageType.java`
+- `CommunicationMessageValidator.java`
+- `CommunicationNotificationSink.java`
+- `CommunicationService.java`
+- `CommunicationSettings.java`
+- `CommunicationSnapshot.java`
+- `CommunicationSubscription.java`
+- `CommunicationTransport.java`
+- `CommunicationTransportResult.java`
+- `InMemoryCommunicationTransport.java`
+- `PrototypeCommunicationAccessPolicy.java`
 
 ### `account/`
 
