@@ -11,11 +11,13 @@ public final class AlphaSystemMonitor {
     private final MonitorSettings settings;
     private final MonitorService service;
 
-    public AlphaSystemMonitor() { this(MonitorSettings.defaults(), new JvmSystemMetricsProvider()); }
+    public AlphaSystemMonitor() { this(MonitorSettings.defaults(), null); }
     public AlphaSystemMonitor(MonitorSettings settings, SystemMetricsProvider provider) {
         if (settings == null || provider == null) throw new IllegalArgumentException("settings and provider are required");
         this.settings = settings;
-        this.service = new MonitorService(provider, settings);
+        SystemMetricsProvider selectedProvider = provider == null
+                ? new JvmSystemMetricsProvider(settings.isCollectDiskMetrics()) : provider;
+        this.service = new MonitorService(selectedProvider, settings);
     }
     public synchronized boolean isEnabled() { return enabled; }
     public synchronized void setEnabled(boolean enabled) { this.enabled = enabled; }
