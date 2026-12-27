@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,765 Java files** across **121 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,788 Java files** across **122 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -1538,6 +1538,32 @@ This manifest is generated from the current Git tree. It excludes everything und
 - `InMemoryAimRepository.java`
 - `SystemAimClock.java`
 
+### `AimChangeAnalyzer/`
+
+- `AimChangeAnalysisResult.java`
+- `AimChangeAnomaly.java`
+- `AimChangeAnalyzer.java`
+- `AimChangeClassification.java`
+- `AimChangeClock.java`
+- `AimChangeDirection.java`
+- `AimChangeEvent.java`
+- `AimChangeEventType.java`
+- `AimChangeFilter.java`
+- `AimChangeFormatter.java`
+- `AimChangeObservation.java`
+- `AimChangeQuery.java`
+- `AimChangeRepository.java`
+- `AimChangeSample.java`
+- `AimChangeSampleResult.java`
+- `AimChangeService.java`
+- `AimChangeSettings.java`
+- `AimChangeStatistics.java`
+- `AimChangeTrend.java`
+- `AimChangeValidator.java`
+- `AimChangeWindow.java`
+- `InMemoryAimChangeRepository.java`
+- `SystemAimChangeClock.java`
+
 ### `AirHud/`
 
 - `AirHud.java`
@@ -2568,8 +2594,8 @@ The following eleven prototypes were created in `Prototypes/` from the correspon
 
 Snapshot: branch `mod-ideas`, read from the Git tree at the time this section was generated.
 
-- **121 top-level prototype folders** under `src/main/java/com/alpharip/staffmod/Prototypes/`.
-- **1,765 Java source files** across those folders (including nested Java files).
+- **122 top-level prototype folders** under `src/main/java/com/alpharip/staffmod/Prototypes/`.
+- **1,788 Java source files** across those folders (including nested Java files).
 - **1,851 total tracked files** under `Prototypes/` (Java and non-Java files).
 - The inventory below lists source paths exactly as present in the branch. A listed file proves source presence only; it does not prove compilation, registration, integration, or runtime correctness.
 - Nested files are shown relative to their top-level prototype folder. Non-Java documentation and placeholder files are not included in the Java file lists.
@@ -2718,6 +2744,32 @@ Snapshot: branch `mod-ideas`, read from the Git tree at the time this section wa
 - `AimWindow.java`
 - `InMemoryAimRepository.java`
 - `SystemAimClock.java`
+
+### `AimChangeAnalyzer/`
+
+- `AimChangeAnalysisResult.java`
+- `AimChangeAnomaly.java`
+- `AimChangeAnalyzer.java`
+- `AimChangeClassification.java`
+- `AimChangeClock.java`
+- `AimChangeDirection.java`
+- `AimChangeEvent.java`
+- `AimChangeEventType.java`
+- `AimChangeFilter.java`
+- `AimChangeFormatter.java`
+- `AimChangeObservation.java`
+- `AimChangeQuery.java`
+- `AimChangeRepository.java`
+- `AimChangeSample.java`
+- `AimChangeSampleResult.java`
+- `AimChangeService.java`
+- `AimChangeSettings.java`
+- `AimChangeStatistics.java`
+- `AimChangeTrend.java`
+- `AimChangeValidator.java`
+- `AimChangeWindow.java`
+- `InMemoryAimChangeRepository.java`
+- `SystemAimChangeClock.java`
 
 ### `AirHud/`
 
@@ -4609,3 +4661,27 @@ Folder: `AimAnalyzer/`
 - **AimAnalyzerService.java** — Coordinates explicit ingestion, filtering, rolling-window analysis, statistics, threshold observations, and bounded local event history.
 
 **Scope:** Expands the source idea's timestamped yaw/pitch sample list into a bounded, source-aware rotation-analysis prototype while preserving the original facade API. The structured service calculates shortest-path yaw deltas, pitch deltas, angular rates, coarse angular acceleration, descriptive statistics, trends, and configurable numerical threshold observations. Samples are still caller-supplied; this does not collect live Minecraft rotations or determine cheating. The legacy facade list and structured repository are separate data paths. Storage is process-local. No GUI, Forge hooks, automatic collection, persistent storage, Supabase, network calls, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, and in-game behavior have not been verified.
+
+
+## Aim Change Analyzer
+
+Folder: `AimChangeAnalyzer/`
+
+- **AimChangeAnalyzer.java** — Preserves the original `record`, `size`, `snapshot`, `mean`, and `reset` API; forwards accepted legacy values to the structured service.
+- **AimChangeSample.java / AimChangeSampleResult.java** — Immutable source-tagged, timestamped scalar observation and typed ingestion result.
+- **AimChangeSettings.java** — Enablement, bounded retention/window sizes, neutral band, and optional spike threshold.
+- **AimChangeClock.java / SystemAimChangeClock.java** — Injectable timestamp source and system-clock implementation.
+- **AimChangeValidator.java** — Validates source IDs, timestamps, and finite numeric values.
+- **AimChangeRepository.java / InMemoryAimChangeRepository.java** — Replaceable storage contract and synchronized bounded in-memory implementation.
+- **AimChangeQuery.java / AimChangeFilter.java** — Optional source/time filtering and chronological ordering.
+- **AimChangeWindow.java** — Selects the newest configured number of observations.
+- **AimChangeDirection.java / AimChangeClassification.java / AimChangeObservation.java** — Signed direction, neutral-band classification, and absolute magnitude.
+- **AimChangeStatistics.java** — Count, positive/negative/zero counts, minimum, maximum, mean, median, sample standard deviation, and mean absolute magnitude.
+- **AimChangeTrend.java** — Coarse first-to-last scalar trend.
+- **AimChangeAnomaly.java** — Configurable absolute-value threshold crossing; not a cheat verdict.
+- **AimChangeAnalysisResult.java** — Immutable filtered observations, classifications, anomalies, statistics, and trend.
+- **AimChangeEventType.java / AimChangeEvent.java** — Local record/analyze/reset event records; no event bus or external delivery.
+- **AimChangeFormatter.java** — Locale-neutral diagnostic summary.
+- **AimChangeService.java** — Coordinates explicit ingestion, filtering, bounded analysis, classification, statistics, threshold observations, and bounded event history.
+
+**Scope:** Expands the source idea's scalar value store into a source-aware, timestamped aim-change analysis prototype while preserving its original API. It provides sign and neutral-band classification, descriptive statistics, a coarse trend, and configurable absolute-value spike observations. Legacy facade writes are forwarded to the structured service, while the two stores remain distinct. All observations are caller-supplied; live Minecraft capture, automatic aim-change calculation, Forge hooks, GUI, persistent storage, Supabase, network calls, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, and rank/permission changes are not included. Compilation, automated tests, and in-game behavior have not been verified.
