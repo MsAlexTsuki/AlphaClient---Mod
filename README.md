@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified inventory: **1,013 Java files** across **83 prototype folders** (**1,013 total**).
+- Current verified `Prototypes/` inventory: **1,083 Java files** across **87 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -2231,3 +2231,1406 @@ Folder: `src/main/java/com/alpharip/staffmod/Prototypes/RodCooldown/`.
 **Current status:** The standalone cooldown calculation, configurable duration, cast counter, bounded in-memory history, status formatting, HUD presentation model, and demonstration GUI are present in source. The GUI's simulated cast records demo data only.
 
 **Still missing / not verified:** Automatic fishing-rod use detection, Forge event registration, actual HUD rendering, user-adjustable HUD positioning through the GUI, disk persistence, module/menu registration, compilation, and Minecraft 1.8.9 runtime testing. No Supabase, AlphaClient Core, `development`, Alpha Launcher, or rank/permission integration is included.
+
+
+## Recently Completed Standalone Prototypes
+
+The following six prototypes were created in `Prototypes/` from the corresponding StaffOps ideas. Their original idea placeholders were removed after the prototypes were created. These are source-presence and scope notes, not a claim that the features are integrated, compiled, or runtime-tested.
+
+### ReactionTimeTest
+
+- **Present:** randomized reaction signal, false-start handling, configurable trial session, mean/median/best statistics, in-memory session history, CSV text export, and an initial Minecraft 1.8.9 GUI.
+- **Not connected / not verified:** gameplay or menu registration, persistent history, build compilation, and in-game behavior.
+- **Backend:** local/in-memory; no Supabase or network dependency.
+
+### AlphaDailyChallenges
+
+- **Present:** daily challenge selection, three challenge slots, categories, difficulty, progress/completion states, in-memory history and statistics, and an initial Minecraft 1.8.9 demonstration GUI.
+- **Not connected / not verified:** actual gameplay-event progress tracking, persistent history, menu registration, build compilation, and in-game behavior. The GUI's progress controls are demonstration controls.
+- **Backend:** local/in-memory; no Supabase or network dependency.
+
+### BowAccuracyTracker
+
+- **Present:** manual hit/miss recording, accuracy and shot statistics, best consecutive-hit streak, session summaries, bounded in-memory history, undo/clear/finish controls, and an initial Minecraft 1.8.9 GUI.
+- **Not connected / not verified:** automatic bow-shot/hit event integration, persistent history, menu registration, build compilation, and in-game behavior. The recorder is an integration boundary, not a registered Forge listener.
+- **Backend:** local/in-memory; no Supabase or network dependency.
+
+### EnemyPearlThrownAlert
+
+- **Present:** configurable alert settings, friend filtering, per-player cooldowns, recent throw history, notification construction, a simple approximate trajectory estimate, and an initial demonstration GUI.
+- **Not connected / not verified:** automatic pearl-throw event detection, Forge listener registration, accurate landing physics, persistent history, menu registration, build compilation, and in-game behavior. The event source is an integration interface.
+- **Backend:** local/in-memory; no Supabase or network dependency.
+
+### AssistTracker
+
+- **Present:** damage contribution aggregation, configurable contribution window and minimum damage, final-killer exclusion, assist results/statistics, bounded in-memory history, and an initial demonstration GUI.
+- **Not connected / not verified:** live combat event registration, server-authoritative validation, team/faction logic, persistent history, menu registration, build compilation, and in-game behavior. The event source is an integration interface and the GUI uses demo events.
+- **Backend:** local/in-memory; no Supabase or network dependency.
+
+### DamageNumbers
+
+- **Present:** normal, critical, healing, and blocked-damage event models; formatting, configurable colors/scale/animation/fade, render-entry preparation, bounded in-memory history, and an initial demonstration GUI.
+- **Not connected / not verified:** automatic damage detection, actual world-space overlay rendering, live entity positions, persistent history, menu registration, build compilation, and in-game behavior. The overlay model prepares data but is not a renderer.
+- **Backend:** local/in-memory; no Supabase or network dependency.
+
+### RodCooldown
+
+- **Present:** configurable cooldown duration, cast timer/state, cast counter, bounded in-memory cast history, status formatting, HUD presentation model, and an initial Minecraft 1.8.9 demonstration GUI.
+- **Not connected / not verified:** automatic rod-use event detection, Forge listener registration, actual HUD drawing, persistent history, menu registration, build compilation, and in-game behavior. The cast input source is an integration interface.
+- **Backend:** local/in-memory; no Supabase or network dependency.
+
+---
+
+## Complete Prototype Java File Inventory
+
+Snapshot: branch `mod-ideas`, read from the Git tree at the time this section was generated.
+
+- **87 top-level prototype folders** under `src/main/java/com/alpharip/staffmod/Prototypes/`.
+- **1,083 Java source files** across those folders (including nested Java files).
+- **1136 total tracked files** under `Prototypes/` (Java and non-Java files).
+- The inventory below lists source paths exactly as present in the branch. A listed file proves source presence only; it does not prove compilation, registration, integration, or runtime correctness.
+- Nested files are shown relative to their top-level prototype folder. Non-Java documentation and placeholder files are not included in the Java file lists.
+
+### `AccessibilityTheme/`
+
+- `AccessibilityThemeGui.java`
+- `AccessibilityThemeSettings.java`
+
+### `AccessReviewReminder/`
+
+- `AccessReviewEntry.java`
+- `AccessReviewReminder.java`
+- `AccessReviewReminderGui.java`
+- `AccessReviewStorage.java`
+
+### `account/`
+
+- `AccountLink.java`
+- `AccountLinking.java`
+- `AccountLinkingGui.java`
+- `AccountLinkingService.java`
+- `AccountLinkingSettings.java`
+- `AccountLinkRegistry.java`
+- `AccountLinkStatus.java`
+- `AccountLinkValidator.java`
+
+### `achievements/`
+
+- `AchievementChecklist.java`
+- `AchievementChecklistGui.java`
+- `AchievementChecklistSearch.java`
+- `AchievementChecklistSettings.java`
+- `AchievementEntry.java`
+- `AchievementWall.java`
+- `AchievementWallEntry.java`
+- `AchievementWallGui.java`
+- `AchievementWallService.java`
+- `AchievementWallSettings.java`
+- `AchievementWallSnapshot.java`
+- `AchievementWallSort.java`
+- `suffix/AchievementSuffixEntry.java`
+- `suffix/AchievementSuffixGui.java`
+- `suffix/AchievementSuffixRegistry.java`
+- `suffix/AchievementSuffixService.java`
+- `suffix/AchievementSuffixSettings.java`
+
+### `ActingRankAssignment/`
+
+- `ActingRankAssignment.java`
+- `ActingRankAssignmentGui.java`
+- `ActingRankEntry.java`
+- `ActingRankRegistry.java`
+- `ActingRankService.java`
+- `ActingRankSettings.java`
+- `ActingRankStatus.java`
+- `ActingRankValidator.java`
+
+### `ActiveDeviceListGlobalSignOut/`
+
+- `ActiveDeviceListGlobalSignOut.java`
+- `ActiveDeviceListGlobalSignOutGui.java`
+- `ActiveDeviceRegistry.java`
+- `ActiveDeviceService.java`
+- `ActiveDeviceSession.java`
+- `ActiveDeviceSettings.java`
+- `ActiveDeviceSignOutResult.java`
+- `ActiveDeviceStatus.java`
+- `ActiveDeviceValidator.java`
+
+### `AdjustableRainAndSnowSpeed/`
+
+- `AdjustableRainAndSnowSpeed.java`
+- `AdjustableRainAndSnowSpeedGui.java`
+- `WeatherSpeedController.java`
+- `WeatherSpeedSettings.java`
+- `WeatherSpeedSnapshot.java`
+- `WeatherType.java`
+
+### `AdjustableStarDensity/`
+
+- `AdjustableStarDensity.java`
+- `AdjustableStarDensityGui.java`
+- `StarDensityController.java`
+- `StarDensitySettings.java`
+- `StarDensitySnapshot.java`
+- `StarDensityStyle.java`
+
+### `AdjustThirdPerson/`
+
+- `AdjustableThirdPersonCameraDistance.java`
+- `ThirdPersonOptionsGui.java`
+- `ThirdPersonOptionsHooks.java`
+
+### `Adventure Diary/`
+
+- `AdventureDiaryBook.java`
+- `AdventureDiaryEntry.java`
+- `AdventureDiaryEvent.java`
+- `DramaticDiaryNarrator.java`
+
+### `AfkCamera/`
+
+- `AfkActivityTracker.java`
+- `AfkCamera.java`
+- `AfkCameraController.java`
+- `AfkCameraGui.java`
+- `AfkCameraSettings.java`
+- `AfkCameraSnapshot.java`
+- `AfkCameraStyle.java`
+
+### `Aim Pattern Library/`
+
+- `AimPattern.java`
+- `AimPatternCategory.java`
+- `AimPatternLibrary.java`
+- `AimPatternLibraryGui.java`
+- `AimPatternRegistry.java`
+- `AimPatternService.java`
+- `AimPatternSettings.java`
+- `AimPatternStats.java`
+- `AimPatternValidator.java`
+
+### `AirHud/`
+
+- `AirHud.java`
+- `AirHudEventHandler.java`
+- `AirHudGui.java`
+- `AirHudRenderer.java`
+- `AirHudSettings.java`
+- `AirHudStorage.java`
+- `MinecraftForgeBridge.java`
+
+### `AlphaClans/`
+
+- `AlphaClans.java`
+- `Clan.java`
+- `ClanChatMessage.java`
+- `ClanCommand.java`
+- `ClanCommandHandler.java`
+- `ClanCommandParser.java`
+- `ClanInvite.java`
+- `ClanMember.java`
+- `ClanPermission.java`
+- `ClanPlayerDirectory.java`
+- `ClanRepository.java`
+- `ClanResult.java`
+- `ClanRole.java`
+- `ClanScreenModel.java`
+- `ClanService.java`
+- `FileClanRepository.java`
+
+### `AlphaCoinsSystem/`
+
+- `AlphaCoinsAccountService.java`
+- `AlphaCoinsBalanceProvider.java`
+- `AlphaCoinsPaymentReceipt.java`
+- `AlphaCoinsPaymentRequest.java`
+- `AlphaCoinsPaymentResult.java`
+- `AlphaCoinsPaymentService.java`
+- `AlphaCoinsPaymentStatus.java`
+- `AlphaCoinsSessionProvider.java`
+- `AlphaCoinsSystem.java`
+- `AlphaCoinsTransaction.java`
+- `AlphaCoinsWalletSnapshot.java`
+- `InMemoryAlphaCoinsBalanceProvider.java`
+
+### `AlphaCrashReporter/`
+
+- `AlphaCrashReporter.java`
+- `CrashAnalysisResult.java`
+- `CrashAnalyzer.java`
+- `CrashCaptureException.java`
+- `CrashCategory.java`
+- `CrashClassifier.java`
+- `CrashDetector.java`
+- `CrashEnvironment.java`
+- `CrashEventListener.java`
+- `CrashExportService.java`
+- `CrashFingerprint.java`
+- `CrashFixCatalog.java`
+- `CrashHistoryFilter.java`
+- `CrashModuleInfo.java`
+- `CrashPattern.java`
+- `CrashPatternGrouper.java`
+- `CrashPrivacyFilter.java`
+- `CrashReport.java`
+- `CrashReportBuilder.java`
+- `CrashReportCodec.java`
+- `CrashReportDetailsScreen.java`
+- `CrashReporterBootstrap.java`
+- `CrashReporterConfig.java`
+- `CrashReporterController.java`
+- `CrashReporterScreen.java`
+- `CrashReportManager.java`
+- `CrashReportRepository.java`
+- `CrashReportStatus.java`
+- `CrashSeverity.java`
+- `CrashSource.java`
+- `FileCrashReportRepository.java`
+- `SuggestedFix.java`
+- `UncaughtExceptionHandlerAdapter.java`
+
+### `AlphaDailyChallenges/`
+
+- `AlphaDailyChallengesPrototype.java`
+- `DailyChallenge.java`
+- `DailyChallengeCatalog.java`
+- `DailyChallengeCategory.java`
+- `DailyChallengeClock.java`
+- `DailyChallengeDay.java`
+- `DailyChallengeDifficulty.java`
+- `DailyChallengeFormatter.java`
+- `DailyChallengeGenerator.java`
+- `DailyChallengeGuiModel.java`
+- `DailyChallengeHistory.java`
+- `DailyChallengeProgress.java`
+- `DailyChallengeService.java`
+- `DailyChallengesGui.java`
+- `DailyChallengeSnapshot.java`
+- `DailyChallengeStatistics.java`
+- `DailyChallengeStatus.java`
+- `DailyChallengeValidator.java`
+
+### `AlphaLevelSystem/`
+
+- `AccountLevelProfile.java`
+- `AlphaLevelCommandTerminal.java`
+- `AlphaLevelGui.java`
+- `AlphaLevelSystem.java`
+- `AlphaPermsLevelRewardHandler.java`
+- `AlphaPermsRewardProvider.java`
+- `ConfiguredLevelCurve.java`
+- `FileBackedLevelRewardStore.java`
+- `FileBackedXpLedger.java`
+- `InMemoryLevelRewardStore.java`
+- `InMemoryXpLedger.java`
+- `LevelCatalog.java`
+- `LevelCurve.java`
+- `LevelProgressionService.java`
+- `LevelRewardAdminBackend.java`
+- `LevelRewardDefinition.java`
+- `LevelRewardHandler.java`
+- `LevelRewardService.java`
+- `LevelRewardStore.java`
+- `LevelSnapshot.java`
+- `LocalAlphaLevelStorage.java`
+- `LocalJsonFile.java`
+- `PlaytimeXpConfig.java`
+- `PlaytimeXpTracker.java`
+- `XpAward.java`
+- `XpLedger.java`
+- `XpSource.java`
+
+### `Analystics/`
+
+- `Combo Analysis/ComboAnalysisAfterFight.java`
+- `Combo Analysis/ComboConfig.java`
+- `Combo Analysis/ComboResult.java`
+- `Combo Analysis/ComboSession.java`
+- `Combo Analysis/ComboStats.java`
+- `Target/TargetSwitchAnalyzer.java`
+- `Target/TargetSwitchConfig.java`
+- `Target/TargetSwitchResult.java`
+- `Target/TargetSwitchSession.java`
+- `Target/TargetSwitchStats.java`
+
+### `animalbreedingcooldowntimer/`
+
+- `AnimalBreedingCooldownTimer.java`
+- `AnimalBreedingEntry.java`
+- `AnimalBreedingEventHandler.java`
+- `AnimalBreedingGui.java`
+- `AnimalBreedingHud.java`
+- `AnimalBreedingSettings.java`
+- `AnimalBreedingStorage.java`
+- `AnimalBreedingTracker.java`
+
+### `AppealReviewWorkspace/`
+
+- `AppealCase.java`
+- `AppealDecisionRecord.java`
+- `AppealDecisionType.java`
+- `AppealEscalationRecord.java`
+- `AppealEvidence.java`
+- `AppealReopenRequest.java`
+- `AppealReviewAccess.java`
+- `AppealReviewBoard.java`
+- `AppealReviewController.java`
+- `AppealReviewerAssignment.java`
+- `AppealReviewFilter.java`
+- `AppealReviewNote.java`
+- `AppealReviewService.java`
+- `AppealReviewSort.java`
+- `AppealReviewStorage.java`
+- `AppealReviewSummary.java`
+- `AppealReviewWorkspaceGui.java`
+- `AppealStatus.java`
+
+### `armorbreakwarning/`
+
+- `ArmorBreakWarning.java`
+- `ArmorBreakWarningEventHandler.java`
+- `ArmorBreakWarningGui.java`
+- `ArmorBreakWarningRenderer.java`
+- `ArmorBreakWarningSettings.java`
+- `ArmorBreakWarningStorage.java`
+
+### `ArrowCounter/`
+
+- `ArrowCounter.java`
+- `ArrowCounterEventHandler.java`
+- `ArrowCounterGui.java`
+- `ArrowCounterRenderer.java`
+- `ArrowCounterScanner.java`
+- `ArrowCounterSettings.java`
+- `ArrowCounterStorage.java`
+
+### `AssistTracker/`
+
+- `AssistAward.java`
+- `AssistConfig.java`
+- `AssistEventSource.java`
+- `AssistFormatter.java`
+- `AssistGuiModel.java`
+- `AssistHistory.java`
+- `AssistLedger.java`
+- `AssistPlayerStats.java`
+- `AssistRecord.java`
+- `AssistResult.java`
+- `AssistService.java`
+- `AssistSession.java`
+- `AssistSnapshot.java`
+- `AssistStats.java`
+- `AssistTracker.java`
+- `AssistTrackerGui.java`
+- `AssistValidator.java`
+- `DamageContribution.java`
+- `DamageEvent.java`
+
+### `AuditFindingsBoard/`
+
+- `AuditFinding.java`
+- `AuditFindingAction.java`
+- `AuditFindingAssignment.java`
+- `AuditFindingCategory.java`
+- `AuditFindingEvidenceReference.java`
+- `AuditFindingHistoryEntry.java`
+- `AuditFindingNote.java`
+- `AuditFindingResolution.java`
+- `AuditFindingsAccess.java`
+- `AuditFindingsBoard.java`
+- `AuditFindingsController.java`
+- `AuditFindingSeverity.java`
+- `AuditFindingsExport.java`
+- `AuditFindingsFilter.java`
+- `AuditFindingsGui.java`
+- `AuditFindingsRegistry.java`
+- `AuditFindingsService.java`
+- `AuditFindingsSort.java`
+- `AuditFindingsStorage.java`
+- `AuditFindingsSummary.java`
+- `AuditFindingStatus.java`
+- `AuditFindingsValidator.java`
+
+### `AutoLoadingServerProfiles/`
+
+- `matching/ServerAddressNormalizer.java`
+- `matching/ServerProfileMatcher.java`
+- `model/ServerProfileBinding.java`
+- `model/ServerProfileMatch.java`
+- `registry/ServerProfileRegistry.java`
+- `runtime/ServerProfileActivationPort.java`
+- `runtime/ServerProfileAutoLoadController.java`
+- `runtime/ServerProfileAutoLoadResult.java`
+- `storage/PropertiesServerProfileStore.java`
+- `storage/ServerProfileStore.java`
+
+### `autosave/`
+
+- `AutoSave.java`
+- `AutoSaveEventHandler.java`
+- `AutoSaveFormatter.java`
+- `AutoSaveGui.java`
+- `AutoSaveHud.java`
+- `AutoSaveSettings.java`
+- `AutoSaveState.java`
+- `AutoSaveStorage.java`
+
+### `Badges/`
+
+- `Anniversary/AnniversaryBadgeCalculator.java`
+- `Anniversary/AnniversaryBadgeGui.java`
+- `Anniversary/AnniversaryBadgeSettings.java`
+- `Anniversary/AnniversaryBadgeStatus.java`
+- `Anniversary/AnniversaryBadgeTier.java`
+- `Anniversary/Birthday/BirthdayCelebrationGui.java`
+- `Anniversary/Birthday/BirthdayCelebrationService.java`
+- `Anniversary/Birthday/BirthdayCelebrationSettings.java`
+- `Anniversary/Birthday/BirthdayConfettiParticle.java`
+- `Anniversary/Birthday/BirthdayConfettiParticleSink.java`
+- `Playtime/PlaytimeBadgeCalculator.java`
+- `Playtime/PlaytimeBadgeGui.java`
+- `Playtime/PlaytimeBadgeService.java`
+- `Playtime/PlaytimeBadgeStatus.java`
+- `Playtime/PlaytimeBadgeTier.java`
+
+### `basestorageledger/`
+
+- `BaseStorageLedger.java`
+- `BaseStorageLedgerGui.java`
+- `StorageLedgerIndex.java`
+- `StorageLedgerItem.java`
+- `StorageLowAlert.java`
+
+### `Bestiary/`
+
+- `Bestiary.java`
+- `BestiaryBook.java`
+- `BestiaryEntry.java`
+- `BestiaryKillEventHandler.java`
+- `BestiaryTracker.java`
+
+### `BiomeHud/`
+
+- `BiomeHud.java`
+- `BiomeHudEventHandler.java`
+- `BiomeHudGui.java`
+- `BiomeHudRenderer.java`
+- `BiomeHudSettings.java`
+- `BiomeHudStorage.java`
+
+### `Block Break Ring/`
+
+- `BlockBreakProgressRing.java`
+- `BlockBreakRingAnimation.java`
+- `BlockBreakRingConfig.java`
+- `BlockBreakRingEventHandler.java`
+- `BlockBreakRingGui.java`
+- `BlockBreakRingRenderer.java`
+- `BlockBreakRingSnapshot.java`
+
+### `BlockGuide/`
+
+- `BlockGuide.java`
+- `BlockGuideDataProvider.java`
+- `BlockGuideDrop.java`
+- `BlockGuideDropResolver.java`
+- `BlockGuideEventHandler.java`
+- `BlockGuideFormatter.java`
+- `BlockGuideGui.java`
+- `BlockGuideOverlayHook.java`
+- `BlockGuideRenderer.java`
+- `BlockGuideSettings.java`
+- `BlockGuideSnapshot.java`
+- `BlockGuideStorage.java`
+
+### `BowAccuracyTracker/`
+
+- `BowAccuracyConfig.java`
+- `BowAccuracyFormatter.java`
+- `BowAccuracyGui.java`
+- `BowAccuracyGuiModel.java`
+- `BowAccuracyHistory.java`
+- `BowAccuracyService.java`
+- `BowAccuracySession.java`
+- `BowAccuracySnapshot.java`
+- `BowAccuracyStats.java`
+- `BowAccuracySummary.java`
+- `BowAccuracyTracker.java`
+- `BowAccuracyValidator.java`
+- `BowShot.java`
+- `BowShotOutcome.java`
+- `BowShotRecorder.java`
+
+### `BuilderGridAndRulerOverlay/`
+
+- `BuilderGridAnchor.java`
+- `BuilderGridAndRulerOverlay.java`
+- `BuilderGridCalculator.java`
+- `BuilderGridEventHandler.java`
+- `BuilderGridGui.java`
+- `BuilderGridRenderer.java`
+- `BuilderGridRulerHudRenderer.java`
+- `BuilderGridSettings.java`
+- `BuilderGridSnapshot.java`
+- `BuilderGridStorage.java`
+
+### `BuildSymmetryGuides/`
+
+- `BlockCoordinates.java`
+- `BuildSymmetryGuideConfig.java`
+- `BuildSymmetryGuides.java`
+- `BuildSymmetryGuidesEventHandler.java`
+- `BuildSymmetryGuidesGui.java`
+- `BuildSymmetryGuidesRenderer.java`
+- `BuildSymmetryGuideStorage.java`
+- `SymmetryAxis.java`
+- `SymmetryCalculator.java`
+- `SymmetryGuideColor.java`
+- `SymmetryGuidePoint.java`
+- `SymmetryGuideSnapshot.java`
+
+### `cases/`
+
+- `appealconflictdetector/AppealCase.java`
+- `appealconflictdetector/AppealConflictDetector.java`
+- `appealconflictdetector/AppealConflictDetectorGui.java`
+- `appealconflictdetector/AppealConflictFinding.java`
+- `appealconflictdetector/AppealConflictFormatter.java`
+- `appealconflictdetector/AppealConflictPolicy.java`
+- `appealconflictdetector/AppealConflictRegistry.java`
+- `appealconflictdetector/AppealConflictReport.java`
+- `appealconflictdetector/AppealConflictRule.java`
+- `appealconflictdetector/AppealConflictService.java`
+- `appealconflictdetector/AppealInvolvement.java`
+- `appealconflictdetector/AppealInvolvementType.java`
+- `blindcasereview/BlindCase.java`
+- `blindcasereview/BlindCaseAnonymizer.java`
+- `blindcasereview/BlindCaseEvidence.java`
+- `blindcasereview/BlindCaseReviewFormatter.java`
+- `blindcasereview/BlindCaseReviewGui.java`
+- `blindcasereview/BlindCaseReviewService.java`
+- `blindcasereview/BlindCaseView.java`
+- `blindcasereview/BlindReviewDecision.java`
+- `blindcasereview/BlindReviewOutcome.java`
+- `blindcasereview/BlindReviewSession.java`
+- `caseescalationtimer/CaseEscalationTimer.java`
+- `caseescalationtimer/CaseEscalationTimerGui.java`
+- `caseescalationtimer/EscalationCase.java`
+- `caseescalationtimer/EscalationCaseState.java`
+- `caseescalationtimer/EscalationDeadline.java`
+- `caseescalationtimer/EscalationFormatter.java`
+- `caseescalationtimer/EscalationNotification.java`
+- `caseescalationtimer/EscalationNotificationManager.java`
+- `caseescalationtimer/EscalationNotificationType.java`
+- `caseescalationtimer/EscalationPolicy.java`
+- `caseescalationtimer/EscalationStatus.java`
+- `caseescalationtimer/EscalationStorage.java`
+- `caseescalationtimer/EscalationTracker.java`
+- `CaseRedactionTool/CaseRedactionTool.java`
+- `CaseRedactionTool/CaseRedactionToolGui.java`
+- `CaseRedactionTool/RedactionDocument.java`
+- `CaseRedactionTool/RedactionEntry.java`
+- `CaseRedactionTool/RedactionService.java`
+- `CaseRedactionTool/RedactionStorage.java`
+- `DetectionCaseAutoLinker/DetectionCaseAutoLinker.java`
+- `DetectionCaseAutoLinker/DetectionCaseAutoLinkerGui.java`
+- `DetectionCaseAutoLinker/DetectionLink.java`
+- `DetectionCaseAutoLinker/DetectionLinkService.java`
+- `DetectionCaseAutoLinker/DetectionLinkStorage.java`
+- `DetectionCaseAutoLinker/DetectionRecord.java`
+- `EvidenceCaseLinker/EvidenceCaseLinker.java`
+- `EvidenceCaseLinker/EvidenceCaseLinkerGui.java`
+- `EvidenceCaseLinker/EvidenceLink.java`
+- `EvidenceCaseLinker/EvidenceLinkService.java`
+- `EvidenceCaseLinker/EvidenceLinkStorage.java`
+- `ideas/management/CaseAgeHighlighter.java`
+- `ideas/management/CaseMergeApproval.java`
+- `ideas/management/CaseMilestoneBoard.java`
+- `ideas/management/CaseOwnershipTransfer.java`
+- `ideas/management/CasePriority.java`
+- `ideas/management/CasePriorityOverride.java`
+- `ideas/management/CaseSeverityRating.java`
+- `ideas/management/CaseSlaMonitor.java`
+- `ideas/management/CaseStatus.java`
+- `ideas/management/CaseTags.java`
+- `ideas/management/CaseTimeline.java`
+- `ideas/management/ExecutiveCaseFlag.java`
+- `ideas/management/OverdueCaseAlert.java`
+- `ideas/management/SensitiveCaseFlag.java`
+- `ideas/management/StaleCaseSweeper.java`
+- `ideas/permissions/StaffCasePermissions.java`
+- `ideas/review/CaseDocumentationScore.java`
+- `ideas/review/CaseQualitySampler.java`
+- `ideas/review/GuidedCaseWalkthrough.java`
+- `ideas/review/PracticeCaseSimulator.java`
+- `ideas/review/RejectedCaseReview.java`
+- `ideas/review/SeniorCaseChecklist.java`
+- `ideas/review/SeniorCaseCommandCenter.java`
+- `ideas/review/SeniorCaseLock.java`
+- `ideas/review/SeniorCaseNotes.java`
+- `ideas/review/SeniorCaseQueue.java`
+- `ideas/review/StaffCaseLock.java`
+- `ideas/review/StaffConductCase.java`
+- `InvestigationCaseExport/InvestigationCaseExport.java`
+- `InvestigationCaseExport/InvestigationCaseExportGui.java`
+- `InvestigationCaseImport/InvestigationCaseImport.java`
+- `InvestigationCaseImport/InvestigationCaseImportGui.java`
+- `InvestigationCaseManager/InvestigationCaseManager.java`
+- `InvestigationCaseManager/InvestigationCaseManagerGui.java`
+- `InvestigationCaseManager/InvestigationCases.java`
+- `InvestigationCaseManager/InvestigationCaseStorage.java`
+
+### `ChestItemTotal/`
+
+- `ChestItemTotal.java`
+- `ChestItemTotalEntry.java`
+- `ChestItemTotalEventHandler.java`
+- `ChestItemTotalGui.java`
+- `ChestItemTotalRenderer.java`
+- `ChestItemTotalScanner.java`
+- `ChestItemTotalSettings.java`
+- `ChestItemTotalSnapshot.java`
+- `ChestItemTotalStorage.java`
+
+### `ChunkBorders/`
+
+- `ChunkBorders.java`
+- `ChunkBordersEventHandler.java`
+- `ChunkBordersGui.java`
+- `ChunkBordersRenderer.java`
+- `ChunkBordersSettings.java`
+- `ChunkBordersSnapshot.java`
+- `ChunkBordersStorage.java`
+- `ChunkBorderStyle.java`
+
+### `Clutch/`
+
+- `ClutchHighlight.java`
+- `ClutchHighlights.java`
+- `ClutchHighlightsConfig.java`
+- `ClutchHighlightType.java`
+
+### `Combo/`
+
+- `ComboBreakerConfig.java`
+- `ComboBreakerCue.java`
+
+### `Cooldowns/`
+
+- `Cooldowns.java`
+- `enderpearl/PearlCooldown.java`
+
+### `CraftabilityTooltip/`
+
+- `CraftabilityCalculator.java`
+- `CraftabilityIngredient.java`
+- `CraftabilityIngredientStatus.java`
+- `CraftabilityInventoryScanner.java`
+- `CraftabilityRecipe.java`
+- `CraftabilityRecipeCatalog.java`
+- `CraftabilityRecipeExtractor.java`
+- `CraftabilityResult.java`
+- `CraftabilitySettings.java`
+- `CraftabilitySettingsStorage.java`
+- `CraftabilityTooltip.java`
+- `CraftabilityTooltipHandler.java`
+- `CraftabilityTooltipKey.java`
+- `CraftabilityTooltipRenderer.java`
+- `TooltipIconRow.java`
+- `TooltipRenderPlan.java`
+
+### `Customization/`
+
+- `AlphaThemeManager.java`
+- `BasicColorFilters.java`
+- `BlockOverlayCustomizer.java`
+- `BlockPaletteColorGenerator.java`
+- `ColorBlindAccessibilityMode.java`
+- `ColorCodePreview.java`
+- `ConfigProfiles.java`
+- `CustomBlockOutlineColor.java`
+- `CustomGuiScale.java`
+- `CustomInventoryBackground.java`
+- `CustomScoreboard.java`
+- `CustomScoreboardStyling.java`
+- `DynamicTheme.java`
+- `EnchantGlintCustomization.java`
+- `EnchantmentGlintSettings.java`
+- `GildedLedgerTheme.java`
+- `HotbarLoadoutPresets.java`
+- `HotbarManager.java`
+- `HudAlignmentGuidesAndSnapToGrid.java`
+- `OneHandedKeyboardLayout.java`
+- `PerPlayerChatColors.java`
+- `PerScreenGuiScaling.java`
+- `PvpHudEditor.java`
+- `RarityBasedTooltipColors.java`
+- `ReduceScreenShake.java`
+- `SelectableHeartStyles.java`
+- `SensitivityProfilesPerItem.java`
+- `ServerProfiles.java`
+- `ServerProfileSpecificKeybinds.java`
+- `ShareableProfiles.java`
+- `TransparentHotbar.java`
+- `ViewBobbingCustomizer.java`
+- `WaterColorBrightnessControls.java`
+
+### `DamageNumbers/`
+
+- `DamageNumber.java`
+- `DamageNumberAnimation.java`
+- `DamageNumberColor.java`
+- `DamageNumberConfig.java`
+- `DamageNumberEvent.java`
+- `DamageNumberFormatter.java`
+- `DamageNumberGuiModel.java`
+- `DamageNumberHistory.java`
+- `DamageNumberOverlayModel.java`
+- `DamageNumberPosition.java`
+- `DamageNumberRenderEntry.java`
+- `DamageNumbers.java`
+- `DamageNumberService.java`
+- `DamageNumbersGui.java`
+- `DamageNumberSnapshot.java`
+- `DamageNumberType.java`
+- `DamageNumberValidator.java`
+
+### `EnemyPearlThrownAlert/`
+
+- `EnemyPearlThrownAlert.java`
+- `EnemyPearlThrownAlertGui.java`
+- `PearlAlertConfig.java`
+- `PearlAlertCooldown.java`
+- `PearlAlertFormatter.java`
+- `PearlAlertGuiModel.java`
+- `PearlAlertHistory.java`
+- `PearlAlertNotification.java`
+- `PearlAlertNotificationFactory.java`
+- `PearlAlertService.java`
+- `PearlAlertSnapshot.java`
+- `PearlAlertValidator.java`
+- `PearlLandingEstimate.java`
+- `PearlLandingEstimator.java`
+- `PearlThrowDetection.java`
+- `PearlThrowEventSource.java`
+- `PearlThrowRecord.java`
+
+### `FishingBiteAlarm/`
+
+- `FishingBiteAlarm.java`
+- `FishingBiteAlarmEventHandler.java`
+- `FishingBiteAlarmGui.java`
+- `FishingBiteAlarmSettings.java`
+- `FishingBiteAlarmStorage.java`
+- `FishingBiteDetector.java`
+- `FishingBiteNotifier.java`
+- `FishingHookSample.java`
+
+### `gui/`
+
+- `AlphaModMenu.java`
+
+### `hitbox/`
+
+- `HitboxGeometry.java`
+- `HitboxModule.java`
+- `HitboxRenderer.java`
+- `HitboxSettings.java`
+
+### `IncidentPostMortemBoard/`
+
+- `IncidentAction.java`
+- `IncidentAssignment.java`
+- `IncidentCategory.java`
+- `IncidentImpact.java`
+- `IncidentLesson.java`
+- `IncidentPostMortemAccess.java`
+- `IncidentPostMortemBoard.java`
+- `IncidentPostMortemController.java`
+- `IncidentPostMortemExport.java`
+- `IncidentPostMortemFilter.java`
+- `IncidentPostMortemGui.java`
+- `IncidentPostMortemService.java`
+- `IncidentPostMortemSort.java`
+- `IncidentPostMortemStorage.java`
+- `IncidentPostMortemSummary.java`
+- `IncidentPostMortemValidator.java`
+- `IncidentRecord.java`
+- `IncidentRootCause.java`
+- `IncidentSeverity.java`
+- `IncidentStatus.java`
+- `IncidentTimelineEntry.java`
+
+### `Indicators/`
+
+- `Bow/BowChargeCalculator.java`
+- `Bow/BowChargeConfig.java`
+- `Bow/BowChargeIndicator.java`
+- `Bow/BowChargeSnapshot.java`
+- `Knockback/KnockbackDirectionIndicator.java`
+- `Knockback/KnockbackDirectionSnapshot.java`
+- `Knockback/KnockbackIndicatorConfig.java`
+
+### `Kitmap & HCF/`
+
+- `Factions/ally/AllyFactionNotes.java`
+- `Factions/ally/AllyFactionNotesModule.java`
+- `Factions/ally/AllyFactionNotesScreen.java`
+- `Factions/ally/AllyFactionNotesStore.java`
+
+### `Lifetime Stats Book/`
+
+- `LifetimeStat.java`
+- `LifetimeStatsBook.java`
+- `LifetimeStatsSnapshot.java`
+- `LifetimeStatsTracker.java`
+
+### `LootFeed/`
+
+- `LootFeed.java`
+- `LootFeedEntry.java`
+- `LootFeedHud.java`
+- `LootFeedTracker.java`
+
+### `MinecraftWindowAlphaClient/`
+
+- `AlphaClientJarVersionResolver.java`
+- `LwjglWindowTitleTarget.java`
+- `MinecraftWindowAlphaClient.java`
+- `MinecraftWindowTitleController.java`
+- `MinecraftWindowTitleFormatter.java`
+- `MinecraftWindowTitleSettings.java`
+- `MinecraftWindowTitleTarget.java`
+
+### `OpponentProfiles/`
+
+- `OpponentProfile.java`
+
+### `Pet Memorial/`
+
+- `PetDeathRecorder.java`
+- `PetMemorialBook.java`
+- `PetMemorialFormatter.java`
+- `PetMemorialRecord.java`
+
+### `playerhistory/`
+
+- `PlayerHistory.java`
+- `PlayerHistoryEntry.java`
+- `PlayerHistoryEvent.java`
+- `PlayerHistoryEventHandler.java`
+- `PlayerHistoryFormatter.java`
+- `PlayerHistoryGui.java`
+- `PlayerHistoryStorage.java`
+- `PlayerHistoryStore.java`
+- `PlayerHistoryTracker.java`
+
+### `Predictions/`
+
+- `Armor/ArmorBreakPrediction.java`
+- `Armor/ArmorBreakPredictionConfig.java`
+- `Armor/ArmorBreakResult.java`
+- `Armor/ArmorDurabilityTracker.java`
+- `Armor/ArmorDurabilityWarningConfig.java`
+- `Armor/ArmorDurabilityWarningMod.java`
+- `Armor/ArmorDurabilityWarningPiece.java`
+- `Armor/ArmorDurabilityWarningRenderer.java`
+- `Armor/ArmorDurabilityWarningResult.java`
+- `Armor/ArmorDurabilityWarningScanner.java`
+- `Armor/ArmorSlot.java`
+- `Enderpearl/EnderPearlLandingPrediction.java`
+- `Enderpearl/EnderPearlPredictionConfig.java`
+- `Enderpearl/EnderPearlPredictionResult.java`
+- `Enderpearl/EnderPearlTrajectoryPredictor.java`
+- `Enderpearl/EnderPearlVector.java`
+
+### `punishmentcommandpreflight/`
+
+- `PunishmentCommandDraft.java`
+- `PunishmentCommandParser.java`
+- `PunishmentCommandPreflight.java`
+- `PunishmentCommandPreflightGui.java`
+- `PunishmentCommandRule.java`
+
+### `punishmentconflictdetector/`
+
+- `PunishmentConflict.java`
+- `PunishmentConflictDetector.java`
+- `PunishmentConflictDetectorGui.java`
+- `PunishmentRecord.java`
+- `PunishmentType.java`
+
+### `ReactionTimeTest/`
+
+- `ReactionTimeConfig.java`
+- `ReactionTimeCsvExporter.java`
+- `ReactionTimeGuiModel.java`
+- `ReactionTimePhase.java`
+- `ReactionTimeRating.java`
+- `ReactionTimeResult.java`
+- `ReactionTimeService.java`
+- `ReactionTimeSession.java`
+- `ReactionTimeSnapshot.java`
+- `ReactionTimeStats.java`
+- `ReactionTimeTest.java`
+- `ReactionTimeTestGui.java`
+- `ReactionTimeTrial.java`
+- `ReactionTimeValidator.java`
+
+### `Remember Villagers/`
+
+- `remembervillagertrade.java`
+- `RememberVillagerTradesGui.java`
+- `VillagerTradeCapture.java`
+- `VillagerTradeEntry.java`
+- `VillagerTradeEventHandler.java`
+- `VillagerTradeRecord.java`
+- `VillagerTradeRegistry.java`
+- `VillagerTradeStorage.java`
+
+### `rememberchestinventory/`
+
+- `ChestItemSnapshot.java`
+- `ChestMemoryEntry.java`
+- `ChestMemoryManager.java`
+- `ChestMemoryScanner.java`
+- `ChestMemorySearch.java`
+- `ChestMemoryStorage.java`
+- `RememberChestInventory.java`
+- `RememberChestInventoryGui.java`
+
+### `resourcepackorganizer/`
+
+- `ResourcePackEntry.java`
+- `ResourcePackFileManager.java`
+- `ResourcePackOrganizer.java`
+- `ResourcePackOrganizerGui.java`
+
+### `RiskMitigationBoard/`
+
+- `RiskBoard.java`
+- `RiskBoardAccess.java`
+- `RiskBoardController.java`
+- `RiskBoardExport.java`
+- `RiskBoardFilter.java`
+- `RiskBoardService.java`
+- `RiskBoardSort.java`
+- `RiskBoardStorage.java`
+- `RiskBoardSummary.java`
+- `RiskCategory.java`
+- `RiskMitigationAction.java`
+- `RiskMitigationBoardGui.java`
+- `RiskNote.java`
+- `RiskRecord.java`
+- `RiskSeverity.java`
+- `RiskStatus.java`
+
+### `RodCooldown/`
+
+- `RodCastInputSource.java`
+- `RodClock.java`
+- `RodCooldown.java`
+- `RodCooldownConfig.java`
+- `RodCooldownFormatter.java`
+- `RodCooldownGui.java`
+- `RodCooldownGuiModel.java`
+- `RodCooldownHistory.java`
+- `RodCooldownHistoryEntry.java`
+- `RodCooldownHudModel.java`
+- `RodCooldownHudPosition.java`
+- `RodCooldownSnapshot.java`
+- `RodCooldownState.java`
+- `RodCooldownTimer.java`
+- `RodCooldownTracker.java`
+- `RodCooldownValidator.java`
+- `SystemRodClock.java`
+
+### `RuleReferenceOverlay/`
+
+- `InMemoryRuleRepository.java`
+- `RuleCategory.java`
+- `RuleContext.java`
+- `RuleEntry.java`
+- `RuleMatch.java`
+- `RuleMatcher.java`
+- `RuleReferenceAccess.java`
+- `RuleReferenceCache.java`
+- `RuleReferenceConfig.java`
+- `RuleReferenceController.java`
+- `RuleReferenceOverlay.java`
+- `RuleReferenceOverlayGui.java`
+- `RuleReferenceResult.java`
+- `RuleReferenceService.java`
+- `RuleRepository.java`
+- `RuleSearchQuery.java`
+- `RuleSeverity.java`
+
+### `SafeLogoutAdvisor/`
+
+- `CombatTagSource.java`
+- `CombatTagState.java`
+- `CombatTagTracker.java`
+- `DisconnectAction.java`
+- `DisconnectDecision.java`
+- `LogoutRisk.java`
+- `LogoutRiskEvaluator.java`
+- `LogoutRiskSnapshot.java`
+- `LogoutRiskType.java`
+- `NearbyEnemySource.java`
+- `NearbyPlayer.java`
+- `SafeLogoutAdvisor.java`
+- `SafeLogoutAdvisorService.java`
+- `SafeLogoutConfig.java`
+- `SafeLogoutConfirmationGui.java`
+- `SafeLogoutController.java`
+- `SafeLogoutGuiHook.java`
+
+### `SafePointPointer/`
+
+- `InMemorySafePointRepository.java`
+- `PlayerPosition.java`
+- `PlayerPositionSource.java`
+- `SafePoint.java`
+- `SafePointConfig.java`
+- `SafePointHudHook.java`
+- `SafePointHudRenderer.java`
+- `SafePointNavigation.java`
+- `SafePointPointer.java`
+- `SafePointPointerController.java`
+- `SafePointPointerGui.java`
+- `SafePointPointerService.java`
+- `SafePointRepository.java`
+- `SafePointSnapshot.java`
+- `SafePointStorage.java`
+
+### `screenshotcomparison/`
+
+- `ScreenshotComparison.java`
+- `ScreenshotComparisonComposer.java`
+- `ScreenshotComparisonConfig.java`
+- `ScreenshotComparisonImage.java`
+- `ScreenshotComparisonImageLoader.java`
+- `ScreenshotComparisonMode.java`
+- `ScreenshotComparisonPair.java`
+- `ScreenshotComparisonScreen.java`
+- `ScreenshotComparisonTexture.java`
+- `ScreenshotDifferenceAnalyzer.java`
+- `ScreenshotDifferenceResult.java`
+
+### `SearchableItems/`
+
+- `SearchableItems.java`
+- `SIConfig.java`
+- `SIConfigStorage.java`
+- `SIController.java`
+- `SIFavoritesStore.java`
+- `SIGuiRenderer.java`
+- `SIGuiScreen.java`
+- `SIItemCategoryService.java`
+- `SIItemEntry.java`
+- `SIItemGridLayout.java`
+- `SIItemRegistry.java`
+- `SIItemSearchQuery.java`
+- `SIItemSearchService.java`
+- `SIRecipe.java`
+- `SIRecipeExtractor.java`
+- `SIRecipeIndex.java`
+- `SIRecipeIngredient.java`
+- `SIRecipePanelRenderer.java`
+- `SIRecipeType.java`
+- `SIRecipeViewModel.java`
+
+### `Singleplayer/`
+
+- `EasyCraft/EasyCraft.java`
+- `EasyCraft/EasyCraftCategory.java`
+- `EasyCraft/EasyCraftCraftingAdapter.java`
+- `EasyCraft/EasyCraftCraftingTableHook.java`
+- `EasyCraft/EasyCraftFavorites.java`
+- `EasyCraft/EasyCraftFavoriteStorage.java`
+- `EasyCraft/EasyCraftGui.java`
+- `EasyCraft/EasyCraftRecipe.java`
+- `EasyCraft/EasyCraftRecipeCatalog.java`
+- `EasyCraft/EasyCraftTableButton.java`
+
+### `Sounds/`
+
+- `Alert Sound/AlertSounds.java`
+- `Alert Sound/AlertSoundsGui.java`
+
+### `Staff Dashboard Expansion/`
+
+- `Attendance/StaffAttendanceGui.java`
+- `Attendance/StaffAttendanceManager.java`
+- `Attendance/StaffAttendanceOverview.java`
+- `Attendance/StaffAttendanceSession.java`
+- `Availability/StaffAvailabilityBoard.java`
+- `Availability/StaffAvailabilityEntry.java`
+- `Availability/StaffAvailabilityGui.java`
+- `Availability/StaffAvailabilityStatus.java`
+- `Competency/StaffCompetency.java`
+- `Competency/StaffCompetencyAssessment.java`
+- `Competency/StaffCompetencyGui.java`
+- `Competency/StaffCompetencyLevel.java`
+- `Competency/StaffCompetencyManager.java`
+- `Competency/StaffCompetencyMatrix.java`
+- `Coverage/CoverageForecastManager.java`
+- `Coverage/CoverageRequirement.java`
+- `Coverage/CoverageResult.java`
+- `Coverage/StaffCoverageForecast.java`
+- `Coverage/StaffCoverageForecastGui.java`
+- `Goals/StaffGoal.java`
+- `Goals/StaffGoalBoard.java`
+- `Goals/StaffGoalBoardGui.java`
+- `Goals/StaffGoalStatus.java`
+- `Improvement Plan/StaffImprovementAction.java`
+- `Improvement Plan/StaffImprovementEvaluation.java`
+- `Improvement Plan/StaffImprovementManager.java`
+- `Improvement Plan/StaffImprovementPlan.java`
+- `Improvement Plan/StaffImprovementPlanGui.java`
+- `Improvement Plan/StaffImprovementStatus.java`
+- `OverloadedStaffAlert/OverloadedStaffAlert.java`
+- `OverloadedStaffAlert/StaffWorkload.java`
+- `OverloadedStaffAlert/WorkloadAlert.java`
+- `OverloadedStaffAlert/WorkloadConfig.java`
+- `OverloadedStaffAlert/WorkloadLevel.java`
+- `OverloadedStaffAlert/WorkloadManager.java`
+- `Presence/StaffPresenceEntry.java`
+- `Presence/StaffPresenceGui.java`
+- `Presence/StaffPresenceList.java`
+- `Presence/StaffPresenceManager.java`
+- `Rank Comp/StaffRankComparison.java`
+- `Rank Comp/StaffRankComparisonGui.java`
+- `Rank Comp/StaffRankComparisonModule.java`
+- `Rank Comp/StaffRankComparisonResult.java`
+- `Rank Comp/StaffRankProfile.java`
+- `Responsibility Board/StaffResponsibility.java`
+- `Responsibility Board/StaffResponsibilityBoard.java`
+- `Responsibility Board/StaffResponsibilityBoardGui.java`
+- `Responsibility Board/StaffResponsibilityManager.java`
+- `Responsibility Board/StaffResponsibilityPriority.java`
+- `Responsibility Board/StaffResponsibilityStatus.java`
+- `Review Calendar/StaffReview.java`
+- `Review Calendar/StaffReviewBoardGui.java`
+- `Review Calendar/StaffReviewCalendar.java`
+- `Review Calendar/StaffReviewCalendarGui.java`
+- `Review Calendar/StaffReviewCalendarManager.java`
+- `Review Calendar/StaffReviewDayGui.java`
+- `Review Calendar/StaffReviewEditorGui.java`
+- `Review Calendar/StaffReviewReminder.java`
+- `Review Calendar/StaffReviewStatus.java`
+- `Shifts/ChecklistCategory.java`
+- `Shifts/ChecklistItem.java`
+- `Shifts/ShiftStartChecklist.java`
+- `Shifts/ShiftStartChecklistGui.java`
+- `Shifts/StaffShift.java`
+- `Shifts/StaffShiftBoard.java`
+- `Shifts/StaffShiftBoardGui.java`
+- `Shifts/StaffShiftManager.java`
+- `Shifts/StaffShiftStatus.java`
+- `Staff Duty Mode/StaffDutyManager.java`
+- `Staff Duty Mode/StaffDutyMode.java`
+- `Staff Duty Mode/StaffDutyModeGui.java`
+- `Staff Duty Mode/StaffDutyState.java`
+- `Staff Handoff/StaffHandoff.java`
+- `Staff Handoff/StaffHandoffGui.java`
+- `Staff Handoff/StaffHandoffManager.java`
+- `Staff Handoff/StaffHandoffStatus.java`
+- `Staff Queue/StaffQueue.java`
+- `Staff Queue/StaffQueueEntry.java`
+- `Staff Queue/StaffQueueGui.java`
+- `Staff Queue/StaffQueuePriority.java`
+- `Staff Queue/StaffQueueStatus.java`
+
+### `StaffCommandPalette/`
+
+- `PaletteCommand.java`
+- `PaletteCommandAccess.java`
+- `PaletteCommandAction.java`
+- `PaletteCommandCategory.java`
+- `PaletteCommandContext.java`
+- `PaletteCommandExecutor.java`
+- `PaletteCommandRegistry.java`
+- `PaletteCommandResult.java`
+- `PaletteConfig.java`
+- `PaletteController.java`
+- `PaletteFavoriteStore.java`
+- `PaletteGui.java`
+- `PaletteHistoryEntry.java`
+- `PaletteHistoryStore.java`
+- `PaletteKeybindHook.java`
+- `PaletteSearchEngine.java`
+- `PaletteSearchQuery.java`
+- `PaletteSearchResult.java`
+- `PaletteStorage.java`
+- `StaffCommandPalette.java`
+
+### `StaffQuietHours/`
+
+- `QuietHoursAccess.java`
+- `QuietHoursConfig.java`
+- `QuietHoursController.java`
+- `QuietHoursDecision.java`
+- `QuietHoursGuiAdapter.java`
+- `QuietHoursGuiModel.java`
+- `QuietHoursNotification.java`
+- `QuietHoursNotificationSink.java`
+- `QuietHoursPolicy.java`
+- `QuietHoursSchedule.java`
+- `QuietHoursService.java`
+- `QuietHoursSnapshot.java`
+- `QuietHoursStorage.java`
+- `QuietHoursStorageException.java`
+- `StaffQuietHours.java`
+
+### `Statistics/`
+
+- `Duels/DuelRecord.java`
+- `Duels/DuelStatisticsConfig.java`
+- `Duels/DuelStatisticsSnapshot.java`
+- `Duels/OpponentSpecificDuelStatistics.java`
+
+### `TeamRosterOverview/`
+
+- `InMemoryTeamRosterRepository.java`
+- `StaffRosterManager.java`
+- `TeamRosterAccess.java`
+- `TeamRosterConfig.java`
+- `TeamRosterController.java`
+- `TeamRosterCsvExporter.java`
+- `TeamRosterGuiModel.java`
+- `TeamRosterImporter.java`
+- `TeamRosterImportResult.java`
+- `TeamRosterMember.java`
+- `TeamRosterMenuHook.java`
+- `TeamRosterOverview.java`
+- `TeamRosterOverviewGui.java`
+- `TeamRosterProvider.java`
+- `TeamRosterQuery.java`
+- `TeamRosterRepository.java`
+- `TeamRosterSearch.java`
+- `TeamRosterService.java`
+- `TeamRosterSnapshot.java`
+- `TeamRosterSort.java`
+- `TeamRosterStats.java`
+- `TeamRosterStorage.java`
+- `TeamRosterStorageException.java`
+- `TeamRosterValidator.java`
+
+### `TimeTill/`
+
+- `TimeTillEventHandler.java`
+- `TimeTillFormatter.java`
+- `TimeTillGui.java`
+- `TimeTillRenderer.java`
+- `TimeTillSettings.java`
+- `TimeTillStorage.java`
+- `timetillsunsetornight.java`
+
+### `Timing/`
+
+- `block break timing/BlockBreakSample.java`
+- `block break timing/BlockBreakTiming.java`
+- `block break timing/BlockBreakTimingConfig.java`
+- `block break timing/BlockBreakTimingStats.java`
+- `Block placement timing/BlockPlacementSample.java`
+- `Block placement timing/BlockPlacementTiming.java`
+- `Block placement timing/BlockPlacementTimingConfig.java`
+- `Block placement timing/BlockPlacementTimingStats.java`
+- `brewing/BrewingStandReader.java`
+- `brewing/BrewingTimer.java`
+- `brewing/BrewingTimerSettingsScreen.java`
+- `Combat Timer/CombatTimer.java`
+
+### `togglesneak/`
+
+- `AbstractToggleMovementModule.java`
+- `ToggleMovementController.java`
+- `ToggleMovementInput.java`
+- `ToggleMovementKeyBindings.java`
+- `ToggleMovementKeyHandler.java`
+- `ToggleMovementKeyState.java`
+- `ToggleMovementModule.java`
+- `ToggleMovementRuntime.java`
+- `ToggleMovementType.java`
+- `ToggleSneak.java`
+- `ToggleSprint.java`
+
+### `Trackers/`
+
+- `Acknowledgement/AcknowledgementEntry.java`
+- `Acknowledgement/AcknowledgementGui.java`
+- `Acknowledgement/AcknowledgementRegistry.java`
+- `Acknowledgement/AcknowledgementService.java`
+- `Acknowledgement/AcknowledgementSettings.java`
+- `Acknowledgement/AcknowledgementStatus.java`
+- `Acknowledgement/AcknowledgementTracker.java`
+- `Acknowledgement/AcknowledgementValidator.java`
+- `Arrow Tracker/ArrowTrack.java`
+- `Arrow Tracker/ArrowTracker.java`
+- `Arrow Tracker/ArrowTrackerConfig.java`
+- `Arrow Tracker/ArrowTrackerSnapshot.java`
+
+### `Trainers/`
+
+- `Aim Trainer/AimDriftHeatmap.java`
+- `Aim Trainer/AimTrainerConfig.java`
+- `Aim Trainer/AimTrainerResult.java`
+- `Aim Trainer/AimTrainerSession.java`
+- `Aim Trainer/AimTrainerStats.java`
+- `Bridge/BridgePersonalBest.java`
+- `Bridge/BridgeRun.java`
+- `Bridge/BridgeRunResult.java`
+- `Bridge/BridgeRunStats.java`
+- `Bridge/BridgeSpeedTrainer.java`
+- `Bridge/BridgeTrainerConfig.java`
+- `enderpearl/EnderPearlAccuracyPractice.java`
+- `potion throw Coach/PotionThrowCoach.java`
+- `potion throw Coach/PotionThrowCoachConfig.java`
+- `potion throw Coach/PotionThrowCoachPanel.java`
+- `potion throw Coach/PotionThrowCoachStats.java`
+- `potion throw Coach/PotionThrowResult.java`
+- `WarmupTrainer/WarmupRoutine.java`
+- `WarmupTrainer/WarmUpRoutineRunner.java`
+- `WarmupTrainer/WarmUpRoutineRunnerPanel.java`
+- `WarmupTrainer/WarmupSession.java`
+- `WarmupTrainer/WarmupStats.java`
+- `WarmupTrainer/WarmupStep.java`
+
+### `Viewer/`
+
+- `ItemNbtViewer/ItemNbtViewer.java`
+- `ItemNbtViewer/ItemNbtViewerGui.java`
+- `ItemNbtViewer/NbtTreeBuilder.java`
+- `ItemNbtViewer/NbtTreeNode.java`
+- `playerconnectionviewer/ConnectionFormatter.java`
+- `playerconnectionviewer/ConnectionSnapshot.java`
+- `playerconnectionviewer/ConnectionState.java`
+- `playerconnectionviewer/ConnectionTracker.java`
+- `playerconnectionviewer/PlayerConnectionViewer.java`
+- `playerconnectionviewer/PlayerConnectionViewerEventHandler.java`
+- `playerconnectionviewer/PlayerConnectionViewerGui.java`
+- `PlayerDirectionViewer/PlayerDirectionFormatter.java`
+- `PlayerDirectionViewer/PlayerDirectionSnapshot.java`
+- `PlayerDirectionViewer/PlayerDirectionViewer.java`
+- `PlayerDirectionViewer/PlayerDirectionViewerEventHandler.java`
+- `PlayerDirectionViewer/PlayerDirectionViewerGui.java`
+
+### `Weather-Reactive HUD/`
+
+- `HudWeatherPalette.java`
+- `WeatherCondition.java`
+- `WeatherPaletteResolver.java`
+- `WeatherReactiveHudModel.java`
+
+### `Wrapped/`
+
+- `AnnualAlphaWrappedCalculator.java`
+- `AnnualAlphaWrappedCard.java`
+- `AnnualAlphaWrappedGui.java`
+- `AnnualAlphaWrappedPeriod.java`
+- `AnnualAlphaWrappedService.java`
+- `AnnualAlphaWrappedSession.java`
+- `AnnualAlphaWrappedSettings.java`
+- `AnnualAlphaWrappedSummary.java`
