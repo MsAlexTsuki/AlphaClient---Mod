@@ -5,6 +5,8 @@ public final class AimAnalyzerService {
  private static final int EVENT_LIMIT=256;
  private final AimRepository repository; private final AimAnalysisSettings settings; private final AimClock clock;
  private final List<AimEvent> events=new ArrayList<AimEvent>();
+ public AimAnalyzerService(AimAnalysisSettings settings,AimClock clock){this(createRepository(settings),settings,clock);}
+ private static AimRepository createRepository(AimAnalysisSettings settings){if(settings==null)throw new IllegalArgumentException("Settings are required");return new InMemoryAimRepository(settings.getMaxSamples());}
  public AimAnalyzerService(AimRepository repository,AimAnalysisSettings settings,AimClock clock){
   if(repository==null||settings==null||clock==null)throw new IllegalArgumentException("Dependencies are required");
   this.repository=repository;this.settings=settings;this.clock=clock;
@@ -26,7 +28,7 @@ public final class AimAnalyzerService {
   double previousSpeed=Double.NaN; long previousEnd=0L;
   for(int i=1;i<window.size();i++){
    AimSample previous=window.get(i-1),current=window.get(i);
-   AimRotationDelta delta=AimRotationDelta.between(previous,current); if(delta==null)continue; deltas.add(delta);
+   AimRotationDelta delta=AimRotationDelta.between(previous,current); if(delta==null){previousSpeed=Double.NaN;previousEnd=0L;continue;} deltas.add(delta);
    if(settings.getMaxAngularSpeed()>0.0D&&delta.getAngularSpeed()>settings.getMaxAngularSpeed())
     anomalies.add(new AimAnomaly(AimAnomalyType.ANGULAR_SPEED,current.getSourceId(),current.getTimestampMillis(),delta.getAngularSpeed(),settings.getMaxAngularSpeed()));
    if(!Double.isNaN(previousSpeed)){
