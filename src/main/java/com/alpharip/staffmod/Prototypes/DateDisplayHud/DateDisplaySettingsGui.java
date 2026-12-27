@@ -18,16 +18,32 @@ public final class DateDisplaySettingsGui extends GuiScreen {
         buttonList.clear();
         model=new DateDisplayGuiModel(hud.getConfig());
         int x=width/2-105,y=height/2-65;
-        add(1,x,y,210,"Enabled: "+onOff(model.build().isEnabled()));
-        add(2,x,y+25,210,"Format: "+model.build().getFormat().getLabel());
-        add(3,x,y+50,210,"Style: "+model.build().getStyle().getLabel());
-        add(4,x,y+75,210,"Position: "+model.build().getPosition().getLabel());
-        add(5,x,y+100,100,"Color: "+model.build().getColor().name());
-        add(6,x+110,y+100,100,"Background: "+onOff(model.build().hasBackground()));
+        add(1,x,y,210,"");
+        add(2,x,y+25,210,"");
+        add(3,x,y+50,210,"");
+        add(4,x,y+75,210,"");
+        add(5,x,y+100,100,"");
+        add(6,x+110,y+100,100,"");
         add(7,x,y+130,210,"Save and close");
+        refreshButtonLabels();
     }
     private void add(int id,int x,int y,int w,String label){buttonList.add(new GuiButton(id,x,y,w,20,label));}
     private String onOff(boolean v){return v?"ON":"OFF";}
+    private void refreshButtonLabels(){
+        if(model==null)return;
+        DateDisplayConfig c=model.build();
+        for(GuiButton b:buttonList){
+            switch(b.id){
+                case 1:b.displayString="Enabled: "+onOff(c.isEnabled());break;
+                case 2:b.displayString="Format: "+c.getFormat().getLabel();break;
+                case 3:b.displayString="Style: "+c.getStyle().getLabel();break;
+                case 4:b.displayString="Position: "+c.getPosition().getLabel();break;
+                case 5:b.displayString="Color: "+c.getColor().name();break;
+                case 6:b.displayString="Background: "+onOff(c.hasBackground());break;
+                default:break;
+            }
+        }
+    }
     @Override protected void actionPerformed(GuiButton b)throws IOException{
         if(b==null)return;
         switch(b.id){
@@ -40,7 +56,7 @@ public final class DateDisplaySettingsGui extends GuiScreen {
             case 7:hud.setConfig(model.build());mc.displayGuiScreen(parent);return;
             default:return;
         }
-        initGui();
+        refreshButtonLabels();
     }
     @Override public void drawScreen(int mouseX,int mouseY,float partialTicks){
         drawDefaultBackground();
