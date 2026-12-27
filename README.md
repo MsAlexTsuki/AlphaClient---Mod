@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,357 Java files** across **101 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,388 Java files** across **102 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -49,6 +49,28 @@ Folder: `AlphaControlCenter/`
 - **ControlCenterModuleActionHandler.java** — Adapter contract for future module-specific actions; it does not execute arbitrary commands.
 
 **Integration required:** register actual modules through an approved adapter, connect a real authorization policy, and implement the GUI/lifecycle integration. No production module is controlled by this prototype.
+
+
+## Alpha Module Manager — Mods Menu Expansion
+
+Folder: `AlphaModuleManager/`
+
+- **AlphaModuleManager.java** — Preserves the original enabled-state and string-record API and composes the menu-extension services.
+- **ModuleManagerMenuExtension.java / ModuleManagerMenuHost.java / ModuleManagerMenuAdapter.java** — Describe the proposed entry inside the existing Mods menu and define host navigation/adapter contracts.
+- **ModuleManagerModuleSource.java / ModuleManagerMenuModule.java** — Read-only bridge and immutable view model for modules already registered in AlphaClient.
+- **ModuleManagerActionGateway.java / ModuleManagerAction.java / ModuleManagerActionResult.java** — Delegation boundary for existing permission-aware enable/disable and settings actions; no live module is controlled directly.
+- **ModuleManagerMenuController.java** — Provides filtering, sorting, favorites, and action delegation.
+- **ModuleManagerView.java / ModuleManagerNavigationRequest.java / ModuleManagerSession.java** — Manager navigation and current selection state.
+- **ModuleManagerSearchQuery.java / ModuleManagerStatusFilter.java / ModuleManagerSortOrder.java** — Text/category/status filters and sorting modes for the manager view.
+- **ModuleManagerFavoriteStore.java** — Session-local favorites by stable module ID.
+- **ModuleManagerGroup.java / ModuleManagerGroupStore.java / ModuleManagerGroupView.java** — Local custom groups that reference existing modules without registering new ones.
+- **ModuleManagerWorkspace.java / ModuleManagerWorkspaceStore.java / ModuleManagerWorkspaceFactory.java** — In-memory saved views, filters, and sort preferences.
+- **ModuleManagerDashboardSnapshot.java / ModuleManagerOverviewModel.java / ModuleManagerStatusSummary.java** — Immutable overview and module-state summaries.
+- **ModuleManagerModuleDetails.java / ModuleManagerSelection.java** — Module detail and selection models.
+- **ModuleManagerLayoutSettings.java / ModuleManagerPaginator.java** — Manager-only presentation settings and page slicing.
+- **ModuleManagerIntegrationStatus.java** — Explicit status for the future host-adapter integration.
+
+**Integration required:** add the entry and manager page to the existing `AlphaModMenu`, read from the existing `AlphaModuleRegistry`, and delegate all live actions through the current permission-aware module path. No production menu button, GUI, live module action, or rank/permission implementation is connected. Existing menu categories, settings, Profiles, StaffMods access, and rank rules remain authoritative.
 
 ## Alpha Communication Core
 
@@ -1499,6 +1521,40 @@ This manifest is generated from the current Git tree. It excludes everything und
 - `FileClanRepository.java`
 
 
+### `AlphaModuleManager/`
+
+- `AlphaModuleManager.java`
+- `ModuleManagerAction.java`
+- `ModuleManagerActionGateway.java`
+- `ModuleManagerActionResult.java`
+- `ModuleManagerDashboardSnapshot.java`
+- `ModuleManagerFavoriteStore.java`
+- `ModuleManagerGroup.java`
+- `ModuleManagerGroupStore.java`
+- `ModuleManagerGroupView.java`
+- `ModuleManagerIntegrationStatus.java`
+- `ModuleManagerLayoutSettings.java`
+- `ModuleManagerMenuAdapter.java`
+- `ModuleManagerMenuController.java`
+- `ModuleManagerMenuExtension.java`
+- `ModuleManagerMenuHost.java`
+- `ModuleManagerMenuModule.java`
+- `ModuleManagerModuleDetails.java`
+- `ModuleManagerModuleSource.java`
+- `ModuleManagerNavigationRequest.java`
+- `ModuleManagerOverviewModel.java`
+- `ModuleManagerPaginator.java`
+- `ModuleManagerSearchQuery.java`
+- `ModuleManagerSelection.java`
+- `ModuleManagerSession.java`
+- `ModuleManagerSortOrder.java`
+- `ModuleManagerStatusFilter.java`
+- `ModuleManagerStatusSummary.java`
+- `ModuleManagerView.java`
+- `ModuleManagerWorkspace.java`
+- `ModuleManagerWorkspaceFactory.java`
+- `ModuleManagerWorkspaceStore.java`
+
 ### `AlphaCrashReporter/`
 
 - `AlphaCrashReporter.java`
@@ -2465,9 +2521,9 @@ The following eleven prototypes were created in `Prototypes/` from the correspon
 
 Snapshot: branch `mod-ideas`, read from the Git tree at the time this section was generated.
 
-- **92 top-level prototype folders** under `src/main/java/com/alpharip/staffmod/Prototypes/`.
-- **1,164 Java source files** across those folders (including nested Java files).
-- **1,201 total tracked files** under `Prototypes/` (Java and non-Java files).
+- **102 top-level prototype folders** under `src/main/java/com/alpharip/staffmod/Prototypes/`.
+- **1,388 Java source files** across those folders (including nested Java files).
+- **1,455 total tracked files** under `Prototypes/` (Java and non-Java files).
 - The inventory below lists source paths exactly as present in the branch. A listed file proves source presence only; it does not prove compilation, registration, integration, or runtime correctness.
 - Nested files are shown relative to their top-level prototype folder. Non-Java documentation and placeholder files are not included in the Java file lists.
 
