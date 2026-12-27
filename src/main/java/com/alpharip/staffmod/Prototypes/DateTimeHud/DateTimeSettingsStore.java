@@ -1,0 +1,4 @@
+package com.alpharip.staffmod.prototypes.datetimehud;
+import java.util.Collections;import java.util.LinkedHashMap;import java.util.Map;
+/** In-memory settings store; serialization/persistence is deliberately out of scope. */
+public final class DateTimeSettingsStore {private DateTimeConfig config=new DateTimeConfigBuilder().build();private final Map<String,String> options=new LinkedHashMap<String,String>();public synchronized DateTimeConfig getConfig(){return config;}public synchronized void update(DateTimeConfig c){DateTimeConfigValidator.validate(c);config=c;}public synchronized void setOption(String k,String v){if(k==null||k.trim().isEmpty())return;if(v==null)options.remove(k);else options.put(k,v);}public synchronized String getOption(String k,String fallback){String v=options.get(k);return v==null?fallback:v;}public synchronized Map<String,String> getOptions(){return Collections.unmodifiableMap(new LinkedHashMap<String,String>(options));}}
