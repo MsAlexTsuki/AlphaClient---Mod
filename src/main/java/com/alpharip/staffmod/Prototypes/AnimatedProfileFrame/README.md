@@ -41,6 +41,9 @@ The original public metadata and methods are preserved:
 ## Example
 
 ```java
+import java.util.ArrayList;
+import java.util.List;
+
 AnimatedProfileFrame feature = new AnimatedProfileFrame();
 
 List<ProfileFrame> frames = new ArrayList<ProfileFrame>();
