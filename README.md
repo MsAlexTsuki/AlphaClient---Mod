@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,702 Java files** across **118 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,722 Java files** across **119 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -4470,3 +4470,22 @@ Folder: `AccelerationAnalyzer/`
 - **AccelerationFormatter.java** — Compact text representation for a future staff-facing panel or export adapter.
 
 **Scope:** Expands the source idea's finite numeric observation list and average into a timestamped, source-aware analysis prototype with bounded windows, descriptive statistics, coarse trend estimation, and configurable sudden-change events. Measurement units remain unspecified. The prototype does not collect Minecraft movement, interpret physics, or produce cheat verdicts; numerical anomalies are not proof of cheating. The default repository is process-local. No GUI, Forge hooks, persistent storage, Supabase, network calls, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, and in-game behavior have not been verified.
+
+
+## Aim Acceleration Analyzer
+
+Folder: `AimAccelerationAnalyzer/`
+
+- **AimAccelerationAnalyzer.java** — Preserves the original scalar observation API: record, size, immutable snapshot, mean, and reset.
+- **AimAccelerationSample.java / AimAccelerationSampleResult.java** — Caller-supplied timestamped scalar observations and typed ingestion outcomes.
+- **AimAccelerationSettings.java / AimAccelerationClock.java** — Bounded retention, rolling-window size, sudden-change threshold, enablement, and an injectable clock boundary.
+- **AimAccelerationValidator.java** — Validates source IDs, non-negative timestamps, and finite numeric values.
+- **AimAccelerationRepository.java / InMemoryAimAccelerationRepository.java** — Replaceable repository contract and synchronized process-local bounded storage.
+- **AimAccelerationWindow.java / AimAccelerationQuery.java / AimAccelerationFilter.java** — Latest-N analysis windows and filtering by source and inclusive time range.
+- **AimAccelerationStatistics.java** — Count, minimum, maximum, mean, sample variance, and standard deviation.
+- **AimAccelerationTrend.java / AimAccelerationAnomaly.java / AimAccelerationAnalysisResult.java** — Coarse first-to-last trend, consecutive-sample change observation, and immutable analysis result.
+- **AimAccelerationEventType.java / AimAccelerationEvent.java** — Event data contracts; no event bus or automatic publication is implemented.
+- **AimAccelerationSummary.java / AimAccelerationFormatter.java** — Aggregate sample/source counts and a compact textual result.
+- **AimAccelerationAnalyzerService.java** — Coordinates explicit sample ingestion, rolling analysis, filtering, summaries, and clearing.
+
+**Scope:** Expands the source idea's finite scalar list and mean into a timestamped, source-aware numerical analysis prototype. The source does not define units or how aim values are obtained, so the prototype leaves both unspecified. It does not collect Minecraft rotations, listen to packets/events, track players, or determine cheating; sudden changes are numerical observations only. The compatibility facade and structured repository are separate data paths. Storage is process-local. No GUI, Forge hooks, automatic collection, persistent storage, Supabase, network calls, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, and in-game behavior have not been verified.
