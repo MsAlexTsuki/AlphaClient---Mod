@@ -4,6 +4,7 @@ import com.alpharip.staffmod.Prototypes.AlphaStaffCenter.event.StaffCenterEventB
 import com.alpharip.staffmod.Prototypes.AlphaStaffCenter.registry.StaffPanelRegistry;
 import com.alpharip.staffmod.Prototypes.AlphaStaffCenter.registry.StaffWorkspaceRegistry;
 import com.alpharip.staffmod.Prototypes.AlphaStaffCenter.service.StaffCenterService;
+import com.alpharip.staffmod.Prototypes.AlphaStaffCenter.search.StaffCenterSearchService;
 import com.alpharip.staffmod.Prototypes.AlphaStaffCenter.service.StaffNavigationService;
 import com.alpharip.staffmod.Prototypes.AlphaStaffCenter.service.StaffPanelCatalogService;
 import com.alpharip.staffmod.Prototypes.AlphaStaffCenter.service.StaffWorkspaceService;
@@ -25,7 +26,8 @@ public final class AlphaStaffCenter {
     private final StaffWorkspaceService workspaceService = new StaffWorkspaceService(workspaces, workspaceStore, events);
     private final StaffPanelCatalogService panelService = new StaffPanelCatalogService(panels, events);
     private final StaffNavigationService navigationService = new StaffNavigationService(workspaces, panels, events);
-    private final StaffCenterService centerService = new StaffCenterService(workspaceService, panelService, navigationService, settings);
+    private final StaffCenterSearchService searchService = new StaffCenterSearchService(panels);
+    private final StaffCenterService centerService = new StaffCenterService(workspaceService, panelService, navigationService, workspaces, panels, settings);
 
     public synchronized boolean isEnabled() { return enabled; }
     public synchronized void setEnabled(boolean value) { enabled = value; }
@@ -39,5 +41,6 @@ public final class AlphaStaffCenter {
     public StaffWorkspaceService getWorkspaceService() { return workspaceService; }
     public StaffPanelCatalogService getPanelService() { return panelService; }
     public StaffNavigationService getNavigationService() { return navigationService; }
+    public StaffCenterSearchService getSearchService() { return searchService; }
     public StaffCenterService getCenterService() { return centerService; }
 }
