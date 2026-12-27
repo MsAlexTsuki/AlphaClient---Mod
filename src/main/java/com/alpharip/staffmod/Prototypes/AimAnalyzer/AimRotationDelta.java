@@ -17,7 +17,7 @@ public final class AimRotationDelta {
     }
     public static AimRotationDelta between(AimSample previous, AimSample current) {
         if (previous == null || current == null
-                || !previous.getSourceId().equals(current.getSourceId())) return null;
+                || previous.getSourceId() == null || !previous.getSourceId().equals(current.getSourceId())) return null;
         long duration = current.getTimestampMillis() - previous.getTimestampMillis();
         if (duration <= 0L) return null;
         double yaw = shortestYawDelta(current.getYaw() - previous.getYaw());
