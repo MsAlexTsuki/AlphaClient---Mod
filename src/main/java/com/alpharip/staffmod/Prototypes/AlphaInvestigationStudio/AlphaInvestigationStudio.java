@@ -14,13 +14,15 @@ public final class AlphaInvestigationStudio {
  private final InvestigationEvidenceService evidence;
  private final InvestigationNotesService notes;
  private final InvestigationNotificationCenter notifications;
+ private final InvestigationAssignmentService assignments;
+ private final InvestigationDashboardService dashboard;
  public AlphaInvestigationStudio(){this(new InMemoryInvestigationRepository());}
  public AlphaInvestigationStudio(InvestigationRepository repository){
-  investigations=new InvestigationService(repository);timeline=new InvestigationTimelineService();workflows=new InvestigationWorkflowService();evidence=new InvestigationEvidenceService();notes=new InvestigationNotesService();notifications=new InvestigationNotificationCenter();
-  register("investigations",investigations);register("timeline",timeline);register("eventFilter",new InvestigationEventFilter());register("eventSearch",new InvestigationEventSearch());register("workflow",workflows);register("evidence",evidence);register("changeHistory",investigations);register("collaborationNotes",notes);register("notifications",notifications);
+  investigations=new InvestigationService(repository);timeline=new InvestigationTimelineService();workflows=new InvestigationWorkflowService();evidence=new InvestigationEvidenceService();notes=new InvestigationNotesService();notifications=new InvestigationNotificationCenter();assignments=new InvestigationAssignmentService();dashboard=new InvestigationDashboardService(investigations);
+  register("investigations",investigations);register("timeline",timeline);register("eventFilter",new InvestigationEventFilter());register("eventSearch",new InvestigationEventSearch());register("workflow",workflows);register("evidence",evidence);register("changeHistory",investigations);register("collaborationNotes",notes);register("notifications",notifications);register("assignments",assignments);register("dashboard",dashboard);register("caseSearch",new InvestigationCaseSearch());register("caseFilter",new InvestigationCaseFilter());
  }
  public synchronized void register(String key,Object module){if(key!=null&&!key.trim().isEmpty()&&module!=null)modules.put(key.trim(),module);}
  public synchronized Object getModule(String key){return modules.get(key);}
  public synchronized Map<String,Object> getModules(){return Collections.unmodifiableMap(new LinkedHashMap<String,Object>(modules));}
- public InvestigationService getInvestigations(){return investigations;} public InvestigationTimelineService getTimeline(){return timeline;} public InvestigationWorkflowService getWorkflows(){return workflows;} public InvestigationEvidenceService getEvidence(){return evidence;} public InvestigationNotesService getNotes(){return notes;} public InvestigationNotificationCenter getNotifications(){return notifications;}
+ public InvestigationService getInvestigations(){return investigations;} public InvestigationTimelineService getTimeline(){return timeline;} public InvestigationWorkflowService getWorkflows(){return workflows;} public InvestigationEvidenceService getEvidence(){return evidence;} public InvestigationNotesService getNotes(){return notes;} public InvestigationNotificationCenter getNotifications(){return notifications;} public InvestigationAssignmentService getAssignments(){return assignments;} public InvestigationDashboardService getDashboard(){return dashboard;}
 }
