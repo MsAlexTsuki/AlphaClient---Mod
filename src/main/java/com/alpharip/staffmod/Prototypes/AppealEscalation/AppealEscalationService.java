@@ -12,9 +12,12 @@ public final class AppealEscalationService {
   if(!settings.isEnabled())return result(AppealEscalationResult.Code.DISABLED,null,"Escalations are disabled");
   String error=validator.validate(r,settings);if(error!=null)return result(AppealEscalationResult.Code.INVALID,null,error);
   if(access==null||!access.canCreate(r.getActorId().trim(),r.getAppealId().trim()))return result(AppealEscalationResult.Code.DENIED,null,"Escalation permission denied");
+  String id=UUID.randomUUID().toString();
+  if(!blank(r.getTargetReviewer())&&!access.canAssign(r.getActorId().trim(),id,r.getTargetReviewer().trim()))
+   return result(AppealEscalationResult.Code.DENIED,null,"Initial reviewer assignment permission denied");
   long now=clock.now();if(now<=0)return result(AppealEscalationResult.Code.STORAGE_ERROR,null,"Invalid clock value");
-  String id=UUID.randomUUID().toString();AppealEscalationEntry e=new AppealEscalationEntry(id,r.getAppealId(),r.getReason(),r.getActorId(),r.getTargetReviewer(), "",now,now,0,r.getPriority(),AppealEscalationStatus.OPEN);
-  AppealEscalationEvent event=event(id,r.getActorId(),AppealEscalationEventType.CREATED,"Created with priority "+r.getPriority(),now);
+  AppealEscalationEntry e=new AppealEscalationEntry(id,r.getAppealId(),r.getReason(),r.getActorId(),r.getTargetReviewer(), "",now,now,0,r.getPriority(),AppealEscalationStatus.OPEN);
+  AppealEscalationEvent event=event(id,r.getActorId(),AppealEscalationEventType.CREATED,"Created with priority "+r.getPriority()+(blank(r.getTargetReviewer())?"":"; initial reviewer "+r.getTargetReviewer().trim()),now);
   return repository.create(e,event)?result(AppealEscalationResult.Code.CREATED,id,"Escalation created"):result(AppealEscalationResult.Code.STORAGE_ERROR,null,"Could not create escalation");
  }
  public AppealEscalationResult assign(String id,String actor,String reviewer){
