@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,493 Java files** across **106 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,516 Java files** across **108 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -2542,9 +2542,9 @@ The following eleven prototypes were created in `Prototypes/` from the correspon
 
 Snapshot: branch `mod-ideas`, read from the Git tree at the time this section was generated.
 
-- **106 top-level prototype folders** under `src/main/java/com/alpharip/staffmod/Prototypes/`.
-- **1,479 Java source files** across those folders (including nested Java files).
-- **1,550 total tracked files** under `Prototypes/` (Java and non-Java files).
+- **108 top-level prototype folders** under `src/main/java/com/alpharip/staffmod/Prototypes/`.
+- **1,516 Java source files** across those folders (including nested Java files).
+- **1,780 total tracked files** under `Prototypes/` (Java and non-Java files).
 - The inventory below lists source paths exactly as present in the branch. A listed file proves source presence only; it does not prove compilation, registration, integration, or runtime correctness.
 - Nested files are shown relative to their top-level prototype folder. Non-Java documentation and placeholder files are not included in the Java file lists.
 
@@ -4194,6 +4194,33 @@ Folder: `AlphaServerCore/`
 **Scope:** This is a shared server data layer, not a second server manager UI. Favorites, recent servers, folders, and automatic server-profile loading remain separate. The existing `AutoLoadingServerProfiles` prototype is not changed. Minecraft/Forge hooks, GUI, ping/status polling, persistent disk storage, Supabase, production integration, and Alpha Launcher changes are not included. Compilation and in-game testing have not been performed.
 
 
+### `AntiPhishingWarningForFakeVerificationMessages/`
+
+- `AntiPhishingWarningForFakeVerificationMessages.java`
+- `DefaultPhishingRuleSet.java`
+- `PasswordRequestRule.java`
+- `PhishingAnalysis.java`
+- `PhishingMessageAnalyzer.java`
+- `PhishingMessageContext.java`
+- `PhishingRule.java`
+- `PhishingRuleSet.java`
+- `PhishingSeverity.java`
+- `PhishingSignal.java`
+- `PhishingTextMatcher.java`
+- `PhishingWarning.java`
+- `PhishingWarningFormatter.java`
+- `PhishingWarningHistory.java`
+- `PhishingWarningListener.java`
+- `PhishingWarningPresenter.java`
+- `PhishingWarningService.java`
+- `PhishingWarningSettings.java`
+- `PhishingWarningValidator.java`
+- `UntrustedSenderRule.java`
+- `UrgentAccountThreatRule.java`
+- `VerificationCodeRequestRule.java`
+- `VerificationImpersonationRule.java`
+
+
 ## Alpha Social Network Client
 
 Folder: `AlphaSocialNetworkClient/`
@@ -4232,4 +4259,22 @@ Folder: `AnimatedProfileFrame/`
 - **ProfileFrameRenderer.java** — Future renderer adapter contract; it does not render Minecraft textures.
 
 **Scope:** The original source only defines a selected frame string and playback speed. This prototype interprets the idea as an in-memory sequence of frame asset identifiers with timing. The original Donator Alpha+ category is retained as descriptive metadata only; no rank checks or rank rules are implemented or changed. Asset loading, animated texture rendering, Minecraft/Forge hooks, profile GUI integration, persistence, Supabase, production registration, AlphaClient Core, `development`, and Alpha Launcher are not included. Compilation, automated tests, and in-game behavior have not been verified.
+
+
+## Anti-Phishing Warning for Fake Verification Messages
+
+Folder: `AntiPhishingWarningForFakeVerificationMessages/`
+
+- **AntiPhishingWarningForFakeVerificationMessages.java** — Preserves the original enabled-state, warning-decision, and warning-counter API while exposing the local analysis service.
+- **PhishingMessageContext.java / PhishingSignal.java / PhishingSeverity.java / PhishingAnalysis.java** — Represent ephemeral message input, detected signals, severity, and immutable analysis output.
+- **PhishingRule.java / PhishingRuleSet.java / DefaultPhishingRuleSet.java** — Define and compose deterministic local detection rules.
+- **PhishingTextMatcher.java** — Normalizes text and provides shared phrase matching.
+- **UntrustedSenderRule.java / PasswordRequestRule.java / VerificationCodeRequestRule.java / VerificationImpersonationRule.java / UrgentAccountThreatRule.java** — Detect caller-marked untrusted senders, credential/code requests, fake authority claims, and urgent account threats.
+- **PhishingMessageAnalyzer.java** — Executes the configured rules and derives a severity level.
+- **PhishingWarningSettings.java / PhishingWarningValidator.java** — Control enablement/minimum severity and validate inputs.
+- **PhishingWarning.java / PhishingWarningHistory.java** — Store bounded warning metadata without retaining original chat text.
+- **PhishingWarningListener.java / PhishingWarningPresenter.java** — Define local event and future chat/HUD presentation boundaries.
+- **PhishingWarningFormatter.java / PhishingWarningService.java** — Format warning text and coordinate analysis, history, presentation, and listeners.
+
+**Scope:** Detection is heuristic and may produce false positives or false negatives. Sender trust is supplied by a future approved caller; it is not resolved here. No chat event hook, live chat/HUD rendering, URL reputation lookup, network, Supabase, remote persistence, telemetry, rank/permission changes, AlphaClient Core integration, `development` changes, or Alpha Launcher changes are included. The separate `SuspiciousChatLinkWarning` idea remains separate. Compilation, automated tests, and in-game behavior have not been verified.
 
