@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,661 Java files** across **116 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,682 Java files** across **117 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -4431,3 +4431,23 @@ Folder: `AppealEscalation/`
 - **AppealEscalationFormatter.java** — Compact text representation for a future staff-facing list or export adapter.
 
 **Scope:** Expands the source idea's enabled flag and free-form string records into a separate appeal-escalation case-management workflow. The existing `AppealReviewWorkspace` and its `AppealEscalationRecord` / `escalate(...)` operation remain unchanged. This prototype adds a separate escalation lifecycle, reviewer assignment, priority, resolution details, bounded search, and append-only event history. The default repository is process-local, and operations fail closed until an approved access-policy adapter is supplied. Actor IDs are caller-provided and are not authentication. The module does not mutate appeal status, define rank rules, or grant permissions. No GUI, Forge hooks, persistent storage, Supabase, network calls, telemetry, production registration, AlphaClient Core, `development`, or Alpha Launcher changes are included. Compilation, automated tests, and in-game behavior have not been verified.
+
+## Appeal Evidence Viewer
+
+Folder: `AppealEvidenceViewer/`
+
+- **AppealEvidenceViewer.java** — Preserves the original free-form record and enablement API as a compatibility facade.
+- **EvidenceItem.java / EvidenceRequest.java / EvidenceResult.java** — Immutable evidence metadata, typed submission input, and operation results.
+- **EvidenceType.java / EvidenceStatus.java / EvidenceEventType.java** — Evidence categories, review states, and audit event types.
+- **EvidenceEvent.java / EvidenceHistory.java** — Timestamped append-only history for submission, review changes, and notes.
+- **EvidenceValidator.java** — Validates identifiers, labels, references, types, and bounded metadata lengths.
+- **EvidenceAccessPolicy.java** — Fail-closed authorization boundary for submission, viewing, and review.
+- **EvidenceRepository.java / InMemoryEvidenceRepository.java** — Repository contract and synchronized process-local metadata storage.
+- **EvidenceClock.java / EvidenceSettings.java** — Injectable time source, enablement, and input/search limits.
+- **EvidenceService.java** — Permission-gated submission, review decisions, notes, filtered listing, and history access.
+- **EvidenceQuery.java / EvidenceSearchService.java** — Search by appeal, submitter, text, evidence type, and status.
+- **EvidenceSummary.java** — Aggregate counts by review status and evidence type.
+- **EvidenceReference.java** — Classifies reference formats without opening or resolving the referenced resource.
+- **EvidenceFormatter.java** — Compact metadata representation for a future staff-facing list or export adapter.
+
+**Scope:** Expands the source idea's enabled flag and free-form string records into a structured evidence-metadata review workflow. The existing `AppealReviewWorkspace.AppealEvidence` model and `AppealReviewService.addEvidence(...)` remain unchanged. This prototype does not open, preview, upload, download, or verify referenced evidence files. Its default repository is process-local, and structured operations fail closed until an approved access-policy adapter is supplied. Actor IDs are caller-provided and are not authentication. No GUI, Forge hooks, persistent storage, Supabase, network calls, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, and in-game behavior have not been verified.
