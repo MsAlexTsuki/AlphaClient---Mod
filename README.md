@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,252 Java files** across **96 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,278 Java files** across **97 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -3953,4 +3953,25 @@ Folder: `AlphaFeatureFlags/`
 - **FeatureFlagValidator.java** — Validates feature keys and required text.
 
 **Integration required:** add approved feature definitions, connect a real settings UI and lifecycle, and decide whether local disk persistence is needed. This prototype does not connect to Minecraft/Forge runtime features, does not make remote configuration calls, and does not implement rank or permission checks. Feature flags must not grant protected access.
+
+
+
+## Alpha Friends
+
+Folder: `AlphaFriends/`
+
+- **AlphaFriends.java** — Preserves the original enabled-state and string-record API and exposes the friend registry and service.
+- **Friend.java / FriendStatus.java / FriendPresence.java** — Friend profiles and Online, Offline, or Unknown presence data.
+- **FriendRegistry.java / FriendService.java / FriendValidator.java** — Add, remove, rename, favorite, load, and save friend profiles with input validation.
+- **FriendStorage.java / InMemoryFriendStorage.java** — Storage abstraction and process-local implementation.
+- **FriendRequest.java / FriendRequestStatus.java / FriendRequestService.java** — Local pending friend-request handling.
+- **FriendNote.java / FriendNoteStore.java** — Per-friend notes.
+- **FriendCategory.java / FriendCategoryRegistry.java** — Custom friend categories and assignments.
+- **FriendPresenceProvider.java / FriendPresenceCache.java** — Presence integration boundary and local cache.
+- **FriendSearchQuery.java / FriendSearchService.java** — Search by name/ID, category, favorite state, and presence.
+- **FriendOnlineListener.java / FriendNotificationService.java** — Listener-based online notification boundary.
+- **RecentPlayer.java / RecentPlayerHistory.java** — Bounded recent-player history.
+- **FriendListSnapshot.java / FriendManagerModel.java** — Sorted immutable list snapshots for a future GUI.
+
+**Integration required:** connect an approved identity source, actual presence/request transport, persistent storage, and a Minecraft/Forge GUI. No network, Supabase, or production client integration is included in this prototype.
 
