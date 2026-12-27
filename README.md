@@ -4123,3 +4123,21 @@ Folder: `AlphaReplayCore/`
 - **ReplayListener.java / ReplayEventListener.java** — Listener contracts for future UI and runtime adapters.
 
 **Integration required:** connect approved Minecraft/Forge event capture, state serialization, replay rendering, UI/keybinds, persistent storage, and a validated file format. These are not included. The source idea contained only an enabled flag and a string-record list; the replay-session architecture is a prototype interpretation of its name. No production integration, rank enforcement, Supabase, network transport, or Alpha Launcher changes are included. Compilation and in-game testing have not been performed.
+
+
+## Alpha Server Core
+
+Folder: `AlphaServerCore/`
+
+- **AlphaServerCore.java** — Facade that preserves the source idea's feature constants, enabled state, options, text-record methods, and exposes the structured directory.
+- **model/ServerRecord.java** — Immutable server record with ID, name, address, description, enabled state, and tags.
+- **model/ServerCoreEvent.java / ServerCoreSnapshot.java** — Typed directory events and immutable overview snapshots.
+- **registry/ServerRegistry.java** — Ordered in-memory server registry keyed by stable ID.
+- **registry/ServerSelectionState.java** — Selected-server state kept separate from favorites and recent-server history.
+- **registry/ServerRepository.java / InMemoryServerRepository.java** — Replaceable storage contract with an in-memory implementation.
+- **search/ServerQuery.java / ServerSortOrder.java / ServerSearchService.java** — Search, tag and enabled-state filters, and sorting.
+- **service/ServerDirectoryService.java** — Server create, update, remove, select, clear, and search operations.
+- **service/ServerRecordValidator.java** — Required-field and duplicate-address validation.
+- **service/ServerSelectionController.java / ServerCoreListener.java** — Selection controller and directory event listener contract.
+
+**Scope:** This is a shared server data layer, not a second server manager UI. Favorites, recent servers, folders, and automatic server-profile loading remain separate. The existing `AutoLoadingServerProfiles` prototype is not changed. Minecraft/Forge hooks, GUI, ping/status polling, persistent disk storage, Supabase, production integration, and Alpha Launcher changes are not included. Compilation and in-game testing have not been performed.
