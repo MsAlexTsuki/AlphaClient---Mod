@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,516 Java files** across **108 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,535 Java files** across **109 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -2542,8 +2542,8 @@ The following eleven prototypes were created in `Prototypes/` from the correspon
 
 Snapshot: branch `mod-ideas`, read from the Git tree at the time this section was generated.
 
-- **108 top-level prototype folders** under `src/main/java/com/alpharip/staffmod/Prototypes/`.
-- **1,516 Java source files** across those folders (including nested Java files).
+- **109 top-level prototype folders** under `src/main/java/com/alpharip/staffmod/Prototypes/`.
+- **1,535 Java source files** across those folders (including nested Java files).
 - **1,780 total tracked files** under `Prototypes/` (Java and non-Java files).
 - The inventory below lists source paths exactly as present in the branch. A listed file proves source presence only; it does not prove compilation, registration, integration, or runtime correctness.
 - Nested files are shown relative to their top-level prototype folder. Non-Java documentation and placeholder files are not included in the Java file lists.
@@ -4278,3 +4278,21 @@ Folder: `AntiPhishingWarningForFakeVerificationMessages/`
 
 **Scope:** Detection is heuristic and may produce false positives or false negatives. Sender trust is supplied by a future approved caller; it is not resolved here. No chat event hook, live chat/HUD rendering, URL reputation lookup, network, Supabase, remote persistence, telemetry, rank/permission changes, AlphaClient Core integration, `development` changes, or Alpha Launcher changes are included. The separate `SuspiciousChatLinkWarning` idea remains separate. Compilation, automated tests, and in-game behavior have not been verified.
 
+
+
+## Alpha Staff Utilities Core
+
+Folder: `AlphaStaffUtilitiesCore/`
+
+- **AlphaStaffUtilitiesCore.java** — Preserves the source idea's enabled-state and string-entry API and exposes the local registry/service facade.
+- **UtilityModule.java / UtilityModuleDescriptor.java / UtilityModuleState.java / UtilityCategory.java** — Define the shared utility-module contract, stable metadata, lifecycle states, and categories.
+- **UtilityModuleRegistry.java** — Maintains ordered module registration and lookup by unique ID.
+- **UtilityAction.java / UtilityActionResult.java / UtilityExecutionContext.java** — Model immutable action requests, outcomes, and caller-supplied execution context.
+- **UtilityAccessPolicy.java** — Required adapter boundary for authorization; no rank or permission logic is implemented here.
+- **UtilityCoreService.java** — Performs module lookup, enabled-state checks, policy-gated dispatch, failure isolation, snapshots, and local audit recording.
+- **UtilityCoreSnapshot.java / UtilityModuleSnapshot.java** — Immutable data views for a future StaffOps interface.
+- **UtilitySearchQuery.java / UtilitySearchService.java** — Search registered modules by ID, name, description, and category.
+- **UtilityAuditEntry.java / UtilityAuditLog.java** — Bounded in-memory action audit metadata.
+- **UtilitySettings.java / UtilityText.java** — Validated settings and shared input validation.
+
+**Scope:** This expands the shared utility foundation; it does not register or replace concrete StaffOps tools. Authorization remains an adapter contract and must be connected to the existing authoritative Alpha permission system before production use. Actor IDs are caller-supplied and are not authentication. No Minecraft/Forge hooks, GUI, persistent storage, Supabase, network transport, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, and in-game behavior have not been verified.
