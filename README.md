@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,298 Java files** across **98 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,327 Java files** across **99 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -3991,4 +3991,24 @@ Folder: `AlphaGenesisIntro/`
 - **IntroPlaybackListener.java / IntroEventBus.java** — Expose playback state changes to future UI components.
 
 **Integration required:** add persistent completion storage, approved logo assets, a Minecraft/Forge startup renderer, and a settings UI. The original access requirement remains unconfirmed; this prototype does not modify rank or permission rules.
+
+
+
+## Alpha Investigation Studio
+
+Folder: `AlphaInvestigationStudio/`
+
+- **AlphaInvestigationStudio.java** — Local composition root retaining the original module-registration API.
+- **InvestigationCase.java / InvestigationStatus.java / InvestigationPriority.java** — Investigation dossier and lifecycle metadata.
+- **InvestigationRepository.java / InMemoryInvestigationRepository.java / InvestigationService.java / InvestigationValidator.java** — Dossier CRUD, validation, and local lifecycle history.
+- **InvestigationChange.java** — Records dossier changes.
+- **InvestigationEvent.java / InvestigationEventData.java / InvestigationTimelineService.java / InvestigationEventFilter.java / InvestigationEventSearch.java** — Chronological event timeline, filters, and search.
+- **InvestigationEvidence.java / InvestigationEvidenceService.java** — Evidence metadata and reference tracking.
+- **InvestigationWorkflowStep.java / InvestigationWorkflow.java / InvestigationWorkflowService.java** — Ordered workflow definitions.
+- **InvestigationAssignment.java / InvestigationAssignmentService.java** — Assignment records and history; no rank checks.
+- **InvestigationNote.java / InvestigationNotesService.java** — Local collaboration notes.
+- **InvestigationNotification.java / InvestigationNotificationCenter.java** — Local notifications and read state.
+- **InvestigationCaseSearch.java / InvestigationCaseFilter.java / InvestigationDashboardSnapshot.java / InvestigationDashboardService.java** — Dossier search, filters, and dashboard summaries.
+
+**Integration required:** persistent storage, evidence file handling, multi-user synchronization, a GUI, and approved access rules. None of these are connected in this prototype.
 
