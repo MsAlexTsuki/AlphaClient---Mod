@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,278 Java files** across **97 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,318 Java files** across **99 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -3974,4 +3974,21 @@ Folder: `AlphaFriends/`
 - **FriendListSnapshot.java / FriendManagerModel.java** — Sorted immutable list snapshots for a future GUI.
 
 **Integration required:** connect an approved identity source, actual presence/request transport, persistent storage, and a Minecraft/Forge GUI. No network, Supabase, or production client integration is included in this prototype.
+
+
+
+## Alpha Genesis Intro
+
+Folder: `AlphaGenesisIntro/`
+
+- **AlphaGenesisIntro.java** — Preserves the original first-start intro constants and enabled/shown API.
+- **IntroPhase.java / IntroState.java / IntroStep.java** — Model the five intro phases and playback lifecycle.
+- **IntroSettings.java / IntroConfigSnapshot.java / IntroPreferenceService.java** — Configure phase durations, skip behavior, logo/subtitle visibility, and first-start playback.
+- **IntroValidator.java** — Validates phase durations and normalized animation progress.
+- **IntroStateStore.java / InMemoryIntroStateStore.java** — Abstract first-start completion tracking; current storage is process-local.
+- **IntroTimeline.java / IntroController.java / IntroSession.java / IntroCompletionPolicy.java** — Manage phase order, timing, skip, replay, and automatic first-start eligibility.
+- **IntroFrame.java / IntroAnimator.java / DefaultIntroAnimator.java / IntroPreviewService.java** — Produce render-neutral animation frames for a future renderer.
+- **IntroPlaybackListener.java / IntroEventBus.java** — Expose playback state changes to future UI components.
+
+**Integration required:** add persistent completion storage, approved logo assets, a Minecraft/Forge startup renderer, and a settings UI. The original access requirement remains unconfirmed; this prototype does not modify rank or permission rules.
 
