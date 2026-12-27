@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,230 Java files** across **95 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,250 Java files** across **96 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -3933,3 +3933,24 @@ Snapshot: branch `mod-ideas`, read from the Git tree at the time this section wa
 - `AnnualAlphaWrappedSession.java`
 - `AnnualAlphaWrappedSettings.java`
 - `AnnualAlphaWrappedSummary.java`
+
+
+## Alpha Feature Flags
+
+Folder: `AlphaFeatureFlags/`
+
+- **AlphaFeatureFlags.java** — Preserves the original enabled-state and string-record API and exposes the local registry/service.
+- **FeatureFlag.java / FeatureFlagCategory.java / FeatureFlagState.java / FeatureFlagOverride.java** — Define immutable flag metadata, categories, display states, and explicit local overrides.
+- **FeatureFlagRegistry.java** — Registers uniquely keyed feature definitions.
+- **FeatureFlagContext.java / FeatureFlagEvaluator.java / DefaultFeatureFlagEvaluator.java** — Provide a caller context and evaluation boundary; the default evaluator uses local flag state only.
+- **FeatureFlagService.java** — Resolves defaults and overrides, resets flags, applies presets, and delegates override storage.
+- **FeatureFlagPreset.java / FeatureFlagPresetCatalog.java** — Store named in-memory configurations.
+- **FeatureFlagSearchQuery.java / FeatureFlagSearchService.java** — Search by text, category, and enabled state.
+- **FeatureFlagSnapshot.java / FeatureFlagManagerModel.java** — Expose immutable state for a future settings screen.
+- **FeatureFlagAuditEntry.java / FeatureFlagAuditLog.java** — Keep a bounded local history of accepted flag changes.
+- **FeatureFlagSettings.java** — Holds prototype audit and experimental defaults.
+- **FeatureFlagStorage.java / InMemoryFeatureFlagStorage.java** — Define a storage boundary with process-local storage only.
+- **FeatureFlagValidator.java** — Validates feature keys and required text.
+
+**Integration required:** add approved feature definitions, connect a real settings UI and lifecycle, and decide whether local disk persistence is needed. This prototype does not connect to Minecraft/Forge runtime features, does not make remote configuration calls, and does not implement rank or permission checks. Feature flags must not grant protected access.
+
