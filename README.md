@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,479 Java files** across **106 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,493 Java files** across **107 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -4215,3 +4215,21 @@ Folder: `AlphaSocialNetworkClient/`
 - **event/SocialClientEventListener.java / SocialClientSubscription.java / SocialClientEventBus.java** — Local event observer contracts, subscriptions, and dispatch.
 
 **Scope:** This prototype models the connection-state and queued-request foundation described by the original idea. It does not implement a social feed, chat, friend management, authentication, remote API, or actual network connection. Existing `AlphaFriends` remains responsible for its friend-list/request/presence domain, and `AlphaCommunicationCore` remains the separate local communication pipeline. No Supabase, remote persistence, GUI, Forge hooks, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, live transport, and in-game behavior have not been verified.
+
+ 
+## Animated Profile Frame
+
+Folder: `AnimatedProfileFrame/`
+
+- **AnimatedProfileFrame.java** — Preserves the source idea's constants and frame/speed accessors; composes the local animation catalog, selection, settings, and playback controller.
+- **ProfileFrame.java / ProfileFrameAnimation.java** — Immutable frame asset references, durations, ordered animation definitions, and looping metadata.
+- **ProfileFrameCatalog.java** — In-memory registration and lookup of animation definitions.
+- **ProfileFrameValidator.java** — Validates identifiers, frame durations (50–10,000 ms), and playback speed (0.25x–3.0x).
+- **ProfileFrameSelection.java / ProfileFramePlaybackSettings.java** — Selected animation ID and validated speed preference.
+- **ProfileFrameClock.java / SystemProfileFrameClock.java** — Injectable monotonic clock boundary and system implementation.
+- **ProfileFramePlaybackState.java / ProfileFramePlaybackController.java** — Playback lifecycle and current-frame calculations, including looping, one-shot completion, pause, resume, and stop.
+- **ProfileFrameRenderFrame.java / ProfileFramePlaybackSnapshot.java** — Immutable current-frame and playback-state data for a future UI.
+- **ProfileFrameRenderer.java** — Future renderer adapter contract; it does not render Minecraft textures.
+
+**Scope:** The original source only defines a selected frame string and playback speed. This prototype interprets the idea as an in-memory sequence of frame asset identifiers with timing. The original Donator Alpha+ category is retained as descriptive metadata only; no rank checks or rank rules are implemented or changed. Asset loading, animated texture rendering, Minecraft/Forge hooks, profile GUI integration, persistence, Supabase, production registration, AlphaClient Core, `development`, and Alpha Launcher are not included. Compilation, automated tests, and in-game behavior have not been verified.
+
