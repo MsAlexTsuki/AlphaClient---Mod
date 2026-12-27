@@ -1,5 +1,4 @@
 package com.alpharip.staffmod.Prototypes.AppealHeadsUpAlert;
-package com.alpharip.staffmod.Prototypes.AppealHeadsUpAlert;
 
 /** Result of an alert mutation. */
 public final class AppealAlertResult {
