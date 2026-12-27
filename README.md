@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,144 Java files** across **91 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,164 Java files** across **92 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -408,6 +408,33 @@ Folder: `Trainers/Bridge/`
 Folder: `Trainers/enderpearl/`
 
 - **EnderPearlAccuracyPractice.java** — Manages practice target, pending throws, landing results, accuracy, streaks, error, and history. Connect to actual pearl throw and landing/entity events; define target placement, timeout/cancel behavior, and what counts as an accurate throw. Complete a dedicated practice GUI/visual target flow if required by the final design.
+
+## Date Display HUD
+
+Folder: `DateDisplayHud/`
+
+- **DateDisplayHud.java** — Owns the feature configuration and creates display snapshots; preserve the original disabled-by-default state and the `HUD/time` category.
+- **DateDisplayConfig.java** — Immutable settings for enablement, date format, style, screen-corner position, color, scale, offsets, and optional background.
+- **DateDisplayConfigBuilder.java** — Builds and validates immutable date display settings.
+- **DateDisplayFormat.java** — Provides ISO, numeric, long, and custom date pattern choices.
+- **DateDisplayStyle.java** — Defines date-only, weekday-plus-date, and compact presentation.
+- **DateDisplayPosition.java** — Defines the four HUD corner anchors.
+- **DateDisplayColor.java** — Defines the supported text colors.
+- **DateDisplayClock.java** — Separates the date source from formatting for deterministic testing.
+- **SystemDateDisplayClock.java** — Supplies the machine's local date and time.
+- **DateDisplayFormatter.java** — Formats the calendar date using the selected pattern and local locale; it does not append a clock time.
+- **DateDisplaySnapshot.java** — Carries one immutable formatted result and the settings used to produce it.
+- **DateDisplayService.java** — Coordinates the clock, formatter, and snapshot creation.
+- **DateDisplayValidator.java** — Checks required settings, scale/offset bounds, and custom date patterns.
+- **DateDisplayRenderLayout.java** — Resolves a selected corner anchor within the scaled screen.
+- **DateDisplayTextMetrics.java** — Measures text dimensions at the configured HUD scale.
+- **DateDisplayRenderAdapter.java** — Draws the date using Minecraft 1.8.9 font and GUI rendering APIs.
+- **DateDisplayHudEventHandler.java** — Defines a Forge overlay event adapter; it is not registered automatically.
+- **DateDisplayGuiModel.java** — Holds temporary settings edits for the demonstration screen.
+- **DateDisplayPreview.java** — Produces a deterministic preview from a fixed sample date.
+- **DateDisplaySettingsGui.java** — Provides a standalone demonstration screen for enablement and presentation settings.
+
+**Remaining integration:** register the feature through an approved HUD/module entry point, register the overlay handler, connect the settings screen to the approved menu, and verify rendering at supported GUI scales/resolutions. No persistence, Supabase, network calls, or time-of-day display are included. Compilation and in-game behavior remain unverified.
 
 ## Package and integration checks
 
@@ -2310,8 +2337,8 @@ The following eleven prototypes were created in `Prototypes/` from the correspon
 
 Snapshot: branch `mod-ideas`, read from the Git tree at the time this section was generated.
 
-- **91 top-level prototype folders** under `src/main/java/com/alpharip/staffmod/Prototypes/`.
-- **1,144 Java source files** across those folders (including nested Java files).
+- **92 top-level prototype folders** under `src/main/java/com/alpharip/staffmod/Prototypes/`.
+- **1,164 Java source files** across those folders (including nested Java files).
 - **1,201 total tracked files** under `Prototypes/` (Java and non-Java files).
 - The inventory below lists source paths exactly as present in the branch. A listed file proves source presence only; it does not prove compilation, registration, integration, or runtime correctness.
 - Nested files are shown relative to their top-level prototype folder. Non-Java documentation and placeholder files are not included in the Java file lists.
@@ -3052,6 +3079,29 @@ Snapshot: branch `mod-ideas`, read from the Git tree at the time this section wa
 - `DataSensitivity.java`
 - `DataStorageType.java`
 - `DataSyncDirection.java`
+
+### `DateDisplayHud/`
+
+- `DateDisplayHud.java`
+- `DateDisplayConfig.java`
+- `DateDisplayConfigBuilder.java`
+- `DateDisplayFormat.java`
+- `DateDisplayStyle.java`
+- `DateDisplayPosition.java`
+- `DateDisplayColor.java`
+- `DateDisplayClock.java`
+- `SystemDateDisplayClock.java`
+- `DateDisplayFormatter.java`
+- `DateDisplaySnapshot.java`
+- `DateDisplayService.java`
+- `DateDisplayValidator.java`
+- `DateDisplayRenderLayout.java`
+- `DateDisplayTextMetrics.java`
+- `DateDisplayRenderAdapter.java`
+- `DateDisplayHudEventHandler.java`
+- `DateDisplayGuiModel.java`
+- `DateDisplayPreview.java`
+- `DateDisplaySettingsGui.java`
 
 ### `EnchantGlintTuner/`
 
