@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,722 Java files** across **119 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,742 Java files** across **119 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -2542,9 +2542,9 @@ The following eleven prototypes were created in `Prototypes/` from the correspon
 
 Snapshot: branch `mod-ideas`, read from the Git tree at the time this section was generated.
 
-- **111 top-level prototype folders** under `src/main/java/com/alpharip/staffmod/Prototypes/`.
-- **1,573 Java source files** across those folders (including nested Java files).
-- **1,780 total tracked files** under `Prototypes/` (Java and non-Java files).
+- **119 top-level prototype folders** under `src/main/java/com/alpharip/staffmod/Prototypes/`.
+- **1,742 Java source files** across those folders (including nested Java files).
+- **2,029 total tracked files** under `Prototypes/` (Java and non-Java files).
 - The inventory below lists source paths exactly as present in the branch. A listed file proves source presence only; it does not prove compilation, registration, integration, or runtime correctness.
 - Nested files are shown relative to their top-level prototype folder. Non-Java documentation and placeholder files are not included in the Java file lists.
 
@@ -2821,6 +2821,29 @@ Snapshot: branch `mod-ideas`, read from the Git tree at the time this section wa
 - `AnimalBreedingSettings.java`
 - `AnimalBreedingStorage.java`
 - `AnimalBreedingTracker.java`
+
+### `AppealHeadsUpAlert/`
+
+- `AppealAlert.java`
+- `AppealAlertAccessPolicy.java`
+- `AppealAlertClock.java`
+- `AppealAlertEvent.java`
+- `AppealAlertEventType.java`
+- `AppealAlertFilter.java`
+- `AppealAlertFormatter.java`
+- `AppealAlertHistory.java`
+- `AppealAlertPriority.java`
+- `AppealAlertQuery.java`
+- `AppealAlertRepository.java`
+- `AppealAlertResult.java`
+- `AppealAlertService.java`
+- `AppealAlertSettings.java`
+- `AppealAlertStatus.java`
+- `AppealAlertSummary.java`
+- `AppealAlertValidator.java`
+- `AppealHeadsUpAlert.java`
+- `InMemoryAppealAlertRepository.java`
+- `SystemAppealAlertClock.java`
 
 ### `AppealReviewWorkspace/`
 
@@ -4489,3 +4512,25 @@ Folder: `AimAccelerationAnalyzer/`
 - **AimAccelerationAnalyzerService.java** — Coordinates explicit sample ingestion, rolling analysis, filtering, summaries, and clearing.
 
 **Scope:** Expands the source idea's finite scalar list and mean into a timestamped, source-aware numerical analysis prototype. The source does not define units or how aim values are obtained, so the prototype leaves both unspecified. It does not collect Minecraft rotations, listen to packets/events, track players, or determine cheating; sudden changes are numerical observations only. The compatibility facade and structured repository are separate data paths. Storage is process-local. No GUI, Forge hooks, automatic collection, persistent storage, Supabase, network calls, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, and in-game behavior have not been verified.
+
+
+## Appeal Heads-Up Alert
+
+Folder: `AppealHeadsUpAlert/`
+
+- **AppealHeadsUpAlert.java** — Preserves the source API for adding alerts, listing unseen alerts, and marking an alert as seen; also exposes snapshot, size, and clear helpers.
+- **AppealAlert.java** — Immutable alert details: alert ID, case ID, summary, optional source ID, timestamp, and priority.
+- **AppealAlertPriority.java / AppealAlertStatus.java** — Alert priority and unseen/seen/dismissed state definitions.
+- **AppealAlertEventType.java / AppealAlertEvent.java** — Lifecycle event types and timestamped event data.
+- **AppealAlertResult.java** — Typed accepted, rejected, and not-found operation results.
+- **AppealAlertClock.java / SystemAppealAlertClock.java** — Injectable time source and system-clock implementation.
+- **AppealAlertSettings.java / AppealAlertValidator.java** — Enablement, bounded retention, summary-length configuration, and input validation.
+- **AppealAlertRepository.java / InMemoryAppealAlertRepository.java** — Repository contract and synchronized process-local storage with oldest-entry trimming.
+- **AppealAlertHistory.java** — Bounded in-memory lifecycle history.
+- **AppealAlertQuery.java / AppealAlertFilter.java** — Filtering by case ID, text, state, and priority.
+- **AppealAlertAccessPolicy.java** — Authorization boundary for viewing and managing alerts; a production adapter must use the approved staff permission source.
+- **AppealAlertSummary.java / AppealAlertFormatter.java** — Aggregate state counts and compact text formatting.
+- **AppealAlertService.java** — Coordinates alert creation, listing, marking seen, dismissal, summaries, and history.
+
+**Scope:** Expands the source's in-memory unseen-appeal list into a structured alert workflow while preserving the original simple API. Alert data is still supplied explicitly; no appeal event source, automatic detection, notification delivery, or case mutation is connected. The service and compatibility facade are separate data paths. Storage and history are process-local. Actor IDs are caller-provided and are not authentication. The source labels required access as `Unconfirmed`; this prototype does not decide rank access or alter existing rank rules. No GUI, Forge hooks, StaffMods registration, persistent storage, Supabase, network calls, telemetry, production registration, AlphaClient Core, `development`, or Alpha Launcher changes are included. Compilation, automated tests, and in-game behavior have not been verified.
+
