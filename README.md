@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,101 Java files** across **88 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,118 Java files** across **89 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -2235,7 +2235,7 @@ Folder: `src/main/java/com/alpharip/staffmod/Prototypes/RodCooldown/`.
 
 ## Recently Completed Standalone Prototypes
 
-The following eight prototypes were created in `Prototypes/` from the corresponding StaffOps ideas. Their original idea placeholders were removed after the prototypes were created. These are source-presence and scope notes, not a claim that the features are integrated, compiled, or runtime-tested.
+The following nine prototypes were created in `Prototypes/` from the corresponding StaffOps ideas. Their original idea placeholders were removed after the prototypes were created. These are source-presence and scope notes, not a claim that the features are integrated, compiled, or runtime-tested.
 
 ### ReactionTimeTest
 
@@ -2285,14 +2285,20 @@ The following eight prototypes were created in `Prototypes/` from the correspond
 - **Not connected / not verified:** actual enchantment-glint render-pass replacement, custom-color sliders in the GUI, Diagonal/Wave animation rendering, persistent settings, menu registration, build compilation, and in-game behavior. The render adapter is an integration contract, not a registered render hook.
 - **Backend:** local/in-memory; no Supabase or network dependency.
 
+### RootCauseReview
+
+- **Present:** validated incident creation, severity and status models, direct/underlying cause classification, impact notes, per-incident timeline, corrective and preventive plans, action items with owner/status, summary counts, bounded in-memory activity history, post-mortem text export, and an initial Minecraft 1.8.9 demonstration GUI.
+- **Not connected / not verified:** full incident editing and action-management GUI workflows, real staff incident sources, Staff Dashboard/menu registration, production permission enforcement, local file persistence, build compilation, and in-game behavior. The GUI creates a synthetic demo incident only.
+- **Backend:** local/in-memory; no Supabase or network dependency.
+
 ---
 
 ## Complete Prototype Java File Inventory
 
 Snapshot: branch `mod-ideas`, read from the Git tree at the time this section was generated.
 
-- **88 top-level prototype folders** under `src/main/java/com/alpharip/staffmod/Prototypes/`.
-- **1,101 Java source files** across those folders (including nested Java files).
+- **89 top-level prototype folders** under `src/main/java/com/alpharip/staffmod/Prototypes/`.
+- **1,118 Java source files** across those folders (including nested Java files).
 - **1155 total tracked files** under `Prototypes/` (Java and non-Java files).
 - The inventory below lists source paths exactly as present in the branch. A listed file proves source presence only; it does not prove compilation, registration, integration, or runtime correctness.
 - Nested files are shown relative to their top-level prototype folder. Non-Java documentation and placeholder files are not included in the Java file lists.
@@ -3204,6 +3210,26 @@ Snapshot: branch `mod-ideas`, read from the Git tree at the time this section wa
 - `ReactionTimeTestGui.java`
 - `ReactionTimeTrial.java`
 - `ReactionTimeValidator.java`
+
+### `RootCauseReview/`
+
+- `RootCauseReview.java`
+- `RootCauseReviewGui.java`
+- `IncidentReviewDraft.java`
+- `IncidentRecord.java`
+- `IncidentSeverity.java`
+- `IncidentStatus.java`
+- `IncidentRootCause.java`
+- `IncidentActionStatus.java`
+- `IncidentActionItem.java`
+- `IncidentTimelineEntry.java`
+- `IncidentReviewValidator.java`
+- `IncidentReviewService.java`
+- `IncidentReviewHistory.java`
+- `IncidentReviewSnapshot.java`
+- `IncidentPostMortemSummary.java`
+- `IncidentPostMortemFormatter.java`
+- `IncidentReviewGuiModel.java`
 
 ### `Remember Villagers/`
 
