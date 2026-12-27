@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,682 Java files** across **117 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,702 Java files** across **118 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -4451,3 +4451,22 @@ Folder: `AppealEvidenceViewer/`
 - **EvidenceFormatter.java** — Compact metadata representation for a future staff-facing list or export adapter.
 
 **Scope:** Expands the source idea's enabled flag and free-form string records into a structured evidence-metadata review workflow. The existing `AppealReviewWorkspace.AppealEvidence` model and `AppealReviewService.addEvidence(...)` remain unchanged. This prototype does not open, preview, upload, download, or verify referenced evidence files. Its default repository is process-local, and structured operations fail closed until an approved access-policy adapter is supplied. Actor IDs are caller-provided and are not authentication. No GUI, Forge hooks, persistent storage, Supabase, network calls, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, and in-game behavior have not been verified.
+
+## Acceleration Analyzer
+
+Folder: `AccelerationAnalyzer/`
+
+- **AccelerationAnalyzer.java** — Preserves the original finite-observation API as a compatibility facade.
+- **AccelerationSample.java / AccelerationSampleResult.java** — Immutable timestamped observations and explicit ingestion results.
+- **AccelerationUnit.java** — Leaves measurement units unspecified because the source idea does not define them.
+- **AccelerationSettings.java / AccelerationClock.java** — Enablement, bounded sample/window settings, anomaly threshold, and injectable time source.
+- **AccelerationValidator.java** — Validates finite values, timestamps, and source identifier length.
+- **AccelerationRepository.java / InMemoryAccelerationRepository.java** — Repository contract and synchronized process-local sample/anomaly storage.
+- **AccelerationAnalyzerService.java** — Explicit sample ingestion, rolling-window statistics, coarse trend analysis, and sudden-change detection.
+- **AccelerationWindow.java / AccelerationFilter.java** — Latest-N windows and source/time-range filtering.
+- **AccelerationStatistics.java / AccelerationAnalysisResult.java / AccelerationTrend.java** — Count, minimum, maximum, mean, sample variance, standard deviation, and trend.
+- **AccelerationAnomaly.java / AccelerationAnomalyType.java / AccelerationEvent.java** — Numerical sudden-change events and explicit observation event model.
+- **AccelerationSummary.java** — Aggregate sample and anomaly counts.
+- **AccelerationFormatter.java** — Compact text representation for a future staff-facing panel or export adapter.
+
+**Scope:** Expands the source idea's finite numeric observation list and average into a timestamped, source-aware analysis prototype with bounded windows, descriptive statistics, coarse trend estimation, and configurable sudden-change events. Measurement units remain unspecified. The prototype does not collect Minecraft movement, interpret physics, or produce cheat verdicts; numerical anomalies are not proof of cheating. The default repository is process-local. No GUI, Forge hooks, persistent storage, Supabase, network calls, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, and in-game behavior have not been verified.
