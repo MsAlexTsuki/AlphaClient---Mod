@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,083 Java files** across **87 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,101 Java files** across **88 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -2235,7 +2235,7 @@ Folder: `src/main/java/com/alpharip/staffmod/Prototypes/RodCooldown/`.
 
 ## Recently Completed Standalone Prototypes
 
-The following six prototypes were created in `Prototypes/` from the corresponding StaffOps ideas. Their original idea placeholders were removed after the prototypes were created. These are source-presence and scope notes, not a claim that the features are integrated, compiled, or runtime-tested.
+The following eight prototypes were created in `Prototypes/` from the corresponding StaffOps ideas. Their original idea placeholders were removed after the prototypes were created. These are source-presence and scope notes, not a claim that the features are integrated, compiled, or runtime-tested.
 
 ### ReactionTimeTest
 
@@ -2279,15 +2279,21 @@ The following six prototypes were created in `Prototypes/` from the correspondin
 - **Not connected / not verified:** automatic rod-use event detection, Forge listener registration, actual HUD drawing, persistent history, menu registration, build compilation, and in-game behavior. The cast input source is an integration interface.
 - **Backend:** local/in-memory; no Supabase or network dependency.
 
+### EnchantGlintTuner
+
+- **Present:** enable/disable state, seven color presets, custom RGB color support through the service API, intensity and speed controls, Static/Diagonal/Pulse/Wave animation modes, style resolution, bounded in-memory settings history, and an initial Minecraft 1.8.9 GUI.
+- **Not connected / not verified:** actual enchantment-glint render-pass replacement, custom-color sliders in the GUI, Diagonal/Wave animation rendering, persistent settings, menu registration, build compilation, and in-game behavior. The render adapter is an integration contract, not a registered render hook.
+- **Backend:** local/in-memory; no Supabase or network dependency.
+
 ---
 
 ## Complete Prototype Java File Inventory
 
 Snapshot: branch `mod-ideas`, read from the Git tree at the time this section was generated.
 
-- **87 top-level prototype folders** under `src/main/java/com/alpharip/staffmod/Prototypes/`.
-- **1,083 Java source files** across those folders (including nested Java files).
-- **1136 total tracked files** under `Prototypes/` (Java and non-Java files).
+- **88 top-level prototype folders** under `src/main/java/com/alpharip/staffmod/Prototypes/`.
+- **1,101 Java source files** across those folders (including nested Java files).
+- **1155 total tracked files** under `Prototypes/` (Java and non-Java files).
 - The inventory below lists source paths exactly as present in the branch. A listed file proves source presence only; it does not prove compilation, registration, integration, or runtime correctness.
 - Nested files are shown relative to their top-level prototype folder. Non-Java documentation and placeholder files are not included in the Java file lists.
 
@@ -2995,6 +3001,27 @@ Snapshot: branch `mod-ideas`, read from the Git tree at the time this section wa
 - `DamageNumberSnapshot.java`
 - `DamageNumberType.java`
 - `DamageNumberValidator.java`
+
+### `EnchantGlintTuner/`
+
+- `EnchantGlintRenderAdapter.java`
+- `EnchantGlintTunerPrototype.java`
+- `GlintAnimation.java`
+- `GlintColor.java`
+- `GlintColorMath.java`
+- `GlintIntensity.java`
+- `GlintPreset.java`
+- `GlintPresetCatalog.java`
+- `GlintRenderContext.java`
+- `GlintRenderStyle.java`
+- `GlintSettingsHistory.java`
+- `GlintSettingsService.java`
+- `GlintSettingsSnapshot.java`
+- `GlintSettingsValidator.java`
+- `GlintStyleResolver.java`
+- `GlintTunerConfig.java`
+- `GlintTunerGui.java`
+- `GlintTunerGuiModel.java`
 
 ### `EnemyPearlThrownAlert/`
 
