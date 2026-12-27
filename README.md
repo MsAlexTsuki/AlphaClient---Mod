@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,573 Java files** across **111 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,588 Java files** across **112 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -4333,3 +4333,22 @@ Folder: `AlphaUpdateChecker/`
 - **UpdateAvailability.java / UpdateResultMapper.java / UpdateCheckFormatter.java** — Provide UI-neutral availability mapping and status formatting.
 
 **Scope:** Checks only a caller-configured manifest endpoint; no production endpoint is configured. The manifest format is UTF-8 Java-properties. The prototype does not download, install, replace, or execute updates. Stable/beta channel policy, bounded response size, HTTPS-only URLs, request timeouts, and disabled redirects are included. Cryptographic manifest signatures, UI, scheduling, persistence, official endpoint hosting, production integration, AlphaClient Core, `development`, Alpha Launcher, and rank/permission changes are not included. Compilation, automated tests, and in-game behavior have not been verified.
+
+
+## Anniversary Fireworks
+
+Folder: AnniversaryFireworks/
+
+- **AnniversaryFireworks.java** — Preserves the source feature constants and MonthDay add/remove/match/read API; exposes the date registry, local settings, and celebration service.
+- **AnniversaryDateEntry.java / AnniversaryDateRegistry.java** — Named anniversary entries and synchronized in-memory date registration and matching.
+- **AnniversaryDateMatcher.java** — Annual month/day matching independent of year.
+- **AnniversaryFireworksSettings.java** — Local enablement, bounded particle count, and selected effect pattern.
+- **FireworkPattern.java / FireworkColor.java** — Starburst, fountain, and ring patterns with validated RGB values.
+- **FireworkParticle.java / FireworkBurst.java** — Immutable renderer-neutral particle and burst data.
+- **FireworkEffectFactory.java** — Generates particle trajectories and colors for the selected pattern.
+- **FireworkParticleSink.java** — Future Minecraft particle-renderer adapter contract.
+- **AnniversaryCelebrationResult.java / AnniversaryEventHistory.java** — Typed outcomes and process-local duplicate suppression per anniversary/date.
+- **AnniversaryCelebrationService.java** — Matches configured dates and submits generated particles through the sink.
+- **AnniversaryFireworksSnapshot.java** — Immutable state view for a future UI.
+
+**Scope:** Expands the source idea's annual MonthDay matching into multiple named anniversary entries and configurable visual burst patterns. The existing Birthday Confetti prototype remains unchanged and separate. Founder Fun is descriptive metadata only; no Founder rank check or permission change is implemented. Minecraft particle rendering, Forge event registration, UI, persistence, Supabase, AlphaClient Core, development, and Alpha Launcher integration are not included. Compilation, automated tests, and in-game behavior have not been verified.
