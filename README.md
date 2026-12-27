@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,327 Java files** across **99 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,357 Java files** across **100 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -4011,4 +4011,26 @@ Folder: `AlphaInvestigationStudio/`
 - **InvestigationCaseSearch.java / InvestigationCaseFilter.java / InvestigationDashboardSnapshot.java / InvestigationDashboardService.java** — Dossier search, filters, and dashboard summaries.
 
 **Integration required:** persistent storage, evidence file handling, multi-user synchronization, a GUI, and approved access rules. None of these are connected in this prototype.
+
+
+
+## Alpha Media Core
+
+Folder: `AlphaMediaCore/`
+
+- **AlphaMediaCore.java** — Preserves the original enabled flag and legacy string-record methods; composes the new media services.
+- **MediaItem.java / MediaType.java / MediaVisibility.java / MediaMetadata.java** — Media item metadata and classification.
+- **MediaValidator.java** — Input validation.
+- **MediaStorage.java / InMemoryMediaStorage.java / MediaEnabledProvider.java / MediaLibraryService.java** — Media catalog lifecycle and storage abstraction.
+- **MediaSearchService.java / MediaFilterService.java / MediaSortOrder.java / MediaSortService.java / MediaTagService.java** — Search, filtering, sorting, and tags.
+- **MediaCollection.java / MediaCollectionService.java** — Media collections.
+- **MediaFavoriteService.java** — Favorites.
+- **MediaHistoryEntry.java / MediaHistoryService.java** — Bounded recent-view history.
+- **MediaCatalogSnapshot.java / MediaCatalogService.java / MediaLibraryStatistics.java / MediaLibraryOverviewService.java** — Catalog snapshots and overview statistics.
+- **MediaExportRecord.java / MediaExportService.java / MediaImportService.java** — Metadata conversion models for future import/export.
+- **MediaAccessDescriptor.java** — Descriptive visibility metadata only; no rank enforcement.
+- **MediaThumbnail.java** — Thumbnail reference metadata.
+- **MediaRecordAdapter.java** — Legacy record adapter.
+
+**Integration required:** persistent storage, actual media file handling, image/video processing, import/export serialization, UI rendering, and approved access enforcement. These are not connected in this prototype.
 
