@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,588 Java files** across **112 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,605 Java files** across **113 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -4352,3 +4352,23 @@ Folder: AnniversaryFireworks/
 - **AnniversaryFireworksSnapshot.java** — Immutable state view for a future UI.
 
 **Scope:** Expands the source idea's annual MonthDay matching into multiple named anniversary entries and configurable visual burst patterns. The existing Birthday Confetti prototype remains unchanged and separate. Founder Fun is descriptive metadata only; no Founder rank check or permission change is implemented. Minecraft particle rendering, Forge event registration, UI, persistence, Supabase, AlphaClient Core, development, and Alpha Launcher integration are not included. Compilation, automated tests, and in-game behavior have not been verified.
+
+
+## Anonymous Staff Feedback
+
+Folder: `AnonymousStaffFeedback/`
+
+- **AnonymousStaffFeedback.java** — Preserves the original enabled-state and string-record API and exposes the structured feedback service.
+- **AnonymousFeedbackEntry.java / FeedbackSubmission.java** — Immutable feedback record and submission input; neither includes submitter identity fields.
+- **FeedbackCategory.java / FeedbackStatus.java** — Categories and moderation lifecycle states.
+- **AnonymousFeedbackValidator.java / FeedbackSubmissionResult.java** — Required-field, category, 2,000-character validation and typed submission outcomes.
+- **AnonymousFeedbackRepository.java / InMemoryAnonymousFeedbackRepository.java** — Replaceable storage contract and synchronized process-local implementation.
+- **AnonymousFeedbackAccessPolicy.java** — Fail-closed integration boundary for staff viewing and moderation authorization.
+- **AnonymousFeedbackClock.java / AnonymousFeedbackSettings.java** — Injectable time source and local enablement.
+- **AnonymousFeedbackService.java** — Creates anonymous submissions with random IDs and no account/network identity collection in the data model.
+- **AnonymousFeedbackQuery.java / AnonymousFeedbackSearchService.java** — Staff-side filtering by status, category, and message content.
+- **AnonymousFeedbackModerationService.java** — Permission-gated status changes and deletion with bounded staff notes.
+- **AnonymousFeedbackSnapshot.java** — Aggregate counts for a future staff overview.
+- **AnonymousFeedbackPrivacyPolicy.java** — Documents identity-field omission and the limits of anonymity guarantees.
+
+**Scope:** Expands the source idea's enabled flag and string records into categorized submissions and a local staff-review workflow. The in-memory repository is process-local only. A real authorization adapter, player/staff UI, persistence, retention policy, and tests are still required. No absolute anonymity guarantee is made: host/server/network logging outside this model may reveal contextual information. No Supabase, telemetry, account integration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, and in-game behavior have not been verified.
