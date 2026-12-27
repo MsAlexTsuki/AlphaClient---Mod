@@ -9,7 +9,7 @@ public final class AimAnalyzer {
   public long getTimestampMillis(){return timestampMillis;} public float getYaw(){return yaw;} public float getPitch(){return pitch;}
  }
  private final List<Sample> samples=new ArrayList<Sample>();
- private final AimAnalyzerService service=new AimAnalyzerService(new InMemoryAimRepository(4096),new AimAnalysisSettings(),new SystemAimClock());
+ private final AimAnalyzerService service=new AimAnalyzerService(new AimAnalysisSettings(),new SystemAimClock());
  public synchronized void add(Sample sample){if(sample!=null)samples.add(sample);}
  public synchronized List<Sample> getSamples(){return Collections.unmodifiableList(new ArrayList<Sample>(samples));}
  public synchronized void clear(){samples.clear();service.clear();}
