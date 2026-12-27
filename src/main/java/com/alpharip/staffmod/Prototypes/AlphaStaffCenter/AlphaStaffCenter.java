@@ -32,7 +32,7 @@ public final class AlphaStaffCenter {
     public synchronized boolean isEnabled() { return enabled; }
     public synchronized void setEnabled(boolean value) { enabled = value; }
     public synchronized void addEntry(String value) { if (value != null && !value.trim().isEmpty()) entries.add(value); }
-    public synchronized List<String> getEntries() { return Collections.unmodifiableList(new ArrayList<String>(entries)); }
+    public synchronized List<String> getEntries() { return Collections.unmodifiableList(entries); }
     public synchronized void clearEntries() { entries.clear(); }
     public StaffCenterSettings getSettings() { return settings; }
     public StaffCenterEventBus getEvents() { return events; }
