@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,788 Java files** across **122 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,810 Java files** across **123 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -1564,6 +1564,31 @@ This manifest is generated from the current Git tree. It excludes everything und
 - `InMemoryAimChangeRepository.java`
 - `SystemAimChangeClock.java`
 
+### `AimDecelerationAnalyzer/`
+
+- `AimDecelerationAnalysisResult.java`
+- `AimDecelerationAnomaly.java`
+- `AimDecelerationAnalyzer.java`
+- `AimDecelerationEvent.java`
+- `AimDecelerationEventType.java`
+- `AimDecelerationFormatter.java`
+- `AimDecelerationService.java`
+- `AimDecelerationSettings.java`
+- `AimDecelerationStatistics.java`
+- `AimDecelerationTrend.java`
+- `AimDecelerationType.java`
+- `AimDecelerationObservation.java`
+- `AimVelocityClock.java`
+- `AimVelocityFilter.java`
+- `AimVelocityQuery.java`
+- `AimVelocityRepository.java`
+- `AimVelocitySample.java`
+- `AimVelocitySampleResult.java`
+- `AimVelocityValidator.java`
+- `AimVelocityWindow.java`
+- `InMemoryAimVelocityRepository.java`
+- `SystemAimVelocityClock.java`
+
 ### `AirHud/`
 
 - `AirHud.java`
@@ -2594,9 +2619,9 @@ The following eleven prototypes were created in `Prototypes/` from the correspon
 
 Snapshot: branch `mod-ideas`, read from the Git tree at the time this section was generated.
 
-- **122 top-level prototype folders** under `src/main/java/com/alpharip/staffmod/Prototypes/`.
+- **123 top-level prototype folders** under `src/main/java/com/alpharip/staffmod/Prototypes/`.
 - **1,788 Java source files** across those folders (including nested Java files).
-- **1,875 total tracked files** under `Prototypes/` (Java and non-Java files).
+- **1,899 total tracked files** under `Prototypes/` (Java and non-Java files).
 - The inventory below lists source paths exactly as present in the branch. A listed file proves source presence only; it does not prove compilation, registration, integration, or runtime correctness.
 - Nested files are shown relative to their top-level prototype folder. Non-Java documentation and placeholder files are not included in the Java file lists.
 
@@ -2770,6 +2795,31 @@ Snapshot: branch `mod-ideas`, read from the Git tree at the time this section wa
 - `AimChangeWindow.java`
 - `InMemoryAimChangeRepository.java`
 - `SystemAimChangeClock.java`
+
+### `AimDecelerationAnalyzer/`
+
+- `AimDecelerationAnalysisResult.java`
+- `AimDecelerationAnomaly.java`
+- `AimDecelerationAnalyzer.java`
+- `AimDecelerationEvent.java`
+- `AimDecelerationEventType.java`
+- `AimDecelerationFormatter.java`
+- `AimDecelerationService.java`
+- `AimDecelerationSettings.java`
+- `AimDecelerationStatistics.java`
+- `AimDecelerationTrend.java`
+- `AimDecelerationType.java`
+- `AimDecelerationObservation.java`
+- `AimVelocityClock.java`
+- `AimVelocityFilter.java`
+- `AimVelocityQuery.java`
+- `AimVelocityRepository.java`
+- `AimVelocitySample.java`
+- `AimVelocitySampleResult.java`
+- `AimVelocityValidator.java`
+- `AimVelocityWindow.java`
+- `InMemoryAimVelocityRepository.java`
+- `SystemAimVelocityClock.java`
 
 ### `AirHud/`
 
@@ -4685,3 +4735,27 @@ Folder: `AimChangeAnalyzer/`
 - **AimChangeService.java** — Coordinates explicit ingestion, filtering, bounded analysis, classification, statistics, threshold observations, and bounded event history.
 
 **Scope:** Expands the source idea's scalar value store into a source-aware, timestamped aim-change analysis prototype while preserving its original API. It provides sign and neutral-band classification, descriptive statistics, a coarse trend, and configurable absolute-value spike observations. Legacy facade writes are forwarded to the structured service, while the two stores remain distinct. All observations are caller-supplied; live Minecraft capture, automatic aim-change calculation, Forge hooks, GUI, persistent storage, Supabase, network calls, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, and rank/permission changes are not included. Compilation, automated tests, and in-game behavior have not been verified.
+
+
+## Aim Deceleration Analyzer
+
+Folder: `AimDecelerationAnalyzer/`
+
+- **AimDecelerationAnalyzer.java** — Preserves the original `record`, `size`, `snapshot`, `mean`, and `reset` API; forwards accepted legacy values to the structured service.
+- **AimVelocitySample.java / AimVelocitySampleResult.java** — Immutable source-tagged, timestamped signed velocity sample and typed ingestion result.
+- **AimDecelerationSettings.java** — Enablement, bounded retention/window sizes, steady-change tolerance, and minimum deceleration-rate threshold.
+- **AimVelocityClock.java / SystemAimVelocityClock.java** — Injectable timestamp source and system-clock implementation.
+- **AimVelocityValidator.java** — Validates source IDs, timestamps, and finite velocity values.
+- **AimVelocityRepository.java / InMemoryAimVelocityRepository.java** — Replaceable storage contract and synchronized bounded in-memory implementation.
+- **AimVelocityQuery.java / AimVelocityFilter.java** — Optional source/time filtering and chronological ordering.
+- **AimVelocityWindow.java** — Selects the newest configured number of samples.
+- **AimDecelerationType.java / AimDecelerationObservation.java** — Classifies adjacent same-source samples as decelerating, accelerating, or steady based on change in absolute speed; calculates speed-loss rate per second.
+- **AimDecelerationStatistics.java** — Type counts and descriptive statistics of pairwise deceleration rates.
+- **AimDecelerationAnomaly.java** — Records positive deceleration rates exceeding the configured threshold.
+- **AimDecelerationTrend.java** — Coarse first-to-last trend of pairwise deceleration rates.
+- **AimDecelerationAnalysisResult.java** — Immutable sample, pairwise observation, anomaly, statistics, and trend output.
+- **AimDecelerationEventType.java / AimDecelerationEvent.java** — Local record/analyze/reset event records; no event bus or external delivery.
+- **AimDecelerationFormatter.java** — Locale-neutral diagnostic summary.
+- **AimDecelerationService.java** — Coordinates explicit ingestion, filtering, bounded windows, pairwise speed-change calculations, statistics, threshold observations, and bounded event history.
+
+**Scope:** Expands the source idea's scalar observation store into a timestamped angular-velocity deceleration analysis prototype while preserving the original API. It calculates changes in absolute speed between consecutive same-source samples, classifies deceleration/acceleration/steady movement, and records optional threshold observations. The structured interpretation treats caller-supplied values as signed angular velocity; it does not calculate velocity from live Minecraft input. The legacy facade and structured repository are separate stores. No live Minecraft capture, Forge hooks, GUI, persistent storage, Supabase, network calls, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, and in-game behavior have not been verified.
