@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,810 Java files** across **123 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,831 Java files** across **124 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -2621,7 +2621,7 @@ Snapshot: branch `mod-ideas`, read from the Git tree at the time this section wa
 
 - **123 top-level prototype folders** under `src/main/java/com/alpharip/staffmod/Prototypes/`.
 - **1,788 Java source files** across those folders (including nested Java files).
-- **1,898 total tracked files** under `Prototypes/` (Java and non-Java files).
+- **1,920 total tracked files** under `Prototypes/` (Java and non-Java files).
 - The inventory below lists source paths exactly as present in the branch. A listed file proves source presence only; it does not prove compilation, registration, integration, or runtime correctness.
 - Nested files are shown relative to their top-level prototype folder. Non-Java documentation and placeholder files are not included in the Java file lists.
 
@@ -2998,6 +2998,30 @@ Snapshot: branch `mod-ideas`, read from the Git tree at the time this section wa
 - `AppealHeadsUpAlert.java`
 - `InMemoryAppealAlertRepository.java`
 - `SystemAppealAlertClock.java`
+
+### `AppealReopen/`
+
+- `AppealReopen.java`
+- `AppealReopenRequest.java`
+- `AppealReopenCase.java`
+- `AppealReopenStatus.java`
+- `AppealReopenDecision.java`
+- `AppealReopenResult.java`
+- `AppealReopenEventType.java`
+- `AppealReopenEvent.java`
+- `AppealReopenHistory.java`
+- `AppealReopenSettings.java`
+- `AppealReopenValidator.java`
+- `AppealReopenAccessPolicy.java`
+- `AppealReopenRepository.java`
+- `InMemoryAppealReopenRepository.java`
+- `AppealReopenClock.java`
+- `SystemAppealReopenClock.java`
+- `AppealReopenQuery.java`
+- `AppealReopenSearchService.java`
+- `AppealReopenSummary.java`
+- `AppealReopenService.java`
+- `AppealReopenFormatter.java`
 
 ### `AppealReviewWorkspace/`
 
@@ -4667,6 +4691,34 @@ Folder: `AimAccelerationAnalyzer/`
 
 **Scope:** Expands the source idea's finite scalar list and mean into a timestamped, source-aware numerical analysis prototype. The source does not define units or how aim values are obtained, so the prototype leaves both unspecified. It does not collect Minecraft rotations, listen to packets/events, track players, or determine cheating; sudden changes are numerical observations only. The compatibility facade and structured repository are separate data paths. Storage is process-local. No GUI, Forge hooks, automatic collection, persistent storage, Supabase, network calls, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, and in-game behavior have not been verified.
 
+
+## Appeal Reopen
+
+Folder: `AppealReopen/`
+
+- **AppealReopen.java** — Preserves the original addRecord, getRecords, isEnabled, setEnabled, and clear API.
+- **AppealReopenRequest.java** — Typed appeal ID, requester ID, and reason input.
+- **AppealReopenCase.java** — Immutable request snapshot with reviewer, decision note, state, and timestamps.
+- **AppealReopenStatus.java** — Pending, under-review, approved, rejected, and withdrawn states.
+- **AppealReopenDecision.java** — Explicit approve/reject decision values.
+- **AppealReopenResult.java** — Typed operation result codes and messages.
+- **AppealReopenEventType.java** — Lifecycle event categories.
+- **AppealReopenEvent.java** — Timestamped append-only lifecycle event.
+- **AppealReopenHistory.java** — Immutable event-history snapshot.
+- **AppealReopenSettings.java** — Enablement and bounded request, input, and history limits.
+- **AppealReopenValidator.java** — Validates request identifiers, reasons, and notes.
+- **AppealReopenAccessPolicy.java** — Fail-closed authorization adapter contract.
+- **AppealReopenRepository.java** — Storage contract with snapshot-checked updates.
+- **InMemoryAppealReopenRepository.java** — Synchronized process-local storage and bounded event history.
+- **AppealReopenClock.java** — Injectable time-source contract.
+- **SystemAppealReopenClock.java** — System clock implementation.
+- **AppealReopenQuery.java** — Optional appeal, requester, reviewer, status, and text filters.
+- **AppealReopenSearchService.java** — Newest-first request filtering.
+- **AppealReopenSummary.java** — Aggregate counts by lifecycle status.
+- **AppealReopenService.java** — Coordinates requests, review, decisions, withdrawal, notes, access checks, search, and history.
+- **AppealReopenFormatter.java** — Compact text representation for a future staff-facing list.
+
+**Scope:** Expands the source idea into a separate appeal-reopen request and review lifecycle while preserving its original facade API. Approval records the decision only; it does not mutate the underlying appeal status or replace the existing `AppealReviewWorkspace` flow. Structured operations fail closed until an approved access-policy adapter is supplied. Actor IDs are caller-provided and are not authentication. The default repository is process-local. No GUI, Forge hooks, persistent storage, Supabase, network calls, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, and in-game behavior have not been verified.
 
 ## Appeal Heads-Up Alert
 
