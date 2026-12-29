@@ -2657,3 +2657,17 @@ Prototype folder: `Prototypes/SeniorCoachingBoard/`
 
 **Scope and boundaries:** The coaching workflow is inferred from the idea name and the original foundation, not from a detailed product specification. The prototype does not hardcode a staff rank. `CoachingAccess.DENY_ALL` is the default; real rank/permission integration must be supplied separately and must preserve Alpha's existing rules. The prototype uses local JSON only and has no Supabase, remote synchronization, network access, production module registration, AlphaClient Core changes, or Alpha Launcher changes. Compilation, GUI behavior, storage recovery, and in-game operation have not been verified.
 
+
+## PlayerPingViewer
+
+Prototype folder: `Prototypes/PlayerPingViewer/`
+
+- **PlayerPingViewer.java** — Preserves the original idea's `update(String, int, long)`, `hasPingValue()`, and getter API while exposing a separate standalone `open()` entry point.
+- **PingViewerSettings.java** — Validates the refresh interval and initial sort mode; defaults to a 20-tick refresh and highest-ping sorting.
+- **PlayerPingSource.java / PingSnapshot.java / MinecraftPlayerPingSource.java** — Define the source boundary and immutable snapshot; the Minecraft adapter reads the existing client tab-list player-info map and sends no packets.
+- **PlayerPing.java / PingQuality.java / PingSortMode.java / PingStatistics.java** — Represent player ping values, display-only quality bands, sort modes, and summary statistics. Negative ping is unknown; zero remains known to preserve the original API semantics.
+- **PlayerNameSanitizer.java / PlayerNameFilter.java / PingSorter.java / PingStatisticsCalculator.java / RefreshTimer.java / PingViewController.java** — Provide name cleanup, search, sorting, statistics, refresh cadence, and view state.
+- **PingFormatter.java / PingScrollState.java / PingListRenderer.java / GuiPlayerPingViewer.java** — Format values and render the searchable, sortable, scrollable screen with player count, average, and highest ping.
+
+**Scope and boundaries:** Reads server-reported tab-list ping values; it does not independently measure latency or send packets. It refreshes every 20 client ticks while its screen is open. The original update/getter operations are preserved in the prototype facade. Standalone only: no key binding, command, StaffMods/Core registration, permission check, persistent settings, ping history, alerts, Supabase, remote persistence, telemetry, `development` integration, or Alpha Launcher changes. Compilation and in-game behavior have not been verified.
+
