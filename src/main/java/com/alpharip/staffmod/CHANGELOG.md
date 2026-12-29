@@ -34,7 +34,7 @@ This changelog records concrete code, modules, prototypes, UI, commands, support
 - **AutoSprintMovementState.java** — Host-supplied movement and food facts.
 - **AutoSprintTickContext.java** — Groups state required by a future host adapter.
 - Added `Prototypes/AutoSprint/README.md` with the full Java file inventory, preserved decision rules, integration boundary and verification status.
-- Updated the central repository README with the complete 22-file inventory and post-addition total of 4,017 Java files across 270 prototype folders.
+- Updated the central repository README with the complete 22-file inventory and post-addition total of 4,016 Java files across 270 prototype folders.
 - Removed the original `staffops/ideas/AutoSprintMod.java` source after creating the prototype and documentation.
 - Compilation, automated tests, Forge integration and in-game behavior were not verified. No production registration, AlphaClient Core, `development`, Alpha Launcher, Supabase, network activity, telemetry or rank/permission changes were made.
 
