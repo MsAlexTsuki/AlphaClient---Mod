@@ -5513,4 +5513,4 @@ Location: `src/main/java/com/alpharip/staffmod/Prototypes/AlphaDetectionCore/`. 
 
 ## AutoClickPatternDetector Prototype
 
-Location: `src/main/java/com/alpharip/staffmod/Prototypes/AutoClickPatternDetector/`. Caller-driven click-timing analysis preserving the original interval and average methods. Adds validation, descriptive interval statistics, short-interval burst grouping, neutral timing classifications, sample-sufficiency reporting, bounded local history, filtering and diagnostic formatting. It does not collect clicks or determine whether a player is cheating. See the prototype README for the complete 19-file inventory and usage.
+Location: `src/main/java/com/alpharip/staffmod/Prototypes/AutoClickPatternDetector/`. Caller-driven click-timing analysis preserving the original interval and average methods. Adds validation, descriptive interval statistics, short-interval burst grouping, neutral timing classifications, sample-sufficiency reporting, bounded local history, filtering and diagnostic formatting. It does not collect clicks or determine whether a player is cheating. See the prototype README for the complete 20-file inventory and usage.
