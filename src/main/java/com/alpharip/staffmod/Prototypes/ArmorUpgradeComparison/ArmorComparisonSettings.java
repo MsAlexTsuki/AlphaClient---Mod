@@ -1,4 +1,4 @@
-package com.alpharip.staffmod.Prototypes.ArmorUpgradeComparison;
+package com.alpharip.staffmod.armorupgradecomparison;
 public final class ArmorComparisonSettings {
     private final double protectionWeight, durabilityWeight;
     public ArmorComparisonSettings(double protectionWeight,double durabilityWeight){
