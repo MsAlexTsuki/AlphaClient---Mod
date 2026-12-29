@@ -1,4 +1,4 @@
-package com.alpharip.staffmod.Prototypes.ArmorUpgradeComparison;
+package com.alpharip.staffmod.armorupgradecomparison;
 import java.util.Map;
 public final class ArmorComparisonValidator {
     public String validate(ArmorLoadout loadout){
