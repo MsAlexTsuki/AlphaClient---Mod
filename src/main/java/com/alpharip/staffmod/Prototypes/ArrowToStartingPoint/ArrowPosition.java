@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.arrowtostartingpoint;
+public final class ArrowPosition { private final double x,z,yaw; public ArrowPosition(double x,double z,double yaw){this.x=x;this.z=z;this.yaw=yaw;} public double getX(){return x;} public double getZ(){return z;} public double getYawDegrees(){return yaw;} }
