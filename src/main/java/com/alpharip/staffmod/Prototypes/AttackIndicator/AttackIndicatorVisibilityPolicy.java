@@ -1,2 +1,2 @@
 package com.alpharip.staffmod.prototypes.attackindicator;
-public final class AttackIndicatorVisibilityPolicy { public boolean shouldDisplay(boolean player,boolean enabled,boolean unlocked,boolean debug,boolean hud,AttackIndicatorSnapshot s){return player&&enabled&&unlocked&&!debug&&hud&&s!=null&&s.isValid();} }
+public final class AttackIndicatorVisibilityPolicy { public boolean shouldDisplay(boolean player,boolean fontRenderer,boolean enabled,boolean unlocked,boolean debug,boolean hud,AttackIndicatorSnapshot s){return player&&fontRenderer&&enabled&&unlocked&&!debug&&hud&&s!=null&&s.isValid();} }

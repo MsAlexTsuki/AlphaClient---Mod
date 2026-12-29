@@ -1,7 +1,7 @@
 # Attack Indicator Prototype
 
 ## Overview
-A standalone prototype for displaying the local player's vanilla attack cooldown as a percentage. It follows the original idea's calculation and visibility conditions: player state must be available, the module must be enabled and unlocked, and the debug overlay must not be visible.
+A standalone prototype for displaying the local player's vanilla attack cooldown as a percentage. It follows the original idea's calculation and visibility conditions: player and font renderer must be available, the module must be enabled and unlocked, and the debug overlay must not be visible.
 
 ## Included
 - Conversion of the supplied vanilla cooled-attack-strength value (0.0–1.0) into a clamped 0–100 percentage.

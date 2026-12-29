@@ -297,7 +297,7 @@ Folder: `Combo/`
 
 Folder: `src/main/java/com/alpharip/staffmod/Prototypes/AttackIndicator/`.
 
-- **AttackIndicatorMod.java** — Standalone facade preserving the original feature concept; accepts host-supplied cooldown strength and player/module/debug visibility conditions.
+- **AttackIndicatorMod.java** — Standalone facade preserving the original feature concept; accepts host-supplied cooldown strength and player/font-renderer/module/debug visibility conditions.
 - **AttackIndicatorCalculator.java / AttackIndicatorSnapshot.java / AttackIndicatorValidator.java** — Validate the normalized vanilla cooldown value and convert it into a clamped percentage snapshot.
 - **AttackIndicatorService.java / AttackIndicatorResult.java / AttackIndicatorVisibilityPolicy.java** — Coordinate calculation, visibility gating, text, and READY/charging state.
 - **AttackIndicatorSettings.java** — Holds HUD visibility, the `Attack: ` prefix, and screen coordinates.
