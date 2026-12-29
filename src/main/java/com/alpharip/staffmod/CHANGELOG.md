@@ -1872,7 +1872,7 @@ The following entries fill feature-level documentation gaps found when comparing
 - **HudVisibilityFilter.java** — Filters rule lists by enabled state, exact signal key and case-insensitive ID/description text.
 - **HudVisibilityFormatter.java** — Formats decisions and rules as readable plain-text diagnostics.
 - Added a dedicated prototype README documenting every Java file, the caller-driven evaluation flow, preserved defaults and integration boundaries.
-- Updated the central repository README and its prototype inventory from 2229 Java files across 214 Java-containing folders to 2249 Java files across 215 folders.
+- Updated the central repository README and its prototype inventory from 4103 Java files across 274 Java-containing folders to 4122 Java files across 275 folders.
 - Updated this StaffMod changelog with individual descriptions of all 20 Java files created for the prototype.
 - Removed the original `staffops/ideas/AutohideHud.java` source after creating the prototype and documentation.
 
