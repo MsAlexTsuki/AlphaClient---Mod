@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,873 Java files** across **125 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,887 Java files** across **126 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -870,6 +870,23 @@ Folder: `armorbreakwarning/`
 
 **Prototype boundary:** The original idea provides a fixed 10% threshold and a HUD warning with the number of low-durability armor pieces. The configurable threshold and standalone settings screen are prototype additions. This checks only the local player's equipped armor; it is separate from opponent armor-break prediction. Registration is explicit. No existing menu button, keybind, AlphaModuleRegistry integration, AlphaClient Core registration, rank permission, Supabase, or Launcher integration is included. Compilation and in-game behavior remain unverified.
 
+
+## Armor Tinting
+
+Folder: `ArmorTinting/`
+
+- **ArmorTinting.java** — Standalone facade retaining the original enabled flag and record-list API.
+- **ArmorTintService.java** — Creates, renames, activates, updates, and removes local tint profiles; applies presets to individual armor slots.
+- **ArmorTintSettings.java** — Holds feature enablement and the active profile ID.
+- **ArmorColor.java** and **ArmorColorParser.java** — Validated RGB values and six-digit hexadecimal parsing.
+- **ArmorSlot.java** and **ArmorTint.java** — Four armor slots and their individual color/enabled settings.
+- **ArmorTintProfile.java** — Immutable named profiles with per-slot tint selections.
+- **ArmorTintPreset.java** and **ArmorTintPalette.java** — Named colors and a small built-in palette.
+- **ArmorTintValidator.java** — Validates profile IDs and display names.
+- **ArmorTintRepository.java** and **InMemoryArmorTintRepository.java** — Profile storage contract and bounded in-memory implementation.
+- **ArmorTintResult.java** — Operation result with status, message, and optional profile.
+
+**Prototype boundary:** This is a standalone data/service prototype. It models RGB tint profiles and per-slot selections only; it does not change Minecraft item colors, inspect equipped armor, render a preview/HUD, provide a GUI, or register Forge events. Storage is in-memory only. No Supabase, network, AlphaClient Core, production registration, rank/permission, or Launcher integration is included. Compilation and in-game behavior have not been verified.
 
 ## Auto Loading Server Profiles — complete source and integration audit (2026-11-27)
 
