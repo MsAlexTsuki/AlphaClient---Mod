@@ -8,6 +8,34 @@ This changelog records concrete code, modules, prototypes, UI, commands, support
 
 ### 2026-12-30
 
+#### AutoText — local text-snippet prototype
+- Expanded the original configuration-only `AutoText.java` scaffold into a 20-file local text-snippet prototype under `Prototypes/AutoText/`.
+- **AutoText.java** — Facade retaining the original enabled=false, category=Chat/automation and style=default settings.
+- **AutoTextEntry.java** — Immutable user-defined text snippet with identifier, content, category, style and creation/update timestamps.
+- **AutoTextCategory.java** — Validated value object for a snippet category label.
+- **AutoTextStyle.java** — Validated value object for a snippet style label.
+- **AutoTextValidator.java** — Validates required identifiers, content, category and style fields.
+- **AutoTextRepository.java** — Storage contract for finding, listing, saving and removing snippets.
+- **InMemoryAutoTextRepository.java** — Synchronized process-local repository that preserves insertion order and returns immutable list copies.
+- **AutoTextResult.java** — Typed success/failure response for snippet management operations.
+- **AutoTextService.java** — Coordinates validation and add/update/remove/list/snapshot operations while preserving creation timestamps on updates.
+- **AutoTextSnapshot.java** — Immutable snapshot of the configured snippet collection.
+- **AutoTextQuery.java** — Defines optional category, style and text-substring search criteria.
+- **AutoTextFilter.java** — Filters snapshots by category, style and case-insensitive content substring.
+- **AutoTextSelection.java** — Represents an explicit selection by snippet identifier.
+- **AutoTextPreview.java** — Carries preview text for an explicitly selected snippet.
+- **AutoTextFormatter.java** — Creates previews only when AutoText is enabled and formats snippet metadata.
+- **AutoTextEventType.java** — Defines local entry lifecycle and preview event categories.
+- **AutoTextEvent.java** — Timestamped local event data model without a remote event bus.
+- **AutoTextUsageRecord.java** — Stores a local timestamped record of an explicitly selected snippet.
+- **AutoTextHistory.java** — Defines the local usage-history recording and retrieval contract.
+- **InMemoryAutoTextHistory.java** — Implements bounded, newest-first process-local usage history.
+- Added `Prototypes/AutoText/README.md` documenting every Java file, the explicit create/filter/select/preview flow, preserved defaults and integration boundaries.
+- Updated the central repository README to include the prototype and the verified post-change inventory of **4,057 Java files across 272 prototype folders**.
+- Removed the original `staffops/ideas/AutoText.java` file after creating the prototype and documentation.
+- No Forge event registration, Minecraft chat integration, GUI, keybind, automatic triggers, message sending, persistent storage, Supabase, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher or rank/permission changes were made. Compilation, automated tests, Forge compatibility, chat insertion and in-game behavior have not been verified.
+
+
 #### Auto Commands on Join — standalone command-planning prototype
 - Expanded the original `AutoCommandsOnJoin.java` idea into a 23-file, engine-neutral prototype under `Prototypes/AutoCommandsOnJoin/`.
 - **AutoCommandsOnJoin.java** — Compatibility facade preserving the original enabled flag and add/get/clear API.

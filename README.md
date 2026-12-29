@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory after this addition: **4038 Java files** across **271 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory after this addition: **4057 Java files** across **272 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -52,6 +52,33 @@ Folder: `AutoCommandsOnJoin/`
 - **AutoCommandFormatter.java** — Formats dispatch reports into readable plain text.
 
 **Integration required:** connect a join-event adapter to the existing client lifecycle and provide an explicitly approved command-dispatch gateway. The prototype stores configured commands, creates plans and models dispatch results; it does not send chat or commands itself. No GUI, persistence, Supabase, production registration, Core/development, Launcher or rank/permission changes are included. Compilation and in-game behavior have not been verified.
+
+## AutoText
+
+Folder: `AutoText/`
+
+- **AutoText.java** — Facade retaining the original enabled=false, category=Chat/automation and style=default settings.
+- **AutoTextEntry.java** — Immutable user-defined text snippet with identifier, content, category, style and creation/update timestamps.
+- **AutoTextCategory.java** — Validated value object for a snippet category label.
+- **AutoTextStyle.java** — Validated value object for a snippet style label.
+- **AutoTextValidator.java** — Validates required identifiers, content, category and style fields.
+- **AutoTextRepository.java** — Storage contract for finding, listing, saving and removing snippets.
+- **InMemoryAutoTextRepository.java** — Synchronized process-local repository that preserves insertion order and returns immutable list copies.
+- **AutoTextResult.java** — Typed success/failure response for snippet management operations.
+- **AutoTextService.java** — Coordinates validation and add/update/remove/list/snapshot operations while preserving creation timestamps on updates.
+- **AutoTextSnapshot.java** — Immutable snapshot of the configured snippet collection.
+- **AutoTextQuery.java** — Defines optional category, style and text-substring search criteria.
+- **AutoTextFilter.java** — Filters snapshots by category, style and case-insensitive content substring.
+- **AutoTextSelection.java** — Represents an explicit selection by snippet identifier.
+- **AutoTextPreview.java** — Carries preview text for an explicitly selected snippet.
+- **AutoTextFormatter.java** — Creates previews only when AutoText is enabled and formats snippet metadata.
+- **AutoTextEventType.java** — Defines local entry lifecycle and preview event categories.
+- **AutoTextEvent.java** — Timestamped local event data model without a remote event bus.
+- **AutoTextUsageRecord.java** — Stores a local timestamped record of an explicitly selected snippet.
+- **AutoTextHistory.java** — Defines the local usage-history recording and retrieval contract.
+- **InMemoryAutoTextHistory.java** — Implements bounded, newest-first process-local usage history.
+
+**Integration required:** the current prototype manages local snippets and previews explicit selections only. A future host integration would need to provide an approved UI insertion action. It does not insert or send chat messages. No Forge hooks, automatic triggers, persistence, Supabase, production registration, Core/development, Launcher or rank/permission changes are included. Compilation and in-game behavior have not been verified.
 
 ## Arrow to Starting Point
 
