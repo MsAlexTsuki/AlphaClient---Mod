@@ -1,0 +1,5 @@
+package com.alpharip.staffmod.alphacombatcore;
+
+import java.util.ArrayList; import java.util.Collections; import java.util.List; import java.util.Map;
+
+public final class CombatCoreSnapshot { private final boolean enabled; private final Map<String,String> options; private final List<CombatRecord> records; private final List<CombatStatistic> statistics; private final List<CombatSession> sessions; public CombatCoreSnapshot(boolean e,Map<String,String> o,List<CombatRecord> r,List<CombatStatistic> s,List<CombatSession> sessions){enabled=e;options=o;records=Collections.unmodifiableList(new ArrayList<CombatRecord>(r));statistics=Collections.unmodifiableList(new ArrayList<CombatStatistic>(s));this.sessions=Collections.unmodifiableList(new ArrayList<CombatSession>(sessions));} public boolean isEnabled(){return enabled;} public Map<String,String> getOptions(){return options;} public List<CombatRecord> getRecords(){return records;} public List<CombatStatistic> getStatistics(){return statistics;} public List<CombatSession> getSessions(){return sessions;} }

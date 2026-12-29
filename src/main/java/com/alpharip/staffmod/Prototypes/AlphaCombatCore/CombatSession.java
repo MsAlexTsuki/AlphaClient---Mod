@@ -1,0 +1,3 @@
+package com.alpharip.staffmod.alphacombatcore;
+
+public final class CombatSession { private final String id,label; private final long startedAt; private final Long endedAt; public CombatSession(String id,String label,long startedAt,Long endedAt){this.id=id;this.label=label;this.startedAt=startedAt;this.endedAt=endedAt;} public String getId(){return id;} public String getLabel(){return label;} public long getStartedAt(){return startedAt;} public Long getEndedAt(){return endedAt;} public boolean isActive(){return endedAt==null;} public CombatSession close(long now){return new CombatSession(id,label,startedAt,now);} }

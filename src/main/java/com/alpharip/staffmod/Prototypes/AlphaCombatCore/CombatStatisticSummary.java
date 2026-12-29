@@ -1,0 +1,3 @@
+package com.alpharip.staffmod.alphacombatcore;
+
+public final class CombatStatisticSummary { private final String name,unit; private final int count; private final double average,min,max; public CombatStatisticSummary(String name,String unit,int count,double average,double min,double max){this.name=name;this.unit=unit;this.count=count;this.average=average;this.min=min;this.max=max;} public String getName(){return name;} public String getUnit(){return unit;} public int getCount(){return count;} public double getAverage(){return average;} public double getMin(){return min;} public double getMax(){return max;} }

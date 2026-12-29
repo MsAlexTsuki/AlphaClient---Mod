@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified repository Java inventory after this addition: **4162 Java files** across **277 Java-containing folders**. See the complete file manifest near the end of this README.
+- Current verified repository Java inventory after this addition: **4184 Java files** across **278 Java-containing folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -5412,4 +5412,61 @@ Folder: `src/main/java/com/alpharip/staffmod/Prototypes/AlphaCheatInvestigationS
 - `InMemoryInvestigationEvidenceStore.java`
 - `InvestigationService.java`
 - `InvestigationReportFormatter.java`
+- `README.md`
+
+
+## Alpha Combat Core
+
+Folder: `src/main/java/com/alpharip/staffmod/Prototypes/AlphaCombatCore/`
+
+- **AlphaCombatCore.java** — Compatibility facade preserving the original feature constants, enabled toggle, string options, record(), getRecords(), searchRecords() and clearRecords() methods.
+- **CombatCoreSettings.java** — Thread-safe local enabled state and key/value preferences with defensive option-map snapshots.
+- **CombatRecord.java** — Immutable caller-supplied text record with identifier, category, source label and timestamp.
+- **CombatRecordStore.java** — Storage contract for adding, listing, clearing and counting combat records.
+- **InMemoryCombatRecordStore.java** — Synchronized bounded in-memory record store with configurable capacity and defensive list snapshots.
+- **CombatRecordValidator.java** — Rejects null and blank text records.
+- **CombatRecordCategory.java** — Defines broad record categories for callers that choose to classify entries.
+- **CombatRecordQuery.java** — Carries optional text, category, timestamp range and result-limit criteria.
+- **CombatRecordFilter.java** — Filters supplied records by category, timestamp range, case-insensitive text and optional latest-result limit.
+- **CombatStatistic.java** — Immutable named numeric metric with caller-defined unit and timestamp.
+- **CombatStatisticValidator.java** — Validates non-empty metric names and finite numeric values.
+- **CombatStatisticStore.java** — Storage contract for caller-supplied numeric metrics.
+- **InMemoryCombatStatisticStore.java** — Synchronized process-local statistic store with defensive snapshots.
+- **CombatStatisticSummary.java** — Immutable aggregate containing sample count, average, minimum and maximum for a name/unit group.
+- **CombatStatisticAggregator.java** — Groups supplied metrics by name and unit and calculates descriptive summaries without interpreting their meaning.
+- **CombatSession.java** — Immutable manually managed session metadata with start/end timestamps and a close operation.
+- **CombatSessionManager.java** — Starts and stops caller-managed sessions and exposes defensive session-list snapshots.
+- **CombatCoreEvent.java** — Timestamped local diagnostic event model.
+- **CombatCoreEventLog.java** — Maintains a bounded in-memory diagnostic event list.
+- **CombatCoreSnapshot.java** — Immutable combined snapshot of enabled state, options, records, metrics and sessions.
+- **CombatCoreService.java** — Coordinates local settings, text records, caller-provided metrics, filtering, sessions, snapshots and diagnostic events.
+- **CombatCoreFormatter.java** — Formats metric summaries and session metadata as plain text.
+
+**Scope and limitations:** The original source aggregates text records and string preferences. This prototype preserves that API and adds caller-supplied numeric metrics, descriptive aggregation, manual session metadata, filtering and local snapshots. It does not collect combat events, measure CPS, inspect Minecraft state or packets, render a HUD, or make anti-cheat decisions. No Forge hooks, GUI, persistent storage, Supabase, network activity, telemetry, production registration, Core/development, Alpha Launcher or rank/permission changes are included. Compilation, tests and in-game behavior have not been verified.
+
+
+## Alpha Combat Core — file inventory
+
+- `AlphaCombatCore.java`
+- `CombatCoreSettings.java`
+- `CombatRecord.java`
+- `CombatRecordStore.java`
+- `InMemoryCombatRecordStore.java`
+- `CombatRecordValidator.java`
+- `CombatRecordCategory.java`
+- `CombatRecordQuery.java`
+- `CombatRecordFilter.java`
+- `CombatStatistic.java`
+- `CombatStatisticValidator.java`
+- `CombatStatisticStore.java`
+- `InMemoryCombatStatisticStore.java`
+- `CombatStatisticSummary.java`
+- `CombatStatisticAggregator.java`
+- `CombatSession.java`
+- `CombatSessionManager.java`
+- `CombatCoreEvent.java`
+- `CombatCoreEventLog.java`
+- `CombatCoreSnapshot.java`
+- `CombatCoreService.java`
+- `CombatCoreFormatter.java`
 - `README.md`

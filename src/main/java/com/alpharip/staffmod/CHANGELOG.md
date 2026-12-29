@@ -1944,3 +1944,37 @@ The following entries fill feature-level documentation gaps found when comparing
 - Removed the original `staffops/ideas/anticheat Client-Side/AlphaCheatInvestigationSuite.java` source file after creating the prototype and documentation.
 
 **Scope and verification:** The original source only stores case-reference strings. This prototype provides case records, status and assignment fields, staff-entered notes, evidence-reference metadata, searching and bounded local activity history. It does not implement cheat detection, inspect Minecraft behavior or packets, verify evidence contents, make findings, assign guilt, or trigger punishments. All stores are process-local and non-persistent. No Forge hooks, GUI, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, Forge compatibility and in-game behavior have not been verified.
+
+
+### 2026-12-30
+
+#### Alpha Combat Core
+- Created `Prototypes/AlphaCombatCore/` with 22 Java files, preserving the original text-record and settings facade while expanding its local data model.
+- **AlphaCombatCore.java** — Compatibility facade preserving the original feature constants, enabled toggle, string options, record(), getRecords(), searchRecords() and clearRecords() methods.
+- **CombatCoreSettings.java** — Thread-safe local enabled state and key/value preferences with defensive option-map snapshots.
+- **CombatRecord.java** — Immutable caller-supplied text record with identifier, category, source label and timestamp.
+- **CombatRecordStore.java** — Storage contract for adding, listing, clearing and counting combat records.
+- **InMemoryCombatRecordStore.java** — Synchronized bounded in-memory record store with configurable capacity and defensive list snapshots.
+- **CombatRecordValidator.java** — Rejects null and blank text records.
+- **CombatRecordCategory.java** — Defines broad record categories for callers that choose to classify entries.
+- **CombatRecordQuery.java** — Carries optional text, category, timestamp range and result-limit criteria.
+- **CombatRecordFilter.java** — Filters supplied records by category, timestamp range, case-insensitive text and optional latest-result limit.
+- **CombatStatistic.java** — Immutable named numeric metric with caller-defined unit and timestamp.
+- **CombatStatisticValidator.java** — Validates non-empty metric names and finite numeric values.
+- **CombatStatisticStore.java** — Storage contract for caller-supplied numeric metrics.
+- **InMemoryCombatStatisticStore.java** — Synchronized process-local statistic store with defensive snapshots.
+- **CombatStatisticSummary.java** — Immutable aggregate containing sample count, average, minimum and maximum for a name/unit group.
+- **CombatStatisticAggregator.java** — Groups supplied metrics by name and unit and calculates descriptive summaries without interpreting their meaning.
+- **CombatSession.java** — Immutable manually managed session metadata with start/end timestamps and a close operation.
+- **CombatSessionManager.java** — Starts and stops caller-managed sessions and exposes defensive session-list snapshots.
+- **CombatCoreEvent.java** — Timestamped local diagnostic event model.
+- **CombatCoreEventLog.java** — Maintains a bounded in-memory diagnostic event list.
+- **CombatCoreSnapshot.java** — Immutable combined snapshot of enabled state, options, records, metrics and sessions.
+- **CombatCoreService.java** — Coordinates local settings, text records, caller-provided metrics, filtering, sessions, snapshots and diagnostic events.
+- **CombatCoreFormatter.java** — Formats metric summaries and session metadata as plain text.
+- Added a dedicated prototype README with a complete Java-file inventory, data flow, preserved API and explicit integration boundaries.
+- Updated the central repository README and Java inventory from 4162 Java files across 277 Java-containing folders to 4184 Java files across 278 folders.
+- Updated this StaffMod changelog with individual descriptions of all 22 Java files.
+- Removed the original `staffops/ideas/anticheat Client-Side/AlphaCombatCore.java` source file after creating the prototype and documentation.
+
+**Scope and verification:** The original source aggregates local string records and configurable preferences. This prototype adds caller-supplied metrics and descriptive summaries, manual session records, filtering, snapshots and bounded diagnostics. It does not automatically measure combat, calculate live CPS, inspect Minecraft events or packets, render a HUD, detect cheating or trigger enforcement. Storage is process-local and non-persistent. No Forge hooks, GUI, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, Forge compatibility and in-game behavior have not been verified.
