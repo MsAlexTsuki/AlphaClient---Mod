@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory before this addition: **2,039 Java files** across **135 top-level prototype folders**. After adding Attack Timing HUD: **2,057 Java files** across **136 top-level prototype folders**. See the complete file manifest near the end of this README. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory before this addition: **2,057 Java files** across **136 top-level prototype folders**. After adding Auction Price History from Chat: **2,078 Java files** across **137 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -5018,3 +5018,32 @@ Folder: `AttackTimingMod/`
 - **AttackTimingClock.java / SystemAttackTimingClock.java** — Injectable timestamp source and system implementation.
 
 **Scope:** Expands the original AttackTimingMod HUD idea into a renderer-neutral state and presentation prototype while preserving its labels, default position/colors, and visibility gates. READY and SWINGING describe only the local hand-swing flag; they do not represent cooldown, confirmed attacks, hit registration, server timing, click timing, or anti-cheat evidence. The earlier Attack Timing Analyzer remains separate. No Minecraft/Forge imports, event registration, live capture, packet inspection, persistent storage, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, Forge compatibility, HUD rendering, and in-game behavior have not been verified.
+
+
+## Auction Price History from Chat
+
+Folder: `AuctionPriceHistoryFromChat/`
+
+- **AuctionPriceHistoryFromChat.java** — Preserves the original enabled, currencyLabel and searchQuery fields; exposes chat intake, snapshots, service access and clear.
+- **AuctionChatMessage.java** — Immutable chat text and timestamp input model for a future host adapter.
+- **AuctionListing.java** — Validated item name, BigDecimal price and currency token.
+- **AuctionPriceRecord.java** — Immutable observed listing with ID, price, currency, timestamp and original chat line.
+- **AuctionPriceHistoryEntry.java** — Adds a local insertion sequence to each stored record.
+- **AuctionPriceHistoryStore.java** — Storage interface for add, list and clear operations.
+- **InMemoryAuctionPriceHistoryStore.java** — Thread-safe bounded store with a default capacity of 1,000 records.
+- **AuctionPriceParserSettings.java** — Caller-defined regex and capture-group indexes for item, decimal price and currency.
+- **AuctionChatParseResult.java** — Typed parsed, unmatched, invalid and ignored outcomes.
+- **AuctionChatParser.java** — Parses only a configured pattern; no server-specific chat format is assumed.
+- **AuctionPriceQuery.java** — Filters by item text, currency and timestamp range.
+- **AuctionPriceStatistics.java** — Count, minimum, maximum and average for one currency group.
+- **AuctionPriceTrend.java** — First-to-last price direction with insufficient-data state.
+- **AuctionPriceValidator.java** — Validates parsed item, price and currency values.
+- **AuctionPriceHistorySnapshot.java** — Immutable query result and stored-record count.
+- **AuctionPriceHistoryEventType.java** — Accepted, ignored and cleared diagnostic event types.
+- **AuctionPriceHistoryEvent.java** — Timestamped local diagnostic event.
+- **AuctionPriceHistoryClock.java** — Injectable clock contract.
+- **SystemAuctionPriceHistoryClock.java** — System clock used for local diagnostic timestamps.
+- **AuctionPriceHistoryFormatter.java** — Formats snapshot entries as readable plain text.
+- **AuctionPriceHistoryService.java** — Coordinates parsing, validation, bounded storage, filtering, statistics, trend and diagnostics.
+
+**Scope:** Expands the original configuration-only idea into a configurable chat-listing parser and local price-history model. Since the source did not define chat syntax or currency rules, the parser requires a caller-supplied regular expression and capture groups. Stored records represent observed listings, not confirmed sales. The store is in-memory only. No live chat listener, Forge hooks, GUI, persistence, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Java 8 source compilation and a local parser/history smoke test passed; actual server formats, Forge integration and in-game behavior remain unverified.

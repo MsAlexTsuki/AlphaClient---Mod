@@ -6,6 +6,37 @@
 
 This changelog records concrete code, modules, prototypes, UI, commands, supporting systems, and repository changes. It is not a feature proposal catalogue. Items are grouped by the work that was created or expanded. Standalone prototypes and idea foundations are labelled as such; their presence does not mean they are integrated into the playable client.
 
+### 2026-12-30
+
+#### Auction Price History from Chat — standalone prototype
+- Expanded the original `AuctionPriceHistoryFromChat.java` configuration-only foundation into a 21-file Java prototype under `Prototypes/AuctionPriceHistoryFromChat/`.
+- **AuctionPriceHistoryFromChat.java** — Preserved the original public `enabled`, `currencyLabel`, and `searchQuery` fields and their defaults. Added a facade for explicit chat-message intake, snapshot retrieval, service access, and clearing local history.
+- **AuctionChatMessage.java** — Added an immutable input model carrying the exact chat text and its supplied timestamp for a future host adapter.
+- **AuctionListing.java** — Added a validated parsed-listing model containing item name, decimal price, and currency token.
+- **AuctionPriceRecord.java** — Added immutable observation records with generated ID, item name, `BigDecimal` price, currency, timestamp, and original chat line. A record means a listing was observed; it does not prove that an auction sold.
+- **AuctionPriceHistoryEntry.java** — Added a sequence-numbered wrapper for stored price records so local insertion order is retained.
+- **AuctionPriceHistoryStore.java** — Added a replaceable storage contract with add, list, and clear operations.
+- **InMemoryAuctionPriceHistoryStore.java** — Added a synchronized in-memory implementation with defensive list snapshots and a configurable capacity (1,000 entries by default). Oldest entries are discarded when the capacity is exceeded.
+- **AuctionPriceParserSettings.java** — Added explicit regular-expression configuration and capture-group indexes for item name, price, and currency. No server-specific auction message syntax is hard-coded.
+- **AuctionChatParseResult.java** — Added typed `PARSED`, `NO_MATCH`, `INVALID`, and `IGNORED` outcomes with an optional parsed listing and diagnostic message.
+- **AuctionChatParser.java** — Added parsing for caller-configured patterns, decimal conversion through `BigDecimal`, and controlled handling for invalid regexes, missing capture groups, and malformed prices.
+- **AuctionPriceQuery.java** — Added item-name substring, currency, and inclusive timestamp-range filters with range validation.
+- **AuctionPriceStatistics.java** — Added result values for observation count, minimum, maximum, and arithmetic average. Statistics are calculated within one currency group to avoid combining unlike currency values.
+- **AuctionPriceTrend.java** — Added `INSUFFICIENT_DATA`, `UNCHANGED`, `INCREASED`, and `DECREASED` trend states based on the first and last selected observations in the same currency group.
+- **AuctionPriceValidator.java** — Added validation for non-empty item/currency fields and non-negative decimal prices.
+- **AuctionPriceHistorySnapshot.java** — Added an immutable query snapshot containing matching entries and the total stored-entry count.
+- **AuctionPriceHistoryEventType.java** — Added local diagnostic event types for accepted records, ignored messages, and history clearing.
+- **AuctionPriceHistoryEvent.java** — Added timestamped local diagnostic records with a short detail field; events are not transmitted.
+- **AuctionPriceHistoryClock.java** — Added an injectable clock contract for deterministic diagnostic timestamps.
+- **SystemAuctionPriceHistoryClock.java** — Added the system-clock implementation used by the default facade.
+- **AuctionPriceHistoryFormatter.java** — Added a plain-text formatter for readable item, price, currency, and timestamp history lines.
+- **AuctionPriceHistoryService.java** — Added the coordinator for parser configuration, message parsing, listing validation, currency override handling, record creation, bounded storage, item/currency/time filtering, single-currency statistics, first-to-last trend calculation, and a 100-event bounded diagnostic history.
+- Added a dedicated prototype README documenting every Java file, the data flow, configuration requirements, assumptions, and integration boundaries.
+- Updated the central StaffMod README with the complete 21-file inventory and corrected the verified prototype count from 2,057 to 2,078 Java files across 137 top-level prototype folders.
+- Removed the original source idea file `staffops/ideas/AuctionPriceHistoryFromChat.java` after creating the prototype and its documentation.
+- Verified Java 8 source compilation and a local smoke test covering configured chat parsing, record storage, snapshot retrieval, statistics, and the insufficient-data trend state.
+- The original idea did not specify auction chat syntax, currency conventions, or whether chat lines represent listings or completed sales. The prototype therefore requires a caller-provided regex and capture groups; its records are observations only. No live Minecraft chat listener, Forge registration, GUI/HUD, persistent storage, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Actual server-format compatibility, Forge integration, and in-game behavior have not been verified.
+
 ## AlphaClient client, modules and interface
 
 ### Main menu and module navigation
