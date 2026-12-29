@@ -839,3 +839,69 @@ The idea-source directory also contains concrete Java foundations for many named
 - The labels describe only the local hand-swing state, not weapon cooldown, confirmed attacks, hit registration, server timing, click timing, or anti-cheat evidence.
 - No Forge event registration, live Minecraft capture, packet inspection, persistent storage, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes were added.
 - Compilation, automated tests, Forge compatibility, HUD rendering, and in-game behavior have not been verified.
+
+### 2026-12-29
+
+#### Arrow to Starting Point
+- Added a standalone navigation-calculation prototype under `Prototypes/ArrowToStartingPoint/` with 16 Java source files and a dedicated README.
+- Preserved the original enabled, distance-display, and direction-display settings.
+- Added immutable position, target, settings, result, and indicator models, plus target registration and active-target session handling.
+- Added input validation, horizontal-distance calculation, bearing calculation, relative-angle calculation, navigation service/controller, status handling, and display formatting.
+- Kept coordinate and yaw input caller-supplied. No live Minecraft state reading, Forge hooks, HUD rendering, GUI, automatic start-point discovery, dimension handling, waypoint persistence, Supabase, network calls, production registration, or Launcher changes were added.
+- Removed the original `staffops/ideas/ArrowToStartingPoint.java` source after the prototype handoff.
+- Compilation, automated tests, and in-game behavior have not been verified.
+
+#### Ask Mentor Button
+- Added a standalone local mentor-request prototype under `Prototypes/AskMentorButton/` with 16 Java source files and a dedicated README.
+- Preserved the original constants and request creation/snapshot API.
+- Added immutable request records, OPEN/CLAIMED/ANSWERED/CLOSED lifecycle states, input validation, duplicate-ID protection, an in-memory repository, and service operations for creating, claiming, answering, closing, and retrieving requests.
+- Added filtering, summaries, settings, formatting, and request-event models.
+- Kept mentor permissions explicitly unresolved. The access-policy contract defaults to deny and is not connected to authentication or authorization; no actual button, GUI, chat delivery, notifications, mentor discovery, persistent storage, Forge event integration, Supabase, network calls, production registration, or Launcher changes were added.
+- Removed the original `staffops/ideas/AskMentorButton.java` source after the prototype handoff.
+- Compilation, automated tests, and in-game behavior have not been verified.
+
+#### Aim Sequence Analyzer
+- Added a standalone sequence-analysis prototype under `Prototypes/AimSequenceAnalyzer/` with 21 Java source files and a dedicated README.
+- Preserved the original `record(double)`, `size()`, `snapshot()`, `mean()`, and `reset()` facade.
+- Added immutable indexed observations and sequence snapshots, configurable bounded sample retention, injectable clock support, validation, and a synchronized in-memory repository.
+- Added inclusive timestamp filtering, configurable window selection, count/minimum/maximum/mean/median/population-standard-deviation/range statistics, adjacent deltas, coarse first-to-last trend classification, diagnostic events, formatting, and service orchestration.
+- Kept values in arrival order and retained the original facade's handling of non-finite values. No live Minecraft aim collection, Forge hooks, packet listeners, StaffMods GUI/menu, persistent storage, production integration, anti-cheat verdicts, Supabase, or Launcher changes were added.
+- Removed the original `staffops/ideas/AimSequenceAnalyzer.java` source after the prototype handoff.
+- Compilation, automated tests, and in-game behavior have not been verified.
+
+#### Senior Coaching Board
+- Added a standalone StaffOps coaching-board prototype under `Prototypes/SeniorCoachingBoard/` with 14 Java source files and a dedicated README.
+- Added structured coaching records with staff member, coach, topic, observation, optional action plan, follow-up date, outcome, and Open/Follow-up/Completed status.
+- Added record creation and editing, status validation, overdue follow-up calculation, search and status filtering, summary counts, sorting, and confirmed deletion.
+- Added versioned local JSON storage with validation, a 500-record limit, temporary-file replacement, and memory updates only after successful saves.
+- Kept access deny-by-default with no hardcoded rank grants. The prototype does not register itself in AlphaClient Core, Staff Dashboard, or production GUI navigation; no automatic lifecycle or keybinding registration, Supabase, remote persistence, account lookup, server synchronization, or Launcher changes were added.
+- Removed the original `staffops/ideas/SeniorCoachingBoard.java` source after the prototype handoff.
+- The README records that the prototype has not been compiled or tested; Forge runtime behavior and permission integration remain unverified.
+
+#### Aim Smoothness Analyzer
+- Added a standalone StaffOps analysis prototype under `Prototypes/AimSmoothnessAnalyzer/` with 21 Java source files and a dedicated README.
+- Preserved the original record, size, snapshot, mean, and reset facade.
+- Added immutable indexed samples with timestamp metadata, configurable bounded retention, injectable clock support, input validation, typed recording results, and a synchronized in-memory repository.
+- Added inclusive timestamp filtering and adjacent-delta metrics, including mean absolute delta, mean absolute second difference, population standard deviation, minimum, and maximum.
+- Added coarse STEADY / VARIABLE / INSUFFICIENT_DATA classification, immutable analysis results, bounded diagnostic event history, formatting, and service orchestration.
+- Kept the analysis limited to explicitly supplied scalar values. No live Minecraft rotations, mouse input, packets, player data, cheat identification, Forge hooks, GUI, StaffMods registration, persistent storage, Supabase, telemetry, production registration, rank/permission changes, or Launcher changes were added.
+- Removed the original `staffops/ideas/AimSmoothnessAnalyzer.java` source after the prototype handoff.
+- Compilation, automated tests, and in-game behavior have not been verified.
+
+#### Attack Indicator
+- Added a standalone Attack Indicator prototype under `Prototypes/AttackIndicator/` with 15 Java source files and a dedicated README.
+- Added conversion of a supplied vanilla cooled-attack-strength value into a clamped 0–100 percentage, with validation for non-finite and out-of-range values.
+- Added configurable HUD visibility, text prefix, screen coordinates, READY/charging color selection, render-neutral presentation data, and bounded in-memory percentage history.
+- Added separate calculation, validation, visibility, formatting, service, clock, and render-adapter boundary components.
+- Kept Minecraft player state and the actual cooled-attack-strength value caller-supplied. No RenderGameOverlayEvent listener, automatic font rendering, overlay drawing, module-registry access, settings screen, menu entry, keybind, persistent storage, server synchronization, Supabase, production registration, rank/permission changes, or Launcher changes were added.
+- Removed the original `staffops/ideas/AttackIndicator.java` source after the prototype handoff.
+- Compilation, Forge API compatibility, automated tests, and in-game behavior have not been verified.
+
+#### Attack Timing Analyzer
+- Added a standalone local expansion of the original Attack Timing Analyzer utility under `Prototypes/AttackTimingAnalyzer/` with 10 Java source files and a dedicated README.
+- Preserved `record(long)`, `getCount()`, `getSamples()`, `getAverage()`, and `clear()`; negative values remain ignored and an empty legacy list returns an average of zero.
+- Added immutable samples with sequence and timestamp metadata, configurable bounded retention and rolling analysis windows, and a process-local repository with oldest-sample eviction.
+- Added count, mean, median, minimum, maximum, population standard deviation, mean absolute deviation, signed adjacent-sample differences, inclusive timestamp queries, bounded diagnostic events, and service orchestration.
+- Kept sample values opaque because the original source does not define their unit or event origin. No live Minecraft/Forge capture, packet listeners, GUI/HUD, StaffMods registration, persistent storage, Supabase, telemetry, production wiring, AlphaClient Core, rank/permission, or Launcher changes were added.
+- Compilation, automated tests, and in-game behavior have not been verified.
+
