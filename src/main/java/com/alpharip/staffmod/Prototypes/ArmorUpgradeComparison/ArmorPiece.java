@@ -1,4 +1,4 @@
-package com.alpharip.staffmod.Prototypes.ArmorUpgradeComparison;
+package com.alpharip.staffmod.armorupgradecomparison;
 
 /** Caller-supplied normalized armor measurements; no Minecraft item lookup is performed. */
 public final class ArmorPiece {
