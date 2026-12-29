@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,831 Java files** across **124 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,875 Java files** across **126 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -2621,7 +2621,7 @@ Snapshot: branch `mod-ideas`, read from the Git tree at the time this section wa
 
 - **123 top-level prototype folders** under `src/main/java/com/alpharip/staffmod/Prototypes/`.
 - **1,788 Java source files** across those folders (including nested Java files).
-- **1,920 total tracked files** under `Prototypes/` (Java and non-Java files).
+- **1,965 total tracked files** under `Prototypes/` (Java and non-Java files).
 - The inventory below lists source paths exactly as present in the branch. A listed file proves source presence only; it does not prove compilation, registration, integration, or runtime correctness.
 - Nested files are shown relative to their top-level prototype folder. Non-Java documentation and placeholder files are not included in the Java file lists.
 
@@ -4691,6 +4691,24 @@ Folder: `AimAccelerationAnalyzer/`
 
 **Scope:** Expands the source idea's finite scalar list and mean into a timestamped, source-aware numerical analysis prototype. The source does not define units or how aim values are obtained, so the prototype leaves both unspecified. It does not collect Minecraft rotations, listen to packets/events, track players, or determine cheating; sudden changes are numerical observations only. The compatibility facade and structured repository are separate data paths. Storage is process-local. No GUI, Forge hooks, automatic collection, persistent storage, Supabase, network calls, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, and in-game behavior have not been verified.
 
+
+## Appeal Reversal Rate
+
+Folder: `AppealReversalRate/`
+
+- **AppealReversalRate.java** — Preserves the original facade API and exposes the structured service.
+- **AppealReversalRecord.java / AppealReversalResult.java** — Immutable finalized outcome and typed ingestion result.
+- **AppealReversalSettings.java / AppealReversalValidator.java** — Bounded configuration and input validation.
+- **AppealReversalRepository.java / InMemoryAppealReversalRepository.java** — Storage contract and bounded process-local implementation.
+- **AppealReversalQuery.java / AppealReversalFilter.java / AppealReversalWindow.java** — Time/category filtering and bounded-window helper.
+- **AppealReversalStatistics.java / AppealReversalBreakdown.java** — Overall and category-level calculations.
+- **AppealReversalTrendPoint.java / AppealReversalTrend.java / AppealReversalAnalysis.java** — Analytics result models; period aggregation is not implemented.
+- **AppealReversalEventType.java / AppealReversalEvent.java / AppealReversalHistory.java** — Bounded local event history.
+- **AppealReversalClock.java / SystemAppealReversalClock.java** — Injectable time source and system implementation.
+- **AppealReversalService.java** — Validates and stores explicit outcomes and calculates rates.
+- **AppealReversalFormatter.java** — Formats the rate and numerator/denominator.
+
+**Scope:** Calculates the percentage of accepted finalized appeal records explicitly marked as reversed. Every accepted record is included in the denominator; only records with `reversed=true` count in the numerator. Approval or reopening alone is not inferred to mean reversal. Category breakdowns follow the same rule. The original facade API is retained, with legacy string records separate from structured analytics. Storage is bounded and process-local. Period-based trend aggregation is not implemented; the trend collection is empty. No live appeal integration, GUI, Forge hooks, persistence, Supabase, network calls, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, and in-game behavior have not been verified.
 
 ## Appeal Reopen
 
