@@ -2721,9 +2721,9 @@ The following eleven prototypes were created in `Prototypes/` from the correspon
 
 Snapshot: branch `mod-ideas`, read from the Git tree at the time this section was generated.
 
-- **123 top-level prototype folders** under `src/main/java/com/alpharip/staffmod/Prototypes/`.
+- **133 top-level prototype folders** under `src/main/java/com/alpharip/staffmod/Prototypes/`.
 - **2,010 Java source files** across those folders (including nested Java files).
-- **2,110 total tracked files** under `Prototypes/` (Java and non-Java files).
+- **2,109 total tracked files** under `Prototypes/` (Java and non-Java files).
 - The inventory below lists source paths exactly as present in the branch. A listed file proves source presence only; it does not prove compilation, registration, integration, or runtime correctness.
 - Nested files are shown relative to their top-level prototype folder. Non-Java documentation and placeholder files are not included in the Java file lists.
 
