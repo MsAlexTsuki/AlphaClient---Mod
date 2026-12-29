@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory before this addition: **2,057 Java files** across **136 top-level prototype folders**. After adding Authority Delegation: **2116 Java files** across **139 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory after this addition: **4017 Java files** across **270 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -5097,3 +5097,33 @@ Folder: `AuthorityDelegation/`
 - **DelegationFilterService.java** — Filters records using a query and returns an immutable result.
 
 **Scope:** Expands the original record-list scaffold into a local delegation request and lifecycle model. Delegation does not itself grant Alpha permissions: the default policy denies every operation, and a future host adapter must consult the existing authoritative permission system. Example scope strings are labels only, not a rank or permission mapping. Storage and audit history are in-memory only. No UI, Forge hooks, persistence, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation and runtime behavior have not been verified.
+
+
+## Auto Sprint
+
+Folder: `AutoSprint/`
+
+- **AutoSprintMod.java** — Compatibility facade with the enabled flag, evaluation entry point and service access.
+- **AutoSprintInput.java** — Immutable caller-supplied snapshot of tick, client, module, screen and movement state.
+- **AutoSprintDecision.java** — Immutable timestamped result and convenience eligibility check.
+- **AutoSprintDecisionCode.java** — Explicit reason codes for accepted and blocked decisions.
+- **AutoSprintValidator.java** — Rejects null input, non-finite forward movement and food values outside 0–20.
+- **AutoSprintDecisionEngine.java** — Applies the original tick, client, module, screen, riding, sneaking, item-use, collision, forward-input and food-above-six gates in order.
+- **AutoSprintSettings.java** — Represents the source food threshold and validates its range.
+- **AutoSprintService.java** — Coordinates validation, decision evaluation and bounded history.
+- **AutoSprintClock.java** — Injectable time-source contract for future deterministic tests.
+- **SystemAutoSprintClock.java** — System clock implementation.
+- **AutoSprintHistory.java** — Decision-history storage contract.
+- **InMemoryAutoSprintHistory.java** — Synchronized bounded in-memory history with defensive snapshots.
+- **AutoSprintSnapshot.java** — Immutable enabled-state and decision-history view.
+- **AutoSprintFormatter.java** — Plain-text diagnostic formatter.
+- **AutoSprintQuery.java** — Optional decision-code filter.
+- **AutoSprintHistoryFilter.java** — Returns immutable filtered history.
+- **AutoSprintEvent.java** — Local event wrapper around one decision.
+- **AutoSprintEventType.java** — Local decision/history event categories.
+- **AutoSprintResult.java** — Typed acceptance result carrying the decision code.
+- **AutoSprintModuleState.java** — Host-supplied module found/enabled/unlocked flags; no registry lookup.
+- **AutoSprintMovementState.java** — Host-supplied movement and food facts.
+- **AutoSprintTickContext.java** — Groups state required by a future host adapter.
+
+**Scope:** This engine-neutral prototype preserves the original AutoSprint tick guard conditions and separates state input, validation, decision logic, history and formatting. It does not register a Forge tick handler or apply sprint to the Minecraft player. A future adapter must capture real state and apply the decision through the existing module lifecycle. No production module registration, GUI, persistent settings, Supabase, network activity, telemetry, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, Forge integration and in-game behavior have not been verified.

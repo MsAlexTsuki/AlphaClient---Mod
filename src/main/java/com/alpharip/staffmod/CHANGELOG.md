@@ -8,6 +8,36 @@ This changelog records concrete code, modules, prototypes, UI, commands, support
 
 ### 2026-12-30
 
+
+#### Auto Sprint — standalone decision prototype
+- Expanded the existing `AutoSprintMod.java` idea into a 22-file, engine-neutral prototype under `Prototypes/AutoSprint/`. The source's ordered tick guards are represented as explicit inputs and decision outcomes. This prototype does not read live Minecraft state or apply sprint.
+- **AutoSprintMod.java** — Compatibility facade with the enabled flag, evaluation entry point and service access.
+- **AutoSprintInput.java** — Immutable caller-supplied snapshot of tick, client, module, screen and movement state.
+- **AutoSprintDecision.java** — Immutable timestamped result and convenience eligibility check.
+- **AutoSprintDecisionCode.java** — Explicit reason codes for accepted and blocked decisions.
+- **AutoSprintValidator.java** — Rejects null input, non-finite forward movement and food values outside 0–20.
+- **AutoSprintDecisionEngine.java** — Applies the original tick, client, module, screen, riding, sneaking, item-use, collision, forward-input and food-above-six gates in order.
+- **AutoSprintSettings.java** — Represents the source food threshold and validates its range.
+- **AutoSprintService.java** — Coordinates validation, decision evaluation and bounded history.
+- **AutoSprintClock.java** — Injectable time-source contract for future deterministic tests.
+- **SystemAutoSprintClock.java** — System clock implementation.
+- **AutoSprintHistory.java** — Decision-history storage contract.
+- **InMemoryAutoSprintHistory.java** — Synchronized bounded in-memory history with defensive snapshots.
+- **AutoSprintSnapshot.java** — Immutable enabled-state and decision-history view.
+- **AutoSprintFormatter.java** — Plain-text diagnostic formatter.
+- **AutoSprintQuery.java** — Optional decision-code filter.
+- **AutoSprintHistoryFilter.java** — Returns immutable filtered history.
+- **AutoSprintEvent.java** — Local event wrapper around one decision.
+- **AutoSprintEventType.java** — Local decision/history event categories.
+- **AutoSprintResult.java** — Typed acceptance result carrying the decision code.
+- **AutoSprintModuleState.java** — Host-supplied module found/enabled/unlocked flags; no registry lookup.
+- **AutoSprintMovementState.java** — Host-supplied movement and food facts.
+- **AutoSprintTickContext.java** — Groups state required by a future host adapter.
+- Added `Prototypes/AutoSprint/README.md` with the full Java file inventory, preserved decision rules, integration boundary and verification status.
+- Updated the central repository README with the complete 22-file inventory and post-addition total of 4,017 Java files across 270 prototype folders.
+- Removed the original `staffops/ideas/AutoSprintMod.java` source after creating the prototype and documentation.
+- Compilation, automated tests, Forge integration and in-game behavior were not verified. No production registration, AlphaClient Core, `development`, Alpha Launcher, Supabase, network activity, telemetry or rank/permission changes were made.
+
 #### Auction Price History from Chat — standalone prototype
 - Expanded the original `AuctionPriceHistoryFromChat.java` configuration-only foundation into a 21-file Java prototype under `Prototypes/AuctionPriceHistoryFromChat/`.
 - **AuctionPriceHistoryFromChat.java** — Preserved the original public `enabled`, `currencyLabel`, and `searchQuery` fields and their defaults. Added a facade for explicit chat-message intake, snapshot retrieval, service access, and clearing local history.
