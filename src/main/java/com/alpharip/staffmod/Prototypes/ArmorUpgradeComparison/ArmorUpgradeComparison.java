@@ -1,4 +1,4 @@
-package com.alpharip.staffmod.Prototypes.ArmorUpgradeComparison;
+package com.alpharip.staffmod.armorupgradecomparison;
 
 import java.util.ArrayList;
 import java.util.Collections;
