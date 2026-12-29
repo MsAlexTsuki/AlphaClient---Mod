@@ -1,0 +1,1 @@
+package com.alpharip.staffmod.aimsmoothnessanalyzer; public interface AimSmoothnessClock {long now();}
