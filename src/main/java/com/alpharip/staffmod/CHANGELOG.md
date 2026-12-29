@@ -812,3 +812,15 @@ The idea-source directory also contains concrete Java foundations for many named
 - Researched the official JEI 1.8.9 `ItemFilter`, `ItemStackElement`, `ItemListOverlay`, and `SmeltingRecipeMaker` as design references. SI keeps its own implementation; no JEI source file, asset, or dependency was copied.
 - Added SI-specific implementation documentation and a third-party provenance/MIT license notice.
 - Mod-specific dynamic recipes, brewing recipes, fuel information, production menu/keybind integration, compilation, Forge API compatibility, and in-game behavior have not been verified.
+
+### 2026-12-29
+
+#### PlayerPingViewer
+- Added a standalone player ping viewer prototype under `Prototypes/PlayerPingViewer/` with 19 Java source files and a dedicated README.
+- Preserved the original ping update and getter API, including the rule that a zero-millisecond ping is a valid value.
+- Added a Minecraft 1.8.9 tab-list ping data source that reads server-reported ping values without sending additional packets.
+- Added player-name filtering, sorting by ping or name, a scrollable player list, ping quality labels, and player-count/average/highest-ping statistics.
+- Added configurable refresh timing with a 20-tick default.
+- Updated the central StaffMod README and removed the original `staffops/ideas/PlayerPingViewer.java` entry after the prototype handoff.
+- Kept the prototype separate from AlphaClient Core and production StaffMods registration. No permission grants, keybinding, command, Supabase integration, or Alpha Launcher changes were added.
+- Forge compilation, GUI rendering, runtime data access, and in-game behavior have not been verified.
