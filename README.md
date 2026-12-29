@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory before this addition: **2,057 Java files** across **136 top-level prototype folders**. After adding Audio Presets: **2,095 Java files** across **138 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory before this addition: **2,057 Java files** across **136 top-level prototype folders**. After adding Authority Delegation: **2116 Java files** across **139 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -5068,3 +5068,32 @@ Folder: `AudioPresets/`
 - **AudioPresetFormatter.java** — Formats preset and snapshot summaries for a future UI or diagnostic surface.
 
 **Scope:** Expands the source's two-field configuration scaffold into an engine-neutral preset catalog and local management model. The source does not specify actual sound categories, parameter meanings, preset values, or playback behavior; therefore the default `balanced` entry intentionally contains no invented audio settings. Parameter names and numeric values must be supplied by a future, explicitly defined audio adapter. Storage is in-memory only. No sound engine changes, volume manipulation, audio playback, Minecraft/Forge hooks, GUI, keybind, file persistence, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation and runtime behavior have not been verified.
+
+
+## Authority Delegation
+
+Folder: `AuthorityDelegation/`
+
+- **AuthorityDelegation.java** — Preserves the original enabled flag, text-record API, and methods while exposing the delegation service.
+- **DelegationRecord.java** — Immutable record of participants, scopes, reason, time window, decision time, and lifecycle status.
+- **DelegationStatus.java** — Defines pending, approved, rejected, revoked, and expired states.
+- **DelegationScope.java** — Provides example scope labels only; these are not Alpha permission definitions.
+- **DelegationRequest.java** — Carries proposed delegation data before validation and authorization.
+- **DelegationValidator.java** — Validates opaque IDs, self-delegation, scopes, reason, and time boundaries.
+- **DelegationAuthorizationPolicy.java** — Defines host authorization checks for requests, approvals, and revocations.
+- **DenyAllDelegationAuthorizationPolicy.java** — Denies all operations by default until a trusted host policy is provided.
+- **DelegationRepository.java** — Defines record lookup, listing, and storage operations.
+- **InMemoryDelegationRepository.java** — Provides process-local record storage.
+- **DelegationResult.java** — Provides typed success and failure results.
+- **DelegationResultCode.java** — Enumerates validation, authorization, lookup, duplicate, and lifecycle outcomes.
+- **DelegationEvent.java** — Stores timestamped local audit information.
+- **DelegationEventType.java** — Defines request, approval, rejection, revocation, expiry, and denial event types.
+- **DelegationClock.java** — Defines an injectable time source.
+- **SystemDelegationClock.java** — Provides the system clock implementation.
+- **DelegationService.java** — Coordinates validation, policy checks, lifecycle transitions, expiry, active-scope lookup, and bounded local audit history.
+- **DelegationSnapshot.java** — Provides immutable record and event collections.
+- **DelegationQuery.java** — Matches delegation records by participant and status.
+- **DelegationFormatter.java** — Formats a concise delegation summary.
+- **DelegationFilterService.java** — Filters records using a query and returns an immutable result.
+
+**Scope:** Expands the original record-list scaffold into a local delegation request and lifecycle model. Delegation does not itself grant Alpha permissions: the default policy denies every operation, and a future host adapter must consult the existing authoritative permission system. Example scope strings are labels only, not a rank or permission mapping. Storage and audit history are in-memory only. No UI, Forge hooks, persistence, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation and runtime behavior have not been verified.

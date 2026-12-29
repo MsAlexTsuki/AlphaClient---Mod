@@ -1648,3 +1648,37 @@ The following entries fill feature-level documentation gaps found when comparing
 - Removed the original `staffops/ideas/AudioPresets.java` source after adding the prototype and documentation.
 
 **Unspecified behavior and verification:** The original idea defines no actual preset names beyond `balanced`, no audio parameters, no units/ranges, and no playback rules. The default preset therefore remains an empty placeholder; this prototype does not invent an audio profile. No Minecraft sound-category mapping, audio-engine modification, Forge hook, GUI, keybind, file persistence, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission change is included. Compilation, automated tests, and in-game audio behavior have not been verified.
+
+
+### 2026-12-30
+
+#### Authority Delegation
+- Added a standalone Authority Delegation prototype containing 21 Java source files.
+- Preserved the original `enabled = true` default and the `isEnabled`, `setEnabled`, `addRecord`, `getRecords`, and `clearRecords` methods.
+- **AuthorityDelegation.java** — Preserves the original enabled flag, text-record API, and methods while exposing the delegation service.
+- **DelegationRecord.java** — Immutable record of participants, scopes, reason, time window, decision time, and lifecycle status.
+- **DelegationStatus.java** — Defines pending, approved, rejected, revoked, and expired states.
+- **DelegationScope.java** — Provides example scope labels only; these are not Alpha permission definitions.
+- **DelegationRequest.java** — Carries proposed delegation data before validation and authorization.
+- **DelegationValidator.java** — Validates opaque IDs, self-delegation, scopes, reason, and time boundaries.
+- **DelegationAuthorizationPolicy.java** — Defines host authorization checks for requests, approvals, and revocations.
+- **DenyAllDelegationAuthorizationPolicy.java** — Denies all operations by default until a trusted host policy is provided.
+- **DelegationRepository.java** — Defines record lookup, listing, and storage operations.
+- **InMemoryDelegationRepository.java** — Provides process-local record storage.
+- **DelegationResult.java** — Provides typed success and failure results.
+- **DelegationResultCode.java** — Enumerates validation, authorization, lookup, duplicate, and lifecycle outcomes.
+- **DelegationEvent.java** — Stores timestamped local audit information.
+- **DelegationEventType.java** — Defines request, approval, rejection, revocation, expiry, and denial event types.
+- **DelegationClock.java** — Defines an injectable time source.
+- **SystemDelegationClock.java** — Provides the system clock implementation.
+- **DelegationService.java** — Coordinates validation, policy checks, lifecycle transitions, expiry, active-scope lookup, and bounded local audit history.
+- **DelegationSnapshot.java** — Provides immutable record and event collections.
+- **DelegationQuery.java** — Matches delegation records by participant and status.
+- **DelegationFormatter.java** — Formats a concise delegation summary.
+- **DelegationFilterService.java** — Filters records using a query and returns an immutable result.
+- Added a dedicated prototype README documenting every Java file, the delegation lifecycle, local data flow, security boundary, and integration requirements.
+- Updated the central repository README and prototype inventory from 2095 to 2116 Java files across 139 folders.
+- Updated this StaffMod changelog with individual descriptions of all 21 Java files.
+- Removed the original `staffops/ideas/AuthorityDelegation.java` source after creating the prototype and documentation.
+
+**Security and verification boundaries:** Delegation is a request/lifecycle model only. The default authorization policy denies every operation. No delegation grants or modifies an Alpha rank, StaffMods access, Founder/Owner behavior, or any existing permission. A future host adapter must use existing authoritative permission rules and prevent privilege escalation. No persistent audit store, UI, Forge integration, production wiring, Supabase, network activity, AlphaClient Core, `development`, or Alpha Launcher change is included. Compilation, automated tests, security review, and in-game behavior have not been verified.
