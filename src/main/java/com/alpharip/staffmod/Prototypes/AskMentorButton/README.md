@@ -21,7 +21,7 @@ A standalone, local prototype for creating and managing structured mentor reques
 
 ## Important boundaries
 - The original source marks required access as `Unconfirmed`. This prototype does not decide which Alpha rank can ask, claim, answer, or close requests.
-- The access-policy placeholder denies all actions; no identity string is treated as proof of rank or permission.
+- The access-policy interface and deny-by-default placeholder are reference boundaries only; they are not wired into the local service. The prototype does not authenticate or authorize any actor, and must not be used as a live staff permission system.
 - No actual button, GUI, chat delivery, notifications, mentor discovery, live account lookup, or Forge event integration is connected.
 - Storage is process-local and is lost when the process ends.
 - No Supabase, network calls, credentials, migrations, production registration, AlphaClient Core, `development`, or Alpha Launcher changes are included.
