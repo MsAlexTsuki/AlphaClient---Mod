@@ -1,0 +1,4 @@
+package com.alpharip.staffmod.behavioranomalydetector;
+import java.util.ArrayList;import java.util.List;
+/** Compares observations to enabled configured ranges without inferring intent. */
+public final class AnomalyEvaluator{public AnomalyEvaluation evaluate(AnomalyObservationBatch b,AnomalyDefinitionRegistry r,AnomalyDetectorSettings s){List<AnomalyFinding> f=new ArrayList<AnomalyFinding>();int examined=0,unknown=0;for(AnomalyObservation o:b.getObservations()){AnomalyMetricDefinition d=r.get(o.getMetricKey());if(d==null||!d.isEnabled()){unknown++;continue;}examined++;if(!d.getExpectedRange().contains(o.getValue()))f.add(new AnomalyFinding(o,d));}return new AnomalyEvaluation(b.getId(),f,examined,unknown);}}

@@ -1,0 +1,4 @@
+package com.alpharip.staffmod.behavioranomalydetector;
+import java.util.ArrayList;import java.util.Collections;import java.util.List;
+/** Immutable batch of observations grouped by caller-provided ID. */
+public final class AnomalyObservationBatch{private final String id;private final List<AnomalyObservation> values;public AnomalyObservationBatch(String i,List<AnomalyObservation> v){id=i;values=v==null?Collections.<AnomalyObservation>emptyList():Collections.unmodifiableList(new ArrayList<AnomalyObservation>(v));}public String getId(){return id;}public List<AnomalyObservation> getObservations(){return values;}}

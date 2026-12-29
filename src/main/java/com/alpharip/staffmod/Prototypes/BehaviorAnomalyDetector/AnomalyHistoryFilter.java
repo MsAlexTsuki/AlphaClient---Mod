@@ -1,0 +1,4 @@
+package com.alpharip.staffmod.behavioranomalydetector;
+import java.util.ArrayList;import java.util.Collections;import java.util.List;
+/** Filters history snapshots without modifying stored entries. */
+public final class AnomalyHistoryFilter{public List<AnomalyHistoryEntry> apply(List<AnomalyHistoryEntry> entries,AnomalyHistoryQuery q){List<AnomalyHistoryEntry> out=new ArrayList<AnomalyHistoryEntry>();if(entries==null)return Collections.unmodifiableList(out);for(AnomalyHistoryEntry e:entries){if(e==null||e.getResult()==null)continue;if(q!=null&&q.getStatus()!=null&&q.getStatus()!=e.getResult().getStatus())continue;AnomalyEvaluation a=e.getResult().getEvaluation();int n=a==null?0:a.getFindingCount();if(q!=null&&q.getMinimumFindings()!=null&&n<q.getMinimumFindings())continue;out.add(e);}return Collections.unmodifiableList(out);}}

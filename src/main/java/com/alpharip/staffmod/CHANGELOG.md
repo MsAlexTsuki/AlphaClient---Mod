@@ -8,6 +8,38 @@ This changelog records concrete code, modules, prototypes, UI, commands, support
 
 ### 2026-12-30
 
+#### BehaviorAnomalyDetector — caller-configured numeric anomaly analysis prototype
+- Expanded the original expected-range checker into a 24-file standalone prototype under `Prototypes/BehaviorAnomalyDetector/`.
+- **BehaviorAnomalyDetector.java** — Preserves the original nested Range type and all four public methods; adds an entry point to the expanded caller-driven pipeline.
+- **AnomalyRange.java** — Provides a standalone immutable inclusive numeric interval with normalized endpoints and containment checks.
+- **AnomalyMetricDefinition.java** — Stores caller-authored metric identity, display label, expected interval, descriptive severity and enabled state.
+- **AnomalySeverity.java** — Defines configurable descriptive priority labels without assigning guilt or cheat probability.
+- **AnomalyObservation.java** — Stores one externally supplied metric value, timestamp and optional source label.
+- **AnomalyObservationBatch.java** — Groups observations under a caller-provided ID and protects its list with an immutable defensive copy.
+- **AnomalyDetectorSettings.java** — Configures unknown-metric handling, finite-number validation and local history capacity.
+- **AnomalyValidationIssue.java** — Represents a validation problem with stable code, message and observation index.
+- **AnomalyValidationResult.java** — Collects validation issues and exposes an overall validity flag.
+- **AnomalyDefinitionRegistry.java** — Maintains an ordered, synchronized in-memory registry of metric definitions.
+- **AnomalyObservationValidator.java** — Checks batch IDs, null observations, metric keys, timestamps, unknown metrics and optional finite-number requirements.
+- **AnomalyFinding.java** — Captures an observation outside its configured interval and its distance from the nearest boundary.
+- **AnomalyEvaluation.java** — Stores immutable findings plus examined and unconfigured observation counts.
+- **AnomalyEvaluator.java** — Compares observations with enabled expected ranges and reports only numeric deviations.
+- **AnomalyAnalysisStatus.java** — Distinguishes invalid input, absent configuration, empty input, in-range values and out-of-range values.
+- **AnomalyAnalysisResult.java** — Bundles status, validation outcome and optional evaluation.
+- **AnomalyHistoryEntry.java** — Adds a recording timestamp to a completed analysis.
+- **AnomalyAnalysisHistory.java** — Defines add, snapshot and clear operations for replaceable history storage.
+- **InMemoryAnomalyAnalysisHistory.java** — Implements synchronized, bounded, newest-first process-local history.
+- **AnomalyHistoryQuery.java** — Defines optional history filters for analysis status and minimum finding count.
+- **AnomalyHistoryFilter.java** — Filters history snapshots without mutating retained entries.
+- **AnomalySummary.java** — Calculates examined, unconfigured and finding counts plus largest absolute deviation.
+- **AnomalyAnalysisService.java** — Coordinates validation, evaluation and optional bounded history using injectable dependencies.
+- **AnomalyReportFormatter.java** — Formats validation diagnostics and numeric findings while explicitly avoiding cheating conclusions.
+- Added a dedicated README describing every Java file, usage, range semantics, evaluation behavior, scope boundaries and verification status.
+- Updated the central README inventory to **2,475 Java files across 226 Java-containing folders** (scope: `com/alpharip/staffmod/` outside `staffops/`).
+- Removed the original `staffops/ideas/anticheat Client-Side/BehaviorAnomalyDetector.java` after preserving its original public API and behavior in the compatibility facade.
+- No game telemetry, automatic combat/movement detection, packet inspection, player identity, machine learning, staff alerts, punishments, persistence, Supabase, production registration, Core, `development`, Alpha Launcher or rank/permission changes were made. Compilation and in-game behavior have not been verified.
+
+
 #### AverageCombatCps — combat click-rate calculation prototype
 - Expanded the original counter into a 21-file standalone prototype under `Prototypes/AverageCombatCps/`.
 - **AverageCombatCps.java** — Preserves the original click counter, positive-duration accumulator, average CPS calculation, getters and reset method; adds immutable snapshot and analysis entry points.

@@ -1,0 +1,3 @@
+package com.alpharip.staffmod.behavioranomalydetector;
+/** One observation outside its configured range, including distance to nearest boundary. */
+public final class AnomalyFinding{private final AnomalyObservation observation;private final AnomalyMetricDefinition definition;private final double deviation;public AnomalyFinding(AnomalyObservation o,AnomalyMetricDefinition d){observation=o;definition=d;deviation=o.getValue()<d.getExpectedRange().getMinimum()?d.getExpectedRange().getMinimum()-o.getValue():o.getValue()-d.getExpectedRange().getMaximum();}public AnomalyObservation getObservation(){return observation;}public AnomalyMetricDefinition getDefinition(){return definition;}public double getAbsoluteDeviation(){return deviation;}}
