@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.arrowtostartingpoint;
+public final class ArrowNavigationSession { private String activeTargetId; public String getActiveTargetId(){return activeTargetId;} public void select(String id){activeTargetId=id;} public void clear(){activeTargetId=null;} public boolean hasTarget(){return activeTargetId!=null&&!activeTargetId.trim().isEmpty();} }
