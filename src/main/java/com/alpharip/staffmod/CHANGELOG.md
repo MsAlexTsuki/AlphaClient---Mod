@@ -8,6 +8,34 @@ This changelog records concrete code, modules, prototypes, UI, commands, support
 
 ### 2026-12-30
 
+#### AutoClickPatternDetector — caller-driven click-timing analysis prototype
+- Expanded the original idea into a 19-file standalone prototype under `Prototypes/AutoClickPatternDetector/`.
+- **AutoClickPatternDetector.java** — Preserves the original interval and average methods and exposes extended caller-driven analysis.
+- **ClickPatternSettings.java** — Defines immutable sample limits, burst and consistency thresholds, and history capacity.
+- **ClickPatternValidator.java** — Validates configuration, nulls, sample bounds and chronological timestamp order.
+- **ClickPatternStatistics.java** — Stores interval count, minimum, maximum, mean, median, population deviation and coefficient of variation.
+- **ClickPatternClassification.java** — Defines neutral insufficient/consistent/irregular/bursty timing labels, not cheat verdicts.
+- **ClickBurst.java** — Represents a contiguous short-interval run with index, count, duration and interval bounds.
+- **ClickBurstDetector.java** — Finds runs of at least two consecutive intervals at or below the configured threshold.
+- **ClickPatternAnalysis.java** — Bundles immutable intervals, bursts, statistics and classification.
+- **ClickPatternAnalyzer.java** — Calculates descriptive statistics and applies configured classification rules.
+- **ClickPatternEvidence.java** — Stores factual sample counts and a diagnostic summary without assigning guilt.
+- **ClickPatternConfidence.java** — Measures sample sufficiency only; it is not a probability of cheating.
+- **ClickPatternResultCode.java** — Separates success, insufficient-data and invalid-input outcomes.
+- **ClickPatternResult.java** — Carries the typed result, optional analysis, evidence and sufficiency indicator.
+- **ClickPatternQuery.java** — Defines optional history filters for classification and minimum sample count.
+- **ClickPatternHistoryEntry.java** — Records analysis time, supplied sample count and typed result.
+- **ClickPatternHistory.java** — Defines replaceable storage, snapshot and clear operations for analysis history.
+- **InMemoryClickPatternHistory.java** — Implements synchronized, bounded, newest-first process-local history.
+- **ClickPatternFilter.java** — Applies optional classification and sample-count filters to retained history.
+- **ClickPatternService.java** — Coordinates validation, analysis, evidence, sufficiency scoring and history.
+- **ClickPatternFormatter.java** — Formats timing facts and includes an explicit non-verdict disclaimer.
+- Added the prototype README with the full file inventory, example usage, analysis rules, limitations, integration boundaries and verification status.
+- Updated the central repository README with this prototype and the verified inventory of **2,429 Java files across 224 Java-containing folders** (scope: `com/alpharip/staffmod/` outside `staffops/`).
+- Removed the original `staffops/ideas/anticheat Client-Side/AutoClickPatternDetector.java` after preserving its original public calculations in the facade.
+- No Forge/Minecraft hooks, packet capture, automatic click collection, player identity, GUI, commands, keybinds, punishments, staff alerts, persistence, Supabase, telemetry, production registration, Core, `development`, Alpha Launcher or rank/permission changes were made. Compilation, automated tests and in-game behavior have not been verified.
+
+
 #### AutoText — local text-snippet prototype
 - Expanded the original configuration-only `AutoText.java` scaffold into a 20-file local text-snippet prototype under `Prototypes/AutoText/`.
 - **AutoText.java** — Facade retaining the original enabled=false, category=Chat/automation and style=default settings.

@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified repository Java inventory after this addition: **4,255 Java files** across **282 Java-containing folders**. See the complete file manifest near the end of this README.
+- Current verified repository Java inventory after this addition: **2,429 Java files** across **224 Java-containing folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -5509,3 +5509,8 @@ Location: `src/main/java/com/alpharip/staffmod/Prototypes/AutomaticSessionJourna
 ## Alpha Detection Core Prototype
 
 Location: `src/main/java/com/alpharip/staffmod/Prototypes/AlphaDetectionCore/`. Expanded component registry preserving the original string-based registration API. Adds descriptor-based components, category metadata, validation, enable/disable state, lifecycle callbacks, bounded registry event history, observer notifications, immutable snapshots, and readable diagnostics. This is registry infrastructure only: it does not implement cheat detection, packet analysis, or automatic Minecraft event capture. See the prototype README for the complete Java-file inventory and usage.
+
+
+## AutoClickPatternDetector Prototype
+
+Location: `src/main/java/com/alpharip/staffmod/Prototypes/AutoClickPatternDetector/`. Caller-driven click-timing analysis preserving the original interval and average methods. Adds validation, descriptive interval statistics, short-interval burst grouping, neutral timing classifications, sample-sufficiency reporting, bounded local history, filtering and diagnostic formatting. It does not collect clicks or determine whether a player is cheating. See the prototype README for the complete 19-file inventory and usage.
