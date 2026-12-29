@@ -1,4 +1,4 @@
-package com.alpharip.staffmod.Prototypes.ArmorUpgradeComparison;
+package com.alpharip.staffmod.armorupgradecomparison;
 import java.util.Locale;
 public final class ArmorComparisonFormatter {
     public String format(ArmorComparisonResult r){
