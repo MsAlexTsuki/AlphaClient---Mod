@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.arrowtostartingpoint;
+public final class ArrowNavigationValidator { public boolean isValid(ArrowPosition p,ArrowTarget t){return p!=null&&t!=null&&finite(p.getX())&&finite(p.getZ())&&finite(p.getYawDegrees())&&finite(t.getX())&&finite(t.getZ())&&t.getId()!=null&&!t.getId().trim().isEmpty();} private boolean finite(double v){return !Double.isNaN(v)&&!Double.isInfinite(v);} }
