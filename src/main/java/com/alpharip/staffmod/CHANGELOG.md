@@ -2067,7 +2067,7 @@ Created `src/main/java/com/alpharip/staffmod/Prototypes/AutomaticSessionJournal/
 
 ### Other changes
 - Added a prototype README with feature descriptions, API example, integration boundaries, compatibility notes, and a complete inventory of all 20 Java files.
-- Updated the root README with the prototype overview and verified inventory of 4,237 Java files across 281 Java-containing folders.
+- Updated the root README with the prototype overview and verified inventory of 4,236 Java files across 281 Java-containing folders.
 - Removed the original idea source `src/main/java/com/alpharip/staffmod/staffops/ideas/AutomaticSessionJournal.java` after preserving its three public fields in the compatibility facade.
 - No automatic Forge/Minecraft event listeners, GUI, disk/database persistence, Supabase, launcher connection, production registration, rank/permission changes, or edits to other branches were made.
 
