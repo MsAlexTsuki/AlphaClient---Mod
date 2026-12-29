@@ -1,4 +1,4 @@
-package com.alpharip.staffmod.Prototypes.ArmorUpgradeComparison;
+package com.alpharip.staffmod.armorupgradecomparison;
 /** Named pair of caller-provided loadouts and settings for a comparison request. */
 public final class ArmorComparisonInput {
     private final ArmorLoadout current,candidate;private final ArmorComparisonSettings settings;
