@@ -1,2 +1,2 @@
-package com.alpharip.staffmod.Prototypes.ArmorUpgradeComparison;
+package com.alpharip.staffmod.armorupgradecomparison;
 public enum ArmorSlot { HELMET, CHESTPLATE, LEGGINGS, BOOTS }
