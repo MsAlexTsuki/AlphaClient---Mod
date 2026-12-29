@@ -905,3 +905,268 @@ The idea-source directory also contains concrete Java foundations for many named
 - Kept sample values opaque because the original source does not define their unit or event origin. No live Minecraft/Forge capture, packet listeners, GUI/HUD, StaffMods registration, persistent storage, Supabase, telemetry, production wiring, AlphaClient Core, rank/permission, or Launcher changes were added.
 - Compilation, automated tests, and in-game behavior have not been verified.
 
+### 2026-12-29
+
+#### Armor Upgrade Comparison
+- Added a standalone armor-loadout comparison prototype under `Prototypes/ArmorUpgradeComparison/`.
+- Added immutable armor-piece and loadout models for helmet, chestplate, leggings, and boots, with caller-supplied protection and durability values.
+- Added configurable protection/durability weighting, three comparison presets, input validation, per-slot results, overall weighted scoring, and upgrade/downgrade/equivalent classifications.
+- Added bounded in-memory comparison history, snapshots, basic statistics, and text formatting.
+- Kept the comparison data caller-supplied. No equipped-armor or inventory detection, enchantment/material/toughness simulation, item mutation, rendering, GUI, Forge integration, persistence, or production registration was added.
+- Compilation, automated tests, and in-game behavior have not been verified.
+
+#### Armor Tinting
+- Added a standalone armor-tint profile prototype under `Prototypes/ArmorTinting/`.
+- Added independent tint settings for helmet, chestplate, leggings, and boots, with RGB validation and six-digit hexadecimal color parsing.
+- Added named profile creation, renaming, removal, activation, per-slot updates, a built-in color palette, and preset application.
+- Added a bounded in-memory repository and retained the original enabled-state and string-record facade.
+- The prototype does not mutate Minecraft armor items or add rendering, GUI, Forge event registration, disk persistence, Supabase, or production integration.
+- Compilation and in-game behavior have not been verified.
+
+#### Area Surface Calculator
+- Added a standalone two-dimensional polygon measurement prototype under `Prototypes/AreaSurfaceCalculator/`.
+- Added immutable point, polygon, and measurement models, plus validation for identifiers, vertex counts, and finite coordinates.
+- Added shoelace-formula area, edge perimeter, axis-aligned bounds, and polygon centroid calculations.
+- Added a bounded in-memory polygon repository with register, update, measure, filter, remove, clear, and aggregate-statistics operations.
+- Added timestamped local event history and measurement formatting.
+- Coordinates and geometry are explicitly supplied by the caller. The prototype does not inspect Minecraft blocks, chunks, world regions, entities, or 3D surfaces; self-intersecting polygons are not detected.
+- Compilation, automated tests, and in-game behavior have not been verified.
+
+#### Appeal Reversal Rate
+- Added a standalone appeal-outcome analytics prototype under `Prototypes/AppealReversalRate/`.
+- Added records, validation, repository/service contracts, in-memory storage, filtering, bounded windows, statistics, category breakdowns, formatting, and local event history.
+- Defined the calculation as reversed accepted records divided by all accepted records, multiplied by 100.
+- Kept reversal explicit: approval or reopening is not inferred to mean a reversal; the caller supplies the finalized `reversed` outcome flag.
+- Period-bucket trend aggregation is not implemented; trend result data is currently empty.
+- The prototype is not connected to the appeal system, AppealDecisionLog, AppealReviewWorkspace, AppealReopen, a GUI, Forge events, a database, Supabase, or network services. No rank or permission rules are changed.
+- Compilation, automated tests, and in-game behavior have not been verified.
+
+### 2026-12-28
+
+#### Appeal Reopen
+- Added a standalone appeal-reopen request and review lifecycle under `Prototypes/AppealReopen/`.
+- Preserved the original enabled-state and free-form string-record API.
+- Added typed requests and immutable case snapshots, Pending/Under Review/Approved/Rejected/Withdrawn states, explicit decisions, validation, typed results, timestamped lifecycle events, bounded history, search filters, and status summaries.
+- Added a fail-closed authorization-policy contract and a synchronized process-local repository with snapshot-checked updates.
+- Approval records an approved reopen request only; it does not change the underlying appeal status or replace the existing AppealReviewWorkspace flow.
+- No GUI, Forge hooks, persistent storage, Supabase, network calls, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes were added.
+- Compilation, automated tests, and in-game behavior have not been verified.
+
+#### Aim Deceleration Analyzer
+- Added a standalone aim-deceleration analysis prototype under `Prototypes/AimDecelerationAnalyzer/`.
+- Preserved the original record, size, snapshot, mean, and reset facade.
+- Added caller-supplied signed velocity samples with source IDs and timestamps, validation, bounded in-memory storage, source/time filtering, and configurable analysis windows.
+- Added pairwise same-source speed-change calculations, decelerating/accelerating/steady classification, speed-loss rates, descriptive statistics, coarse trends, configurable threshold observations, formatting, and local event history.
+- Equal or decreasing timestamps are skipped for pairwise calculations, and samples from different sources are never compared.
+- No live Minecraft yaw/pitch capture, player tracking, packet/event listeners, Forge registration, GUI, persistent storage, or production anti-cheat decisions were added.
+- Compilation, automated tests, and in-game behavior have not been verified.
+
+### 2026-12-27
+
+#### Aim Change Analyzer
+- Added a standalone scalar aim-change analysis prototype under `Prototypes/AimChangeAnalyzer/`.
+- Preserved the original record, size, snapshot, mean, and reset facade; accepted legacy values are also forwarded to the structured service under the `legacy` source ID.
+- Added timestamped source-tagged samples, validation, bounded in-memory storage, source/time filtering, chronological ordering, and configurable analysis windows.
+- Added signed direction and magnitude classification, a configurable neutral band, positive/negative/zero counts, minimum/maximum/mean/median/sample-standard-deviation metrics, coarse trend analysis, and optional spike observations.
+- Values are caller-supplied scalars; no live yaw/pitch capture, automatic aim-change calculation, Forge hooks, GUI, persistent storage, or production anti-cheat decisions are included.
+- Compilation, automated tests, and in-game behavior have not been verified.
+
+#### Aim Analyzer
+- Added a standalone rotation-analysis prototype under `Prototypes/AimAnalyzer/`.
+- Preserved the original nested sample, add, getSamples, and clear API while exposing a separate structured service.
+- Added source-tagged timestamped yaw/pitch samples, validation, bounded in-memory storage, source/time filtering, chronological ordering, and configurable analysis windows.
+- Added shortest-path yaw wrap-around calculations, pitch deltas, elapsed-time and angular-rate calculations, descriptive statistics, configurable angular-speed/acceleration threshold observations, immutable results, and local diagnostic events.
+- Samples remain caller-supplied. No live Minecraft rotation hooks, packet/event listeners, player tracking, automatic collection, GUI, Forge registration, persistent storage, or production anti-cheat decisions were added.
+- Compilation, automated tests, and in-game behavior have not been verified.
+
+#### Aim Acceleration Analyzer
+- Added a standalone aim-acceleration analysis prototype under `Prototypes/AimAccelerationAnalyzer/`.
+- Preserved the original record, size, snapshot, mean, and reset facade.
+- Added caller-supplied timestamped scalar samples, source identifiers, finite-value and timestamp validation, bounded in-memory storage, rolling windows, and source/time filtering.
+- Added minimum/maximum/mean, sample variance and standard deviation, coarse trend estimation, configurable sudden-change observations, summaries, and formatter/service boundaries.
+- Measurement units and physical interpretation remain unspecified. No live Minecraft rotation capture, player tracking, packet listeners, GUI, Forge hooks, persistent storage, or cheat verdicts are included.
+- Compilation, automated tests, and in-game behavior have not been verified.
+
+#### Acceleration Analyzer
+- Added a standalone explicit-input acceleration-analysis prototype under `Prototypes/AccelerationAnalyzer/`.
+- Preserved the original observation-list facade and added immutable timestamped samples, typed recording outcomes, unit metadata, validation, bounded in-memory storage, and configurable analysis windows.
+- Added source/time filtering, descriptive statistics, coarse trend estimation, threshold-based sudden-increase/decrease observations, aggregate summaries, and text formatting.
+- Values, source identifiers, and timestamps are supplied by callers; the prototype does not collect player movement or derive acceleration from Minecraft physics.
+- Anomaly records are numerical threshold observations only, not cheat detections or punishment recommendations. No GUI, Forge hooks, persistent storage, Supabase, production registration, or AlphaClient Core integration were added.
+- Compilation, automated tests, and in-game behavior have not been verified.
+
+#### Appeal Heads-Up Alert
+- Added a standalone appeal-alert workflow under `Prototypes/AppealHeadsUpAlert/`.
+- Preserved the original add, unseen, and mark-seen facade operations and added snapshot, size, and clear helpers.
+- Added immutable alerts, priority and lifecycle states, typed results, validation, bounded in-memory storage, timestamped lifecycle history, filtering by case/text/status/priority, summaries, formatting, and service orchestration.
+- New alerts start unseen and can be marked seen or dismissed; reusing an alert ID replaces its stored alert data.
+- Alert data must be supplied explicitly. No appeal event source, automatic detection, notification hook, GUI, Forge integration, persistent storage, or production permission adapter is connected. Required staff access remains unconfirmed.
+- Compilation, automated tests, and in-game behavior have not been verified.
+
+#### Appeal Evidence Viewer
+- Added a standalone appeal-evidence metadata review prototype under `Prototypes/AppealEvidenceViewer/`.
+- Preserved the original enabled-state and free-form string-record API.
+- Added immutable evidence metadata and submission requests, evidence types and review states, validation, typed results, a repository contract with in-memory implementation, and a fail-closed access-policy boundary.
+- Added permission-gated submission/review service operations, review notes, timestamped append-only history, search/filtering, status/type summaries, opaque-reference classification, and formatting.
+- Evidence references are metadata only: the prototype does not open files, render previews, validate remote URLs, upload/download content, or verify referenced resources.
+- It complements but does not replace or connect automatically to AppealReviewWorkspace. No GUI, Forge hooks, Supabase, network calls, persistent storage, or production integration were added.
+- Compilation, automated tests, and in-game behavior have not been verified.
+
+#### Appeal Escalation
+- Added a standalone appeal-escalation workflow under `Prototypes/AppealEscalation/`, separate from the escalation record already present in AppealReviewWorkspace.
+- Preserved the original enabled-state and free-form string-record API.
+- Added immutable escalation entries, typed requests/results, status and priority models, validation, fail-closed access-policy boundaries, and a synchronized in-memory repository with snapshot-checked updates.
+- Added reviewer assignment, priority changes, notes, controlled status transitions, timestamped append-only event history, search filters, status/priority summaries, and formatting.
+- The module records escalation workflow data but does not mutate the source appeal status or define rank permissions.
+- No GUI, Forge hooks, persistent storage, Supabase, network calls, production registration, AlphaClient Core, `development`, or Alpha Launcher changes were added.
+- Compilation, automated tests, and in-game behavior have not been verified.
+
+#### Appeal Decision Log
+- Added a standalone append-only appeal-decision history under `Prototypes/AppealDecisionLog/`.
+- Preserved the original enabled-state and free-form string-record API.
+- Added immutable decision entries, typed decision requests/results, decision types, validation, a repository contract with synchronized in-memory implementation, and a fail-closed access-policy boundary.
+- Added append-only recording, superseding-entry references for corrections, per-appeal history snapshots, newest-first bounded search by appeal/decision-maker/outcome/time/rationale, and formatting.
+- The prototype records caller-supplied decisions; it does not alter appeal statuses or decide outcomes. Actor IDs are supplied metadata, not authentication.
+- No GUI, Forge hooks, persistent storage, Supabase, network calls, production registration, AlphaClient Core, `development`, or Alpha Launcher changes were added.
+- Compilation, automated tests, and in-game behavior have not been verified.
+
+#### Appeal Assignment
+- Added a standalone appeal-reviewer assignment prototype under `Prototypes/AppealAssignment/`, expanding the assignment operations separately from the existing AppealReviewWorkspace model.
+- Preserved the original enabled-state and free-form string-record API.
+- Added immutable assignment entries, primary/secondary/observer roles, active/completed/released/reassigned states, typed requests/results, validation, and a synchronized in-memory repository.
+- Added permission-gated assignment creation and lifecycle changes, duplicate-active-role prevention, configurable active-workload limits, optional single-primary-reviewer enforcement, search filters, workload summaries, and bounded audit data structures.
+- The audit log is a data structure and is not automatically appended by the service. Actor/staff IDs are supplied values, not authentication; real authorization and staff/appeal lookup remain integration work.
+- No GUI, Forge registration, persistent storage, Supabase, production appeal-system wiring, rank changes, or permission grants were added.
+- Compilation, automated tests, and in-game behavior have not been verified.
+
+#### Anonymous Staff Feedback
+- Added a standalone anonymous staff-feedback prototype under `Prototypes/AnonymousStaffFeedback/`.
+- Preserved the original enabled-state and string-record API.
+- Added categorized feedback submissions, immutable entries without submitter identity fields, validation, random record IDs, typed submission outcomes, and a synchronized process-local repository.
+- Added staff-side filtering by status/category/text, permission-gated moderation and deletion, bounded staff notes, aggregate snapshots, and a documented privacy boundary.
+- The data model omits username, account ID, UUID, IP address, and submitter identity, but the prototype does not claim absolute anonymity against external server/client logs or future host integrations.
+- No submission/review GUI, Forge registration, network transport, server endpoint, disk persistence, Supabase, telemetry, production authorization, or rank/permission changes were added.
+- Compilation, automated tests, and in-game behavior have not been verified.
+
+#### Anniversary Fireworks
+- Added a standalone anniversary-fireworks prototype under `Prototypes/AnniversaryFireworks/`.
+- Preserved the original MonthDay date-set operations and added named, enabled anniversary entries with annual month/day matching.
+- Added configurable starburst, fountain, and ring patterns, validated colors, renderer-neutral particle/burst models, a particle-sink adapter contract, typed celebration results, and per-process duplicate suppression by entry/date.
+- February 29 matches February 29 only; no non-leap-year fallback is inferred.
+- The prototype does not register Forge events, render Minecraft particles, provide a GUI, persist settings, or connect to the existing Birthday Confetti implementation. No Founder permissions or rank rules are implemented or changed.
+- Compilation, automated tests, and in-game behavior have not been verified.
+
+#### Alpha Update Checker
+- Added a standalone release-manifest update-checking prototype under `Prototypes/AlphaUpdateChecker/`.
+- Preserved the original enabled-state and string-record facade.
+- Added stable/beta channel models, numeric dotted-version comparison with a basic prerelease suffix, configurable HTTPS manifest requests, bounded HTTP timeouts/response size, a replaceable transport, and Java-properties manifest parsing.
+- Added update availability/status results, channel policy, explicit check coordination, bounded in-memory check history, and status formatting.
+- Checks occur only when explicitly invoked. The prototype reads release metadata only; it does not download, install, replace, or execute updates and contains no production manifest endpoint or signature verification.
+- No GUI, automatic scheduler, persistent storage, Supabase, telemetry, AlphaClient Core integration, `development` changes, Alpha Launcher changes, or rank/permission changes were added.
+- Compilation, automated tests, and in-game behavior have not been verified.
+
+#### Alpha System Monitor
+- Added a standalone JVM/system-metrics monitoring prototype under `Prototypes/AlphaSystemMonitor/`.
+- Preserved the original enabled-state and string-record facade and added explicit sampling.
+- Added JVM heap/non-heap usage, uptime, processor/thread counts, garbage-collection counters, and best-effort process/system CPU and physical-memory metrics through Java management APIs.
+- Added working-directory filesystem capacity metrics, optional MXBean metric handling, typed metric snapshots, configurable thresholds, bounded in-memory history, alert severity models, reports, filtering, and formatting.
+- Sampling is synchronous and caller-triggered; no background thread or automatic schedule is created. Unsupported optional metrics are omitted.
+- No Minecraft/Forge hooks, GUI, persistent storage, Supabase, network calls, telemetry, player identity/chat/gameplay collection, production registration, or Alpha Launcher changes were added.
+- Compilation, automated tests, and in-game behavior have not been verified.
+
+#### Alpha Staff Utilities Core
+- Added a shared local foundation for independently registered StaffOps utility modules under `Prototypes/AlphaStaffUtilitiesCore/`.
+- Added a utility-module contract, descriptors, lifecycle/category models, ordered registry, immutable snapshots, search, validated settings, and shared text validation.
+- Added policy-gated action dispatch with explicit execution context/results, exception isolation, and bounded in-memory audit history.
+- The access policy is an adapter boundary only; no rank resolution or permission grant is implemented. No concrete utility modules are registered by default.
+- No Minecraft/Forge hooks, GUI, keybinds, persistent storage, Supabase, network transport, telemetry, AlphaClient Core integration, `development` changes, or Alpha Launcher changes were added.
+- Compilation, automated tests, and in-game behavior have not been verified.
+
+#### Anti-Phishing Warning for Fake Verification Messages
+- Added a local rule-based credential/verification-message warning prototype under `Prototypes/AntiPhishingWarningForFakeVerificationMessages/`.
+- Preserved the original enabled-state, warning-decision, warning-recording, and warning-count API.
+- Added message context, configurable rule composition, password-request, verification-code-request, fake-verification impersonation, urgent-account-threat, and caller-supplied untrusted-sender rules.
+- Added severity classification, validation, bounded privacy-conscious warning history, local listeners, a no-op default presenter, and warning formatting.
+- The rules are deterministic text heuristics and can produce false positives/negatives. Sender trust must be supplied by an approved external source; no chat hook or warning renderer is registered.
+- No external reputation lookup, network calls, Supabase, raw-chat logging, telemetry, production integration, or rank/permission changes were added.
+- Compilation, automated tests, and in-game behavior have not been verified.
+
+#### Alpha Daily Challenges
+- Added a standalone daily-challenges prototype under `Prototypes/AlphaDailyChallenges/` with a local catalog and initial Minecraft 1.8.9 screen.
+- Added date-seeded selection of three challenges, challenge categories/difficulties/statuses, progress/completion models, a local clock boundary, progress validation, completion statistics, formatting, and service orchestration.
+- Added an in-memory completion history and immutable GUI-facing snapshots.
+- The screen's progress buttons are demonstration controls, not connected to gameplay events. History is lost when the process exits.
+- No Supabase, remote persistence, credentials, keybind/menu registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes were added.
+- Compilation, Forge compatibility, and in-game behavior have not been verified.
+
+#### Alpha Feature Flags
+- Added a standalone local feature-flag manager under `Prototypes/AlphaFeatureFlags/`.
+- Added immutable flag definitions, unique-key registration, feature categories, default-state resolution, explicit local overrides, individual reset, and named multi-flag presets.
+- Added search/filtering, immutable manager snapshots, bounded in-memory change history, a storage abstraction with an in-memory implementation, and validation.
+- Unknown flag keys evaluate to disabled. The prototype does not resolve Alpha ranks or permissions and must not grant access to StaffMods or protected Founder functionality.
+- No remote configuration, disk persistence, Forge hooks, production module registration, GUI, Supabase, or Alpha Launcher changes were added.
+- Compilation, automated tests, and in-game behavior have not been verified.
+
+#### Alpha Friends
+- Added a standalone local friend-management prototype under `Prototypes/AlphaFriends/`.
+- Added friend profiles with stable caller-supplied identifiers, tags, favorites, timestamps, presence state, optional server labels, private notes, and custom categories.
+- Added local friend-request handling, search/filtering, bounded recent-player history, online-notification listener boundaries, storage abstractions, and immutable sorted list snapshots.
+- Presence and player IDs are supplied by future adapters; the prototype does not resolve usernames to UUIDs or send/receive real friend requests.
+- Storage and requests are process-local. No Supabase, Microsoft/Mojang API requests, network synchronization, GUI, chat commands, Forge hooks, or production integration were added.
+- Compilation, automated tests, and in-game behavior have not been verified.
+
+#### Alpha Genesis Intro
+- Added a standalone first-start introduction sequence model under `Prototypes/AlphaGenesisIntro/`.
+- Preserved the original enabled/shown behavior and metadata.
+- Added Fade In, Logo Reveal, Title Reveal, Hold, and Fade Out phases; validated phase durations; playback states; skip/replay/reset operations; normalized render-frame models; preview services; preference snapshots; and local playback listeners.
+- The supplied completion-state store is in-memory only. No logo assets, rendering, audio, Minecraft/Forge startup hook, settings screen, launcher integration, Supabase, or production client integration were added.
+- `REQUIRED_ACCESS` remains unconfirmed; no access or rank rules are changed.
+- Compilation, automated tests, and in-game behavior have not been verified.
+
+#### Alpha Control Center
+- Added a standalone StaffOps control-dashboard model under `Prototypes/AlphaControlCenter/`.
+- Added module descriptors and statuses, an in-memory module registry, category/status/text search, immutable module/dashboard snapshots, and local settings.
+- Added policy-checked enable/disable operations, bulk actions, named presets with validation before application, and bounded audit records for accepted/rejected actions.
+- The prototype does not discover or control live StaffMods automatically. A real authorization adapter and explicit module registration are required; no rank resolution or permission grants are implemented.
+- No GUI, Forge registration, file persistence, Supabase, network calls, AlphaClient Core, `development`, or Alpha Launcher changes were added.
+- Compilation, automated tests, and in-game behavior have not been verified.
+
+#### Alpha Communication Core
+- Added a standalone local communication-service prototype under `Prototypes/AlphaCommunicationCore/`.
+- Preserved the original enabled-state and string-record API.
+- Added General, Staff, Alerts, and System channels; message types and priorities; immutable message/sender models; validation; and a caller-supplied access-policy boundary.
+- Added a transport abstraction with an in-memory implementation, thread-safe event bus and removable subscriptions, bounded searchable message history, optional notification-sink interface, and immutable snapshots.
+- The permissive policy is limited to isolated local demonstrations and is not a production permission implementation. No network, server chat, Discord, Supabase, remote persistence, Forge registration, GUI, or AlphaClient Core integration was added.
+- Compilation, automated tests, and in-game behavior have not been verified.
+
+#### Alpha Server Core
+- Added a standalone client-side server-directory data layer under `Prototypes/AlphaServerCore/`.
+- Preserved the original feature metadata, enabled state, options, record history, search, and clear methods.
+- Added immutable server records, typed directory events, snapshots, an ordered in-memory registry, selected-server state, a repository boundary, duplicate-address validation, search/filtering, and sorting.
+- Added directory operations for creating, updating, removing, selecting, clearing, and searching server records.
+- Kept server favorites, recent-server history, folders, and AutoLoadingServerProfiles separate. No Minecraft connection hooks, ping requests, live status polling, GUI, network transport, persistent storage, Supabase, production integration, or Alpha Launcher changes were added.
+- Compilation, automated tests, and in-game integration have not been verified.
+
+#### Date and Time HUD
+- Added a standalone date-and-time HUD prototype under `Prototypes/DateTimeHud/`.
+- Added independent date/time visibility, optional seconds, 12/24-hour formats, date presets/custom patterns, system/UTC/custom timezone modes, weekday/timezone labels, four corner positions, scale, offsets, color, and optional background.
+- Added injectable clock, immutable display snapshots, formatter/configuration services, validation, in-memory option/history stores, a Minecraft HUD renderer, Forge overlay adapter, and demonstration settings GUI.
+- The prototype is enabled by default, matching the source idea. Settings and records remain in memory; no event-bus, module-registry, menu, or persistent-storage integration is installed.
+- Compilation, Forge event registration, timezone behavior, and in-game rendering have not been verified.
+
+#### Date Display HUD
+- Added a standalone date-only HUD prototype under `Prototypes/DateDisplayHud/`.
+- Added ISO/numeric/long/custom date formats, date/weekday/compact styles, four corner positions, scale, offsets, text color, optional background, injectable clock, immutable snapshots, validation, and a deterministic settings preview.
+- Added separate layout, text-measurement, rendering, Forge overlay-adapter, and demonstration settings-screen components.
+- Preserved the source defaults: disabled, category `HUD/time`, and date-only style. No time-of-day, countdown, calendar, or reminder features were added.
+- No automatic event registration, module registry entry, live settings-menu integration, or production Core integration is included.
+- Compilation, Forge event registration, visual positioning, and in-game behavior have not been verified.
+
+#### Data Boundary Viewer
+- Added a standalone StaffOps catalogue prototype under `Prototypes/DataBoundaryViewer/`.
+- Added an in-memory registry, immutable boundary records, builder/validation, and classifications for category, storage type, synchronization direction, sensitivity, retention, access scope, and evidence status.
+- Added search, structured filtering, sorting, summary counts, and a Minecraft 1.8.9 demonstration GUI with paging and synthetic sample records.
+- Demo records are illustrative only. The viewer does not scan Java source, inspect runtime storage, observe network traffic, or infer data flows automatically; real entries must be populated from inspected code or approved documentation and assigned an evidence status.
+- No persistence, Supabase, network calls, automatic Forge registration, StaffMods menu registration, or production permission decisions were added.
+- Compilation, Forge registration, and in-game behavior have not been verified.
+
