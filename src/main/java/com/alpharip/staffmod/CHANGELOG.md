@@ -2038,3 +2038,38 @@ Created `src/main/java/com/alpharip/staffmod/Prototypes/AutomaticReadyMessage/` 
 - Updated root README inventory to 4,218 Java files across 280 Java-containing folders.
 - Removed original idea source `src/main/java/com/alpharip/staffmod/staffops/ideas/AutomaticReadyMessage.java` after preserving its public fields in the prototype facade.
 - No production registration, Forge/Minecraft integration, launcher, Supabase, rank, permission, or other branch changes.
+
+## Automatic Session Journal Prototype
+
+Created `src/main/java/com/alpharip/staffmod/Prototypes/AutomaticSessionJournal/` and its README. The prototype expands the original configuration-only idea into a caller-driven session/event journal while preserving the original public `enabled`, `filter`, and `searchQuery` fields.
+
+### Java files created
+- `AutomaticSessionJournal.java`: Preserves enabled, filter, and searchQuery and exposes session lifecycle, event recording, snapshots, search, export, settings, and clearing.
+- `JournalEventType.java`: Enumerates session, login/logout, server-change, gameplay, chat, staff, module, note, and custom events.
+- `JournalSessionStatus.java`: Models active, completed, and interrupted session states.
+- `JournalResultCode.java`: Defines structured success, disabled, invalid-input, session-state, and timestamp-order outcomes.
+- `JournalResult.java`: Carries operation status and a human-readable detail message.
+- `JournalSettings.java`: Stores original filter/search settings plus a bounded event-retention limit.
+- `JournalEntry.java`: Immutable timestamped event with unique ID, session association, category, and description.
+- `SessionRecord.java`: Tracks session identity, title, start/end timestamps, and lifecycle state.
+- `JournalFilter.java`: Filters events by type, session ID, and inclusive timestamp range.
+- `JournalQuery.java`: Combines free-text input, category filter, and structured filter constraints.
+- `JournalSearchMatcher.java`: Matches case-insensitive text and supports all/session/gameplay/staff/other category aliases.
+- `JournalValidator.java`: Validates identifiers, text length/content, and non-negative timestamps.
+- `JournalRepository.java`: Defines the session/event storage contract, including bounded retention.
+- `InMemoryJournalRepository.java`: Provides synchronized in-memory storage and removes oldest events when retention is exceeded.
+- `JournalIdGenerator.java`: Creates unique event identifiers with UUIDs.
+- `JournalStatistics.java`: Aggregates event totals by event type.
+- `SessionSummary.java`: Combines a session record with event count and calculated duration.
+- `JournalSnapshot.java`: Provides immutable list snapshots and aggregate statistics.
+- `JournalExportFormatter.java`: Creates readable timestamped plain-text exports from matching events.
+- `SessionJournalService.java`: Coordinates lifecycle, validation, chronological ordering, event retention, search, statistics, and export.
+
+### Other changes
+- Added a prototype README with feature descriptions, API example, integration boundaries, compatibility notes, and a complete inventory of all 20 Java files.
+- Updated the root README with the prototype overview and verified inventory of 4,237 Java files across 281 Java-containing folders.
+- Removed the original idea source `src/main/java/com/alpharip/staffmod/staffops/ideas/AutomaticSessionJournal.java` after preserving its three public fields in the compatibility facade.
+- No automatic Forge/Minecraft event listeners, GUI, disk/database persistence, Supabase, launcher connection, production registration, rank/permission changes, or edits to other branches were made.
+
+### Verification status
+Repository tree and file inventory are checked after the update. Compilation, automated tests, Forge compatibility, and in-game behavior have not been verified.

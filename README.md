@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified repository Java inventory after this addition: **4217 Java files** across **280 Java-containing folders**. See the complete file manifest near the end of this README.
+- Current verified repository Java inventory after this addition: **4,237 Java files** across **281 Java-containing folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -5501,3 +5501,7 @@ Folder: `Prototypes/AutomaticMinecraftUsernameUpdates/`
 ## Automatic Ready Message Prototype
 
 Location: `src/main/java/com/alpharip/staffmod/Prototypes/AutomaticReadyMessage/`. Caller-driven ready-message prototype with mode-specific templates, placeholder formatting, validation, cooldown, duplicate suppression, state tracking, and bounded in-memory history. Chat output is delegated to an interface; no activity detection or Minecraft chat integration is included. See its README for details.
+
+## Automatic Session Journal Prototype
+
+Location: `src/main/java/com/alpharip/staffmod/Prototypes/AutomaticSessionJournal/`. Caller-driven session journal with lifecycle tracking, typed event records, chronological validation, category/text search, structured filters, session summaries, event statistics, bounded in-memory retention, and plain-text export. The original `enabled`, `filter`, and `searchQuery` public fields are preserved. No automatic Minecraft/Forge event capture or persistent storage is included. See the prototype README for the complete Java-file inventory and usage.

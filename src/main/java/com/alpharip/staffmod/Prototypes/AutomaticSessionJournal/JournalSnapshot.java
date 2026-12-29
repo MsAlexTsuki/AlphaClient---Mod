@@ -1,0 +1,3 @@
+package com.alpharip.staffmod.automaticsessionjournal;
+
+import java.util.ArrayList; import java.util.Collections; import java.util.List; public final class JournalSnapshot { private final List<SessionRecord> sessions; private final List<JournalEntry> entries; private final JournalStatistics statistics; public JournalSnapshot(List<SessionRecord>s,List<JournalEntry>e,JournalStatistics st){sessions=Collections.unmodifiableList(new ArrayList<SessionRecord>(s));entries=Collections.unmodifiableList(new ArrayList<JournalEntry>(e));statistics=st;} public List<SessionRecord> getSessions(){return sessions;} public List<JournalEntry> getEntries(){return entries;} public JournalStatistics getStatistics(){return statistics;} }
