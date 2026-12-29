@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory after this addition: **4080 Java files** across **273 Java-containing folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory after this addition: **4103 Java files** across **274 Java-containing folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -79,6 +79,37 @@ Folder: `AutoText/`
 - **InMemoryAutoTextHistory.java** — Implements bounded, newest-first process-local usage history.
 
 **Integration required:** the current prototype manages local snippets and previews explicit selections only. A future host integration would need to provide an approved UI insertion action. It does not insert or send chat messages. No Forge hooks, automatic triggers, persistence, Supabase, production registration, Core/development, Launcher or rank/permission changes are included. Compilation and in-game behavior have not been verified.
+
+## Auto-Walk
+
+Folder: `AutoWalk/`
+
+- **AutoWalk.java** — Compatibility facade preserving the original enabled=true default, feature metadata, option methods, record methods, search and clear API.
+- **AutoWalkOption.java** — Immutable key/value representation for an individual option.
+- **AutoWalkOptionStore.java** — Replaceable storage contract for option lookup, update/removal and snapshots.
+- **InMemoryAutoWalkOptionStore.java** — Synchronized process-local option storage; null values remove keys and invalid keys are ignored as in the original.
+- **AutoWalkRecord.java** — Immutable record value with an insertion sequence number.
+- **AutoWalkRecordStore.java** — Storage contract for append, list, search and clear operations.
+- **InMemoryAutoWalkRecordStore.java** — Synchronized process-local record store with insertion sequence and case-insensitive search.
+- **AutoWalkResultCode.java** — Typed outcomes for stop-rule configuration operations.
+- **AutoWalkResult.java** — Carries a typed operation result and explanatory message.
+- **AutoWalkStopRule.java** — Caller-defined stop condition key, description and enabled state; it does not prescribe a Minecraft condition.
+- **AutoWalkStopRuleValidator.java** — Validates required stop-rule ID, condition key and description.
+- **AutoWalkStopRuleStore.java** — Storage contract for stop-rule lookup, listing, updates and removal.
+- **InMemoryAutoWalkStopRuleStore.java** — Synchronized process-local stop-rule storage with defensive list snapshots.
+- **AutoWalkStopSignal.java** — Represents a condition signal supplied by a future adapter or caller.
+- **AutoWalkEvaluationContext.java** — Bundles caller-supplied condition signals and timestamp without reading Minecraft state.
+- **AutoWalkDecisionCode.java** — Distinguishes continue-allowed, stop-requested, disabled and invalid-context decisions.
+- **AutoWalkDecision.java** — Immutable decision with matched condition key and timestamp.
+- **AutoWalkDecisionEngine.java** — Requests a stop only when an enabled configured rule matches an active supplied signal; otherwise reports no matching stop condition.
+- **AutoWalkDecisionService.java** — Coordinates stop-rule validation, CRUD operations and decision evaluation.
+- **AutoWalkSnapshot.java** — Immutable view of enablement, options, records and stop rules.
+- **AutoWalkService.java** — Preserves option and record operations while coordinating replaceable local stores and snapshots.
+- **AutoWalkQuery.java** — Carries optional condition-key and text filter criteria.
+- **AutoWalkFilter.java** — Filters stop rules by exact condition key and case-insensitive ID/description text.
+- **AutoWalkFormatter.java** — Formats a decision into a concise diagnostic string.
+
+**Integration required:** connect a future approved host adapter to supply real condition signals and, separately, implement movement-input control. The prototype only evaluates configured signals; it does not press or hold movement keys. No default stop conditions are invented because the source does not specify them. No Forge hooks, GUI, keybind, persistence, Supabase, production registration, Core/development, Launcher or rank/permission changes are included. Compilation and in-game behavior have not been verified.
 
 ## AutoTip
 
