@@ -1619,3 +1619,32 @@ The following entries fill feature-level documentation gaps found when comparing
 - Added the `Prototypes/Donator Modules/` directory placeholder only.
 - The directory contains no module implementation or permission logic; no donor rank access or feature availability is inferred or changed.
 
+
+
+### 2026-12-30
+
+#### Audio Presets
+- Created `Prototypes/AudioPresets/` as a standalone, engine-neutral expansion of the original two-field `AudioPresets.java` scaffold.
+- **AudioPresets.java** preserves the original public defaults exactly: `enabled = true` and `selectedPreset = "balanced"`. It adds a facade for local snapshots, preset selection, registration, removal, and access to the service.
+- **AudioPreset.java** adds an immutable preset model containing a stable ID, display name, description, and named numeric parameter map.
+- **AudioPresetParameter.java** adds a small value object for one named numeric parameter. It deliberately does not define sound categories, units, or ranges that the source idea never specified.
+- **AudioPresetValidator.java** validates preset identifiers, required display names, descriptions, parameter keys, and finite numeric values.
+- **AudioPresetRegistry.java** defines the catalog contract for lookup, listing, registration, and removal.
+- **InMemoryAudioPresetRegistry.java** implements that catalog with synchronized process-local operations and validation on registration.
+- **AudioPresetRepository.java** defines the replaceable persistence boundary for preset lookup, listing, saving, and deletion.
+- **InMemoryAudioPresetRepository.java** supplies the current process-local repository implementation; it does not write files or contact a remote service.
+- **AudioPresetService.java** coordinates validation, registration, selection, removal, repository updates, and a bounded local diagnostic event list. It creates a default `balanced` placeholder with an empty parameter map and prevents that default entry from being removed.
+- **AudioPresetSnapshot.java** provides an immutable view of enablement, selected preset ID, available presets, and recent events.
+- **AudioPresetSelection.java** defines a timestamped selection record for a future integration layer; the prototype does not persist or automatically generate a selection history.
+- **AudioPresetResult.java** provides typed operation results with a success flag, result code, and explanatory message.
+- **AudioPresetResultCode.java** enumerates success, invalid preset/ID/parameter, missing preset, disabled feature, and protected-default outcomes.
+- **AudioPresetEvent.java** stores the event type, preset ID, message, and timestamp for local diagnostics.
+- **AudioPresetEventType.java** defines registration, selection, removal, and rejection event categories.
+- **AudioPresetQuery.java** supports case-insensitive text matching against preset IDs, display names, and descriptions.
+- **AudioPresetFormatter.java** formats individual preset summaries and overall snapshot summaries without requiring a GUI.
+- Added a dedicated prototype README documenting every Java file, the local data flow, preserved defaults, and integration boundaries.
+- Updated the central repository README and prototype inventory from 2078 Java files across 137 top-level prototype folders to 2095 Java files across 138 folders.
+- Updated this StaffMod changelog with a per-file description of all 17 Java files added by the prototype.
+- Removed the original `staffops/ideas/AudioPresets.java` source after adding the prototype and documentation.
+
+**Unspecified behavior and verification:** The original idea defines no actual preset names beyond `balanced`, no audio parameters, no units/ranges, and no playback rules. The default preset therefore remains an empty placeholder; this prototype does not invent an audio profile. No Minecraft sound-category mapping, audio-engine modification, Forge hook, GUI, keybind, file persistence, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission change is included. Compilation, automated tests, and in-game audio behavior have not been verified.

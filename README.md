@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory before this addition: **2,057 Java files** across **136 top-level prototype folders**. After adding Auction Price History from Chat: **2,078 Java files** across **137 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory before this addition: **2,057 Java files** across **136 top-level prototype folders**. After adding Audio Presets: **2,096 Java files** across **138 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -5047,3 +5047,24 @@ Folder: `AuctionPriceHistoryFromChat/`
 - **AuctionPriceHistoryService.java** — Coordinates parsing, validation, bounded storage, filtering, statistics, trend and diagnostics.
 
 **Scope:** Expands the original configuration-only idea into a configurable chat-listing parser and local price-history model. Since the source did not define chat syntax or currency rules, the parser requires a caller-supplied regular expression and capture groups. Stored records represent observed listings, not confirmed sales. The store is in-memory only. No live chat listener, Forge hooks, GUI, persistence, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Java 8 source compilation and a local parser/history smoke test passed; actual server formats, Forge integration and in-game behavior remain unverified.
+
+
+## Audio Presets
+
+Folder: `AudioPresets/`
+
+- **AudioPresets.java** — Preserves the source fields `enabled = true` and `selectedPreset = "balanced"`; exposes the local service, snapshot, selection, registration, and removal facade.
+- **AudioPreset.java** — Immutable preset definition with ID, display name, description, and caller-defined named numeric parameters.
+- **AudioPresetParameter.java** — Represents one named numeric parameter without assigning an audio-engine meaning or range.
+- **AudioPresetValidator.java** — Validates preset IDs, display names, descriptions, parameter keys, and finite numeric values.
+- **AudioPresetRegistry.java / InMemoryAudioPresetRegistry.java** — Define and implement a process-local preset catalog with registration, lookup, listing, and removal.
+- **AudioPresetRepository.java / InMemoryAudioPresetRepository.java** — Define a replaceable storage contract and a process-local repository implementation.
+- **AudioPresetService.java** — Coordinates validation, preset registration, selection, protected default handling, repository updates, and bounded local event history.
+- **AudioPresetSnapshot.java** — Exposes immutable enabled/selected state, catalog entries, and recent local events.
+- **AudioPresetSelection.java** — Carries a preset ID and selection timestamp for a future integration layer.
+- **AudioPresetResult.java / AudioPresetResultCode.java** — Return typed success and failure outcomes for invalid data, missing presets, disabled state, and protected defaults.
+- **AudioPresetEvent.java / AudioPresetEventType.java** — Describe local registration, selection, removal, and rejection events.
+- **AudioPresetQuery.java** — Matches preset IDs, display names, and descriptions using case-insensitive text.
+- **AudioPresetFormatter.java** — Formats preset and snapshot summaries for a future UI or diagnostic surface.
+
+**Scope:** Expands the source's two-field configuration scaffold into an engine-neutral preset catalog and local management model. The source does not specify actual sound categories, parameter meanings, preset values, or playback behavior; therefore the default `balanced` entry intentionally contains no invented audio settings. Parameter names and numeric values must be supplied by a future, explicitly defined audio adapter. Storage is in-memory only. No sound engine changes, volume manipulation, audio playback, Minecraft/Forge hooks, GUI, keybind, file persistence, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation and runtime behavior have not been verified.
