@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified repository Java inventory after this addition: **4142 Java files** across **276 Java-containing folders**. See the complete file manifest near the end of this README.
+- Current verified repository Java inventory after this addition: **4163 Java files** across **277 Java-containing folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -5357,4 +5357,59 @@ Folder: `src/main/java/com/alpharip/staffmod/Prototypes/AirMovementAnalyzer/`
 - `AirMovementAnalysisSnapshot.java`
 - `AirMovementAnalysisService.java`
 - `AirMovementFormatter.java`
+- `README.md`
+
+
+## Alpha Cheat Investigation Suite
+
+Folder: `src/main/java/com/alpharip/staffmod/Prototypes/AlphaCheatInvestigationSuite/`
+
+- **AlphaCheatInvestigationSuite.java** — Compatibility facade preserving the original addCase(String), getCases() and clear() methods while delegating to the case workflow service.
+- **InvestigationCase.java** — Immutable case record containing identifier, reference, title, description, creator, assignee, status and timestamps; includes copy-style status and assignee updates.
+- **InvestigationCaseStatus.java** — Defines OPEN, IN_REVIEW, ON_HOLD and CLOSED workflow states.
+- **InvestigationCaseStore.java** — Storage contract for adding, finding, listing, updating and clearing case records.
+- **InMemoryInvestigationCaseStore.java** — Synchronized process-local case store keyed by case ID, returning defensive list snapshots.
+- **InvestigationCaseValidator.java** — Validates non-empty case references, bounded text fields and non-null statuses.
+- **InvestigationCaseResultCode.java** — Typed outcomes for creation, updates, missing cases and invalid input.
+- **InvestigationCaseResult.java** — Carries a typed operation result, optional case record and explanatory message.
+- **InvestigationNote.java** — Immutable staff-entered note associated with a case, including author and creation timestamp.
+- **InvestigationEvidenceReference.java** — Stores a supplied evidence pointer and descriptive metadata without fetching or validating the referenced resource.
+- **InvestigationActivity.java** — Represents a timestamped case activity with actor, action and details.
+- **InvestigationCaseQuery.java** — Carries optional status, assignee and text criteria for case searches.
+- **InvestigationCaseFilter.java** — Filters case snapshots by status, assignee and text across reference, title and description.
+- **InvestigationIdGenerator.java** — Creates opaque UUID identifiers for locally created case, note and evidence-reference records.
+- **InvestigationAuditLog.java** — Maintains a bounded process-local activity history; explicitly not a tamper-proof security audit system.
+- **InvestigationNoteStore.java** — Storage contract for adding notes and retrieving notes belonging to a case.
+- **InMemoryInvestigationNoteStore.java** — Synchronized process-local note storage with per-case retrieval.
+- **InvestigationEvidenceStore.java** — Storage contract for adding and retrieving evidence-reference records.
+- **InMemoryInvestigationEvidenceStore.java** — Synchronized process-local evidence-reference storage with per-case retrieval.
+- **InvestigationService.java** — Coordinates case creation, status changes, assignment, staff notes, evidence references, searching and activity recording.
+- **InvestigationReportFormatter.java** — Formats one case's metadata into a plain-text summary; does not generate findings or conclusions.
+
+**Scope and limitations:** The original idea only stores case-reference strings. This prototype expands that into a local case-management scaffold: status, assignment, staff notes, evidence pointers, search and activity records. It does not detect cheats, inspect game behavior, validate evidence contents, decide guilt, or trigger enforcement. Stores are in-memory only. No Forge hooks, packet inspection, GUI, persistent storage, Supabase, network activity, telemetry, production registration, Core/development, Alpha Launcher or rank/permission changes are included. Compilation, tests and in-game behavior have not been verified.
+
+
+## Alpha Cheat Investigation Suite — file inventory
+
+- `AlphaCheatInvestigationSuite.java`
+- `InvestigationCase.java`
+- `InvestigationCaseStatus.java`
+- `InvestigationCaseStore.java`
+- `InMemoryInvestigationCaseStore.java`
+- `InvestigationCaseValidator.java`
+- `InvestigationCaseResultCode.java`
+- `InvestigationCaseResult.java`
+- `InvestigationNote.java`
+- `InvestigationEvidenceReference.java`
+- `InvestigationActivity.java`
+- `InvestigationCaseQuery.java`
+- `InvestigationCaseFilter.java`
+- `InvestigationIdGenerator.java`
+- `InvestigationAuditLog.java`
+- `InvestigationNoteStore.java`
+- `InMemoryInvestigationNoteStore.java`
+- `InvestigationEvidenceStore.java`
+- `InMemoryInvestigationEvidenceStore.java`
+- `InvestigationService.java`
+- `InvestigationReportFormatter.java`
 - `README.md`

@@ -1911,3 +1911,36 @@ The following entries fill feature-level documentation gaps found when comparing
 - Removed the original `staffops/ideas/anticheat Client-Side/AirMovementAnalyzer.java` source after creating the prototype and documentation.
 
 **Unspecified behavior and verification:** The original source does not define the observation unit, coordinate axis, sampling interval, source event, movement model, or detection thresholds. Values therefore remain opaque finite numbers. Descriptive statistics and a basic first-to-last comparison are not evidence of abnormal movement or cheating. No live Minecraft data collection, packet inspection, Forge hooks, GUI/HUD, persistent storage, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, Forge compatibility and in-game behavior have not been verified.
+
+
+### 2026-12-30
+
+#### Alpha Cheat Investigation Suite
+- Created `Prototypes/AlphaCheatInvestigationSuite/` with 21 Java files, expanding the original case-reference list into a local investigation case-management scaffold.
+- **AlphaCheatInvestigationSuite.java** — Compatibility facade preserving the original addCase(String), getCases() and clear() methods while delegating to the case workflow service.
+- **InvestigationCase.java** — Immutable case record containing identifier, reference, title, description, creator, assignee, status and timestamps; includes copy-style status and assignee updates.
+- **InvestigationCaseStatus.java** — Defines OPEN, IN_REVIEW, ON_HOLD and CLOSED workflow states.
+- **InvestigationCaseStore.java** — Storage contract for adding, finding, listing, updating and clearing case records.
+- **InMemoryInvestigationCaseStore.java** — Synchronized process-local case store keyed by case ID, returning defensive list snapshots.
+- **InvestigationCaseValidator.java** — Validates non-empty case references, bounded text fields and non-null statuses.
+- **InvestigationCaseResultCode.java** — Typed outcomes for creation, updates, missing cases and invalid input.
+- **InvestigationCaseResult.java** — Carries a typed operation result, optional case record and explanatory message.
+- **InvestigationNote.java** — Immutable staff-entered note associated with a case, including author and creation timestamp.
+- **InvestigationEvidenceReference.java** — Stores a supplied evidence pointer and descriptive metadata without fetching or validating the referenced resource.
+- **InvestigationActivity.java** — Represents a timestamped case activity with actor, action and details.
+- **InvestigationCaseQuery.java** — Carries optional status, assignee and text criteria for case searches.
+- **InvestigationCaseFilter.java** — Filters case snapshots by status, assignee and text across reference, title and description.
+- **InvestigationIdGenerator.java** — Creates opaque UUID identifiers for locally created case, note and evidence-reference records.
+- **InvestigationAuditLog.java** — Maintains a bounded process-local activity history; explicitly not a tamper-proof security audit system.
+- **InvestigationNoteStore.java** — Storage contract for adding notes and retrieving notes belonging to a case.
+- **InMemoryInvestigationNoteStore.java** — Synchronized process-local note storage with per-case retrieval.
+- **InvestigationEvidenceStore.java** — Storage contract for adding and retrieving evidence-reference records.
+- **InMemoryInvestigationEvidenceStore.java** — Synchronized process-local evidence-reference storage with per-case retrieval.
+- **InvestigationService.java** — Coordinates case creation, status changes, assignment, staff notes, evidence references, searching and activity recording.
+- **InvestigationReportFormatter.java** — Formats one case's metadata into a plain-text summary; does not generate findings or conclusions.
+- Added a dedicated prototype README with a complete per-file inventory, workflow explanation and explicit scope limitations.
+- Updated the central repository README and its Java inventory from 4142 Java files across 276 Java-containing folders to 4163 Java files across 277 folders.
+- Updated this StaffMod changelog with individual descriptions for all 21 Java files.
+- Removed the original `staffops/ideas/anticheat Client-Side/AlphaCheatInvestigationSuite.java` source file after creating the prototype and documentation.
+
+**Scope and verification:** The original source only stores case-reference strings. This prototype provides case records, status and assignment fields, staff-entered notes, evidence-reference metadata, searching and bounded local activity history. It does not implement cheat detection, inspect Minecraft behavior or packets, verify evidence contents, make findings, assign guilt, or trigger punishments. All stores are process-local and non-persistent. No Forge hooks, GUI, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, Forge compatibility and in-game behavior have not been verified.
