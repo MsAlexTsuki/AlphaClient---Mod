@@ -1939,7 +1939,7 @@ The following entries fill feature-level documentation gaps found when comparing
 - **InvestigationService.java** — Coordinates case creation, status changes, assignment, staff notes, evidence references, searching and activity recording.
 - **InvestigationReportFormatter.java** — Formats one case's metadata into a plain-text summary; does not generate findings or conclusions.
 - Added a dedicated prototype README with a complete per-file inventory, workflow explanation and explicit scope limitations.
-- Updated the central repository README and its Java inventory from 4142 Java files across 276 Java-containing folders to 4163 Java files across 277 folders.
+- Updated the central repository README and its Java inventory from 4142 Java files across 276 Java-containing folders to 4162 Java files across 277 folders.
 - Updated this StaffMod changelog with individual descriptions for all 21 Java files.
 - Removed the original `staffops/ideas/anticheat Client-Side/AlphaCheatInvestigationSuite.java` source file after creating the prototype and documentation.
 
