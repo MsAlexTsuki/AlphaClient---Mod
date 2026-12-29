@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory after this addition: **4057 Java files** across **272 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory after this addition: **4080 Java files** across **273 Java-containing folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -79,6 +79,37 @@ Folder: `AutoText/`
 - **InMemoryAutoTextHistory.java** — Implements bounded, newest-first process-local usage history.
 
 **Integration required:** the current prototype manages local snippets and previews explicit selections only. A future host integration would need to provide an approved UI insertion action. It does not insert or send chat messages. No Forge hooks, automatic triggers, persistence, Supabase, production registration, Core/development, Launcher or rank/permission changes are included. Compilation and in-game behavior have not been verified.
+
+## AutoTip
+
+Folder: `AutoTip/`
+
+- **AutoTip.java** — Facade preserving the original disabled/category/style defaults and exposing the service.
+- **AutoTipRule.java** — Immutable per-server rule with caller-defined ID, command, interval and enabled state.
+- **AutoTipValidator.java** — Validates required rule fields, slash-prefixed commands and positive intervals.
+- **AutoTipRepository.java** — Rule storage contract.
+- **InMemoryAutoTipRepository.java** — Synchronized process-local rule storage.
+- **AutoTipResultCode.java** — Typed configuration outcome codes.
+- **AutoTipResult.java** — Configuration result and explanatory message.
+- **AutoTipContext.java** — Host-supplied server identity and current timestamp.
+- **AutoTipPlan.java** — Immutable collection of due rules.
+- **AutoTipHistory.java** — Last-attempt and execution-history contract.
+- **InMemoryAutoTipHistory.java** — Process-local latest-attempt timestamps.
+- **AutoTipScheduler.java** — Finds enabled rules matching the current server whose intervals have elapsed.
+- **AutoTipDispatchGateway.java** — Explicit host dispatch boundary; no Minecraft implementation.
+- **AutoTipDispatchResult.java** — Gateway acceptance/rejection response.
+- **AutoTipExecutionStatus.java** — Accepted, rejected and failed outcome states.
+- **AutoTipExecution.java** — One immutable dispatch-attempt record.
+- **AutoTipExecutionReport.java** — Aggregate attempt report and outcome counts.
+- **AutoTipEventType.java** — Local rule/dispatch event categories.
+- **AutoTipEvent.java** — Timestamped local diagnostic event.
+- **AutoTipService.java** — Coordinates rule management, planning, gateway dispatch, history and bounded diagnostics.
+- **AutoTipSnapshot.java** — Immutable configuration and event snapshot.
+- **AutoTipQuery.java** — Optional server/text filter criteria.
+- **AutoTipFilter.java** — Case-insensitive server and ID/command filtering.
+- **AutoTipFormatter.java** — Plain-text execution report formatter.
+
+**Integration required:** provide explicit rule configuration and connect a future approved host adapter to supply the current server/time and a real command-dispatch gateway. The prototype does not send Minecraft commands itself. The source does not define a default command, server, interval or trigger. No live Forge hooks, GUI, keybind, persistence, Supabase, production registration, Core/development, Launcher or rank/permission changes are included. Compilation and in-game behavior have not been verified.
 
 ## Arrow to Starting Point
 

@@ -1771,3 +1771,39 @@ The following entries fill feature-level documentation gaps found when comparing
 - Removed the original `staffops/ideas/AuthorityDelegation.java` source after creating the prototype and documentation.
 
 **Security and verification boundaries:** Delegation is a request/lifecycle model only. The default authorization policy denies every operation. No delegation grants or modifies an Alpha rank, StaffMods access, Founder/Owner behavior, or any existing permission. A future host adapter must use existing authoritative permission rules and prevent privilege escalation. No persistent audit store, UI, Forge integration, production wiring, Supabase, network activity, AlphaClient Core, `development`, or Alpha Launcher change is included. Compilation, automated tests, security review, and in-game behavior have not been verified.
+
+
+### 2026-12-30
+
+#### AutoTip
+- Created `Prototypes/AutoTip/` as a standalone, engine-neutral expansion of the original configuration-only `AutoTip.java` scaffold.
+- **AutoTip.java** — Facade preserving the original disabled/category/style defaults and exposing the service.
+- **AutoTipRule.java** — Immutable per-server rule with caller-defined ID, command, interval and enabled state.
+- **AutoTipValidator.java** — Validates required rule fields, slash-prefixed commands and positive intervals.
+- **AutoTipRepository.java** — Rule storage contract.
+- **InMemoryAutoTipRepository.java** — Synchronized process-local rule storage.
+- **AutoTipResultCode.java** — Typed configuration outcome codes.
+- **AutoTipResult.java** — Configuration result and explanatory message.
+- **AutoTipContext.java** — Host-supplied server identity and current timestamp.
+- **AutoTipPlan.java** — Immutable collection of due rules.
+- **AutoTipHistory.java** — Last-attempt and execution-history contract.
+- **InMemoryAutoTipHistory.java** — Process-local latest-attempt timestamps.
+- **AutoTipScheduler.java** — Finds enabled rules matching the current server whose intervals have elapsed.
+- **AutoTipDispatchGateway.java** — Explicit host dispatch boundary; no Minecraft implementation.
+- **AutoTipDispatchResult.java** — Gateway acceptance/rejection response.
+- **AutoTipExecutionStatus.java** — Accepted, rejected and failed outcome states.
+- **AutoTipExecution.java** — One immutable dispatch-attempt record.
+- **AutoTipExecutionReport.java** — Aggregate attempt report and outcome counts.
+- **AutoTipEventType.java** — Local rule/dispatch event categories.
+- **AutoTipEvent.java** — Timestamped local diagnostic event.
+- **AutoTipService.java** — Coordinates rule management, planning, gateway dispatch, history and bounded diagnostics.
+- **AutoTipSnapshot.java** — Immutable configuration and event snapshot.
+- **AutoTipQuery.java** — Optional server/text filter criteria.
+- **AutoTipFilter.java** — Case-insensitive server and ID/command filtering.
+- **AutoTipFormatter.java** — Plain-text execution report formatter.
+- Added a dedicated prototype README documenting all 24 Java files, the scheduling flow, preserved defaults and integration boundaries.
+- Updated the central repository README and its Java inventory from 4057 Java files across 272 Java-containing folders to 4080 Java files across 273 folders.
+- Updated this StaffMod changelog with individual descriptions of all 24 Java files created for the prototype.
+- Removed the original `staffops/ideas/AutoTip.java` source after creating the prototype and documentation.
+
+**Unspecified behavior and verification:** The original idea scaffold specifies only the disabled default, category and style. It does not define a tip command, server, schedule, interval, trigger event or success criteria. The prototype therefore requires all rule details to be explicitly configured and delegates dispatch to a future host gateway. Gateway acceptance is not proof of a server-side tip or reward. No live Minecraft/Forge hooks, chat or command implementation, GUI, keybind, timer registration, file persistence, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission change is included. Compilation, automated tests, Forge compatibility, server command formats and in-game behavior have not been verified.
