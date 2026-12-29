@@ -1,0 +1,1 @@
+package com.alpharip.staffmod.aimsmoothnessanalyzer; public final class SystemAimSmoothnessClock implements AimSmoothnessClock {public long now(){return System.currentTimeMillis();}}
