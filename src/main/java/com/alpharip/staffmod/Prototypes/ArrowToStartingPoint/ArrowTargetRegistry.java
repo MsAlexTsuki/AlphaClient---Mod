@@ -1,0 +1,3 @@
+package com.alpharip.staffmod.arrowtostartingpoint;
+import java.util.*;
+public final class ArrowTargetRegistry { private final Map<String,ArrowTarget> targets=new LinkedHashMap<String,ArrowTarget>(); public boolean put(ArrowTarget t){if(t==null||t.getId()==null||t.getId().trim().isEmpty())return false;targets.put(t.getId(),t);return true;} public ArrowTarget get(String id){return targets.get(id);} public boolean remove(String id){return targets.remove(id)!=null;} public List<ArrowTarget> snapshot(){return Collections.unmodifiableList(new ArrayList<ArrowTarget>(targets.values()));} public void clear(){targets.clear();} }
