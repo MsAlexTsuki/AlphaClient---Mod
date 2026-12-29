@@ -1877,3 +1877,37 @@ The following entries fill feature-level documentation gaps found when comparing
 - Removed the original `staffops/ideas/AutohideHud.java` source after creating the prototype and documentation.
 
 **Unspecified behavior and verification:** The original scaffold explicitly says runtime integration and behavior are not implemented. It does not specify when the HUD should hide, what events should trigger hiding, or how the HUD should be restored. The prototype therefore defines no default rules and accepts only caller-supplied signals. Its decision is not connected to Minecraft rendering. No Forge hooks, GUI, keybind, HUD renderer, persistent storage, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, Forge compatibility and in-game behavior have not been verified.
+
+
+### 2026-12-30
+
+#### Air Movement Analyzer
+- Created `Prototypes/AirMovementAnalyzer/` as an expanded, engine-neutral implementation of the original raw-observation scaffold.
+- Preserved the original public API: `addObservation(double)`, `getObservations()`, `getObservationCount()`, `getAverage()` and `clear()`. Non-finite values remain rejected.
+- **AirMovementAnalyzer.java** — Compatibility facade preserving addObservation(double), getObservations(), getObservationCount(), getAverage() and clear(); delegates to the expanded service.
+- **AirMovementObservation.java** — Immutable raw numeric sample with insertion sequence and timestamp; no unit or physical meaning is assigned.
+- **AirMovementObservationValidator.java** — Rejects NaN and infinite values, matching the original finite-number acceptance rule.
+- **AirMovementObservationStore.java** — Replaceable storage contract for append, list, clear and count operations.
+- **InMemoryAirMovementObservationStore.java** — Synchronized bounded process-local store with defensive snapshots and configurable capacity; defaults to 10,000 retained observations.
+- **AirMovementStatistics.java** — Immutable descriptive-statistics result containing count, average, minimum, maximum, variance and standard deviation.
+- **AirMovementStatisticsCalculator.java** — Calculates descriptive statistics from supplied samples and reports an explicit unavailable state for empty input.
+- **AirMovementDelta.java** — Represents a numeric difference between two observation sequence positions without assuming units.
+- **AirMovementTrend.java** — Labels a simple first-to-last comparison as increasing, decreasing, flat or insufficient data.
+- **AirMovementTrendAnalyzer.java** — Performs a caller-thresholded first-to-last comparison; it is not predictive and does not issue detection verdicts.
+- **AirMovementWindow.java** — Immutable collection representing a selected subset of observations.
+- **AirMovementWindowSelector.java** — Selects the latest N observations or observations within an inclusive timestamp interval.
+- **AirMovementQuery.java** — Carries optional numeric bounds, timestamp bounds and result limit for querying samples.
+- **AirMovementFilter.java** — Filters observations by numeric and timestamp bounds and optionally retains the latest requested number.
+- **AirMovementResultCode.java** — Defines accepted, invalid-value rejection and clear operation result codes.
+- **AirMovementResult.java** — Carries typed ingestion outcome and explanatory text.
+- **AirMovementEventType.java** — Defines local accepted, rejected and cleared diagnostic event categories.
+- **AirMovementEvent.java** — Timestamped local diagnostic event model with a concise message.
+- **AirMovementAnalysisSnapshot.java** — Immutable combined view of observations, statistics, simple trend and recent diagnostic events.
+- **AirMovementAnalysisService.java** — Coordinates finite-value validation, sequence assignment, storage, statistics, snapshots, trend calculation and bounded local diagnostics.
+- **AirMovementFormatter.java** — Formats statistics and snapshots into readable plain-text summaries.
+- Added a dedicated prototype README documenting every Java file, the observation lifecycle, analysis behavior, preserved API and integration boundaries.
+- Updated the central repository README and repository Java inventory from 4122 Java files across 275 Java-containing folders to 4143 Java files across 276 folders.
+- Updated this StaffMod changelog with individual descriptions of all 21 Java files created for the prototype.
+- Removed the original `staffops/ideas/anticheat Client-Side/AirMovementAnalyzer.java` source after creating the prototype and documentation.
+
+**Unspecified behavior and verification:** The original source does not define the observation unit, coordinate axis, sampling interval, source event, movement model, or detection thresholds. Values therefore remain opaque finite numbers. Descriptive statistics and a basic first-to-last comparison are not evidence of abnormal movement or cheating. No live Minecraft data collection, packet inspection, Forge hooks, GUI/HUD, persistent storage, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, Forge compatibility and in-game behavior have not been verified.

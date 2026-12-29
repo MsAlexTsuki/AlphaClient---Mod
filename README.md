@@ -5301,3 +5301,60 @@ Folder: `src/main/java/com/alpharip/staffmod/Prototypes/AutoHideHud/`
 - `HudVisibilityFilter.java`
 - `HudVisibilityFormatter.java`
 - `README.md`
+
+
+## Air Movement Analyzer
+
+Folder: `AirMovementAnalyzer/`
+
+- **AirMovementAnalyzer.java** — Compatibility facade preserving addObservation(double), getObservations(), getObservationCount(), getAverage() and clear(); delegates to the expanded service.
+- **AirMovementObservation.java** — Immutable raw numeric sample with insertion sequence and timestamp; no unit or physical meaning is assigned.
+- **AirMovementObservationValidator.java** — Rejects NaN and infinite values, matching the original finite-number acceptance rule.
+- **AirMovementObservationStore.java** — Replaceable storage contract for append, list, clear and count operations.
+- **InMemoryAirMovementObservationStore.java** — Synchronized bounded process-local store with defensive snapshots and configurable capacity; defaults to 10,000 retained observations.
+- **AirMovementStatistics.java** — Immutable descriptive-statistics result containing count, average, minimum, maximum, variance and standard deviation.
+- **AirMovementStatisticsCalculator.java** — Calculates descriptive statistics from supplied samples and reports an explicit unavailable state for empty input.
+- **AirMovementDelta.java** — Represents a numeric difference between two observation sequence positions without assuming units.
+- **AirMovementTrend.java** — Labels a simple first-to-last comparison as increasing, decreasing, flat or insufficient data.
+- **AirMovementTrendAnalyzer.java** — Performs a caller-thresholded first-to-last comparison; it is not predictive and does not issue detection verdicts.
+- **AirMovementWindow.java** — Immutable collection representing a selected subset of observations.
+- **AirMovementWindowSelector.java** — Selects the latest N observations or observations within an inclusive timestamp interval.
+- **AirMovementQuery.java** — Carries optional numeric bounds, timestamp bounds and result limit for querying samples.
+- **AirMovementFilter.java** — Filters observations by numeric and timestamp bounds and optionally retains the latest requested number.
+- **AirMovementResultCode.java** — Defines accepted, invalid-value rejection and clear operation result codes.
+- **AirMovementResult.java** — Carries typed ingestion outcome and explanatory text.
+- **AirMovementEventType.java** — Defines local accepted, rejected and cleared diagnostic event categories.
+- **AirMovementEvent.java** — Timestamped local diagnostic event model with a concise message.
+- **AirMovementAnalysisSnapshot.java** — Immutable combined view of observations, statistics, simple trend and recent diagnostic events.
+- **AirMovementAnalysisService.java** — Coordinates finite-value validation, sequence assignment, storage, statistics, snapshots, trend calculation and bounded local diagnostics.
+- **AirMovementFormatter.java** — Formats statistics and snapshots into readable plain-text summaries.
+
+**Integration required:** the original idea accepts finite numeric observations but does not define their unit, source, sampling cadence, coordinate system, or meaning. The prototype preserves the values as opaque caller-provided numbers. It provides descriptive statistics, bounded storage, selection and filtering, and a simple first-to-last trend label only. It does not collect Minecraft movement data, interpret physics, detect cheating, or produce an anti-cheat verdict. No Forge hooks, packet listeners, GUI/HUD, persistence, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, Forge compatibility and in-game behavior have not been verified.
+
+
+## Air Movement Analyzer — file inventory
+
+Folder: `src/main/java/com/alpharip/staffmod/Prototypes/AirMovementAnalyzer/`
+
+- `AirMovementAnalyzer.java`
+- `AirMovementObservation.java`
+- `AirMovementObservationValidator.java`
+- `AirMovementObservationStore.java`
+- `InMemoryAirMovementObservationStore.java`
+- `AirMovementStatistics.java`
+- `AirMovementStatisticsCalculator.java`
+- `AirMovementDelta.java`
+- `AirMovementTrend.java`
+- `AirMovementTrendAnalyzer.java`
+- `AirMovementWindow.java`
+- `AirMovementWindowSelector.java`
+- `AirMovementQuery.java`
+- `AirMovementFilter.java`
+- `AirMovementResultCode.java`
+- `AirMovementResult.java`
+- `AirMovementEventType.java`
+- `AirMovementEvent.java`
+- `AirMovementAnalysisSnapshot.java`
+- `AirMovementAnalysisService.java`
+- `AirMovementFormatter.java`
+- `README.md`
