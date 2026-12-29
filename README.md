@@ -5529,3 +5529,13 @@ Location: `src/main/java/com/alpharip/staffmod/Prototypes/BehaviorAnomalyDetecto
 ## BlockBreakAnalyzer Prototype
 
 Location: `src/main/java/com/alpharip/staffmod/Prototypes/BlockBreakAnalyzer/`. Preserves the original event collector API and adds caller-driven batch validation, duration and block-type statistics, timeline aggregation, repeated-coordinate summaries, bounded process-local history, filtering and report formatting. It does not collect live Minecraft events or make anti-cheat verdicts. See the prototype README for the complete 27-file inventory and usage.
+
+
+## BlockPlacementAnalyzer prototype
+
+- **Location:** `src/main/java/com/alpharip/staffmod/Prototypes/BlockPlacementAnalyzer/`
+- **Java files:** 28
+- **README:** `src/main/java/com/alpharip/staffmod/Prototypes/BlockPlacementAnalyzer/README.md`
+- **Scope:** preserved compatibility facade; caller-supplied placement validation, aggregate and per-type statistics, timeline buckets, repeated-coordinate analysis, in-memory repository/history, filtering and text reports.
+- **Not included:** live Forge collection, world or packet inspection, automated anti-cheat decisions, persistence, Supabase or production registration.
+- **Verification:** repository structure and documentation checked; compilation and in-game behavior not verified.

@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.blockplacementanalyzer;
+public final class PlacementCoordinate {private final int x,y,z;public PlacementCoordinate(int x,int y,int z){this.x=x;this.y=y;this.z=z;}public int getX(){return x;}public int getY(){return y;}public int getZ(){return z;}public boolean equals(Object o){if(!(o instanceof PlacementCoordinate))return false;PlacementCoordinate p=(PlacementCoordinate)o;return x==p.x&&y==p.y&&z==p.z;}public int hashCode(){return (31*x+y)*31+z;}public String toString(){return x+", "+y+", "+z;}}

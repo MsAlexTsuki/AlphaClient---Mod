@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.blockplacementanalyzer;
+public final class PlacementSettings {private final int maxRecords,maxHistory;private final long bucketMillis;public PlacementSettings(int r,int h,long b){maxRecords=Math.max(1,r);maxHistory=Math.max(1,h);bucketMillis=Math.max(1,b);}public static PlacementSettings defaults(){return new PlacementSettings(10000,100,1000);}public int getMaxRecords(){return maxRecords;}public int getMaxHistory(){return maxHistory;}public long getBucketMillis(){return bucketMillis;}}
