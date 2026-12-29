@@ -2637,3 +2637,23 @@ This prototype defines a separate, account-bound Alpha progression system for th
 - No production module registration, Launcher UI, menu entry, or Core/`development` integration is included.
 - Compilation and in-game behavior have not been verified. The branch does not expose a root Gradle build file in the inspected tree, so no build was run.
 
+## Senior Coaching Board
+
+Prototype folder: `Prototypes/SeniorCoachingBoard/`
+
+- **SeniorCoachingBoard.java** — Preserves the original idea's enabled-state and string-record API inside the prototype folder; the structured workflow is implemented by the separate coaching classes.
+- **CoachingAccess.java** — Defines a deny-by-default boundary for the future real Alpha staff permission and module-toggle adapter. It does not define or change rank rules.
+- **CoachingRecord.java** — Immutable validated record with staff member, coach, topic, observation, action plan, follow-up date, outcome, status, and timestamps.
+- **CoachingRecordFactory.java** — Creates new records and updates existing ones while preserving their ID and creation timestamp.
+- **CoachingRecordQuery.java** — Combines status filtering with text search across record fields.
+- **CoachingRecordSummary.java / CoachingBoardSnapshot.java** — Provide status and overdue totals with an immutable filtered record snapshot.
+- **CoachingRecordFormatter.java** — Produces bounded row text for the board GUI.
+- **CoachingStorage.java** — Reads/writes versioned local JSON, rejects invalid/unsupported data without overwriting the source, and uses temporary-file replacement for saves.
+- **CoachingRecordManager.java** — Loads records, enforces the 500-record limit, filters and sorts follow-ups, and commits memory changes only after successful storage writes.
+- **SeniorCoachingBoardModule.java** — Standalone controller and access gate. It requires an explicitly supplied local file path and access adapter; construction does not register anything in AlphaClient Core.
+- **CoachingKeyHandler.java** — Optional unbound key binding, registered only through the explicit module method.
+- **GuiSeniorCoachingBoard.java** — Provides searchable/status-filtered record listing, summary counts, details, scrolling, and confirmed deletion.
+- **GuiCoachingEditor.java** — Provides create/edit fields, topic/status selection, validation, and unsaved-change confirmation.
+
+**Scope and boundaries:** The coaching workflow is inferred from the idea name and the original foundation, not from a detailed product specification. The prototype does not hardcode a staff rank. `CoachingAccess.DENY_ALL` is the default; real rank/permission integration must be supplied separately and must preserve Alpha's existing rules. The prototype uses local JSON only and has no Supabase, remote synchronization, network access, production module registration, AlphaClient Core changes, or Alpha Launcher changes. Compilation, GUI behavior, storage recovery, and in-game operation have not been verified.
+
