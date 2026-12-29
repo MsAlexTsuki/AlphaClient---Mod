@@ -38,7 +38,7 @@ This changelog records concrete code, modules, prototypes, UI, commands, support
 - **BlockBreakAnalysisService.java** — Coordinates validation, statistics, timeline, position analysis and optional bounded history.
 - **BlockBreakReportFormatter.java** — Formats validation failures and analysis summaries into readable diagnostic text.
 - Added a dedicated README with a complete Java-file inventory, usage example, analysis semantics, scope boundaries and verification status.
-- Updated the central README inventory to **2,501 Java files across 227 Java-containing folders** (scope: `com/alpharip/staffmod/` outside `staffops/`).
+- Updated the central README inventory to **2,502 Java files across 227 Java-containing folders** (scope: `com/alpharip/staffmod/` outside `staffops/`).
 - Removed the original `staffops/ideas/anticheat Client-Side/BlockBreakAnalyzer.java` after retaining its public collector API and original event normalization behavior in the prototype facade.
 - No live Minecraft/Forge event collection, world inspection, packet interception, anti-cheat verdicts, staff alerts, punishments, persistence, Supabase, production registration, Core, `development`, Alpha Launcher or rank/permission changes were made. Compilation and in-game behavior have not been verified.
 
