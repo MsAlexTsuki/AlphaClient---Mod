@@ -1564,3 +1564,27 @@ The following entries fill feature-level documentation gaps found when comparing
 - No automatic Minecraft target capture, GUI, Forge listener registration, persistent storage, or production anti-cheat verdicts are included.
 - Compilation, automated tests, and in-game behavior have not been verified.
 
+### 2026-11-13
+
+#### Arrow Counter
+- Added a standalone Arrow Counter prototype under `Prototypes/ArrowCounter/`.
+- Added an inventory scanner that totals arrow item stacks in the local player's main inventory on client ticks.
+- Added a HUD renderer with enabled-state, GUI-hidden/debug-overlay visibility guards, configurable position, and scale.
+- Added a settings GUI for enablement, scale, and X/Y positioning, plus local properties storage at `config/alphaclient/arrow-counter.properties`.
+- Forge event registration is explicit through the module's `register()` method; no automatic AlphaClient Core, menu, or keybind registration is included.
+- Compilation, Forge event compatibility, and in-game behavior have not been verified.
+
+### 2026-11-06
+
+#### Shared Cooldowns Core
+- Added a lightweight shared cooldown registry under `Prototypes/Cooldowns/`.
+- Added named cooldown start/refresh, remaining-time queries, ready/active checks, cancellation, expired-entry cleanup, immutable deadline snapshots, and clear operations.
+- Cooldown IDs are validated, durations are non-negative, and deadline addition is protected against positive overflow.
+- Added a separate Ender Pearl cooldown foundation with configurable duration, start/refresh, remaining-time, ready/reset, options, and legacy record/search methods.
+- The shared registry and pearl-specific foundation have no Minecraft/Forge, GUI, persistence, Supabase, or production module integration. Runtime pearl detection and HUD integration are not implemented.
+- Compilation, automated tests, and in-game behavior have not been verified.
+
+#### Donator Modules Placeholder
+- Added the `Prototypes/Donator Modules/` directory placeholder only.
+- The directory contains no module implementation or permission logic; no donor rank access or feature availability is inferred or changed.
+
