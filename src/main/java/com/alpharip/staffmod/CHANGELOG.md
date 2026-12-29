@@ -1973,7 +1973,7 @@ The following entries fill feature-level documentation gaps found when comparing
 - **CombatCoreService.java** — Coordinates local settings, text records, caller-provided metrics, filtering, sessions, snapshots and diagnostic events.
 - **CombatCoreFormatter.java** — Formats metric summaries and session metadata as plain text.
 - Added a dedicated prototype README with a complete Java-file inventory, data flow, preserved API and explicit integration boundaries.
-- Updated the central repository README and Java inventory from 4162 Java files across 277 Java-containing folders to 4184 Java files across 278 folders.
+- Updated the central repository README and Java inventory from 4162 Java files across 277 Java-containing folders to 4183 Java files across 278 folders.
 - Updated this StaffMod changelog with individual descriptions of all 22 Java files.
 - Removed the original `staffops/ideas/anticheat Client-Side/AlphaCombatCore.java` source file after creating the prototype and documentation.
 
