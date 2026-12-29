@@ -1,4 +1,4 @@
-package com.alpharip.staffmod.Prototypes.ArmorUpgradeComparison;
+package com.alpharip.staffmod.armorupgradecomparison;
 public final class ArmorSlotComparison {
     private final ArmorSlot slot; private final double currentProtection,candidateProtection;
     private final double currentDurability,candidateDurability,currentScore,candidateScore;
