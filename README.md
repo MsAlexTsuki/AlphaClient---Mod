@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **2,020 Java files** across **135 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory before this addition: **2,039 Java files** across **135 top-level prototype folders**. After adding Attack Timing HUD: **2,057 Java files** across **136 top-level prototype folders**. See the complete file manifest near the end of this README. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -5001,3 +5001,20 @@ Folder: `AttackTimingAnalyzer/`
 - **AttackTimingAnalyzerService.java** — Coordinates explicit ingestion, filtering, bounded history, rolling statistics, and sequence analysis.
 
 **Scope:** Expands the source's non-negative long sample list while preserving its original facade API. The source does not define units or what each sample represents, so values remain opaque timing quantities; milliseconds, attack intervals, clicks, hit registration, and cheat detection are not inferred. The legacy facade list and structured service repository are separate stores. No live Minecraft/Forge capture, packet listeners, GUI/HUD, StaffMods registration, persistence, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, and in-game behavior have not been verified.
+
+
+## Attack Timing HUD
+
+Folder: `AttackTimingMod/`
+
+- **AttackTimingMod.java** — Facade for state updates, snapshots, HUD presentation, settings, and reset.
+- **AttackTimingInput.java / AttackTimingVisibilityPolicy.java** — Explicit adapter input and the original module/player/world/screen visibility gates.
+- **AttackTimingStatus.java / AttackTimingSnapshot.java** — HIDDEN, READY, and SWINGING state with sequence/timestamp metadata.
+- **AttackTimingSettings.java** — HUD position, ARGB colors, enablement, and bounded history configuration.
+- **AttackTimingService.java / AttackTimingValidator.java / AttackTimingResult.java** — State orchestration, input validation, and result vocabulary.
+- **AttackTimingRepository.java / InMemoryAttackTimingRepository.java** — Replaceable snapshot storage and bounded process-local implementation.
+- **AttackTimingEvent.java / AttackTimingEventType.java / AttackTimingHistory.java** — Bounded local history of state transitions.
+- **AttackTimingPresenter.java / AttackTimingRenderModel.java** — Renderer-neutral HUD text, position, visibility, and color.
+- **AttackTimingClock.java / SystemAttackTimingClock.java** — Injectable timestamp source and system implementation.
+
+**Scope:** Expands the original AttackTimingMod HUD idea into a renderer-neutral state and presentation prototype while preserving its labels, default position/colors, and visibility gates. READY and SWINGING describe only the local hand-swing flag; they do not represent cooldown, confirmed attacks, hit registration, server timing, click timing, or anti-cheat evidence. The earlier Attack Timing Analyzer remains separate. No Minecraft/Forge imports, event registration, live capture, packet inspection, persistent storage, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, Forge compatibility, HUD rendering, and in-game behavior have not been verified.

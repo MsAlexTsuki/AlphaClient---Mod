@@ -824,3 +824,18 @@ The idea-source directory also contains concrete Java foundations for many named
 - Updated the central StaffMod README and removed the original `staffops/ideas/PlayerPingViewer.java` entry after the prototype handoff.
 - Kept the prototype separate from AlphaClient Core and production StaffMods registration. No permission grants, keybinding, command, Supabase integration, or Alpha Launcher changes were added.
 - Forge compilation, GUI rendering, runtime data access, and in-game behavior have not been verified.
+
+
+### 2026-12-29
+
+#### Attack Timing HUD
+- Added a standalone Attack Timing HUD prototype under `Prototypes/AttackTimingMod/` with 18 Java source files and a dedicated README.
+- Preserved the source HUD's READY/SWINGING labels, default coordinates/colors, and module/player/world/screen visibility gates in a renderer-neutral state model.
+- Added explicit adapter input, immutable state snapshots, configurable presentation settings, bounded in-memory snapshot storage, and bounded transition history.
+- Added a presenter that returns HUD text, position, visibility, and ARGB color without depending on Minecraft or Forge classes.
+- Kept the earlier Attack Timing Analyzer as a separate prototype; this addition does not infer numerical timing samples from the local swing flag.
+- Updated the central StaffMod README and its verified prototype inventory.
+- Removed the original `staffops/ideas/AttackTimingMod.java` source file after the prototype handoff.
+- The labels describe only the local hand-swing state, not weapon cooldown, confirmed attacks, hit registration, server timing, click timing, or anti-cheat evidence.
+- No Forge event registration, live Minecraft capture, packet inspection, persistent storage, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes were added.
+- Compilation, automated tests, Forge compatibility, HUD rendering, and in-game behavior have not been verified.
