@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.aimsequenceanalyzer;
+/** Wall-clock implementation. */ public final class SystemAimSequenceClock implements AimSequenceClock { public long currentTimeMillis(){return System.currentTimeMillis();} }
