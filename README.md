@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified repository Java inventory after this addition: **4183 Java files** across **278 Java-containing folders**. See the complete file manifest near the end of this README.
+- Current verified repository Java inventory after this addition: **4201 Java files** across **279 Java-containing folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -5470,3 +5470,30 @@ Folder: `src/main/java/com/alpharip/staffmod/Prototypes/AlphaCombatCore/`
 - `CombatCoreService.java`
 - `CombatCoreFormatter.java`
 - `README.md`
+
+
+## Automatic Minecraft Username Updates
+
+Folder: `Prototypes/AutomaticMinecraftUsernameUpdates/`
+
+- **AutomaticMinecraftUsernameUpdates.java** — Preserves the original feature constants, enablement, string settings, free-form entry API, search and clear methods; adds caller-driven username observation access.
+- **UsernameUpdateSettings.java** — Stores the local enabled state and string options with synchronized operations and immutable defensive map snapshots.
+- **UsernameUpdateContext.java** — Carries an opaque account key, caller-supplied username and observation timestamp without performing account lookup.
+- **UsernameIdentity.java** — Represents the latest username observed for one caller-defined account key.
+- **UsernameUpdateRecord.java** — Stores an immutable username transition with generated ID, account key, previous and current names, and change timestamp.
+- **UsernameUpdateStatus.java** — Defines broad initialization, unchanged, updated, disabled and invalid-input lifecycle categories.
+- **UsernameUpdateResultCode.java** — Defines typed result codes for baseline initialization, unchanged values, detected changes, disabled state and validation failures.
+- **UsernameUpdateResult.java** — Carries one typed observation outcome, optional change record and explanatory message; exposes a convenience change predicate.
+- **UsernameUpdateValidator.java** — Rejects missing or blank account keys, missing or blank usernames and negative observation timestamps.
+- **UsernameUpdateRepository.java** — Defines the replaceable storage contract for current observed identities and username-change records.
+- **InMemoryUsernameUpdateRepository.java** — Implements synchronized process-local identity and history storage and returns defensive list snapshots.
+- **UsernameUpdateIdGenerator.java** — Creates UUID-based identifiers for locally recorded username transitions.
+- **UsernameUpdateQuery.java** — Carries optional account-key, text-substring and inclusive timestamp-range criteria.
+- **UsernameUpdateFilter.java** — Filters records by exact account key, case-insensitive old/new username or account-key text, and inclusive time bounds.
+- **UsernameUpdateEvent.java** — Models a timestamped local diagnostic event containing result code, account key and message.
+- **UsernameUpdateEventLog.java** — Maintains a bounded, synchronized in-memory diagnostic list and supports defensive snapshots and clearing.
+- **UsernameUpdateSnapshot.java** — Combines immutable defensive copies of current identity values, change records and local diagnostics.
+- **UsernameUpdateService.java** — Coordinates validation, baseline initialization, unchanged observations, transition creation, current-identity updates, filtering and bounded diagnostics.
+- **UsernameUpdateFormatter.java** — Formats a transition as readable previous-to-current text with account key and timestamp.
+
+**Integration required:** an approved external source must supply trusted account identifiers and current usernames. The prototype does not query Mojang/Microsoft, poll for changes, hook into Minecraft login events, send notifications, or persist data. The original source does not specify those behaviors, so no interval or remote source is invented. No GUI, Supabase, network activity, telemetry, production registration, Core/development, Alpha Launcher or rank/permission changes are included. Compilation and in-game behavior have not been verified.

@@ -1978,3 +1978,34 @@ The following entries fill feature-level documentation gaps found when comparing
 - Removed the original `staffops/ideas/anticheat Client-Side/AlphaCombatCore.java` source file after creating the prototype and documentation.
 
 **Scope and verification:** The original source aggregates local string records and configurable preferences. This prototype adds caller-supplied metrics and descriptive summaries, manual session records, filtering, snapshots and bounded diagnostics. It does not automatically measure combat, calculate live CPS, inspect Minecraft events or packets, render a HUD, detect cheating or trigger enforcement. Storage is process-local and non-persistent. No Forge hooks, GUI, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, Forge compatibility and in-game behavior have not been verified.
+
+
+### 2026-12-30
+
+#### Automatic Minecraft Username Updates
+- Created `Prototypes/AutomaticMinecraftUsernameUpdates/` with 19 Java files, expanding the original settings-and-entry scaffold into a caller-driven username observation and change-history prototype.
+- **AutomaticMinecraftUsernameUpdates.java** — Preserves the original feature constants, enablement, string settings, free-form entry API, search and clear methods; adds caller-driven username observation access.
+- **UsernameUpdateSettings.java** — Stores the local enabled state and string options with synchronized operations and immutable defensive map snapshots.
+- **UsernameUpdateContext.java** — Carries an opaque account key, caller-supplied username and observation timestamp without performing account lookup.
+- **UsernameIdentity.java** — Represents the latest username observed for one caller-defined account key.
+- **UsernameUpdateRecord.java** — Stores an immutable username transition with generated ID, account key, previous and current names, and change timestamp.
+- **UsernameUpdateStatus.java** — Defines broad initialization, unchanged, updated, disabled and invalid-input lifecycle categories.
+- **UsernameUpdateResultCode.java** — Defines typed result codes for baseline initialization, unchanged values, detected changes, disabled state and validation failures.
+- **UsernameUpdateResult.java** — Carries one typed observation outcome, optional change record and explanatory message; exposes a convenience change predicate.
+- **UsernameUpdateValidator.java** — Rejects missing or blank account keys, missing or blank usernames and negative observation timestamps.
+- **UsernameUpdateRepository.java** — Defines the replaceable storage contract for current observed identities and username-change records.
+- **InMemoryUsernameUpdateRepository.java** — Implements synchronized process-local identity and history storage and returns defensive list snapshots.
+- **UsernameUpdateIdGenerator.java** — Creates UUID-based identifiers for locally recorded username transitions.
+- **UsernameUpdateQuery.java** — Carries optional account-key, text-substring and inclusive timestamp-range criteria.
+- **UsernameUpdateFilter.java** — Filters records by exact account key, case-insensitive old/new username or account-key text, and inclusive time bounds.
+- **UsernameUpdateEvent.java** — Models a timestamped local diagnostic event containing result code, account key and message.
+- **UsernameUpdateEventLog.java** — Maintains a bounded, synchronized in-memory diagnostic list and supports defensive snapshots and clearing.
+- **UsernameUpdateSnapshot.java** — Combines immutable defensive copies of current identity values, change records and local diagnostics.
+- **UsernameUpdateService.java** — Coordinates validation, baseline initialization, unchanged observations, transition creation, current-identity updates, filtering and bounded diagnostics.
+- **UsernameUpdateFormatter.java** — Formats a transition as readable previous-to-current text with account key and timestamp.
+- Added a dedicated prototype README with the full Java-file inventory, preserved API, observation lifecycle, storage model and explicit integration boundaries.
+- Updated the central repository README and its verified Java inventory from 4,183 Java files across 278 Java-containing folders to 4201 Java files across 279 folders.
+- Updated this StaffMod changelog with individual descriptions of all 19 Java files created for the prototype.
+- Removed the original `staffops/ideas/AutomaticMinecraftUsernameUpdates.java` source after creating the prototype and documentation.
+
+**Scope and verification:** The original source stores a feature toggle, string options and free-form text entries; it does not implement username lookup. The prototype preserves that API and adds caller-supplied identity observations, baseline handling, change records, filtering and bounded local diagnostics. It does not query Mojang or Microsoft, poll for updates, hook Minecraft login events, notify users, or persist data. No GUI, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, Forge compatibility and in-game behavior have not been verified.
