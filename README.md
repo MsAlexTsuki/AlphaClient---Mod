@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified repository Java inventory after this addition: **2,430 Java files** across **224 Java-containing folders**. See the complete file manifest near the end of this README.
+- Current verified repository Java inventory after this addition: **2,451 Java files** across **224 Java-containing folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -5514,3 +5514,8 @@ Location: `src/main/java/com/alpharip/staffmod/Prototypes/AlphaDetectionCore/`. 
 ## AutoClickPatternDetector Prototype
 
 Location: `src/main/java/com/alpharip/staffmod/Prototypes/AutoClickPatternDetector/`. Caller-driven click-timing analysis preserving the original interval and average methods. Adds validation, descriptive interval statistics, short-interval burst grouping, neutral timing classifications, sample-sufficiency reporting, bounded local history, filtering and diagnostic formatting. It does not collect clicks or determine whether a player is cheating. See the prototype README for the complete 20-file inventory and usage.
+
+
+## AverageCombatCps Prototype
+
+Location: `src/main/java/com/alpharip/staffmod/Prototypes/AverageCombatCps/`. Preserves the original caller-driven click counter and average CPS API, and adds validated sample aggregation, weighted overall CPS, per-session distribution statistics, caller-defined session summaries, pre-bucketed timeline data, bounded local history, filtering and diagnostic report formatting. It does not detect combat or collect clicks. See the prototype README for the complete 21-file inventory and usage.

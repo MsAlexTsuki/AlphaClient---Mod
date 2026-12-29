@@ -8,6 +8,35 @@ This changelog records concrete code, modules, prototypes, UI, commands, support
 
 ### 2026-12-30
 
+#### AverageCombatCps — combat click-rate calculation prototype
+- Expanded the original counter into a 21-file standalone prototype under `Prototypes/AverageCombatCps/`.
+- **AverageCombatCps.java** — Preserves the original click counter, positive-duration accumulator, average CPS calculation, getters and reset method; adds immutable snapshot and analysis entry points.
+- **CombatCpsSample.java** — Adds an immutable click-count/duration value object and computes CPS for an individual caller-supplied sample.
+- **CombatCpsSettings.java** — Centralizes minimum aggregate duration, minimum session count and bounded-history configuration with defaults.
+- **CombatCpsValidation.java** — Provides a typed validation outcome so callers can distinguish accepted input from rejected input and read the reason.
+- **CombatCpsValidator.java** — Checks settings and each sample for null values and negative counts/durations before aggregation.
+- **CombatCpsStatistics.java** — Exposes total clicks, total duration, weighted overall CPS and descriptive per-session minimum, maximum, mean and median.
+- **CombatCpsClassification.java** — Labels whether data is absent, too short, has too few sessions or meets configured data requirements; it never labels a player.
+- **CombatCpsResult.java** — Bundles validation state, explanation, data-sufficiency classification and optional aggregate statistics.
+- **CombatCpsAggregator.java** — Combines sample counts and durations, computes weighted overall CPS, and calculates distribution statistics across session CPS values.
+- **CombatCpsTimelinePoint.java** — Represents a single pre-defined time bucket with its start offset, clicks, duration and CPS.
+- **CombatCpsTimeline.java** — Converts already bucketed samples into sequential timeline points using a caller-provided bucket width.
+- **CombatCpsSession.java** — Models a combat session with caller-provided ID, start/end times and sample; does not detect combat.
+- **CombatCpsSessionValidator.java** — Validates nonblank session IDs, nonnegative ordered time bounds, sample presence and duration consistency.
+- **CombatCpsSessionSummary.java** — Extracts a compact immutable session summary with timing, clicks and CPS.
+- **CombatCpsHistoryEntry.java** — Adds a timestamped wrapper around a completed aggregate result.
+- **CombatCpsHistory.java** — Defines the storage abstraction for adding, snapshotting and clearing analysis history.
+- **InMemoryCombatCpsHistory.java** — Implements synchronized, bounded, newest-first in-memory history and defensive list snapshots.
+- **CombatCpsQuery.java** — Defines optional classification and minimum-session criteria for searching history.
+- **CombatCpsHistoryFilter.java** — Filters result history by the query criteria without modifying the source snapshot.
+- **CombatCpsService.java** — Coordinates validation, weighted aggregation, data-sufficiency classification and optional bounded history recording.
+- **CombatCpsReportFormatter.java** — Creates a readable text report of session counts, click totals, duration and CPS statistics with a non-verdict disclaimer.
+- Added a dedicated README with all Java file responsibilities, usage example, calculation semantics, scope boundaries and verification status.
+- Updated the central repository README and its Java inventory to **2,451 Java files across 224 Java-containing folders** (scope: `com/alpharip/staffmod/` outside `staffops/`).
+- Removed the original `staffops/ideas/anticheat Client-Side/AverageCombatCps.java` after preserving its original public API and behavior in the prototype facade.
+- No automatic combat detection, click hooks, packet capture, player monitoring, GUI, commands, staff alerts, cheating verdicts, punishments, persistence, Supabase, telemetry, production registration, Core, `development`, Alpha Launcher or rank/permission changes were made. Compilation, automated tests and in-game behavior have not been verified.
+
+
 #### AutoClickPatternDetector — caller-driven click-timing analysis prototype
 - Expanded the original idea into a 20-file standalone prototype under `Prototypes/AutoClickPatternDetector/`.
 - **AutoClickPatternDetector.java** — Preserves the original interval and average methods and exposes extended caller-driven analysis.
