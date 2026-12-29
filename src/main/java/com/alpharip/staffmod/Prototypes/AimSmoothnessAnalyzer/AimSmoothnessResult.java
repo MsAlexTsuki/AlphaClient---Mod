@@ -1,0 +1,3 @@
+package com.alpharip.staffmod.aimsmoothnessanalyzer; public final class AimSmoothnessResult {
+ public enum Status{ACCEPTED,INVALID_VALUE,INVALID_TIMESTAMP}private final Status status;private final String message;
+ public AimSmoothnessResult(Status s,String m){status=s;message=m;}public Status getStatus(){return status;}public String getMessage(){return message;}public boolean isAccepted(){return status==Status.ACCEPTED;}}
