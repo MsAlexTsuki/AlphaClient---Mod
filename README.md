@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,939 Java files** across **129 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,960 Java files** across **130 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -4843,6 +4843,24 @@ Folder: `AppealHeadsUpAlert/`
 **Scope:** Expands the source's in-memory unseen-appeal list into a structured alert workflow while preserving the original simple API. Alert data is still supplied explicitly; no appeal event source, automatic detection, notification delivery, or case mutation is connected. The service and compatibility facade are separate data paths. Storage and history are process-local. Actor IDs are caller-provided and are not authentication. The source labels required access as `Unconfirmed`; this prototype does not decide rank access or alter existing rank rules. No GUI, Forge hooks, StaffMods registration, persistent storage, Supabase, network calls, telemetry, production registration, AlphaClient Core, `development`, or Alpha Launcher changes are included. Compilation, automated tests, and in-game behavior have not been verified.
 
 
+
+## Aim Sequence Analyzer
+
+Folder: `AimSequenceAnalyzer/`
+
+- **AimSequenceAnalyzer.java** — Preserves the original `record(double)`, `size()`, `snapshot()`, `mean()`, and `reset()` facade.
+- **AimSequencePoint.java / AimSequence.java** — Immutable indexed observations and sequence snapshots.
+- **AimSequenceSettings.java / AimSequenceClock.java / SystemAimSequenceClock.java** — Local limits, trend tolerance, and injectable timestamps.
+- **AimSequenceValidator.java** — Rejects non-finite values and invalid timestamps.
+- **AimSequenceRepository.java / InMemoryAimSequenceRepository.java** — Storage contract and bounded process-local implementation.
+- **AimSequenceSampleResult.java** — Typed ingestion outcomes.
+- **AimSequenceQuery.java / AimSequenceFilter.java / AimSequenceWindow.java** — Inclusive time filtering and latest-window selection.
+- **AimSequenceStatistics.java / AimSequenceDelta.java / AimSequenceTrend.java** — Descriptive statistics, adjacent differences, and coarse trend classification.
+- **AimSequenceAnalysisResult.java** — Immutable analysis output.
+- **AimSequenceEventType.java / AimSequenceEvent.java** — Local diagnostic event records.
+- **AimSequenceFormatter.java / AimSequenceAnalyzerService.java** — Summary formatting and orchestration.
+
+**Scope:** This is a scalar sequence-analysis layer that expands the original finite-value list API. It does not collect live Minecraft aim data or make anti-cheat decisions. Related aim prototypes remain unchanged. No Forge hooks, GUI/menu integration, persistent storage, Supabase, network activity, production registration, Core/development changes, rank/permission changes, or Alpha Launcher changes are included. Compilation, automated tests, and in-game behavior have not been verified.
 
 ## Aim Analyzer
 
