@@ -8,6 +8,37 @@ This changelog records concrete code, modules, prototypes, UI, commands, support
 
 ### 2026-12-30
 
+#### Auto Commands on Join — standalone command-planning prototype
+- Expanded the original `AutoCommandsOnJoin.java` idea into a 23-file, engine-neutral prototype under `Prototypes/AutoCommandsOnJoin/`.
+- **AutoCommandsOnJoin.java** — Compatibility facade preserving the original enabled flag and add/get/clear API.
+- **AutoCommand.java** — Immutable per-server command entry with insertion sequence.
+- **AutoCommandValidator.java** — Validates non-empty server identifiers and slash-prefixed commands.
+- **ServerIdentityNormalizer.java** — Trims server identifiers and normalizes case using Locale.ROOT.
+- **AutoCommandStore.java** — Replaceable storage contract for per-server command lists.
+- **InMemoryAutoCommandStore.java** — Synchronized process-local store with defensive snapshots.
+- **AutoCommandService.java** — Coordinates validation, add/list/clear operations and immutable snapshots.
+- **AutoCommandResult.java** — Typed accepted/rejected result for configuration changes.
+- **AutoCommandSnapshot.java** — Immutable copy of the complete server-command mapping and counts.
+- **JoinContext.java** — Server identity supplied by a future join-event adapter.
+- **JoinCommandPlan.java** — Immutable ordered command list selected for one server.
+- **JoinCommandPlanner.java** — Creates a server-specific plan only when global enablement is true.
+- **CommandDispatchGateway.java** — Explicit host dispatch boundary; no Minecraft implementation.
+- **CommandDispatchResult.java** — Represents the host gateway's accepted/rejected response.
+- **AutoCommandExecutionStatus.java** — Dispatch states ACCEPTED, REJECTED and NOT_ATTEMPTED.
+- **AutoCommandExecution.java** — Immutable outcome for one command dispatch attempt.
+- **AutoCommandExecutionReport.java** — Aggregates ordered outcomes and accepted/rejected totals.
+- **AutoCommandExecutionCoordinator.java** — Sequentially delegates a plan to a supplied gateway and captures failures.
+- **AutoCommandQuery.java** — Optional server and command-substring filter criteria.
+- **AutoCommandFilter.java** — Filters snapshots by server and case-insensitive command substring.
+- **AutoCommandEventType.java** — Local lifecycle event categories.
+- **AutoCommandEvent.java** — Timestamped local event data model; no event bus or remote reporting.
+- **AutoCommandFormatter.java** — Formats dispatch reports into readable plain text.
+- Added `Prototypes/AutoCommandsOnJoin/README.md` documenting every Java file, configuration-to-plan-to-dispatch flow, preserved behavior and integration boundaries.
+- Updated the central repository README with the complete prototype inventory and the verified post-change total of **4,038 Java files across 271 prototype folders**.
+- Removed the original `staffops/ideas/AutoCommandsOnJoin.java` source after creating the prototype and documentation.
+- No live Forge join listener, Minecraft chat/network implementation, GUI, keybind, scheduler, persistent storage, Supabase, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes were made. Compilation, automated tests, Forge compatibility, live server matching, command dispatch and in-game behavior have not been verified.
+
+
 
 #### Auto Sprint — standalone decision prototype
 - Expanded the existing `AutoSprintMod.java` idea into a 22-file, engine-neutral prototype under `Prototypes/AutoSprint/`. The source's ordered tick guards are represented as explicit inputs and decision outcomes. This prototype does not read live Minecraft state or apply sprint.

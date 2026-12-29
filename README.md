@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory after this addition: **4016 Java files** across **270 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory after this addition: **4038 Java files** across **271 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -22,6 +22,36 @@ For each file, the note describes its current responsibility as indicated by the
 - **Verify:** compile and behavior have not been established by this inventory. Never mark a feature tested without running the relevant checks.
 
 ---
+
+## Auto Commands on Join
+
+Folder: `AutoCommandsOnJoin/`
+
+- **AutoCommandsOnJoin.java** — Compatibility facade preserving the original enabled flag and add/get/clear API.
+- **AutoCommand.java** — Immutable per-server command entry with insertion sequence.
+- **AutoCommandValidator.java** — Validates non-empty server identifiers and slash-prefixed commands.
+- **ServerIdentityNormalizer.java** — Trims server identifiers and normalizes case using Locale.ROOT.
+- **AutoCommandStore.java** — Replaceable storage contract for per-server command lists.
+- **InMemoryAutoCommandStore.java** — Synchronized process-local store with defensive snapshots.
+- **AutoCommandService.java** — Coordinates validation, add/list/clear operations and immutable snapshots.
+- **AutoCommandResult.java** — Typed accepted/rejected result for configuration changes.
+- **AutoCommandSnapshot.java** — Immutable copy of the complete server-command mapping and counts.
+- **JoinContext.java** — Server identity supplied by a future join-event adapter.
+- **JoinCommandPlan.java** — Immutable ordered command list selected for one server.
+- **JoinCommandPlanner.java** — Creates a server-specific plan only when global enablement is true.
+- **CommandDispatchGateway.java** — Explicit host dispatch boundary; no Minecraft implementation.
+- **CommandDispatchResult.java** — Represents the host gateway's accepted/rejected response.
+- **AutoCommandExecutionStatus.java** — Dispatch states ACCEPTED, REJECTED and NOT_ATTEMPTED.
+- **AutoCommandExecution.java** — Immutable outcome for one command dispatch attempt.
+- **AutoCommandExecutionReport.java** — Aggregates ordered outcomes and accepted/rejected totals.
+- **AutoCommandExecutionCoordinator.java** — Sequentially delegates a plan to a supplied gateway and captures failures.
+- **AutoCommandQuery.java** — Optional server and command-substring filter criteria.
+- **AutoCommandFilter.java** — Filters snapshots by server and case-insensitive command substring.
+- **AutoCommandEventType.java** — Local lifecycle event categories.
+- **AutoCommandEvent.java** — Timestamped local event data model; no event bus or remote reporting.
+- **AutoCommandFormatter.java** — Formats dispatch reports into readable plain text.
+
+**Integration required:** connect a join-event adapter to the existing client lifecycle and provide an explicitly approved command-dispatch gateway. The prototype stores configured commands, creates plans and models dispatch results; it does not send chat or commands itself. No GUI, persistence, Supabase, production registration, Core/development, Launcher or rank/permission changes are included. Compilation and in-game behavior have not been verified.
 
 ## Arrow to Starting Point
 
