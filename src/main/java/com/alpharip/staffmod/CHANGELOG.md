@@ -1398,6 +1398,9 @@ The idea-source directory also contains concrete Java foundations for many named
 - Added playtime XP tracking based on caller-confirmed active-session intervals and challenge definitions/progress services with per-instance reward idempotency.
 - Added local JSON storage for XP awards and per-account level-reward delivery markers under `config/alphaclient/alpha-level/`, using temporary-file replacement.
 - Added an initial Minecraft 1.8.9 level/challenge preview GUI and explicit host-call reward dispatch through `grantLevelRewards(accountId, reachedLevel)`.
+- Added the `/alphalevel open` Founder-only command entry and an in-GUI administration terminal with commands to set/reset account levels, give/take XP, add/remove opaque reward IDs, create levels, list accounts, and inspect reward coverage.
+- The terminal checks an injected `FounderAccess` adapter before opening and rechecks it during terminal interaction; its default adapter denies access. The administration backend defaults to unavailable and must be explicitly supplied by the host.
+- Added a reward-admin adapter and an AlphaPerms reward-handler boundary that forwards opaque reward IDs through a supplied provider. No concrete Founder identity provider or AlphaPerms backend is configured by this prototype.
 - The prototype still requires a trusted Alpha account-ID provider and startup wiring; it does not use Minecraft usernames as durable identity. Automatic progression-event wiring, real AlphaPerms ID/admin adapters, Launcher sharing, Supabase/schema changes, and production integration are not included.
 - No rank, StaffMods permission, Founder/Owner behavior, or existing rank rule is modified. Compilation and in-game behavior have not been verified.
 
@@ -1545,4 +1548,19 @@ The following entries fill feature-level documentation gaps found when comparing
 - Added a local workflow that separates reviewer-visible summary/evidence from separately supplied restricted context.
 - Added immutable blind-case views, review sessions, one APPROVE/REJECT/ESCALATE decision with rationale, and context reveal only after a decision is submitted.
 - The caller must manually keep identifying data out of reviewer-visible fields. No automatic anonymization/redaction, live case/evidence retrieval, persistence, audit log, or Alpha permission integration is included.
+
+### 2026-11-06
+
+#### Accessibility Theme
+- Added an initial accessibility-theme settings GUI and local settings holder under `Prototypes/AccessibilityTheme/`.
+- The current source still uses placeholder records/settings; the actual accessibility options, defaults, and theme model are explicitly undefined.
+- No text-scale, contrast, color, font, or rendering behavior is implemented or connected to the client. This is a scaffold, not a completed accessibility feature.
+- No persistence, production menu registration, AlphaClient Core integration, or in-game verification is claimed.
+
+#### Target Switch Analyzer
+- Added a target-switch analysis prototype under `Prototypes/Analystics/Target/`.
+- Added target-switch event storage, bounded event-count configuration, session lifecycle, immutable analysis results, and statistics for switch count, unique targets, and intervals.
+- The actual target-selection source is not connected. Null/self/duplicate transition rules, session lifecycle wiring, and retention behavior still require verification.
+- No automatic Minecraft target capture, GUI, Forge listener registration, persistent storage, or production anti-cheat verdicts are included.
+- Compilation, automated tests, and in-game behavior have not been verified.
 
