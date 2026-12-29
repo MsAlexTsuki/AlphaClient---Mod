@@ -1,4 +1,4 @@
-package com.alpharip.staffmod.Prototypes.ArmorUpgradeComparison;
+package com.alpharip.staffmod.armorupgradecomparison;
 public final class ArmorComparisonScorer {
     public double score(double protection,double durability,ArmorComparisonSettings settings,boolean useProtection,boolean useDurability){
         double pw=useProtection?settings.getProtectionWeight():0, dw=useDurability?settings.getDurabilityWeight():0;
