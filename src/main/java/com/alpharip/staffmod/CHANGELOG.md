@@ -32,7 +32,7 @@ This changelog records concrete code, modules, prototypes, UI, commands, support
 - **CombatCpsService.java** — Coordinates validation, weighted aggregation, data-sufficiency classification and optional bounded history recording.
 - **CombatCpsReportFormatter.java** — Creates a readable text report of session counts, click totals, duration and CPS statistics with a non-verdict disclaimer.
 - Added a dedicated README with all Java file responsibilities, usage example, calculation semantics, scope boundaries and verification status.
-- Updated the central repository README and its Java inventory to **2,451 Java files across 224 Java-containing folders** (scope: `com/alpharip/staffmod/` outside `staffops/`).
+- Updated the central repository README and its Java inventory to **2,451 Java files across 225 Java-containing folders** (scope: `com/alpharip/staffmod/` outside `staffops/`).
 - Removed the original `staffops/ideas/anticheat Client-Side/AverageCombatCps.java` after preserving its original public API and behavior in the prototype facade.
 - No automatic combat detection, click hooks, packet capture, player monitoring, GUI, commands, staff alerts, cheating verdicts, punishments, persistence, Supabase, telemetry, production registration, Core, `development`, Alpha Launcher or rank/permission changes were made. Compilation, automated tests and in-game behavior have not been verified.
 
