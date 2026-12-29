@@ -605,7 +605,145 @@ The entries below describe the source currently present for each named prototype
 - **FPS, Ping, GUI, HUD, Config, Modules, Movement, Network, Optimization, Permissions, Profile, PvP, Quality, Ranks, RankViewer, Developer, and EasterEggs:** organized their supporting source into the StaffOps done collection.
 
 ### Exact standalone prototype folder inventory
-AccelerationAnalyzer; AccessibilityTheme; AccessReviewReminder; account; achievements; ActingRankAssignment; ActiveDeviceListGlobalSignOut; AdjustableRainAndSnowSpeed; AdjustableStarDensity; AdjustThirdPerson; Adventure Diary; AfkCamera; Aim Pattern Library; AimAccelerationAnalyzer; AimAnalyzer; AimChangeAnalyzer; AimDecelerationAnalyzer; AimSequenceAnalyzer; AimSmoothnessAnalyzer; AirHud; AlphaClans; AlphaCoinsSystem; AlphaCommunicationCore; AlphaControlCenter; AlphaCrashReporter; AlphaDailyChallenges; AlphaFeatureFlags; AlphaFriends; AlphaGenesisIntro; AlphaInvestigationStudio; AlphaLevelSystem; AlphaMediaCore; AlphaModuleManager; AlphaReplayCore; AlphaServerCore; AlphaSocialNetworkClient; AlphaStaffCenter; AlphaStaffUtilitiesCore; AlphaSystemMonitor; AlphaUpdateChecker; Analystics; animalbreedingcooldowntimer; AnimatedProfileFrame; AnniversaryFireworks; AnonymousStaffFeedback; AntiPhishingWarningForFakeVerificationMessages; AppealAssignment; AppealDecisionLog; AppealEscalation; AppealEvidenceViewer; AppealHeadsUpAlert; AppealReopen; AppealReversalRate; AppealReviewWorkspace; AreaSurfaceCalculator; armorbreakwarning; ArmorTinting; ArmorUpgradeComparison; ArrowCounter; ArrowToStartingPoint; AskMentorButton; AssistTracker; AttackIndicator; AttackTimingAnalyzer; AttackTimingMod; AuditFindingsBoard; AutoLoadingServerProfiles; autosave; Badges; basestorageledger; Bestiary; BiomeHud; Block Break Ring; BlockGuide; BowAccuracyTracker; BuilderGridAndRulerOverlay; BuildSymmetryGuides; cases; ChestItemTotal; ChunkBorders; Clutch; Combo; Cooldowns; CraftabilityTooltip; Customization; DamageNumbers; DamageStatisticsByWeapon; DataBoundaryViewer; DateDisplayHud; DateTimeHud; Donator Modules; EnchantGlintTuner; EnemyPearlThrownAlert; FishingBiteAlarm; gui; hitbox; IncidentPostMortemBoard; Indicators; Kitmap & HCF; Lifetime Stats Book; LootFeed; MinecraftWindowAlphaClient; OpponentProfiles; Pet Memorial; playerhistory; PlayerPingViewer; Predictions; punishmentcommandpreflight; punishmentconflictdetector; ReactionTimeTest; Remember Villagers; rememberchestinventory; resourcepackorganizer; RiskMitigationBoard; RodCooldown; RootCauseReview; RuleReferenceOverlay; SafeLogoutAdvisor; SafePointPointer; screenshotcomparison; SearchableItems; SeniorCoachingBoard; Singleplayer; Sounds; Staff Dashboard Expansion; StaffCommandPalette; StaffQuietHours; Statistics; TeamRosterOverview; TimeTill; Timing; togglesneak; Trackers; Trainers; Viewer; Weather-Reactive HUD; Wrapped
+
+Current first-level directory inventory under `Prototypes/`. Each count includes Java files in nested packages beneath that directory. The complete prototype tree contains 2,057 Java files across 136 first-level directories.
+
+- `AccelerationAnalyzer/` — 20 Java files
+- `AccessibilityTheme/` — 2 Java files
+- `AccessReviewReminder/` — 4 Java files
+- `account/` — 8 Java files
+- `achievements/` — 17 Java files
+- `ActingRankAssignment/` — 8 Java files
+- `ActiveDeviceListGlobalSignOut/` — 9 Java files
+- `AdjustableRainAndSnowSpeed/` — 6 Java files
+- `AdjustableStarDensity/` — 6 Java files
+- `AdjustThirdPerson/` — 3 Java files
+- `Adventure Diary/` — 4 Java files
+- `AfkCamera/` — 7 Java files
+- `Aim Pattern Library/` — 9 Java files
+- `AimAccelerationAnalyzer/` — 20 Java files
+- `AimAnalyzer/` — 23 Java files
+- `AimChangeAnalyzer/` — 23 Java files
+- `AimDecelerationAnalyzer/` — 22 Java files
+- `AimSequenceAnalyzer/` — 21 Java files
+- `AimSmoothnessAnalyzer/` — 21 Java files
+- `AirHud/` — 7 Java files
+- `AlphaClans/` — 16 Java files
+- `AlphaCoinsSystem/` — 12 Java files
+- `AlphaCommunicationCore/` — 24 Java files
+- `AlphaControlCenter/` — 22 Java files
+- `AlphaCrashReporter/` — 33 Java files
+- `AlphaDailyChallenges/` — 18 Java files
+- `AlphaFeatureFlags/` — 22 Java files
+- `AlphaFriends/` — 26 Java files
+- `AlphaGenesisIntro/` — 20 Java files
+- `AlphaInvestigationStudio/` — 29 Java files
+- `AlphaLevelSystem/` — 27 Java files
+- `AlphaMediaCore/` — 30 Java files
+- `AlphaModuleManager/` — 31 Java files
+- `AlphaReplayCore/` — 25 Java files
+- `AlphaServerCore/` — 15 Java files
+- `AlphaSocialNetworkClient/` — 25 Java files
+- `AlphaStaffCenter/` — 26 Java files
+- `AlphaStaffUtilitiesCore/` — 19 Java files
+- `AlphaSystemMonitor/` — 19 Java files
+- `AlphaUpdateChecker/` — 19 Java files
+- `Analystics/` — 10 Java files
+- `animalbreedingcooldowntimer/` — 8 Java files
+- `AnimatedProfileFrame/` — 14 Java files
+- `AnniversaryFireworks/` — 15 Java files
+- `AnonymousStaffFeedback/` — 18 Java files
+- `AntiPhishingWarningForFakeVerificationMessages/` — 23 Java files
+- `AppealAssignment/` — 18 Java files
+- `AppealDecisionLog/` — 17 Java files
+- `AppealEscalation/` — 20 Java files
+- `AppealEvidenceViewer/` — 21 Java files
+- `AppealHeadsUpAlert/` — 20 Java files
+- `AppealReopen/` — 21 Java files
+- `AppealReversalRate/` — 22 Java files
+- `AppealReviewWorkspace/` — 18 Java files
+- `AreaSurfaceCalculator/` — 20 Java files
+- `armorbreakwarning/` — 6 Java files
+- `ArmorTinting/` — 14 Java files
+- `ArmorUpgradeComparison/` — 20 Java files
+- `ArrowCounter/` — 7 Java files
+- `ArrowToStartingPoint/` — 16 Java files
+- `AskMentorButton/` — 16 Java files
+- `AssistTracker/` — 19 Java files
+- `AttackIndicator/` — 15 Java files
+- `AttackTimingAnalyzer/` — 10 Java files
+- `AttackTimingMod/` — 18 Java files
+- `AuditFindingsBoard/` — 22 Java files
+- `AutoLoadingServerProfiles/` — 10 Java files
+- `autosave/` — 8 Java files
+- `Badges/` — 15 Java files
+- `basestorageledger/` — 5 Java files
+- `Bestiary/` — 5 Java files
+- `BiomeHud/` — 6 Java files
+- `Block Break Ring/` — 7 Java files
+- `BlockGuide/` — 12 Java files
+- `BowAccuracyTracker/` — 15 Java files
+- `BuilderGridAndRulerOverlay/` — 10 Java files
+- `BuildSymmetryGuides/` — 12 Java files
+- `cases/` — 88 Java files
+- `ChestItemTotal/` — 9 Java files
+- `ChunkBorders/` — 8 Java files
+- `Clutch/` — 4 Java files
+- `Combo/` — 2 Java files
+- `Cooldowns/` — 2 Java files
+- `CraftabilityTooltip/` — 16 Java files
+- `Customization/` — 33 Java files
+- `DamageNumbers/` — 17 Java files
+- `DamageStatisticsByWeapon/` — 6 Java files
+- `DataBoundaryViewer/` — 20 Java files
+- `DateDisplayHud/` — 20 Java files
+- `DateTimeHud/` — 20 Java files
+- `EnchantGlintTuner/` — 18 Java files
+- `EnemyPearlThrownAlert/` — 17 Java files
+- `FishingBiteAlarm/` — 8 Java files
+- `gui/` — 1 Java files
+- `hitbox/` — 4 Java files
+- `IncidentPostMortemBoard/` — 21 Java files
+- `Indicators/` — 7 Java files
+- `Kitmap & HCF/` — 4 Java files
+- `Lifetime Stats Book/` — 4 Java files
+- `LootFeed/` — 4 Java files
+- `MinecraftWindowAlphaClient/` — 7 Java files
+- `OpponentProfiles/` — 1 Java files
+- `Pet Memorial/` — 4 Java files
+- `playerhistory/` — 9 Java files
+- `PlayerPingViewer/` — 19 Java files
+- `Predictions/` — 16 Java files
+- `punishmentcommandpreflight/` — 5 Java files
+- `punishmentconflictdetector/` — 5 Java files
+- `ReactionTimeTest/` — 14 Java files
+- `Remember Villagers/` — 8 Java files
+- `rememberchestinventory/` — 8 Java files
+- `resourcepackorganizer/` — 4 Java files
+- `RiskMitigationBoard/` — 16 Java files
+- `RodCooldown/` — 17 Java files
+- `RootCauseReview/` — 17 Java files
+- `RuleReferenceOverlay/` — 17 Java files
+- `SafeLogoutAdvisor/` — 17 Java files
+- `SafePointPointer/` — 15 Java files
+- `screenshotcomparison/` — 11 Java files
+- `SearchableItems/` — 20 Java files
+- `SeniorCoachingBoard/` — 14 Java files
+- `Singleplayer/` — 10 Java files
+- `Sounds/` — 2 Java files
+- `Staff Dashboard Expansion/` — 81 Java files
+- `StaffCommandPalette/` — 20 Java files
+- `StaffQuietHours/` — 15 Java files
+- `Statistics/` — 4 Java files
+- `TeamRosterOverview/` — 24 Java files
+- `TimeTill/` — 7 Java files
+- `Timing/` — 12 Java files
+- `togglesneak/` — 11 Java files
+- `Trackers/` — 12 Java files
+- `Trainers/` — 23 Java files
+- `Viewer/` — 16 Java files
+- `Weather-Reactive HUD/` — 4 Java files
+- `Wrapped/` — 8 Java files
 
 ## StaffOps idea-source foundations
 
@@ -1262,4 +1400,149 @@ The idea-source directory also contains concrete Java foundations for many named
 - Added an initial Minecraft 1.8.9 level/challenge preview GUI and explicit host-call reward dispatch through `grantLevelRewards(accountId, reachedLevel)`.
 - The prototype still requires a trusted Alpha account-ID provider and startup wiring; it does not use Minecraft usernames as durable identity. Automatic progression-event wiring, real AlphaPerms ID/admin adapters, Launcher sharing, Supabase/schema changes, and production integration are not included.
 - No rank, StaffMods permission, Founder/Owner behavior, or existing rank rule is modified. Compilation and in-game behavior have not been verified.
+
+### Additional prototype details verified against current README files
+
+The following entries fill feature-level documentation gaps found when comparing the current prototype tree with its README files. They describe the documented source currently present; they do not imply production integration, successful compilation, or runtime testing. No creation date is assigned here where the relevant implementation history has not been isolated.
+
+#### Alpha Level System — local storage layer
+- Documented the local storage implementation under `config/alphaclient/alpha-level/`.
+- Added JSON-backed XP ledger and level-reward store implementations behind the existing `XpLedger` and `LevelRewardStore` interfaces.
+- XP awards use idempotency IDs; reward delivery uses per-account markers. Writes use temporary files and replacement.
+- Storage is supplied explicitly during startup; automatic progression-event wiring and reward dispatch remain host integration work. Stable Alpha account IDs are required for account-scoped operations; no Supabase or schema change is included.
+
+#### Alpha Social Network Client
+- Added named connection states and immutable queued-request records with operation, opaque payload, timestamps, status, attempt count, retry time, and last error.
+- Added local enqueue/claim/complete/fail/retry/cancel operations, bounded exponential retry delays, queue limits, request filtering/search, lifecycle events, and immutable snapshots.
+- Added in-memory request storage and a future transport contract. No HTTP/network transport, authentication, account linking, remote API, or automatic request dispatch is implemented.
+
+#### Alpha Staff Center
+- Added a StaffOps workspace/navigation model with immutable workspaces, pages, panel descriptors, placement metadata, and separate registries.
+- Added workspace validation and storage interfaces, panel registration/removal events, text/category panel search, navigation-request validation, and dashboard snapshots.
+- Storage is in-memory. Panel descriptors reference existing tools only; they do not instantiate, control, authorize, or open them. No rank resolution, permission grant, GUI registration, or production wiring is included.
+
+#### Animated Profile Frame
+- Added animation definitions containing ordered frame asset identifiers and per-frame durations, plus an in-memory animation catalog.
+- Added identifier/duration/speed validation, looping and one-shot playback, pause/resume/stop, injectable monotonic timing, playback snapshots, and a renderer adapter contract.
+- Preserved the original frame/speed accessors and Donator Alpha+ category as metadata only. No texture assets, asset loading, renderer hook, rank check, or production integration is included.
+
+#### Assist Tracker
+- Added damage-contribution aggregation by attacker and victim, with configurable contribution window and minimum-damage threshold.
+- Added assist awards that exclude the final killer, consume the victim's contribution ledger to prevent duplicate awards, and maintain bounded in-memory totals/history.
+- Added a demonstration GUI with synthetic damage/kill controls. Automatic combat-event detection and Forge event-source registration are not connected.
+
+#### Birthday Celebration under Badges/Anniversary
+- Added a local birthday date setting, enable/disable control, and dedicated settings screen.
+- Added annual month/day matching and a once-per-day celebration service that submits 36 renderer-neutral confetti particle descriptions through a particle-sink interface.
+- The birthday date remains in the in-memory settings object. A client tick adapter, live Minecraft particle renderer, persistent/account-backed date source, and Supabase integration are not included.
+
+#### Playtime Badges
+- Added milestone thresholds for 1 hour, 1 day, 1 month, 3 months, 6 months, 1 year, and 2 years.
+- Reused the existing cumulative Playtime Tracker counter, independent of whether its HUD is enabled or visible.
+- Month/year thresholds follow the existing convention of 30 days per month and 365 days per year. Badge textures and production notifications are not included.
+
+#### Bow Accuracy Tracker
+- Added hit/miss session records, accuracy and shot totals, best consecutive-hit streak, session duration, bounded in-memory history, and summary formatting.
+- Added a demonstration GUI where hit/miss outcomes are entered manually.
+- The event-source interface is only an integration boundary; projectile/damage events are not captured automatically, and history is not persisted.
+
+#### Damage Numbers
+- Added validated damage-event records for normal, critical, healing, and blocked damage, with target identity, amount, timestamp, and world coordinates.
+- Added formatting, rising/fade animation calculations, immutable render entries, and bounded in-memory event history.
+- Added a demonstration GUI using synthetic events. No live combat-event capture or world-render listener is connected; render models do not themselves draw floating numbers.
+
+#### Damage Statistics by Weapon
+- Added weapon damage records and per-weapon aggregates for hit count, critical-hit count, total damage, average damage, and highest hit.
+- Added overall totals, highest-damage sorting, All/Critical filters, and a bounded in-memory history.
+- The GUI's sword and bow actions create synthetic records. Automatic weapon identification and live damage-event capture are not implemented.
+
+#### Enchant Glint Tuner
+- Added Classic, Amethyst, Ocean, Emerald, Sunset, Monochrome, and Custom color presets, custom RGB values, intensity and speed bounds, and Static/Diagonal/Pulse/Wave animation modes.
+- Added style resolution, settings snapshots/history, validation, and a demonstration settings GUI.
+- The render adapter is only a boundary: the Minecraft enchantment-glint pass is not modified, and no render hook, animation renderer, menu registration, or settings-file persistence is included.
+
+#### Enemy Pearl Thrown Alert
+- Added validated pearl-throw detection records, optional friend filtering, per-player cooldowns, bounded alert history, notification models, and a rough one-second straight-line motion preview.
+- Added a demonstration GUI with a synthetic alert action.
+- Automatic projectile/entity detection is not implemented; the event-source interface is not registered. The trajectory is not a physics simulation or verified landing estimate.
+
+#### Ally Faction Notes
+- Added a standalone GUI for manually creating, browsing, and clearing notes grouped by an entered faction name.
+- Added independent scrolling for faction and note lists and local JSON persistence at `config/alphaclient/ally-faction-notes.json`.
+- No automatic faction detection, server synchronization, Supabase, AlphaClient Core registration, or rank/permission assumptions are included.
+
+#### Armor Durability Warning under Predictions/Armor
+- Added a local equipped-armor scan across the four armor slots, using remaining durability percentage and a configurable warning threshold (default 10% or less).
+- Added per-piece/result models, a HUD renderer, and separated scan/configuration/presentation classes.
+- The README states that the current AlphaClient source already imports the adapter and contains the `armor-durability-warning` module ID; this prototype documentation does not claim a new Core/module-registry edit. No build or in-game test is recorded.
+
+#### Reaction Time Test
+- Added a five-trial reaction-time session model with randomized signal delay, false-start handling, and configurable rating bands.
+- Added average, median, best-time, false-start, and duration summaries, bounded in-memory statistics, a Minecraft GUI, and CSV-text export.
+- No persistent history, menu/keybind registration, or production module integration is included.
+
+#### Rod Cooldown
+- Added a configurable cooldown timer (250 ms to 60 seconds), ready/cooling-down state, normalized progress, remaining-time formatting, and bounded in-memory cast history.
+- Added HUD presentation models and a demonstration GUI with synthetic cast/reset controls.
+- No real rod-use event listener is registered; the HUD model is not connected to an automatic render event, and settings/history are not persisted.
+
+#### Root Cause Review
+- Added incident records with severity, status, reporter, direct cause, root-cause category, and impact.
+- Added per-incident timelines, corrective/preventive action plans, action-item ownership/completion, summary counts, and formatted post-mortem text.
+- Added an initial demonstration GUI. Its current GUI workflow is limited to demo creation and export preparation; full editing/action/status workflows are available through the service API, not a complete screen flow. Data is in-memory only.
+
+#### Item NBT Viewer
+- Added local inspection of the held ItemStack by serializing it to an NBT compound and displaying an expandable tag tree with names, types, and values.
+- Added selected-entry and full-item NBT clipboard copying, manual refresh, mouse-wheel scrolling, and limits of 16 expansion levels and 500 nodes.
+- The viewer does not edit or send NBT and is not registered through a menu, keybind, module registry, or automatic event bus.
+
+#### Player Direction Viewer
+- Added sampling of other player entities currently loaded in the local client world, including name, head yaw, pitch, and distance from the local player.
+- Added a standalone GUI with compass direction and angle/distance values, plus explicit register/unregister lifecycle methods.
+- It does not expose hidden or server-side players and is not automatically registered in AlphaClient Core.
+
+#### Player Connection Viewer
+- Added a local connection overview for connected/disconnected state, local player name, singleplayer/multiplayer type, current server address when available, session duration, and last-sampled time.
+- Added a standalone GUI with live refresh while open and an explicit client-tick observer registration boundary.
+- No connection history persistence, server-side diagnostics, menu entry, keybind, or AlphaClient Core registration is included.
+
+#### Case Redaction Tool
+- Added manual redaction of caller-supplied case text using explicit half-open character ranges; selected characters are masked while line breaks are preserved.
+- Added local versioned JSON storage for source documents and redaction ranges.
+- The GUI's source field is single-line and suited only to short text. The JSON file retains unredacted source text; this is not a secure export pipeline or automatic PII detector.
+
+#### Detection Case Auto-Linker
+- Added local detection-case records with caller-supplied IDs, labels, and attributes.
+- Added user-configured attribute-key matching using case-insensitive exact value comparison, re-evaluation when matching keys change, and link removal when a case is removed.
+- Added local JSON persistence. No detection-event ingestion, live case retrieval, inferred matching policy, or mutation of external case records is implemented.
+
+#### Evidence Case Linker
+- Added a local registry associating opaque evidence-reference strings with case IDs, optional notes, and creation timestamps.
+- Added create/replace, exact lookup, partial-reference filtering, case-ID lookup, unlink, and local JSON persistence.
+- Evidence is treated as text metadata; no file upload, copy, validation, or inspection is performed.
+
+#### Investigation Case Export
+- Added a local text exporter for up to six caller-supplied key/value pairs, preserving insertion order and formatting each as `key: value`.
+- Added preview and explicit save to `config/alphaclient/investigation-case-export.txt`.
+- Case data is not fetched automatically; no encrypted/secure export or server integration is included.
+
+#### Investigation Case Import
+- Added a preview-only parser for up to eight caller-supplied `key:value` lines, splitting on the first colon and trimming keys/values.
+- Invalid/empty keys are ignored; duplicate keys use the later value.
+- No file picker, case creation/update, or automatic import into a live case system is included.
+
+#### Investigation Case Manager
+- Added local case creation with title, summary, generated ID, and timestamp, plus list/remove operations.
+- Added versioned JSON save/load that preserves valid IDs and skips malformed individual records, with a dedicated Minecraft 1.8.9-style GUI.
+- No Supabase/server synchronization, authoritative ownership, live case retrieval, rank checks, or StaffMods registration is included.
+
+#### Appeal Conflict Detector
+- Added a caller-fed appeal/reviewer/involvement model and configurable conflict rules that generate findings for human review.
+- Added in-memory case registration, single/all-case evaluation, formatted reports, and a read-only Minecraft GUI.
+- No default Alpha conflict-of-interest policy is assumed; the policy starts empty. No automatic appeal rejection, reassignment, live appeal retrieval, persistence, or rank/permission integration is included.
+
+#### Blind Case Review
+- Added a local workflow that separates reviewer-visible summary/evidence from separately supplied restricted context.
+- Added immutable blind-case views, review sessions, one APPROVE/REJECT/ESCALATE decision with rationale, and context reveal only after a decision is submitted.
+- The caller must manually keep identifying data out of reviewer-visible fields. No automatic anonymization/redaction, live case/evidence retrieval, persistence, audit log, or Alpha permission integration is included.
 
