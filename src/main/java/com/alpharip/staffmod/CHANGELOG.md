@@ -1906,7 +1906,7 @@ The following entries fill feature-level documentation gaps found when comparing
 - **AirMovementAnalysisService.java** — Coordinates finite-value validation, sequence assignment, storage, statistics, snapshots, trend calculation and bounded local diagnostics.
 - **AirMovementFormatter.java** — Formats statistics and snapshots into readable plain-text summaries.
 - Added a dedicated prototype README documenting every Java file, the observation lifecycle, analysis behavior, preserved API and integration boundaries.
-- Updated the central repository README and repository Java inventory from 4122 Java files across 275 Java-containing folders to 4143 Java files across 276 folders.
+- Updated the central repository README and repository Java inventory from 4122 Java files across 275 Java-containing folders to 4142 Java files across 276 folders.
 - Updated this StaffMod changelog with individual descriptions of all 21 Java files created for the prototype.
 - Removed the original `staffops/ideas/anticheat Client-Side/AirMovementAnalyzer.java` source after creating the prototype and documentation.
 
