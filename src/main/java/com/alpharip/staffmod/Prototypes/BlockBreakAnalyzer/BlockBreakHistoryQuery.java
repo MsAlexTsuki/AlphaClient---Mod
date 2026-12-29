@@ -1,0 +1,1 @@
+package com.alpharip.staffmod.blockbreakanalyzer;/** Optional batch-ID and minimum-event-count query. */public final class BlockBreakHistoryQuery{private final String id;private final Integer minimum;public BlockBreakHistoryQuery(String i,Integer m){id=i;minimum=m;}public String getBatchId(){return id;}public Integer getMinimumEvents(){return minimum;}}

@@ -8,6 +8,41 @@ This changelog records concrete code, modules, prototypes, UI, commands, support
 
 ### 2026-12-30
 
+#### BlockBreakAnalyzer — caller-driven block-break analysis prototype
+- Expanded the original event collector into a 27-file standalone prototype under `Prototypes/BlockBreakAnalyzer/`.
+- **BlockBreakAnalyzer.java** — Preserves the original BreakEvent fields, constructor normalization, synchronized add/getEvents/clear methods and immutable snapshots; adds an optional analysis entry point.
+- **BlockPosition.java** — Represents immutable X/Y/Z coordinates and supplies value equality, hashing and readable formatting.
+- **BlockBreakRecord.java** — Provides a standalone immutable event record while retaining null-type normalization and negative-duration clamping.
+- **BlockBreakBatch.java** — Groups supplied records under a batch ID and exposes an immutable defensive copy.
+- **BlockBreakSettings.java** — Defines history capacity, maximum accepted duration and timestamp/block-type validation policies.
+- **BlockBreakValidationIssue.java** — Describes one validation problem with a stable code, message and record index.
+- **BlockBreakValidationResult.java** — Collects validation issues and exposes an overall validity state.
+- **BlockBreakValidator.java** — Checks batch identity, null records, timestamps, block labels, duration limits and settings.
+- **BlockBreakDurationStats.java** — Stores count, minimum, maximum and average duration values.
+- **BlockBreakTypeStats.java** — Summarizes count and total/average duration for one block type.
+- **BlockBreakTimelinePoint.java** — Represents the number of supplied events in one time bucket.
+- **BlockBreakStatistics.java** — Combines batch totals, duration statistics and per-block-type summaries.
+- **BlockBreakStatisticsCalculator.java** — Calculates event totals, duration aggregates and grouped block-type statistics.
+- **BlockBreakTimeline.java** — Exposes an immutable ordered collection of time-bucket counts.
+- **BlockBreakTimelineBuilder.java** — Groups timestamps into fixed-width buckets for timeline analysis.
+- **BlockBreakPositionSummary.java** — Stores unique-coordinate and repeated-coordinate counts.
+- **BlockBreakPositionAnalyzer.java** — Counts repeated block coordinates without classifying them as suspicious.
+- **BlockBreakAnalysis.java** — Bundles batch identity, statistics, timeline and position summary.
+- **BlockBreakAnalysisStatus.java** — Distinguishes invalid input, an empty batch and completed analysis.
+- **BlockBreakAnalysisResult.java** — Wraps status, validation outcome and optional successful analysis data.
+- **BlockBreakHistoryEntry.java** — Adds a recording timestamp to one completed analysis result.
+- **BlockBreakHistory.java** — Defines add, snapshot and clear operations for replaceable history storage.
+- **InMemoryBlockBreakHistory.java** — Implements synchronized, bounded, newest-first process-local history.
+- **BlockBreakHistoryQuery.java** — Defines optional batch-ID and minimum-event-count history criteria.
+- **BlockBreakHistoryFilter.java** — Filters history entries without mutating retained history.
+- **BlockBreakAnalysisService.java** — Coordinates validation, statistics, timeline, position analysis and optional bounded history.
+- **BlockBreakReportFormatter.java** — Formats validation failures and analysis summaries into readable diagnostic text.
+- Added a dedicated README with a complete Java-file inventory, usage example, analysis semantics, scope boundaries and verification status.
+- Updated the central README inventory to **2,501 Java files across 227 Java-containing folders** (scope: `com/alpharip/staffmod/` outside `staffops/`).
+- Removed the original `staffops/ideas/anticheat Client-Side/BlockBreakAnalyzer.java` after retaining its public collector API and original event normalization behavior in the prototype facade.
+- No live Minecraft/Forge event collection, world inspection, packet interception, anti-cheat verdicts, staff alerts, punishments, persistence, Supabase, production registration, Core, `development`, Alpha Launcher or rank/permission changes were made. Compilation and in-game behavior have not been verified.
+
+
 #### BehaviorAnomalyDetector — caller-configured numeric anomaly analysis prototype
 - Expanded the original expected-range checker into a 24-file standalone prototype under `Prototypes/BehaviorAnomalyDetector/`.
 - **BehaviorAnomalyDetector.java** — Preserves the original nested Range type and all four public methods; adds an entry point to the expanded caller-driven pipeline.

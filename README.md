@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified repository Java inventory after this addition: **2,475 Java files** across **226 Java-containing folders**. See the complete file manifest near the end of this README.
+- Current verified repository Java inventory after this addition: **2,501 Java files** across **227 Java-containing folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -5524,3 +5524,8 @@ Location: `src/main/java/com/alpharip/staffmod/Prototypes/AverageCombatCps/`. Pr
 ## BehaviorAnomalyDetector Prototype
 
 Location: `src/main/java/com/alpharip/staffmod/Prototypes/BehaviorAnomalyDetector/`. Preserves the original expected-range API and adds caller-defined metric definitions, numeric observation batches, validation, range evaluation, descriptive severity metadata, findings, summaries, bounded process-local history, filtering and report formatting. It does not collect game telemetry or determine cheating. See the prototype README for the complete 24-file inventory and usage.
+
+
+## BlockBreakAnalyzer Prototype
+
+Location: `src/main/java/com/alpharip/staffmod/Prototypes/BlockBreakAnalyzer/`. Preserves the original event collector API and adds caller-driven batch validation, duration and block-type statistics, timeline aggregation, repeated-coordinate summaries, bounded process-local history, filtering and report formatting. It does not collect live Minecraft events or make anti-cheat verdicts. See the prototype README for the complete 27-file inventory and usage.
