@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,960 Java files** across **130 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,980 Java files** across **131 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -4931,3 +4931,21 @@ Folder: `AimDecelerationAnalyzer/`
 - **AimDecelerationService.java** — Coordinates explicit ingestion, filtering, bounded windows, pairwise speed-change calculations, statistics, threshold observations, and bounded event history.
 
 **Scope:** Expands the source idea's scalar observation store into a timestamped angular-velocity deceleration analysis prototype while preserving the original API. It calculates changes in absolute speed between consecutive same-source samples, classifies deceleration/acceleration/steady movement, and records optional threshold observations. The structured interpretation treats caller-supplied values as signed angular velocity; it does not calculate velocity from live Minecraft input. The legacy facade and structured repository are separate stores. No live Minecraft capture, Forge hooks, GUI, persistent storage, Supabase, network calls, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, and in-game behavior have not been verified.
+
+
+## Aim Smoothness Analyzer
+
+Folder: `AimSmoothnessAnalyzer/`
+
+- **AimSmoothnessAnalyzer.java** — Preserves the original record, size, snapshot, mean, and reset facade; adds a structured analysis helper.
+- **AimSmoothnessSample.java / AimSmoothnessSettings.java** — Immutable indexed scalar observations and bounded retention/tolerance settings.
+- **AimSmoothnessClock.java / SystemAimSmoothnessClock.java** — Injectable timestamp source and system implementation.
+- **AimSmoothnessValidator.java / AimSmoothnessResult.java** — Finite-value/timestamp validation and typed recording outcomes.
+- **AimSmoothnessRepository.java / InMemoryAimSmoothnessRepository.java** — Repository contract and bounded synchronized process-local storage.
+- **AimSmoothnessQuery.java / AimSmoothnessFilter.java** — Inclusive timestamp filtering.
+- **AimSmoothnessMetrics.java / AimSmoothnessCalculator.java** — Adjacent-delta metrics: mean absolute delta, mean absolute second difference, population standard deviation, and signed delta bounds.
+- **AimSmoothnessClassification.java / AimSmoothnessAssessment.java / AimSmoothnessAnalyzerEngine.java** — Coarse steady/variable/insufficient-data classification.
+- **AimSmoothnessAnalysis.java / AimSmoothnessService.java** — Immutable analysis output and orchestration.
+- **AimSmoothnessEvent.java / AimSmoothnessEventHistory.java / AimSmoothnessFormatter.java** — Bounded local diagnostic history and compact formatting.
+
+**Scope:** Expands the source idea's finite scalar list and mean into a bounded numerical sequence-analysis prototype. The source does not define units or how values are obtained, so neither is inferred. Mean absolute adjacent delta describes step magnitude; mean absolute second difference describes changes between adjacent deltas. STEADY and VARIABLE are coarse numerical labels, not cheat verdicts or behavioral judgments. The compatibility facade and structured service use separate in-memory stores. No live Minecraft rotation/input capture, packet listeners, cheat identification, Forge hooks, GUI, StaffMods registration, persistent storage, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, and in-game behavior have not been verified.
