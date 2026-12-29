@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **2,010 Java files** across **133 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **2,020 Java files** across **134 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -4985,3 +4985,19 @@ Folder: `AimSmoothnessAnalyzer/`
 - **AimSmoothnessEvent.java / AimSmoothnessEventHistory.java / AimSmoothnessFormatter.java** — Bounded local diagnostic history and compact formatting.
 
 **Scope:** Expands the source idea's finite scalar list and mean into a bounded numerical sequence-analysis prototype. The source does not define units or how values are obtained, so neither is inferred. Mean absolute adjacent delta describes step magnitude; mean absolute second difference describes changes between adjacent deltas. STEADY and VARIABLE are coarse numerical labels, not cheat verdicts or behavioral judgments. The compatibility facade and structured service use separate in-memory stores. No live Minecraft rotation/input capture, packet listeners, cheat identification, Forge hooks, GUI, StaffMods registration, persistent storage, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, and in-game behavior have not been verified.
+
+
+## Attack Timing Analyzer
+
+Folder: `AttackTimingAnalyzer/`
+
+- **AttackTimingAnalyzer.java** — Preserves the original record, getCount, getSamples, getAverage, and clear API; exposes the separate structured service.
+- **AttackTimingSample.java / AttackTimingSettings.java** — Immutable raw observations with sequence/timestamp metadata and bounded retention/window settings.
+- **AttackTimingStatistics.java** — Count, mean, median, minimum, maximum, population standard deviation, and mean absolute deviation.
+- **AttackTimingSequence.java** — Signed differences between consecutive raw values.
+- **AttackTimingRepository.java / InMemoryAttackTimingRepository.java** — Replaceable storage contract and bounded process-local implementation.
+- **AttackTimingQuery.java** — Inclusive timestamp-range filtering.
+- **AttackTimingEvent.java** — Local record/clear diagnostic events.
+- **AttackTimingAnalyzerService.java** — Coordinates explicit ingestion, filtering, bounded history, rolling statistics, and sequence analysis.
+
+**Scope:** Expands the source's non-negative long sample list while preserving its original facade API. The source does not define units or what each sample represents, so values remain opaque timing quantities; milliseconds, attack intervals, clicks, hit registration, and cheat detection are not inferred. The legacy facade list and structured service repository are separate stores. No live Minecraft/Forge capture, packet listeners, GUI/HUD, StaffMods registration, persistence, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, and in-game behavior have not been verified.
