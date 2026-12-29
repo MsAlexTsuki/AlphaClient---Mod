@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.prototypes.attackindicator;
+public final class AttackIndicatorFormatter { private AttackIndicatorFormatter(){} public static String format(AttackIndicatorSnapshot s,AttackIndicatorSettings c){if(s==null||!s.isValid())return "";return (c==null?"Attack: ":c.getPrefix())+s.getPercent()+"%";} }

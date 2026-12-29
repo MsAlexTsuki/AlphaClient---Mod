@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,981 Java files** across **131 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **2,010 Java files** across **133 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -292,6 +292,24 @@ Folder: `Combo/`
 
 - **ComboBreakerConfig.java** — Holds cue duration and enabled reason categories. Validate duration and ensure each reason has an explicit default.
 - **ComboBreakerCue.java** — Detects/represents a broken combo cue and exposes its active display state. Connect it to the actual combat combo/session source; define the exact break condition, avoid duplicate cues, expire cues reliably, and connect the result to a HUD renderer.
+
+## Attack Indicator
+
+Folder: `src/main/java/com/alpharip/staffmod/Prototypes/AttackIndicator/`.
+
+- **AttackIndicatorMod.java** — Standalone facade preserving the original feature concept; accepts host-supplied cooldown strength and player/module/debug visibility conditions.
+- **AttackIndicatorCalculator.java / AttackIndicatorSnapshot.java / AttackIndicatorValidator.java** — Validate the normalized vanilla cooldown value and convert it into a clamped percentage snapshot.
+- **AttackIndicatorService.java / AttackIndicatorResult.java / AttackIndicatorVisibilityPolicy.java** — Coordinate calculation, visibility gating, text, and READY/charging state.
+- **AttackIndicatorSettings.java** — Holds HUD visibility, the `Attack: ` prefix, and screen coordinates.
+- **AttackIndicatorFormatter.java / AttackIndicatorColor.java** — Format the percentage and define display colors.
+- **AttackIndicatorHudModel.java / AttackIndicatorRenderAdapter.java** — Define render-neutral HUD values and a future renderer boundary.
+- **AttackIndicatorHistory.java** — Keeps a bounded, in-memory history of valid percentage snapshots.
+- **AttackIndicatorClock.java / SystemAttackIndicatorClock.java** — Provide an injectable timestamp source.
+
+**Current status:** The standalone percentage calculation, validation, visibility policy, text/color presentation, settings model, render adapter contract, and bounded local history are present in source.
+
+**Still missing / not verified:** Live player-value acquisition, connection to the existing `AlphaModuleRegistry`, Forge overlay event registration, actual font rendering, settings GUI/menu registration, persistent settings/history, compilation, and Minecraft 1.8.9 runtime testing. The original source's live `RenderGameOverlayEvent.Text` integration is deliberately not copied into this isolated prototype. No Supabase, AlphaClient Core, `development`, Alpha Launcher, or rank/permission integration is included.
+
 
 ## Cooldowns
 
@@ -2704,8 +2722,8 @@ The following eleven prototypes were created in `Prototypes/` from the correspon
 Snapshot: branch `mod-ideas`, read from the Git tree at the time this section was generated.
 
 - **123 top-level prototype folders** under `src/main/java/com/alpharip/staffmod/Prototypes/`.
-- **1,788 Java source files** across those folders (including nested Java files).
-- **1,965 total tracked files** under `Prototypes/` (Java and non-Java files).
+- **2,010 Java source files** across those folders (including nested Java files).
+- **2,110 total tracked files** under `Prototypes/` (Java and non-Java files).
 - The inventory below lists source paths exactly as present in the branch. A listed file proves source presence only; it does not prove compilation, registration, integration, or runtime correctness.
 - Nested files are shown relative to their top-level prototype folder. Non-Java documentation and placeholder files are not included in the Java file lists.
 
@@ -3193,6 +3211,24 @@ Snapshot: branch `mod-ideas`, read from the Git tree at the time this section wa
 - `AuditFindingsSummary.java`
 - `AuditFindingStatus.java`
 - `AuditFindingsValidator.java`
+
+### `AttackIndicator/`
+
+- `AttackIndicatorCalculator.java`
+- `AttackIndicatorClock.java`
+- `AttackIndicatorColor.java`
+- `AttackIndicatorFormatter.java`
+- `AttackIndicatorHistory.java`
+- `AttackIndicatorHudModel.java`
+- `AttackIndicatorMod.java`
+- `AttackIndicatorRenderAdapter.java`
+- `AttackIndicatorResult.java`
+- `AttackIndicatorService.java`
+- `AttackIndicatorSettings.java`
+- `AttackIndicatorSnapshot.java`
+- `AttackIndicatorValidator.java`
+- `AttackIndicatorVisibilityPolicy.java`
+- `SystemAttackIndicatorClock.java`
 
 ### `AutoLoadingServerProfiles/`
 
