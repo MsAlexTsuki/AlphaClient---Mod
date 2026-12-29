@@ -1,4 +1,4 @@
-package com.alpharip.staffmod.Prototypes.ArmorUpgradeComparison;
+package com.alpharip.staffmod.armorupgradecomparison;
 import java.util.List;
 public final class ArmorComparisonStatistics {
     public int countUpgrades(List<ArmorComparisonResult> entries){int n=0;if(entries!=null)for(ArmorComparisonResult r:entries)if(r!=null&&r.isCandidateUpgrade())n++;return n;}
