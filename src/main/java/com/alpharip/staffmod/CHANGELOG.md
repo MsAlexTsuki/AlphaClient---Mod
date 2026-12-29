@@ -2073,3 +2073,38 @@ Created `src/main/java/com/alpharip/staffmod/Prototypes/AutomaticSessionJournal/
 
 ### Verification status
 Repository tree and file inventory are checked after the update. Compilation, automated tests, Forge compatibility, and in-game behavior have not been verified.
+
+## Alpha Detection Core Prototype
+
+Created `src/main/java/com/alpharip/staffmod/Prototypes/AlphaDetectionCore/` and its README. The original string-based registry was expanded into a typed component-management framework. The original public methods register(String), unregister(String), getRegisteredComponents(), and clear() are retained through a legacy adapter.
+
+### Java files created
+- `AlphaDetectionCore.java`: Preserves the original register(String), unregister(String), getRegisteredComponents(), and clear() API; adds typed registration, enable/disable, lookup, snapshots, settings, event-log access, and listener management.
+- `DetectionComponent.java`: Defines the extension contract and optional registration lifecycle callbacks. It does not execute or implement an anticheat check.
+- `DetectionComponentDescriptor.java`: Stores immutable component identity, display name, description, version, and category metadata.
+- `DetectionCategory.java`: Provides consistent categories for movement, combat, clicking, interaction, packet, world, and other components.
+- `DetectionComponentState.java`: Represents whether a registered component is enabled or disabled in the registry.
+- `DetectionRegistrationCode.java`: Defines typed outcomes for registration, duplicate IDs, validation, registry state, removal, and enablement changes.
+- `DetectionRegistrationResult.java`: Returns a structured operation code, affected component ID, explanatory message, and success predicate.
+- `DetectionRegistry.java`: Defines the storage contract for adding, looking up, removing, enabling, listing, and clearing components.
+- `InMemoryDetectionRegistry.java`: Implements synchronized, insertion-ordered component storage with defensive list snapshots.
+- `DetectionRegistrySettings.java`: Controls whether registration is accepted and bounds the number of retained registry events.
+- `DetectionRegistryValidator.java`: Validates component descriptors and limits IDs, names, descriptions, and version strings.
+- `DetectionRegistryEventType.java`: Enumerates registration, removal, enablement, disablement, and clear events.
+- `DetectionRegistryEvent.java`: Stores an immutable timestamped registry audit event with component ID and message.
+- `DetectionRegistryEventLog.java`: Maintains a synchronized, bounded in-memory history of registry operations.
+- `DetectionRegistryListener.java`: Defines an observer callback for registry lifecycle events.
+- `DetectionRegistrySnapshot.java`: Provides immutable list snapshots of component records and registry events, plus an enabled count.
+- `DetectionRegistryService.java`: Coordinates validation, registration, duplicate handling, lifecycle callbacks, enablement, event publication, snapshots, and clearing.
+- `LegacyDetectionComponent.java`: Adapts the original string-based component names to the expanded descriptor-based component contract.
+- `DetectionComponentRecord.java`: Combines a component implementation with its enabled/disabled registry state.
+- `DetectionRegistryFormatter.java`: Formats registry snapshots into readable diagnostic text.
+
+### Other changes
+- Added a dedicated README describing the registry API, examples, Java-file responsibilities, and explicit boundaries.
+- Updated the root README with the prototype overview and verified repository inventory of 4,255 Java files across 282 Java-containing folders.
+- Removed the original idea source `src/main/java/com/alpharip/staffmod/staffops/ideas/anticheat Client-Side/AlphaDetectionCore.java` after preserving its registry methods in the compatibility facade.
+- No detection algorithms, Minecraft/Forge event listeners, packet inspection, automated punishments, persistent storage, Supabase, launcher connection, production registration, rank/permission changes, or edits to other branches were added.
+
+### Verification status
+The repository tree and file inventory are checked after the update. Compilation, automated tests, Forge compatibility, integration with other anticheat ideas, and in-game behavior have not been verified.

@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified repository Java inventory after this addition: **4,236 Java files** across **281 Java-containing folders**. See the complete file manifest near the end of this README.
+- Current verified repository Java inventory after this addition: **4,255 Java files** across **282 Java-containing folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -5505,3 +5505,7 @@ Location: `src/main/java/com/alpharip/staffmod/Prototypes/AutomaticReadyMessage/
 ## Automatic Session Journal Prototype
 
 Location: `src/main/java/com/alpharip/staffmod/Prototypes/AutomaticSessionJournal/`. Caller-driven session journal with lifecycle tracking, typed event records, chronological validation, category/text search, structured filters, session summaries, event statistics, bounded in-memory retention, and plain-text export. The original `enabled`, `filter`, and `searchQuery` public fields are preserved. No automatic Minecraft/Forge event capture or persistent storage is included. See the prototype README for the complete Java-file inventory and usage.
+
+## Alpha Detection Core Prototype
+
+Location: `src/main/java/com/alpharip/staffmod/Prototypes/AlphaDetectionCore/`. Expanded component registry preserving the original string-based registration API. Adds descriptor-based components, category metadata, validation, enable/disable state, lifecycle callbacks, bounded registry event history, observer notifications, immutable snapshots, and readable diagnostics. This is registry infrastructure only: it does not implement cheat detection, packet analysis, or automatic Minecraft event capture. See the prototype README for the complete Java-file inventory and usage.

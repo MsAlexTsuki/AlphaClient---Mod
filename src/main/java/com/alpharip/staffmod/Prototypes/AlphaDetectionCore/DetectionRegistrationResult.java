@@ -1,0 +1,3 @@
+package com.alpharip.staffmod.alphadetectioncore;
+
+public final class DetectionRegistrationResult { private final DetectionRegistrationCode code; private final String id,message; public DetectionRegistrationResult(DetectionRegistrationCode c,String i,String m){code=c;id=i;message=m;} public DetectionRegistrationCode getCode(){return code;} public String getComponentId(){return id;} public String getMessage(){return message;} public boolean isSuccess(){return code==DetectionRegistrationCode.REGISTERED||code==DetectionRegistrationCode.REMOVED||code==DetectionRegistrationCode.ENABLED||code==DetectionRegistrationCode.DISABLED||code==DetectionRegistrationCode.CLEARED;} }

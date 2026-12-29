@@ -1,0 +1,3 @@
+package com.alpharip.staffmod.alphadetectioncore;
+
+public final class DetectionComponentDescriptor { private final String id,name,description,version; private final DetectionCategory category; public DetectionComponentDescriptor(String i,String n,String d,String v,DetectionCategory c){id=i;name=n;description=d;version=v;category=c==null?DetectionCategory.OTHER:c;} public String getId(){return id;} public String getDisplayName(){return name;} public String getDescription(){return description;} public String getVersion(){return version;} public DetectionCategory getCategory(){return category;} }
