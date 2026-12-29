@@ -467,8 +467,24 @@ The entries below describe the source currently present for each named prototype
 #### Staff, moderation, and investigation
 
 ##### Staff Dashboard Expansion
-- The branch contains the named Staff Dashboard Expansion prototype directory, but its current folder contains only a placeholder file.
-- No additional dashboard feature implementation is claimed from that directory. The separately documented Staff Operations dashboard work above is existing source and is not silently attributed to this placeholder.
+- The top-level `Prototypes/Staff Dashboard Expansion/` directory is a grouping container with a `.gitkeep` file and 15 dedicated subdirectories; it is not a single registered production module.
+- Added separate source collections for Attendance, Availability, Competency, Coverage Forecast, Goals, Improvement Plans, Overloaded Staff Alerts, Presence, Rank Comparison, Responsibility Board, Review Calendar, Shifts and Shift Start Checklist, Staff Duty Mode, Staff Handoff, and Staff Queue.
+- Attendance includes check-in/check-out sessions, attendance queries, and an overview GUI.
+- Availability includes staff status entries, notes, filtering, counts, snapshots, and an editing GUI.
+- Competency includes competency definitions, assessment records/levels, a matrix model, manager, and GUI.
+- Coverage Forecast includes staffing requirements, time-window validation, scheduled/required/shortage results, forecast management, and GUI.
+- Goals includes team-goal records, deadlines, progress, lifecycle states, board management, and GUI.
+- Improvement Plans include plans, action items, dated evaluations, progress/status models, management, and GUI.
+- Overloaded Staff Alerts include staff workload records, threshold configuration, workload-level classification, alert models, and workload management.
+- Presence includes timestamped staff-presence records, list/manager models, filtering, sorting, stale-entry boundaries, and GUI.
+- Rank Comparison compares manually supplied permission-name sets and exposes shared/unique values; it does not read or modify Alpha's real rank/permission system.
+- Responsibility Board includes responsibility records, assignees, priorities, statuses, filtering/counts, management, and GUI.
+- Review Calendar includes review records/statuses, year/month calendar, day view, editor, board view, manager, and reminder models.
+- Shifts and Checklist include shift records, scheduling/status management, a shift board, and a shift-start checklist with GUI.
+- Staff Duty Mode models local on-duty/off-duty/busy states and notes; it is not server-authoritative.
+- Staff Handoff models sender/recipient handoffs with accept/reject/withdraw lifecycle operations and GUI.
+- Staff Queue models task creation, assignment, claiming, status changes, completion/cancellation, filtering, and capacity.
+- These are separate prototype source collections. They do not automatically register in Staff Dashboard or connect to a live staff directory/task source. Production authorization, shared synchronization, and host navigation remain integration work; no rank hierarchy or permission rules are changed. Compilation, automated tests, and in-game behavior have not been verified.
 
 ##### Access Review Reminder
 - Added access-review entries, reminder logic, local storage, and a dedicated GUI.
@@ -1169,4 +1185,81 @@ The idea-source directory also contains concrete Java foundations for many named
 - Demo records are illustrative only. The viewer does not scan Java source, inspect runtime storage, observe network traffic, or infer data flows automatically; real entries must be populated from inspected code or approved documentation and assigned an evidence status.
 - No persistence, Supabase, network calls, automatic Forge registration, StaffMods menu registration, or production permission decisions were added.
 - Compilation, Forge registration, and in-game behavior have not been verified.
+
+### 2026-12-27
+
+#### Alpha Social Network Client
+- Added a standalone local social-service client foundation under `Prototypes/AlphaSocialNetworkClient/`.
+- Preserved the original feature metadata, enabled-state, options, record, and record-search API.
+- Added named connection states, immutable queued-request records, validation, bounded queue limits, and local enqueue/claim/complete/fail/retry/cancel lifecycle operations.
+- Added bounded exponential retry-delay calculations, request search/filtering, local lifecycle events/listeners, and immutable UI snapshots.
+- Added storage and transport interfaces; the supplied store is in-memory and no transport implementation is included.
+- No HTTP, sockets, server protocol, authentication, account linking, remote API, GUI, Forge hooks, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes were added.
+- Compilation, automated tests, live transport, and in-game behavior have not been verified.
+
+#### Alpha Staff Center
+- Added a standalone StaffOps workspace/navigation prototype under `Prototypes/AlphaStaffCenter/`.
+- Preserved the original enabled-state and string-entry API.
+- Added immutable workspace/page models, panel descriptors and placement metadata, separate workspace/panel registries, validation, and an in-memory workspace store.
+- Added workspace and panel registration/removal lifecycle events, panel search by text/category, navigation-request validation, and immutable dashboard snapshots.
+- The Staff Center organizes references to existing panels; registering a descriptor does not instantiate, control, authorize, or modify the referenced feature.
+- No actual StaffOps panel registration, Minecraft GUI, Forge registration, file persistence, Supabase, remote persistence, production permission adapter, AlphaClient Core, `development`, or Alpha Launcher integration was added. Existing Founder/Owner and StaffMods rules remain unchanged.
+- Compilation, automated tests, panel registration, permission integration, and in-game behavior have not been verified.
+
+#### Alpha Replay Core
+- Added a standalone replay-session domain prototype under `Prototypes/AlphaReplayCore/`.
+- Preserved the original enabled-state and string-record API.
+- Added replay-session lifecycle/status models, typed timestamped events, markers, explicit recording controls, configurable event limits and capture filters, and pause/resume/stop behavior.
+- Added an in-memory replay repository, timeline/statistics/search models, and playback controls for load, play, pause, stop, seek, and 0.1x–8x playback speed.
+- Events are supplied explicitly by a caller. No automatic Minecraft/Forge event capture, world/player serialization, packet capture, replay-world rendering, camera controls, GUI, disk persistence, compression, import/export, cloud sync, Supabase, or production integration was added.
+- Compilation, automated tests, and in-game behavior have not been verified.
+
+#### Alpha Media Core
+- Added a standalone local media-library prototype under `Prototypes/AlphaMediaCore/`.
+- Preserved the original enabled-state and legacy string-record API.
+- Added media catalog records for image, video, screenshot, audio, document, and other media types, with title/description/author/source/tags/visibility metadata.
+- Added catalog CRUD, named collections, search/filter/sort, favorites, bounded recent-view history, immutable snapshots, statistics, and thumbnail descriptors.
+- Added metadata-shaped import/export models and a process-local in-memory storage implementation.
+- Import/export handles metadata only. No file serialization, filesystem access, media upload/download, binary processing, thumbnail decoding/rendering, authorization enforcement, GUI, Forge hooks, Supabase, network synchronization, or production integration was added.
+- Compilation, automated tests, and in-game behavior have not been verified.
+
+#### Alpha Investigation Studio
+- Added a standalone local investigation-management prototype under `Prototypes/AlphaInvestigationStudio/`.
+- Added investigation dossiers with status, priority, creator/assignee metadata, timestamps, and local change history.
+- Added typed event timelines with chronological retrieval, type/time filtering, and text search.
+- Added evidence-reference metadata, ordered workflow-step definitions, assignment history, collaboration notes, local notifications/read state, dossier search/filtering, and immutable dashboard snapshots.
+- Preserved the original composition-root pattern for module registration and lookup.
+- Repositories and collections are in-memory. Evidence references do not upload/store files or verify integrity; assignments do not validate staff identities/ranks/permissions; workflow steps do not enforce approvals.
+- No GUI, Minecraft/Forge hooks, network services, Supabase, multi-user synchronization, production integration, AlphaClient Core, `development`, or Alpha Launcher changes were added.
+- Compilation, automated tests, and in-game behavior have not been verified.
+
+#### Alpha Module Manager
+- Added a Mods-menu expansion prototype under `Prototypes/AlphaModuleManager/` designed to sit inside the existing AlphaModMenu rather than replace it or create a second module system.
+- Added module overview/count models, read-only module descriptors, search/category/status filters, sorting, pagination, favorites, local groups, saved workspace views, and module-detail/selection models.
+- Added host/menu adapter contracts and an action gateway intended to delegate enable/disable/settings actions through the existing permission-aware module path.
+- No live AlphaModule is toggled by this prototype; the gateway, runtime module source, GUI, Forge registration, menu entry, and production adapter are not connected.
+- Existing rank ordering, StaffMods access, Founder privacy, Owner restrictions, Beta placement/assignability, and Bhop placement are not redefined or changed.
+- Favorites, groups, and workspaces are in-memory only. Compilation, automated tests, menu integration, permission enforcement, and in-game behavior have not been verified.
+
+### 2026-12-04
+
+#### AlphaCoinsSystem — Authenticated Wallet Payment Prototype
+- Added a standalone AlphaCoins payment-method and authenticated wallet prototype under `Prototypes/AlphaCoinsSystem/`.
+- Added a local payment-method facade, balance-provider boundary, validated payment requests, checkout service, receipts/statuses, and an in-memory test provider.
+- Added an authenticated-session provider boundary for the signed-in Alpha Account UUID/access token and an account service for wallet snapshots, recent ledger transactions, and purchase requests.
+- Added client RPC calls to `get_my_alpha_coins_wallet`, `get_my_alpha_coins_transactions`, and `spend_alpha_coins`, with validation of session/account identity, item ID, positive amount, request UUID, description length, returned account identity, and bounded HTTP timeouts.
+- Extended the existing payment result model to carry authenticated RPC status and transaction/account/item/amount/balance details.
+- The prototype does not include backend SQL/migrations, a concrete session-provider implementation, Store checkout wiring, or AlphaClient Core integration. Backend authentication, atomic debit, durable idempotency, and policy enforcement must be provided by the deployed RPCs; client-side validation does not replace backend enforcement.
+- Compilation, RPC connectivity, backend policy behavior, and in-game checkout behavior have not been verified.
+
+### 2026-12-03
+
+#### Alpha Level System
+- Added an account-bound progression prototype under `Prototypes/AlphaLevelSystem/`, separate from Pixel Garden progression and the AlphaCoins payment-method prototype.
+- Added account-level profiles, XP source/award records, an XP ledger with duplicate-award protection, configurable level-curve interfaces, immutable level snapshots, and progression calculations.
+- Added playtime XP tracking based on caller-confirmed active-session intervals and challenge definitions/progress services with per-instance reward idempotency.
+- Added local JSON storage for XP awards and per-account level-reward delivery markers under `config/alphaclient/alpha-level/`, using temporary-file replacement.
+- Added an initial Minecraft 1.8.9 level/challenge preview GUI and explicit host-call reward dispatch through `grantLevelRewards(accountId, reachedLevel)`.
+- The prototype still requires a trusted Alpha account-ID provider and startup wiring; it does not use Minecraft usernames as durable identity. Automatic progression-event wiring, real AlphaPerms ID/admin adapters, Launcher sharing, Supabase/schema changes, and production integration are not included.
+- No rank, StaffMods permission, Founder/Owner behavior, or existing rank rule is modified. Compilation and in-game behavior have not been verified.
 
