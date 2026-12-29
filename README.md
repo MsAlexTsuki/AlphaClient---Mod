@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,907 Java files** across **127 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,922 Java files** across **128 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -22,6 +22,22 @@ For each file, the note describes its current responsibility as indicated by the
 - **Verify:** compile and behavior have not been established by this inventory. Never mark a feature tested without running the relevant checks.
 
 ---
+
+## Arrow to Starting Point
+
+Folder: `ArrowToStartingPoint/`
+
+- **ArrowToStartingPoint.java** — Preserves the original enablement, distance, and direction settings.
+- **ArrowNavigationSettings.java / ArrowPosition.java / ArrowTarget.java** — Define settings, supplied player position/yaw, and destination.
+- **ArrowNavigationStatus.java / ArrowNavigationResult.java** — Represent disabled, invalid, ready, and at-target outcomes.
+- **ArrowNavigationValidator.java** — Validates identifiers and finite coordinate/yaw values.
+- **ArrowBearingCalculator.java / ArrowDistanceCalculator.java / ArrowAngleCalculator.java** — Calculate target bearing, horizontal distance, and shortest signed relative turn.
+- **ArrowNavigationService.java** — Coordinates calculations without accessing Minecraft state.
+- **ArrowIndicatorModel.java / ArrowIndicatorFormatter.java** — Produce render-neutral label, distance, and direction values.
+- **ArrowTargetRegistry.java / ArrowNavigationSession.java** — Manage local targets and the selected target.
+- **ArrowNavigationController.java** — Combines the session, registry, service, and formatter.
+
+**Integration required:** supply live player coordinates/yaw, define the actual starting-point target and lifecycle, handle dimensions, and connect a HUD renderer through an approved client UI path. No runtime hooks, GUI, persistent waypoint storage, Supabase, Core/development changes, production registration, rank/permission changes, or Launcher changes are included. Compilation and in-game behavior have not been verified.
 
 ## Access Review Reminder
 
