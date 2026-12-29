@@ -1844,3 +1844,36 @@ The following entries fill feature-level documentation gaps found when comparing
 - Removed the original `staffops/ideas/AutoWalk.java` source after creating the prototype and documentation.
 
 **Unspecified behavior and verification:** The original source says that Auto-Walk stores safe stop conditions but does not define the conditions, triggers or movement-input behavior. The prototype therefore requires caller-defined condition keys and externally supplied active/inactive signals. A matching enabled rule can produce a stop decision, but no movement input is changed. No default stop rules, Minecraft movement implementation, Forge hooks, GUI, keybind, automatic condition detector, persistent storage, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission change is included. Compilation, automated tests, Forge compatibility and in-game behavior have not been verified.
+
+
+### 2026-12-30
+
+#### Auto Hide HUD
+- Created `Prototypes/AutoHideHud/` as an engine-neutral expansion of the original configuration-only `AutohideHud.java` scaffold.
+- Preserved the original defaults exactly: `enabled = false`, `category = "HUD/accessibility"`, and `style = "default"`.
+- **AutoHideHud.java** — Compatibility facade retaining the original disabled flag, HUD/accessibility category and default style; exposes rule management, snapshots and evaluation.
+- **HudVisibilitySettings.java** — Immutable settings snapshot for enablement and the original category/style metadata.
+- **HudVisibilityRule.java** — Immutable caller-defined rule mapping a signal key and expected boolean state to a hide-HUD decision.
+- **HudVisibilityRuleValidator.java** — Rejects missing rules, blank IDs, blank signal keys and blank descriptions.
+- **HudVisibilityRuleStore.java** — Storage contract for rule lookup, listing, insertion, update and removal.
+- **InMemoryHudVisibilityRuleStore.java** — Synchronized process-local ordered store with defensive list snapshots; no disk or remote persistence.
+- **HudVisibilitySignal.java** — Carries one externally supplied boolean condition signal without reading game state.
+- **HudVisibilityContext.java** — Immutable evaluation input containing a timestamp and a defensive copy of caller-supplied signals.
+- **HudVisibilityDecisionCode.java** — Defines distinct outcomes for hide, show/no-match, disabled feature and invalid input.
+- **HudVisibilityDecision.java** — Immutable decision result with matched rule ID, timestamp and a convenience hide predicate.
+- **HudVisibilityDecisionEngine.java** — Evaluates enabled configured rules against supplied signals; hides only on an explicit match and invents no default trigger.
+- **HudVisibilityResultCode.java** — Enumerates rule-management outcomes.
+- **HudVisibilityResult.java** — Carries typed rule-management status and explanatory text.
+- **HudVisibilityEventType.java** — Defines local rule lifecycle, evaluation and rejection diagnostic categories.
+- **HudVisibilityEvent.java** — Timestamped local diagnostic event model; it does not publish to an event bus.
+- **HudVisibilityService.java** — Coordinates validation, rule CRUD, evaluation and a bounded in-memory diagnostic history.
+- **HudVisibilitySnapshot.java** — Immutable snapshot of settings, configured rules and local events.
+- **HudVisibilityQuery.java** — Represents optional text, signal-key and enabled-state filters.
+- **HudVisibilityFilter.java** — Filters rule lists by enabled state, exact signal key and case-insensitive ID/description text.
+- **HudVisibilityFormatter.java** — Formats decisions and rules as readable plain-text diagnostics.
+- Added a dedicated prototype README documenting every Java file, the caller-driven evaluation flow, preserved defaults and integration boundaries.
+- Updated the central repository README and its prototype inventory from 2229 Java files across 214 Java-containing folders to 2249 Java files across 215 folders.
+- Updated this StaffMod changelog with individual descriptions of all 20 Java files created for the prototype.
+- Removed the original `staffops/ideas/AutohideHud.java` source after creating the prototype and documentation.
+
+**Unspecified behavior and verification:** The original scaffold explicitly says runtime integration and behavior are not implemented. It does not specify when the HUD should hide, what events should trigger hiding, or how the HUD should be restored. The prototype therefore defines no default rules and accepts only caller-supplied signals. Its decision is not connected to Minecraft rendering. No Forge hooks, GUI, keybind, HUD renderer, persistent storage, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, Forge compatibility and in-game behavior have not been verified.

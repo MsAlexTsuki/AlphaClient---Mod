@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory after this addition: **4103 Java files** across **274 Java-containing folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory after this addition: **2249 Java files** across **215 Java-containing folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -5246,3 +5246,58 @@ Folder: `AutoSprint/`
 - **AutoSprintTickContext.java** — Groups state required by a future host adapter.
 
 **Scope:** This engine-neutral prototype preserves the original AutoSprint tick guard conditions and separates state input, validation, decision logic, history and formatting. It does not register a Forge tick handler or apply sprint to the Minecraft player. A future adapter must capture real state and apply the decision through the existing module lifecycle. No production module registration, GUI, persistent settings, Supabase, network activity, telemetry, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, Forge integration and in-game behavior have not been verified.
+
+
+## Auto Hide HUD
+
+Folder: `AutoHideHud/`
+
+- **AutoHideHud.java** — Compatibility facade retaining the original disabled flag, HUD/accessibility category and default style; exposes rule management, snapshots and evaluation.
+- **HudVisibilitySettings.java** — Immutable settings snapshot for enablement and the original category/style metadata.
+- **HudVisibilityRule.java** — Immutable caller-defined rule mapping a signal key and expected boolean state to a hide-HUD decision.
+- **HudVisibilityRuleValidator.java** — Rejects missing rules, blank IDs, blank signal keys and blank descriptions.
+- **HudVisibilityRuleStore.java** — Storage contract for rule lookup, listing, insertion, update and removal.
+- **InMemoryHudVisibilityRuleStore.java** — Synchronized process-local ordered store with defensive list snapshots; no disk or remote persistence.
+- **HudVisibilitySignal.java** — Carries one externally supplied boolean condition signal without reading game state.
+- **HudVisibilityContext.java** — Immutable evaluation input containing a timestamp and a defensive copy of caller-supplied signals.
+- **HudVisibilityDecisionCode.java** — Defines distinct outcomes for hide, show/no-match, disabled feature and invalid input.
+- **HudVisibilityDecision.java** — Immutable decision result with matched rule ID, timestamp and a convenience hide predicate.
+- **HudVisibilityDecisionEngine.java** — Evaluates enabled configured rules against supplied signals; hides only on an explicit match and invents no default trigger.
+- **HudVisibilityResultCode.java** — Enumerates rule-management outcomes.
+- **HudVisibilityResult.java** — Carries typed rule-management status and explanatory text.
+- **HudVisibilityEventType.java** — Defines local rule lifecycle, evaluation and rejection diagnostic categories.
+- **HudVisibilityEvent.java** — Timestamped local diagnostic event model; it does not publish to an event bus.
+- **HudVisibilityService.java** — Coordinates validation, rule CRUD, evaluation and a bounded in-memory diagnostic history.
+- **HudVisibilitySnapshot.java** — Immutable snapshot of settings, configured rules and local events.
+- **HudVisibilityQuery.java** — Represents optional text, signal-key and enabled-state filters.
+- **HudVisibilityFilter.java** — Filters rule lists by enabled state, exact signal key and case-insensitive ID/description text.
+- **HudVisibilityFormatter.java** — Formats decisions and rules as readable plain-text diagnostics.
+
+**Integration required:** the original idea is explicitly a configuration/state-only scaffold and supplies no trigger conditions or runtime behavior. This prototype therefore requires caller-defined rules and externally supplied boolean signals. It produces a decision model only; it does not hide or render the Minecraft HUD, inspect Minecraft/Forge state, or define default hide conditions. No GUI, keybind, Forge event hooks, HUD renderer, file persistence, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, Forge compatibility and in-game behavior have not been verified.
+
+
+## Auto Hide HUD — file inventory
+
+Folder: `src/main/java/com/alpharip/staffmod/Prototypes/AutoHideHud/`
+
+- `AutoHideHud.java`
+- `HudVisibilitySettings.java`
+- `HudVisibilityRule.java`
+- `HudVisibilityRuleValidator.java`
+- `HudVisibilityRuleStore.java`
+- `InMemoryHudVisibilityRuleStore.java`
+- `HudVisibilitySignal.java`
+- `HudVisibilityContext.java`
+- `HudVisibilityDecisionCode.java`
+- `HudVisibilityDecision.java`
+- `HudVisibilityDecisionEngine.java`
+- `HudVisibilityResultCode.java`
+- `HudVisibilityResult.java`
+- `HudVisibilityEventType.java`
+- `HudVisibilityEvent.java`
+- `HudVisibilityService.java`
+- `HudVisibilitySnapshot.java`
+- `HudVisibilityQuery.java`
+- `HudVisibilityFilter.java`
+- `HudVisibilityFormatter.java`
+- `README.md`
