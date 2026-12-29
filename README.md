@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,887 Java files** across **126 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,907 Java files** across **127 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -138,6 +138,22 @@ Folder: `AdjustThirdPerson/`
 - **AdjustableThirdPersonCameraDistance.java** — Stores rear/front camera distance settings and local configuration. Validate minimum/maximum values, load/save behavior, defaults, and malformed config recovery; expose settings to the actual camera calculation without changing vanilla behavior when disabled.
 - **ThirdPersonOptionsGui.java** — Provides the standalone third-person options screen. Finish live slider/value feedback, reset/default behavior, bounds, and return navigation; make sure the layout works at supported resolutions.
 - **ThirdPersonOptionsHooks.java** — Defines the hook methods for adding/opening the third-person options entry. Connect these methods to the actual Minecraft Options screen through the project's approved hook/transformer mechanism; prevent duplicate buttons and verify navigation. The source currently describes this hook as a prototype boundary, not an installed hook.
+
+
+## Armor Upgrade Comparison
+
+Folder: `ArmorUpgradeComparison/`
+
+- **ArmorUpgradeComparison.java** — Preserves the original `enabled`, `compareProtection`, and `compareDurability` flags and exposes the structured comparison service.
+- **ArmorSlot.java / ArmorPiece.java / ArmorLoadout.java** — Represent four armor slots, caller-supplied item identifiers and normalized protection/durability values, and immutable loadouts.
+- **ArmorComparisonSettings.java / ArmorComparisonPreset.java / ArmorComparisonSettingsFactory.java** — Configure protection-versus-durability weighting with balanced, protection-focused, and durability-focused presets.
+- **ArmorComparisonValidator.java / ArmorComparisonScorer.java** — Validate loadouts, numeric values, and weights, then calculate weighted slot scores.
+- **ArmorSlotComparison.java / ArmorComparisonResult.java / ArmorComparisonStatus.java** — Expose per-slot differences and an immutable overall result with typed status.
+- **ArmorComparisonService.java / ArmorComparisonHistory.java** — Compare explicit loadout inputs and retain a bounded process-local history.
+- **ArmorComparisonRecommendation.java / ArmorComparisonFormatter.java** — Classify a successful result as upgrade, downgrade, or equivalent and format a compact summary.
+- **ArmorComparisonSnapshot.java / ArmorComparisonStatistics.java / ArmorComparisonInput.java / ArmorComparisonResultCode.java** — Provide history snapshots, basic result counts, a named request model, and a result-code enum.
+
+**Scope:** Expands the source's three configuration flags into an explicit-input armor comparison model. Protection values and durability values are supplied by the caller; durability is normalized against each piece's supplied maximum. Slot scores are averaged across slots present in either loadout. The weighting is relative and is not a Minecraft armor formula or an in-game effectiveness guarantee. The prototype does not inspect inventories or equipped items, calculate enchantment or combat damage, render previews, modify armor, or connect to Minecraft/Forge events or GUI screens. History is process-local. No persistence, Supabase, network calls, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, and in-game behavior have not been verified.
 
 ## Area Surface Calculator
 
