@@ -1,0 +1,3 @@
+package com.alpharip.staffmod.automaticreadymessage;
+
+public final class ReadyContext { private final String playerName,activityKey,activityName; private final ReadyMode mode; private final long timestamp; public ReadyContext(String p,String k,String a,ReadyMode m,long t){playerName=p;activityKey=k;activityName=a;mode=m==null?ReadyMode.DEFAULT:m;timestamp=t;} public String getPlayerName(){return playerName;} public String getActivityKey(){return activityKey;} public String getActivityName(){return activityName;} public ReadyMode getMode(){return mode;} public long getTimestamp(){return timestamp;} }

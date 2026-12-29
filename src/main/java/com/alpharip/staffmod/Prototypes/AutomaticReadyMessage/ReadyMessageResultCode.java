@@ -1,0 +1,3 @@
+package com.alpharip.staffmod.automaticreadymessage;
+
+public enum ReadyMessageResultCode { SENT, DISABLED, INVALID_CONTEXT, DUPLICATE_READY, COOLDOWN, INVALID_TEMPLATE, NO_PROFILE, DISPATCH_REJECTED, DISPATCH_FAILED, STATE_UPDATED }

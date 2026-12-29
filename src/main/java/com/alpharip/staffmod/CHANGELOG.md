@@ -2009,3 +2009,32 @@ The following entries fill feature-level documentation gaps found when comparing
 - Removed the original `staffops/ideas/AutomaticMinecraftUsernameUpdates.java` source after creating the prototype and documentation.
 
 **Scope and verification:** The original source stores a feature toggle, string options and free-form text entries; it does not implement username lookup. The prototype preserves that API and adds caller-supplied identity observations, baseline handling, change records, filtering and bounded local diagnostics. It does not query Mojang or Microsoft, poll for updates, hook Minecraft login events, notify users, or persist data. No GUI, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, Forge compatibility and in-game behavior have not been verified.
+
+## Automatic Ready Message Prototype
+
+Created `src/main/java/com/alpharip/staffmod/Prototypes/AutomaticReadyMessage/` and its README. This prototype accepts explicit readiness context from an external caller; it does not detect activities or connect to Minecraft chat. The compatibility facade preserves the original public `enabled` and `mode` fields.
+
+### Java files created
+- `AutomaticReadyMessage.java`: Compatibility facade preserving public enabled/mode fields and exposing service operations.
+- `ReadyMode.java`: Defines DEFAULT, TEAMFIGHT, EVENT, and CUSTOM modes with safe string parsing.
+- `ReadyState.java`: Defines UNKNOWN, READY, and NOT_READY lifecycle states.
+- `ReadySignal.java`: Defines future signal vocabulary without implementing activity detection.
+- `ReadyContext.java`: Carries immutable caller-supplied player, activity, mode, and timestamp data.
+- `ReadyMessageProfile.java`: Stores the template associated with one mode.
+- `ReadyMessageSettings.java`: Stores enablement, mode, cooldown, duplicate policy, history limit, and built-in templates.
+- `ReadyMessageValidator.java`: Validates context fields and single-line template constraints.
+- `ReadyMessageFormatter.java`: Replaces player/activity/mode placeholders and normalizes inserted line breaks.
+- `ReadyMessageDispatcher.java`: Defines the boundary for a future Minecraft chat adapter.
+- `ReadyMessageDispatchStatus.java`: Defines accepted, rejected, and failed dispatcher outcomes.
+- `ReadyMessageDispatchResult.java`: Carries structured adapter status and detail.
+- `ReadyMessageResultCode.java`: Enumerates sent, disabled, validation, duplicate, cooldown, and dispatch outcomes.
+- `ReadyMessageResult.java`: Represents a service operation result and acceptance state.
+- `ReadyMessageHistoryEntry.java`: Stores one timestamped activity/message outcome.
+- `ReadyMessageHistory.java`: Maintains bounded thread-safe in-memory diagnostics.
+- `ReadyMessageService.java`: Coordinates validation, mode selection, formatting, state transitions, duplicate suppression, cooldown, dispatch, and history.
+
+### Other changes
+- Added a prototype README with usage example, API overview, complete file inventory, and explicit integration boundaries.
+- Updated root README inventory to 4,218 Java files across 280 Java-containing folders.
+- Removed original idea source `src/main/java/com/alpharip/staffmod/staffops/ideas/AutomaticReadyMessage.java` after preserving its public fields in the prototype facade.
+- No production registration, Forge/Minecraft integration, launcher, Supabase, rank, permission, or other branch changes.

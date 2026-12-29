@@ -5497,3 +5497,7 @@ Folder: `Prototypes/AutomaticMinecraftUsernameUpdates/`
 - **UsernameUpdateFormatter.java** — Formats a transition as readable previous-to-current text with account key and timestamp.
 
 **Integration required:** an approved external source must supply trusted account identifiers and current usernames. The prototype does not query Mojang/Microsoft, poll for changes, hook into Minecraft login events, send notifications, or persist data. The original source does not specify those behaviors, so no interval or remote source is invented. No GUI, Supabase, network activity, telemetry, production registration, Core/development, Alpha Launcher or rank/permission changes are included. Compilation and in-game behavior have not been verified.
+
+## Automatic Ready Message Prototype
+
+Location: `src/main/java/com/alpharip/staffmod/Prototypes/AutomaticReadyMessage/`. Caller-driven ready-message prototype with mode-specific templates, placeholder formatting, validation, cooldown, duplicate suppression, state tracking, and bounded in-memory history. Chat output is delegated to an interface; no activity detection or Minecraft chat integration is included. See its README for details.
