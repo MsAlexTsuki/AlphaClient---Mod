@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,875 Java files** across **126 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,873 Java files** across **1 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -138,6 +138,25 @@ Folder: `AdjustThirdPerson/`
 - **AdjustableThirdPersonCameraDistance.java** — Stores rear/front camera distance settings and local configuration. Validate minimum/maximum values, load/save behavior, defaults, and malformed config recovery; expose settings to the actual camera calculation without changing vanilla behavior when disabled.
 - **ThirdPersonOptionsGui.java** — Provides the standalone third-person options screen. Finish live slider/value feedback, reset/default behavior, bounds, and return navigation; make sure the layout works at supported resolutions.
 - **ThirdPersonOptionsHooks.java** — Defines the hook methods for adding/opening the third-person options entry. Connect these methods to the actual Minecraft Options screen through the project's approved hook/transformer mechanism; prevent duplicate buttons and verify navigation. The source currently describes this hook as a prototype boundary, not an installed hook.
+
+## Area Surface Calculator
+
+Folder: `AreaSurfaceCalculator/`
+
+- **AreaSurfaceCalculator.java** — Retains the original public `enabled` and `targetId` fields and exposes the separate structured service.
+- **SurfacePoint.java / SurfacePolygon.java** — Immutable two-dimensional vertices and ordered polygon input.
+- **SurfaceMeasurement.java / SurfaceCalculationResult.java** — Measurement values and typed success/failure outcomes.
+- **SurfaceCalculatorSettings.java / SurfaceValidator.java** — Enablement, bounded polygon/vertex limits, and input validation.
+- **SurfaceGeometry.java** — Calculates polygon area with the shoelace formula, perimeter, axis-aligned bounds, and centroid.
+- **SurfaceRepository.java / InMemorySurfaceRepository.java** — Replaceable repository contract and synchronized process-local polygon storage.
+- **SurfaceQuery.java / SurfaceFilter.java** — Case-insensitive polygon-ID filtering.
+- **SurfaceStatistics.java** — Aggregates polygon count, total area, total perimeter, and average area.
+- **SurfaceEventType.java / SurfaceEvent.java / SurfaceEventHistory.java** — Bounded timestamped local lifecycle history.
+- **SurfaceClock.java / SystemSurfaceClock.java** — Injectable time source and system-clock implementation.
+- **SurfaceCalculatorService.java** — Coordinates validation, registration/update, measurement, filtering, removal, statistics, and clearing.
+- **SurfaceMeasurementFormatter.java** — Compact text output for a measurement.
+
+**Scope:** Expands the source's enabled/target-ID placeholder into an explicit-input 2D polygon calculator. Coordinates are caller-supplied and their units are unspecified. This is not a 3D surface mesh calculator and does not read Minecraft blocks, chunks, entities, or world regions. The original `targetId` remains unconnected. Storage is in-memory only. No GUI, Forge hooks, automatic target discovery, persistence, Supabase, network calls, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, and in-game behavior have not been verified.
 
 ## Analytics — Combo Analysis
 
