@@ -1,0 +1,6 @@
+package com.alpharip.staffmod.alphadetectionlaboratory;
+
+import java.util.ArrayList; import java.util.Collections; import java.util.LinkedHashMap; import java.util.List; import java.util.Map;
+public final class InMemoryExperimentRepository implements ExperimentRepository { private final Map<String,ExperimentDefinition> definitions=new LinkedHashMap<String,ExperimentDefinition>(); private final Map<String,List<ExperimentRun>> runs=new LinkedHashMap<String,List<ExperimentRun>>();
+ public synchronized void saveDefinition(ExperimentDefinition d){definitions.put(d.getId(),d);} public synchronized ExperimentDefinition getDefinition(String id){return definitions.get(id);} public synchronized List<ExperimentDefinition> getDefinitions(){return Collections.unmodifiableList(new ArrayList<ExperimentDefinition>(definitions.values()));}
+ public synchronized void saveRun(ExperimentRun r){List<ExperimentRun> xs=runs.get(r.getExperimentId());if(xs==null){xs=new ArrayList<ExperimentRun>();runs.put(r.getExperimentId(),xs);}xs.add(r);} public synchronized List<ExperimentRun> getRuns(String id){List<ExperimentRun> xs=runs.get(id);return Collections.unmodifiableList(xs==null?new ArrayList<ExperimentRun>():new ArrayList<ExperimentRun>(xs));} public synchronized void clear(){definitions.clear();runs.clear();} }

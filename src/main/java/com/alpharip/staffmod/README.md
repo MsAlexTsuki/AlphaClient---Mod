@@ -2671,3 +2671,34 @@ Prototype folder: `Prototypes/PlayerPingViewer/`
 
 **Scope and boundaries:** Reads server-reported tab-list ping values; it does not independently measure latency or send packets. It refreshes every 20 client ticks while its screen is open. The original update/getter operations are preserved in the prototype facade. Standalone only: no key binding, command, StaffMods/Core registration, permission check, persistent settings, ping history, alerts, Supabase, remote persistence, telemetry, `development` integration, or Alpha Launcher changes. Compilation and in-game behavior have not been verified.
 
+
+
+## Alpha Detection Laboratory
+
+Folder: `Prototypes/AlphaDetectionLaboratory/`
+
+- **ExperimentStatus.java** — Defines draft, ready, running, completed, failed, and disabled lifecycle vocabulary.
+- **ExperimentSettings.java** — Stores the laboratory enable flag, record and observation limits, and local string options with synchronized access.
+- **ExperimentDefinition.java** — Immutable experiment identity, name, description, creation timestamp, and enabled state.
+- **ExperimentObservation.java** — Immutable caller-supplied named numeric observation with optional label and timestamp.
+- **ExperimentMetric.java** — Immutable named numeric result metric with an optional unit.
+- **ExperimentEvaluation.java** — Carries evaluator success, human-readable summary, and an immutable metric list.
+- **ExperimentValidator.java** — Validates definitions, observation limits and values, timestamps, summaries, and evaluator metrics.
+- **ExperimentEvaluator.java** — Defines the explicit pluggable evaluator boundary; no detector or game telemetry is implicitly invoked.
+- **ExperimentRepository.java** — Defines local storage operations for experiment definitions and run history.
+- **InMemoryExperimentRepository.java** — Provides synchronized process-local definition and run storage with defensive list snapshots.
+- **ExperimentQuery.java** — Carries optional text, enabled/disabled status, and result-limit criteria.
+- **ExperimentFilter.java** — Filters experiment definitions by ID/name text and enabled state and applies a result limit.
+- **ExperimentRun.java** — Immutable record of one evaluator invocation, including timing, result, summary, metrics, and observation count.
+- **ExperimentRunResult.java** — Returns structured acceptance, result code, message, and optional completed run.
+- **ExperimentStatistics.java** — Aggregates run totals, successful/failed counts, total observations, and success ratio.
+- **ExperimentSnapshot.java** — Combines immutable definition/run snapshots and calculated run statistics.
+- **ExperimentEvent.java** — Immutable timestamped event for experiment creation, state changes, and evaluation outcomes.
+- **ExperimentEventLog.java** — Maintains a synchronized bounded in-memory event history.
+- **ExperimentFormatter.java** — Formats experiment runs and timestamps into readable diagnostic text.
+- **ExperimentService.java** — Coordinates definition creation, validation, explicit evaluator execution, run storage, filtering, state changes, snapshots, and diagnostics.
+- **AlphaDetectionLaboratory.java** — Compatibility facade preserving addRecord, getRecords, isEnabled, setEnabled, and clear while exposing the local experiment service, settings, and event log.
+
+The prototype preserves the original string-record API and adds caller-defined experiments, timestamped numeric observations, an explicit evaluator boundary, structured run history, filters, statistics, immutable snapshots, and bounded diagnostics. It does not collect live Minecraft data or implement cheat detection. See the prototype README for the usage example and boundaries.
+
+Updated branch inventory after this transfer: **4,275 Java files** across **283 Java-containing folders**.

@@ -2108,3 +2108,39 @@ Created `src/main/java/com/alpharip/staffmod/Prototypes/AlphaDetectionCore/` and
 
 ### Verification status
 The repository tree and file inventory are checked after the update. Compilation, automated tests, Forge compatibility, integration with other anticheat ideas, and in-game behavior have not been verified.
+
+
+## Alpha Detection Laboratory Prototype
+
+Created `Prototypes/AlphaDetectionLaboratory/` with 21 Java files and a dedicated README. The original `AlphaDetectionLaboratory` stored only free-form strings and an enabled flag. The prototype preserves its original public methods and expands it into a caller-driven local experiment framework.
+
+### Java files created
+- **ExperimentStatus.java** — Defines draft, ready, running, completed, failed, and disabled lifecycle vocabulary.
+- **ExperimentSettings.java** — Stores the laboratory enable flag, record and observation limits, and local string options with synchronized access.
+- **ExperimentDefinition.java** — Immutable experiment identity, name, description, creation timestamp, and enabled state.
+- **ExperimentObservation.java** — Immutable caller-supplied named numeric observation with optional label and timestamp.
+- **ExperimentMetric.java** — Immutable named numeric result metric with an optional unit.
+- **ExperimentEvaluation.java** — Carries evaluator success, human-readable summary, and an immutable metric list.
+- **ExperimentValidator.java** — Validates definitions, observation limits and values, timestamps, summaries, and evaluator metrics.
+- **ExperimentEvaluator.java** — Defines the explicit pluggable evaluator boundary; no detector or game telemetry is implicitly invoked.
+- **ExperimentRepository.java** — Defines local storage operations for experiment definitions and run history.
+- **InMemoryExperimentRepository.java** — Provides synchronized process-local definition and run storage with defensive list snapshots.
+- **ExperimentQuery.java** — Carries optional text, enabled/disabled status, and result-limit criteria.
+- **ExperimentFilter.java** — Filters experiment definitions by ID/name text and enabled state and applies a result limit.
+- **ExperimentRun.java** — Immutable record of one evaluator invocation, including timing, result, summary, metrics, and observation count.
+- **ExperimentRunResult.java** — Returns structured acceptance, result code, message, and optional completed run.
+- **ExperimentStatistics.java** — Aggregates run totals, successful/failed counts, total observations, and success ratio.
+- **ExperimentSnapshot.java** — Combines immutable definition/run snapshots and calculated run statistics.
+- **ExperimentEvent.java** — Immutable timestamped event for experiment creation, state changes, and evaluation outcomes.
+- **ExperimentEventLog.java** — Maintains a synchronized bounded in-memory event history.
+- **ExperimentFormatter.java** — Formats experiment runs and timestamps into readable diagnostic text.
+- **ExperimentService.java** — Coordinates definition creation, validation, explicit evaluator execution, run storage, filtering, state changes, snapshots, and diagnostics.
+- **AlphaDetectionLaboratory.java** — Compatibility facade preserving addRecord, getRecords, isEnabled, setEnabled, and clear while exposing the local experiment service, settings, and event log.
+
+### Other changes
+- Added `Prototypes/AlphaDetectionLaboratory/README.md` with purpose, capabilities, usage example, data flow, complete Java-file inventory, integration boundaries, and verification status.
+- Updated the central StaffMod implementation README with the new prototype section and current Java-file inventory.
+- Removed the original `src/main/java/com/alpharip/staffmod/staffops/ideas/anticheat Client-Side/AlphaDetectionLaboratory.java` after preserving its public API in the prototype facade.
+
+### Scope and verification
+The framework stores experiment definitions, caller-supplied observations, evaluator outputs, run history, statistics, and bounded diagnostics in memory. It does not collect Minecraft telemetry, inspect packets, run built-in cheat-detection algorithms, assign player guilt, or trigger punishments. No Forge hooks, GUI, command, keybind, persistence, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher, or rank/permission changes are included. Compilation, automated tests, Java 8/Forge compatibility, and in-game behavior have not been verified.
