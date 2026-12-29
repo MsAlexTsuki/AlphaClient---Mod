@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified `Prototypes/` inventory: **1,923 Java files** across **128 top-level prototype folders**. See the complete file manifest near the end of this README.
+- Current verified `Prototypes/` inventory: **1,939 Java files** across **129 top-level prototype folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -38,6 +38,22 @@ Folder: `ArrowToStartingPoint/`
 - **ArrowNavigationController.java** — Combines the session, registry, service, and formatter.
 
 **Integration required:** supply live player coordinates/yaw, define the actual starting-point target and lifecycle, handle dimensions, and connect a HUD renderer through an approved client UI path. No runtime hooks, GUI, persistent waypoint storage, Supabase, Core/development changes, production registration, rank/permission changes, or Launcher changes are included. Compilation and in-game behavior have not been verified.
+
+## Ask Mentor Button
+
+Folder: `AskMentorButton/`
+
+- **AskMentorButton.java** — Preserves the original constants and the `create(id, author, question)` / `snapshot()` facade.
+- **MentorRequest.java / MentorRequestStatus.java** — Represent immutable requests and the OPEN, CLAIMED, ANSWERED, and CLOSED lifecycle states.
+- **MentorRequestValidator.java** — Validates required fields and request/response length limits.
+- **MentorRequestRepository.java / InMemoryMentorRequestRepository.java** — Define request storage and provide a process-local implementation.
+- **MentorRequestService.java** — Creates requests, claims open requests, records an answer from the assigned mentor ID, closes requests, and exposes lookup/snapshot operations.
+- **MentorRequestAccessPolicy.java / UnconfirmedMentorRequestAccessPolicy.java** — Define the future authorization boundary and a deny-by-default reference implementation. These are not wired into the service.
+- **MentorRequestFilter.java / MentorRequestQueryService.java** — Filter local requests by status and text.
+- **MentorRequestSettings.java / MentorRequestSummary.java / MentorRequestFormatter.java** — Provide local presentation settings, status counts, and a compact text representation.
+- **MentorRequestResult.java / MentorRequestEvent.java** — Define typed result and lifecycle event data for future integration.
+
+**Scope:** This is a local request-management model, not a connected mentor button. The original source marks required access as `Unconfirmed`; no Alpha rank or permission rule has been inferred. The service does not authenticate or authorize actors, and the access-policy contract is not connected. There is no GUI, chat delivery, notification system, mentor discovery, live account lookup, Forge event integration, persistence, Supabase, network activity, production registration, Core/development changes, or Alpha Launcher change. Compilation, automated tests, and in-game behavior have not been verified.
 
 ## Access Review Reminder
 
