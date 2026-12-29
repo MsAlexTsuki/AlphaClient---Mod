@@ -1,0 +1,3 @@
+package com.alpharip.staffmod.aimsmoothnessanalyzer; import java.util.Locale;
+public final class AimSmoothnessFormatter {public String format(AimSmoothnessAnalysis a){AimSmoothnessMetrics m=a.getAssessment().getMetrics();
+ return String.format(Locale.ROOT,"classification=%s samples=%d meanAbsDelta=%.6f meanAbsSecondDifference=%.6f deltaStdDev=%.6f",a.getAssessment().getClassification(),m.getCount(),m.getMeanAbsDelta(),m.getMeanAbsSecondDifference(),m.getDeltaStdDev());}}
