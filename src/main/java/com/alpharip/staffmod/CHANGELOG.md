@@ -4765,7 +4765,7 @@ The original source stores finite scalar doubles only. It does not define whethe
 
 ## MovementAnalyzer — Expanded Movement Sequence Analysis Prototype
 
-Created `Prototypes/anticheat-clientside/MovementAnalyzer/` as a standalone prototype containing fifteen Java files and a dedicated README.
+Created `Prototypes/anticheat-clientside/MovementAnalyzer/` as a standalone prototype containing sixteen Java files and a dedicated README.
 
 - **MovementAnalyzer.java** — Preserved the original final public class, nested `Sample` class, constructor, getters, and synchronized `addSample`, `getSamples`, and `clear` methods. Preserved null-sample rejection, insertion order, and unmodifiable defensive-copy retrieval. Added snapshot and analysis entry points without changing original collection behavior.
 - **MovementSnapshot.java** — Added an immutable defensive copy of sample references, preserving sequence order.
@@ -4930,7 +4930,7 @@ The original source defines only supplied timestamps, scalar fall distances and 
 
 ## PacketBurstDetector — Expanded packet-count window analysis prototype
 
-Created `Prototypes/anticheat-clientside/PacketBurstDetector/` with fifteen Java files and a dedicated README.
+Created `Prototypes/anticheat-clientside/PacketBurstDetector/` with sixteen Java files and a dedicated README.
 
 - **PacketBurstDetector.java** — Preserves the original public class and all four methods: recordWindowPacketCount, getObservedPacketCounts, exceedsThreshold, and clear. Preserves acceptance of non-negative counts, ignored negative counts, insertion-order storage, unmodifiable defensive-copy retrieval, strict count > threshold comparison, and the original unsynchronized/unbounded collector. Adds snapshot and analysis entry points.
 - **PacketBurstSnapshot.java** — Adds an immutable defensive copy of recorded packet counts while preserving insertion order.
@@ -4957,7 +4957,7 @@ The original source accepts only caller-supplied aggregated integer counts and a
 
 ## PacketCounter — Expanded ordered entry-store analysis prototype
 
-Created `Prototypes/anticheat-clientside/PacketCounter/` with fifteen Java files and a dedicated README.
+Created `Prototypes/anticheat-clientside/PacketCounter/` with sixteen Java files and a dedicated README.
 
 - **PacketCounter.java** — Preserves the original public class and all original methods, enabled default, trimmed nonblank key/query validation, null values normalized to empty strings, insertion-order LinkedHashMap behavior, snapshot defensive copy, case-insensitive Locale.ROOT substring search across keys and values, and original unsynchronized behavior. Adds snapshot and analysis entry points.
 - **PacketCounterSnapshot.java** — Adds an immutable defensive copy of enabled state and ordered key/value entries.
@@ -4984,7 +4984,7 @@ The original source is not a network packet counter: it stores string key/value 
 
 ## PacketGapAnalyzer — Expanded textual observation analysis prototype
 
-Created `Prototypes/anticheat-clientside/PacketGapAnalyzer/` with fifteen Java files and a dedicated README.
+Created `Prototypes/anticheat-clientside/PacketGapAnalyzer/` with sixteen Java files and a dedicated README.
 
 - **PacketGapAnalyzer.java** — Preserves the original public class and all four methods: add(String), snapshot(), size(), and clear(). Preserves ignoring null/blank values, trimming accepted values, insertion order, unmodifiable defensive-copy snapshots, and unsynchronized collection behavior. Adds snapshot creation and an analysis entry point.
 - **PacketGapSnapshot.java** — Adds an immutable defensive copy of observations in their original order.
