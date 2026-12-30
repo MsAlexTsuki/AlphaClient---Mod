@@ -425,3 +425,8 @@ Expanded `PacketGapAnalyzer` into a standalone folder with sixteen Java files an
 ## PacketOrderAnalyzer
 
 Expanded `PacketOrderAnalyzer` into a standalone folder with seventeen Java files and a dedicated README. Preserves `recordSequence(long)`, `getSequenceNumbers()`, `isNonDecreasing()` and `clear()`, including all-long acceptance, insertion order, unmodifiable defensive-copy retrieval, strict decrease detection and original unsynchronized/unbounded behavior. Adds immutable snapshots, validation, analysis-only limits, indexed adjacent transitions with overflow-safe deltas, increasing/equal/decreasing statistics, index-window selection, transition filtering, snapshot comparison, an analysis service and reporting. No packet protocol, capture, wraparound rule or cheat verdict is invented. Compilation and runtime behavior are unverified. Remaining SourceIdeas Java files: 14.
+
+
+## PacketSequenceAnalyzer
+
+Expanded `PacketSequenceAnalyzer` into a standalone folder with sixteen Java files and a dedicated README. Preserves `add(String)`, `snapshot()`, `size()` and `clear()`, including ignored null/blank input, trimming, insertion order, unmodifiable defensive-copy snapshots and original unsynchronized/unbounded behavior. Adds immutable snapshots, indexed entries, validation, analysis-only limits, label-frequency statistics, exact/substring filtering, index-window selection, sequence comparison, an analysis service and reporting. It remains a textual label collector, not packet capture or protocol decoding. Compilation and runtime behavior are unverified. Remaining SourceIdeas Java files: 13.

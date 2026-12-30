@@ -5037,3 +5037,31 @@ Created `Prototypes/anticheat-clientside/PacketOrderAnalyzer/` with seventeen Ja
 - Removed the original `SourceIdeas/anticheat Client-Side/PacketOrderAnalyzer.java` after preserving its public API and behavior.
 
 The original source analyzes only caller-supplied long sequence identifiers. It accepts negative values and duplicates, preserves insertion order, and treats equal adjacent values as non-decreasing; only a strict decrease makes `isNonDecreasing()` return false. It does not capture packets, establish identifier authenticity, or define protocol wraparound/reset semantics. Ordering observations are not proof of cheating. No live Minecraft/Forge integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrent access behavior and in-game behavior have not been verified.
+
+
+## PacketSequenceAnalyzer — Expanded ordered packet-type label analysis prototype
+
+Created `Prototypes/anticheat-clientside/PacketSequenceAnalyzer/` with sixteen Java files and a dedicated README.
+
+- **PacketSequenceAnalyzer.java** — Preserves the original public class and all four methods: add(String), snapshot(), size(), and clear(). Preserves ignoring null/blank input, trimming accepted values, insertion-order storage, unmodifiable defensive-copy snapshots, and unsynchronized/unbounded collection behavior. Adds snapshot creation and an analysis entry point.
+- **PacketSequenceSnapshot.java** — Adds an immutable defensive copy of textual observations in their original order.
+- **PacketSequenceEntry.java** — Adds an immutable indexed view of a single caller-supplied packet-type label.
+- **PacketSequenceSettings.java** — Adds an analysis-only maximum observation count (default 10,000) and an optional frequency-table output setting. It does not restrict the original collector.
+- **PacketSequenceValidation.java** — Represents immutable validation status and diagnostic messages.
+- **PacketSequenceValidator.java** — Checks missing inputs, invalid analysis limits, oversized snapshots, and null/blank values in externally constructed snapshots.
+- **PacketSequenceStatistics.java** — Stores total observations, unique label count, most frequent label and its occurrence count.
+- **PacketSequenceAnalysisResult.java** — Combines validation, optional statistics, ordered entries and an immutable insertion-ordered frequency map.
+- **PacketSequenceAnalysisEngine.java** — Builds ordered indexed entries and case-sensitive exact-label frequency counts. Ties for most frequent label retain the first label encountered.
+- **PacketSequenceAnalysisService.java** — Coordinates validation and analysis with default or injected collaborators.
+- **PacketSequenceQuery.java** — Defines validated exact or substring matching with an explicit case-sensitivity option.
+- **PacketSequenceFilter.java** — Filters indexed labels using exact or substring matching while preserving original order.
+- **PacketSequenceWindow.java** — Defines a validated half-open index range over the observation sequence.
+- **PacketSequenceWindowSelector.java** — Selects an immutable range of indexed observations without changing the source snapshot.
+- **PacketSequenceComparator.java** — Compares two snapshots for exact sequence equality and calculates their common prefix length.
+- **PacketSequenceReportFormatter.java** — Formats validation, sequence counts, unique labels and frequency information while explicitly avoiding protocol and cheat assumptions.
+- Added a dedicated README documenting the preserved API and behavior, every Java file, example usage, interpretation boundaries, integration exclusions and verification status.
+- Updated the central StaffMod README and client-side anti-cheat category README.
+- Updated the remaining SourceIdeas Java-file count from 14 to 13.
+- Removed the original `SourceIdeas/anticheat Client-Side/PacketSequenceAnalyzer.java` after preserving its public API and behavior.
+
+The original source stores caller-supplied strings only. It ignores null and blank input, trims accepted labels, preserves insertion order, and exposes unmodifiable defensive-copy snapshots. It does not capture packets, inspect packet objects, decode a Minecraft protocol, or validate network sequence numbers. No packet-loss, timing, protocol-validity or cheat conclusion is inferred. No live Minecraft/Forge integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrent access behavior and in-game behavior have not been verified.
