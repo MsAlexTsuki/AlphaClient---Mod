@@ -2933,3 +2933,20 @@ Folder: `Prototypes/anticheat-clientside/ClickSequenceAnalyzer/`
 - **ClickSequenceService.java** — Coordinates validation and analysis.
 
 Only caller-supplied timestamps are analyzed. No live input capture, Forge hooks, packet interception or cheat verdicts. Compilation and in-game behavior have not been verified.
+
+
+## CombatAwareDetection — combat context prototype
+Folder: `Prototypes/anticheat-clientside/CombatAwareDetection/`
+- **CombatAwareDetection.java** — Preserves the original put/get/snapshot/clear map API and adds optional rule evaluation.
+- **CombatContext.java** — Provides an immutable normalized context map.
+- **CombatContextBuilder.java** — Builds contexts through fluent insertion and removal.
+- **CombatContextSnapshot.java** — Pairs an immutable context with a caller-provided timestamp.
+- **CombatContextOperator.java** — Defines existence, string and numeric comparison operators.
+- **CombatContextRule.java** — Defines a named comparison against one context key.
+- **CombatContextMatch.java** — Stores the outcome and diagnostic for one rule.
+- **CombatContextEvaluator.java** — Evaluates one rule against a supplied context.
+- **CombatContextResult.java** — Aggregates immutable rule outcomes and match counts.
+- **CombatContextService.java** — Coordinates evaluation of a supplied rule list.
+- **CombatContextReportFormatter.java** — Formats outcomes and states that they are not cheat verdicts.
+
+Only caller-supplied context is evaluated. No live Minecraft combat data collection or cheat verdicts are implemented. Compilation and in-game behavior have not been verified.

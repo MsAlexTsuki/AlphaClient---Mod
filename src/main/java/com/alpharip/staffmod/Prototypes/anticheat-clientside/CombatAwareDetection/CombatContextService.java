@@ -1,0 +1,3 @@
+package com.alpharip.staffmod.prototypes.anticheat.combataware; import java.util.*;
+public final class CombatContextService {public CombatContextResult evaluate(Map<String,String> values,List<CombatContextRule> rules){CombatContext c=new CombatContext(values);List<CombatContextMatch> out=new ArrayList<CombatContextMatch>();
+ if(rules!=null){CombatContextEvaluator e=new CombatContextEvaluator();for(CombatContextRule r:rules)out.add(e.evaluate(c,r));}return new CombatContextResult(out);}}

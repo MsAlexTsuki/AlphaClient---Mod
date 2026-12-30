@@ -43,7 +43,7 @@ The original `staffops/ideas/anticheat Client-Side/` folder was moved intact to:
 
 `SourceIdeas/anticheat Client-Side/`
 
-It originally contained 63 files. ClickSequenceAnalyzer.java has been expanded into a standalone prototype and removed from SourceIdeas; 62 files remain, including the README. Remaining files are retained as source ideas and are not described as production-ready or automatically integrated.
+It originally contained 63 files. ClickSequenceAnalyzer.java and CombatAwareDetection.java have been expanded into standalone prototypes and removed from SourceIdeas; 60 Java source ideas remain, plus this README. Remaining files are retained as source ideas and are not described as production-ready or automatically integrated.
 
 ## Important distinctions
 
@@ -57,3 +57,7 @@ The folder name is a category label. It does not imply that every prototype curr
 
 ## Expanded source idea: ClickSequenceAnalyzer
 Expanded into `ClickSequenceAnalyzer/` with 8 Java files and a dedicated README. The original five-method public collector API is preserved. Added timestamp validation and interval statistics. The source file was removed after conversion. Caller-supplied data only; no live input capture or cheat verdicts. Compilation and runtime behavior remain unverified.
+
+
+## Expanded source idea: CombatAwareDetection
+Expanded into `CombatAwareDetection/` with 11 Java files and a dedicated README. Preserved the original `put`, `get`, `snapshot` and `clear` API. Added immutable context models, a builder, snapshots, generic rule operators, evaluation, result aggregation and report formatting. Values remain caller-supplied; this is not live combat detection and rule matches are not cheat verdicts. Compilation and runtime behavior remain unverified.
