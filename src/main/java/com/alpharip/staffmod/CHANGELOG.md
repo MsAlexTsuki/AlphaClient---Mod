@@ -4953,3 +4953,30 @@ Created `Prototypes/anticheat-clientside/PacketBurstDetector/` with fifteen Java
 - Removed the original `SourceIdeas/anticheat Client-Side/PacketBurstDetector.java` after preserving its public API and behavior.
 
 The original source accepts only caller-supplied aggregated integer counts and a caller-defined threshold. It does not define window duration, overlap, packet types, direction, protocol, connection state, capture point, network conditions, server tick rate or legitimate burst criteria. Threshold exceedance retains the original strict greater-than comparison and is not evidence of cheating. No adaptive threshold, timing reconstruction, packet capture or automated punishment was invented. No live Minecraft/Forge integration was added. Compilation, automated tests, Java 8/Forge compatibility, aggregate overflow edge cases, concurrency behavior and in-game behavior have not been verified.
+
+
+## PacketCounter — Expanded ordered entry-store analysis prototype
+
+Created `Prototypes/anticheat-clientside/PacketCounter/` with fifteen Java files and a dedicated README.
+
+- **PacketCounter.java** — Preserves the original public class and all original methods, enabled default, trimmed nonblank key/query validation, null values normalized to empty strings, insertion-order LinkedHashMap behavior, snapshot defensive copy, case-insensitive Locale.ROOT substring search across keys and values, and original unsynchronized behavior. Adds snapshot and analysis entry points.
+- **PacketCounterSnapshot.java** — Adds an immutable defensive copy of enabled state and ordered key/value entries.
+- **PacketCounterEntry.java** — Adds an immutable indexed representation of one key/value entry.
+- **PacketCounterSettings.java** — Adds analysis-only maximum entry count (default 10,000) and optional value-length metrics; it does not limit or mutate the source store.
+- **PacketCounterValidation.java** — Represents immutable validation status and diagnostics.
+- **PacketCounterValidator.java** — Checks missing inputs, invalid analysis limits, oversized snapshots, blank keys and null values in externally constructed snapshots.
+- **PacketCounterStatistics.java** — Stores entry totals, empty/non-empty value counts, key/value character totals, maximum value length and average value length.
+- **PacketCounterAnalysisResult.java** — Combines validation, optional statistics and immutable insertion-order entry views.
+- **PacketCounterAnalysisEngine.java** — Builds ordered entry views and calculates descriptive string-length metrics without reordering or changing entries.
+- **PacketCounterAnalysisService.java** — Coordinates validation and analysis with default or injected collaborators.
+- **PacketCounterQuery.java** — Defines a validated case-insensitive substring query.
+- **PacketCounterSearch.java** — Searches snapshot keys and values case-insensitively while preserving insertion order.
+- **PacketCounterDiff.java** — Stores immutable added, removed and changed key/value collections from a snapshot comparison.
+- **PacketCounterComparator.java** — Compares two snapshots, preserving order from the after snapshot for additions/changes and before snapshot for removals.
+- **PacketCounterReportFormatter.java** — Formats entry and value-length summaries and explicitly distinguishes this string-entry store from live packet capture or cheat detection.
+- Added a dedicated README documenting the preserved API and behavior, every Java file, example usage, interpretation boundaries, integration exclusions and verification status.
+- Updated the central StaffMod README and client-side anti-cheat category README.
+- Updated the remaining SourceIdeas Java-file count from 17 to 16.
+- Removed the original `SourceIdeas/anticheat Client-Side/PacketCounter.java` after preserving its public API and behavior.
+
+The original source is not a network packet counter: it stores string key/value entries and offers enabled-state access, lookup, removal, defensive-copy snapshots and case-insensitive substring search. Its enabled flag does not gate the original operations. No packet events, rates, timing windows, packet schemas or cheat verdict are defined or invented. No live Minecraft/Forge integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrent access behavior and in-game behavior have not been verified.

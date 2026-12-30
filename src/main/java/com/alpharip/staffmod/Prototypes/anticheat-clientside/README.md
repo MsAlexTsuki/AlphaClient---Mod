@@ -410,3 +410,8 @@ Expanded `NoFallAnalyzer` into a standalone folder with sixteen Java files and a
 ## PacketBurstDetector
 
 Expanded `PacketBurstDetector` into a standalone folder with fifteen Java files and a dedicated README. Preserves the original non-negative count collector and all four public methods, including insertion order, defensive-copy retrieval and strict threshold comparison. Adds immutable snapshots, validation, analysis-only limits, per-window threshold outcomes, aggregate exceedance/distribution metrics, filters, index-window selection and report formatting. No window duration, packet semantics, adaptive threshold or cheat verdict is invented. Compilation and runtime behavior are unverified. Remaining SourceIdeas Java files: 17.
+
+
+## PacketCounter
+
+Expanded `PacketCounter` into a standalone folder with fifteen Java files and a dedicated README. Preserves the original enabled flag and ordered string key/value store, including its original public methods, key/query validation, null-value normalization, case-insensitive substring search, defensive-copy snapshot and unsynchronized behavior. Adds immutable snapshots, entry views, validation, analysis-only limits, descriptive entry/value-length statistics, snapshot search, comparison/diff and report formatting. The source does not actually count network packets; no packet semantics, rate calculations or cheat verdict are invented. Compilation and runtime behavior are unverified. Remaining SourceIdeas Java files: 16.
