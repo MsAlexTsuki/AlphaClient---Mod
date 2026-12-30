@@ -43,7 +43,7 @@ The original `staffops/ideas/anticheat Client-Side/` folder was moved intact to:
 
 `SourceIdeas/anticheat Client-Side/`
 
-It originally contained 63 files. ClickSequenceAnalyzer.java, CombatAwareDetection.java, CombatPacketAnalyzer.java, CombatPatternAnalyzer.java and ContainerInteractionAnalyzer.java have been expanded into standalone prototypes and removed from SourceIdeas; 57 Java source ideas remain, plus this README. Remaining files are retained as source ideas and are not described as production-ready or automatically integrated.
+It originally contained 63 files. ClickSequenceAnalyzer.java, CombatAwareDetection.java, CombatPacketAnalyzer.java, CombatPatternAnalyzer.java, ContainerInteractionAnalyzer.java and ContainerTimingAnalyzer.java have been expanded into standalone prototypes and removed from SourceIdeas; 56 Java source ideas remain, plus this README. Remaining files are retained as source ideas and are not described as production-ready or automatically integrated.
 
 ## Important distinctions
 
@@ -73,3 +73,7 @@ Expanded into `CombatPatternAnalyzer/` with 13 Java files and a dedicated README
 
 ## Expanded source idea: ContainerInteractionAnalyzer
 Expanded into `ContainerInteractionAnalyzer/` with 11 Java files and a dedicated README. Preserved the original Action model and add/getActions/clear collector API. Added container/action/slot/time filtering, input validation, immutable timeline selection, interaction statistics and report formatting. It analyzes manually supplied action records only; metrics are descriptive and not cheat verdicts. Compilation and runtime behavior remain unverified.
+
+
+## Expanded source idea: ContainerTimingAnalyzer
+Expanded into `ContainerTimingAnalyzer/` with 16 Java files and a dedicated README. Preserved the original record/getCount/getSamples/getAverage/clear API. Added input validation, unit-agnostic descriptive statistics, histogram distribution, IQR outlier candidates, coarse sequence trend analysis and report formatting. It analyzes caller-supplied values only; statistical anomalies are not cheat verdicts. Compilation and runtime behavior remain unverified.

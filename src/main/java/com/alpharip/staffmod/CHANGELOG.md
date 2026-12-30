@@ -4047,3 +4047,28 @@ Files relocated:
 - Updated the central StaffMod README and anti-cheat category README.
 - Deleted the original `SourceIdeas/anticheat Client-Side/ContainerInteractionAnalyzer.java` after preserving its Action model and public collector API.
 - No live Minecraft container/GUI event capture, inventory reading or modification, packet interception, simulated clicks, item movement, cheat verdicts, punishments, staff alerts, persistent storage, Supabase, Core, development, Alpha Launcher or rank/permission changes. Compilation, automated tests, Java 8/Forge compatibility, detection accuracy and in-game behavior have not been verified.
+
+
+#### ContainerTimingAnalyzer — container timing analysis prototype
+
+- Expanded the original timing sample collector into a 16-Java-file standalone prototype under `Prototypes/anticheat-clientside/ContainerTimingAnalyzer/`.
+- **ContainerTimingAnalyzer.java** — Preserves the original record/getCount/getSamples/getAverage/clear API and adds an optional analysis entry point.
+- **ContainerTimingSample.java** — Represents one immutable sample with its sequence index and unit-agnostic numeric value.
+- **ContainerTimingSettings.java** — Defines minimum/maximum sample counts, histogram bucket width and IQR outlier multiplier with validation and defaults.
+- **ContainerTimingValidationResult.java** — Stores immutable validation issues and an explicit validity flag.
+- **ContainerTimingValidator.java** — Checks missing input/settings, configured sample-count bounds, null samples and negative values.
+- **ContainerTimingStatistics.java** — Calculates minimum, maximum, mean, median, population standard deviation, coefficient of variation, quartiles, interquartile range, P90, P95 and range.
+- **ContainerTimingBucket.java** — Represents one histogram interval and its sample count.
+- **ContainerTimingDistribution.java** — Groups samples into immutable, configurable-width histogram buckets.
+- **ContainerTimingOutlier.java** — Stores the source index, value and reason for one IQR outlier candidate.
+- **ContainerTimingOutlierDetector.java** — Identifies values outside configurable Tukey-style IQR fences; findings are statistical candidates, not cheat flags.
+- **ContainerTimingTrend.java** — Represents a coarse first-half versus second-half trend and its direction.
+- **ContainerTimingTrendAnalyzer.java** — Compares the average of the first and second halves of the supplied sequence.
+- **ContainerTimingAnalysis.java** — Bundles validation, indexed samples, statistics, distribution, outlier candidates and trend.
+- **ContainerTimingAnalyzerEngine.java** — Coordinates validation and computes the analysis result only for valid input.
+- **ContainerTimingService.java** — Provides the service-level analysis entry point.
+- **ContainerTimingReportFormatter.java** — Formats validation, statistical measures, outlier count, trend and distribution size into a readable report.
+- Added a dedicated README documenting the original API, unit-agnostic sample interpretation, statistical capabilities, example usage, all Java files, limitations and verification status.
+- Updated the central StaffMod README and anti-cheat category README.
+- Deleted the original `SourceIdeas/anticheat Client-Side/ContainerTimingAnalyzer.java` after preserving its public collector API.
+- No live Minecraft container/GUI event capture, inventory reading or modification, packet interception, predefined cheat thresholds, cheat verdicts, punishments, staff alerts, persistent storage, Supabase, Core, development, Alpha Launcher or rank/permission changes. Compilation, automated tests, Java 8/Forge compatibility, statistical edge cases and in-game behavior have not been verified.

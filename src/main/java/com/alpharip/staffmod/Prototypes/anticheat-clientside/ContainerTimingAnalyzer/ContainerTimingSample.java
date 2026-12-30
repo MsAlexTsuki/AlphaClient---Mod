@@ -1,0 +1,1 @@
+package com.alpharip.staffmod.prototypes.anticheat.containertiming.; /** Indexed sample; measurement unit is unspecified. */ public final class ContainerTimingSample {private final int index;private final long value;public ContainerTimingSample(int i,long v){index=i;value=v;}public int getIndex(){return index;}public long getValue(){return value;}}
