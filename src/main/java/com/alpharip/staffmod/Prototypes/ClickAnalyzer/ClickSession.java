@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.clickanalyzer;
+import java.util.*;public final class ClickSession {private final String id;private final List<Long> timestamps;public ClickSession(String id,List<Long> t){this.id=id==null?"":id.trim();this.timestamps=Collections.unmodifiableList(new ArrayList<Long>(t==null?Collections.<Long>emptyList():t));}public String getId(){return id;}public List<Long> getTimestamps(){return timestamps;}}

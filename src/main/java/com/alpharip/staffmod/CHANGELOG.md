@@ -2304,3 +2304,40 @@ Folder: `BlockPlacementAnalyzer/`
 - **PlacementService.java** — Coordinates validation, batch-size enforcement, repository storage, analysis, filtering, history and report generation.
 
 **Integration required:** the prototype analyzes only placement records explicitly supplied by a caller. It does not collect live Forge events, inspect world state, intercept packets, infer legitimate placement rules or issue anti-cheat verdicts. Storage and history are process-local. No GUI, persistence, Supabase, production registration, Core/development, Launcher or rank/permission changes are included. Compilation and in-game behavior have not been verified.
+
+
+## ClickAnalyzer
+
+Prototype folder: `Prototypes/ClickAnalyzer/`
+
+- **ClickAnalyzer.java** — Maintains the original public facade: addClick, getClickTimestamps, averageClicksPerSecond and clear. It retains insertion-order averaging, returns immutable defensive snapshots and does not collect mouse input.
+- **ClickSample.java** — Represents one timestamped click and its sequence index for downstream processing.
+- **ClickSession.java** — Groups explicitly supplied click timestamps under a session identifier and exposes an immutable copy of the input list.
+- **ClickSettings.java** — Defines maximum session size, retained history size, distribution bucket width, burst-window width and burst threshold, with bounded minimums and defaults.
+- **ClickValidationIssue.java** — Identifies an invalid session property or timestamp index and explains the validation problem.
+- **ClickValidationResult.java** — Provides an immutable collection of validation issues and a single validity check.
+- **ClickValidator.java** — Checks session identity, configured click limits, null or negative timestamps and timestamps that move backwards in the supplied sequence.
+- **ClickInterval.java** — Models the elapsed milliseconds between two adjacent clicks and exposes the corresponding interval CPS.
+- **ClickIntervalStatistics.java** — Stores interval count, minimum, maximum, arithmetic mean, median, standard deviation and interval-derived average CPS.
+- **ClickDistributionBucket.java** — Represents one time bucket and its number of click events.
+- **ClickDistribution.java** — Wraps the ordered click-distribution buckets in an immutable collection.
+- **ClickBurst.java** — Describes a detected high-rate click window, including sample indexes, count, timestamps and calculated CPS.
+- **ClickBurstDetector.java** — Scans timestamp windows and reports windows meeting the configured minimum sample count and CPS threshold; these are descriptive signals, not cheat verdicts.
+- **ClickRhythm.java** — Stores the interval coefficient of variation and a neutral human-readable timing description.
+- **ClickRhythmAnalyzer.java** — Calculates interval variability and labels the observed timing as very consistent, moderately consistent or variable without attributing intent.
+- **ClickStatistics.java** — Stores session-level click count, interval count, elapsed duration and average CPS.
+- **ClickAnalysis.java** — Combines session statistics, interval statistics, time distribution, burst windows and rhythm description into one immutable analysis result.
+- **ClickAnalyzerEngine.java** — Builds intervals, calculates descriptive statistics, groups timestamps into time buckets and delegates burst and rhythm analysis.
+- **ClickResultCode.java** — Defines typed outcomes for session storage operations.
+- **ClickResult.java** — Returns an operation result code and explanatory message to callers.
+- **ClickRepository.java** — Defines the storage contract for saving, finding, listing, removing and clearing click sessions.
+- **InMemoryClickRepository.java** — Implements synchronized process-local session storage and returns immutable list snapshots.
+- **ClickQuery.java** — Holds an optional case-insensitive session-ID search term.
+- **ClickFilter.java** — Filters stored sessions by their identifier without modifying the source collection.
+- **ClickHistoryEntry.java** — Associates an analysis result with its session identifier and caller-provided analysis timestamp.
+- **ClickHistory.java** — Defines operations for adding, listing and clearing analysis history.
+- **InMemoryClickHistory.java** — Stores newest-first analysis entries and enforces a configured in-memory retention limit.
+- **ClickReportFormatter.java** — Creates a readable plain-text report containing click totals, average CPS, interval statistics, rhythm description and burst counts.
+- **ClickAnalysisService.java** — Coordinates validation, session storage, analysis, filtering, bounded history and report generation behind one service API.
+
+**Integration and interpretation boundaries:** the prototype analyzes only timestamps explicitly supplied by a caller. It does not collect live mouse or Forge input, capture packets, identify players, determine whether input is legitimate, issue staff alerts or apply punishments. Rhythm labels and burst windows are descriptive measurements, not cheat verdicts. Session storage and analysis history are process-local. No GUI, persistent storage, Supabase, telemetry, production registration, Core/development, Launcher or rank/permission changes are included. Compilation and in-game behavior have not been verified.

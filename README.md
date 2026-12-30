@@ -5539,3 +5539,13 @@ Location: `src/main/java/com/alpharip/staffmod/Prototypes/BlockBreakAnalyzer/`. 
 - **Scope:** preserved compatibility facade; caller-supplied placement validation, aggregate and per-type statistics, timeline buckets, repeated-coordinate analysis, in-memory repository/history, filtering and text reports.
 - **Not included:** live Forge collection, world or packet inspection, automated anti-cheat decisions, persistence, Supabase or production registration.
 - **Verification:** repository structure and documentation checked; compilation and in-game behavior not verified.
+
+
+## ClickAnalyzer prototype
+
+- **Location:** `src/main/java/com/alpharip/staffmod/Prototypes/ClickAnalyzer/`
+- **Java files:** 29
+- **README:** `src/main/java/com/alpharip/staffmod/Prototypes/ClickAnalyzer/README.md`
+- **Scope:** preserved timestamp collector API; validation, CPS and interval statistics, distribution buckets, rhythm variability, descriptive burst windows, in-memory session repository/history, search and text reports.
+- **Boundaries:** caller-supplied timestamps only; no live mouse/Forge input, packet capture, cheat verdicts, punishment, persistence or production registration.
+- **Verification:** repository structure and documentation checked; compilation and in-game behavior not verified.
