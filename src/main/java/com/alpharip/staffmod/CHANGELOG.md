@@ -3610,3 +3610,28 @@ Added a concrete workflow coordinator and exposed it from the Detection Center c
 - A workflow result is an alert-processing outcome, not a cheat verdict. No automatic punishments, bans or rank/permission changes are performed.
 - Data remains process-local and bounded by the existing feature repositories and event bus. No Supabase, network transport, GUI or production game hooks are added.
 - Compilation, automated tests, Java 8 compatibility and in-game behavior have not been verified.
+
+
+### Detection Center — investigation preparation workflow
+
+Added a second coordinated workflow for staff investigation preparation.
+
+#### New Core Java files
+- **Core/DetectionCenterInvestigationRequest.java** — immutable case/time range, evidence and replay references, screenshot reference, checklist state, replay samples, review mode and configurable privacy-redaction keys.
+- **Core/DetectionCenterInvestigationResult.java** — immutable evidence and timeline results, replay resolution, screenshot-reference validity, checklist completion, replay interpolation, review-mode decisions and prepared CSV text.
+- **Core/DetectionCenterInvestigationWorkflow.java** — coordinates DetectionEvidenceAutoLinker, DetectionReplayLinker, DetectionScreenshotCapture, DetectionPrivacyFilter, DetectionTimeline, DetectionReplaySimulator, DetectionInvestigationAssistant, DetectionReviewMode and DetectionExporter.
+
+#### Integration updates
+- **Core/DetectionCenter.java** — constructs the investigation workflow and exposes it through `getInvestigationWorkflow()`.
+- **Core/DetectionCenterWorkflow.java** — removed duplicate audit publications for cooldown-blocked and suppressed outcomes; each decision is now recorded once through the common audit path.
+- **Core/README.md** and **DectectionCenter/README.md** — document both coordinated workflows and their explicit boundaries.
+- **README.md** — updated the verified repository inventory from **3,216 Java files** to **3,219 Java files** across **289 Java-containing folders**.
+
+#### Investigation workflow boundaries
+- Evidence, replay and screenshot references are supplied by the caller or read from local prototype repositories.
+- Screenshot references are validated only; no screenshot is captured.
+- Replay references are resolved locally; no replay is downloaded or played.
+- CSV is returned as in-memory text; no file is written.
+- Review-mode checks report whether the supplied mode/confirmation permits editing or finalization; no external review is finalized.
+- No Minecraft/Forge hooks, network access, Supabase, GUI, production registration, automatic cheat verdicts or punishments are added.
+- Compilation, automated tests, Java 8 compatibility and in-game behavior have not been verified.

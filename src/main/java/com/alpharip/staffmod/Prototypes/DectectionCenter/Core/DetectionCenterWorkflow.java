@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.alpharip.staffmod.detectioncenter.alertcenter.DetectionAlertCenterModule;
-import com.alpharip.staffmod.detectioncenter.alertcomparison.DetectionAlertComparisonModule;
 import com.alpharip.staffmod.detectioncenter.alertescalation.DetectionAlertEscalationModule;
 import com.alpharip.staffmod.detectioncenter.alerthistory.AlertHistoryRecord;
 import com.alpharip.staffmod.detectioncenter.alerthistory.DetectionAlertHistoryModule;
@@ -123,7 +122,6 @@ public final class DetectionCenterWorkflow {
 
         long lastAccepted = lastAcceptedAt(safeIdentifier);
         if (!cooldown.getEngine().isReady(lastAccepted, timestampMillis, actual.getCooldownMillis())) {
-            publish("DetectionCooldown", "BLOCKED", safeIdentifier, timestampMillis);
             return audit(DetectionCenterWorkflowResult.COOLDOWN, "The configured cooldown has not elapsed.",
                     "DetectionCooldown", "BLOCKED", safeIdentifier, timestampMillis, stages,
                     fingerprint, null, null, 0);
@@ -141,7 +139,6 @@ public final class DetectionCenterWorkflow {
                 && actual.getSuppressionStartedAtMillis() >= 0L
                 && suppression.getEngine().isActive(actual.getSuppressionStartedAtMillis(),
                         timestampMillis, actual.getSuppressionDurationMillis())) {
-            publish("DetectionAlertSuppression", "SUPPRESSED", safeIdentifier, timestampMillis);
             return audit(DetectionCenterWorkflowResult.SUPPRESSED, "An active suppression window covers this signal.",
                     "DetectionAlertSuppression", "SUPPRESSED", workflowPayload, timestampMillis, stages,
                     fingerprint, severity, null, occurrences + 1);

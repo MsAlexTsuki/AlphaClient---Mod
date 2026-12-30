@@ -1,7 +1,7 @@
 # DectectionCenter — Expanded Combined Detection Center
 
 **Feature prototypes:** 54
-**Java files:** 501 (nine per feature + fifteen shared Core files)
+**Java files:** 504 (nine per feature + eighteen shared Core files)
 **Per feature:** original class, module adapter, validator, record model, query, repository, analytics, service and domain engine.
 
 Each feature is isolated in its own folder. The original class and public API remain available. The feature service provides bounded, timestamped records and filters; the domain engine adds algorithms specific to that feature rather than relying only on a generic adapter.
@@ -259,3 +259,8 @@ The returned `DetectionCenterWorkflowResult` distinguishes ALERT_CREATED, FILTER
 - Compilation, automated tests, Java 8 compatibility and in-game behavior have not been verified.
 
 See each feature README and `Core/README.md` for the full file-by-file responsibilities.
+
+
+### Investigation preparation workflow
+
+Call `DetectionCenter.getInvestigationWorkflow().prepare(request)` with a `DetectionCenterInvestigationRequest`. The workflow joins **DetectionEvidenceAutoLinker**, **DetectionReplayLinker**, **DetectionScreenshotCapture**, **DetectionPrivacyFilter**, **DetectionTimeline**, **DetectionReplaySimulator**, **DetectionInvestigationAssistant**, **DetectionReviewMode** and **DetectionExporter**. It finds case/time-window evidence, resolves locally stored replay references, validates a supplied screenshot reference, filters timeline entries, redacts configured keys, prepares CSV text, calculates checklist completion and replay interpolation, and evaluates review-mode gates. The workflow records its preparation events through the shared registry/event bus. It does not capture images, fetch remote replay data, write files or finalize an external review.
