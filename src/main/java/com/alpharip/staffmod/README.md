@@ -3243,3 +3243,22 @@ Folder: `Prototypes/anticheat-clientside/EvidenceDetectionMarker/`
 - `EvidenceDetectionMarkerReportFormatter.java` formats the marker and review details, warning that metadata/confidence are not proof of cheating.
 
 The marker is caller-supplied metadata. No detector execution, confidence calibration, probability semantics, evidence authentication, Minecraft/Forge collection, enforcement, Core, GUI, persistence, Supabase, Alpha Launcher, rank, or permission integration is included. Compilation and runtime behavior are unverified.
+
+
+## FastBreakAnalyzer — block-break duration analysis prototype
+
+Folder: `Prototypes/anticheat-clientside/FastBreakAnalyzer/`
+
+- `FastBreakAnalyzer.java` preserves `recordBreakDuration(long)`, `getBreakDurationsMillis()`, `getShortestBreakDurationMillis()`, and `clear()`. Negative durations remain ignored; zero and positive values are retained in insertion order; the getter remains an unmodifiable defensive copy; and an empty collection still returns `-1L` for the shortest duration. Adds synchronized access, immutable snapshots, and optional analysis.
+- `FastBreakSnapshot.java` provides an immutable defensive sample list.
+- `FastBreakAnalysisSettings.java` defines a review-only maximum sample count (default 10,000), without limiting legacy recording.
+- `FastBreakValidation.java` stores immutable diagnostics.
+- `FastBreakValidator.java` checks missing inputs, invalid limits, excessive sample counts, and invalid values in externally supplied snapshots.
+- `FastBreakStatistics.java` stores sample count, zero count, minimum, maximum, mean, median, nearest-rank 95th percentile, and population standard deviation in milliseconds.
+- `FastBreakResult.java` combines validation and optional statistics.
+- `FastBreakDistribution.java` provides a sorted immutable distribution, median, and nearest-rank percentile calculations.
+- `FastBreakAnalyzerEngine.java` calculates descriptive statistics without applying detection thresholds.
+- `FastBreakAnalysisService.java` provides the analysis facade.
+- `FastBreakReportFormatter.java` formats results and distinguishes duration statistics from cheat evidence.
+
+The prototype only reviews durations supplied by a caller. It does not collect block events, know block/tool/material context, model vanilla break speed, or classify a player. Compilation and runtime behavior are unverified.

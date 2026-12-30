@@ -4327,3 +4327,25 @@ The original source defines only a caller-managed string-to-string context map. 
 - Removed the original `SourceIdeas/anticheat Client-Side/EvidenceDetectionMarker.java` after preserving its API and behavior.
 
 The original source defines only one mutable marker containing detector text, description text, a normalized confidence value, and a timestamp. It does not define detector execution, evidence provenance, confidence calibration, probability semantics, severity, thresholds, or enforcement policy. The prototype therefore does not collect player state, verify evidence authenticity, run detection logic, or issue alerts/punishments. No Minecraft/Forge hooks, persistence, Supabase, GUI, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrency stress testing, and in-game behavior have not been verified.
+
+
+#### FastBreakAnalyzer — block-break duration analysis prototype
+
+- Expanded the original block-break duration collector into an 11-Java-file standalone prototype under `Prototypes/anticheat-clientside/FastBreakAnalyzer/`.
+- **FastBreakAnalyzer.java** — Preserves the original public `recordBreakDuration(long durationMillis)`, `getBreakDurationsMillis()`, `getShortestBreakDurationMillis()`, and `clear()` methods. Negative durations are still ignored; zero and positive durations are stored in insertion order; the getter still returns an unmodifiable defensive copy; an empty sample list still returns `-1L` for the shortest duration; and `clear()` removes all samples. Adds synchronized access, immutable snapshot creation, and an optional analysis entry point.
+- **FastBreakSnapshot.java** — Adds an immutable defensive copy of the recorded duration list and exposes its count and empty state.
+- **FastBreakAnalysisSettings.java** — Adds a configurable maximum sample count for optional analysis, defaulting to 10,000. The setting does not cap or otherwise change the original recording method.
+- **FastBreakValidation.java** — Adds an immutable validation outcome containing diagnostic messages and a validity check.
+- **FastBreakValidator.java** — Validates missing snapshots/settings, non-positive analysis limits, snapshots exceeding the configured limit, and null or negative values in externally constructed snapshots. It does not rewrite recorded values.
+- **FastBreakStatistics.java** — Adds descriptive statistics in milliseconds: sample count, zero-duration count, shortest duration, longest duration, arithmetic mean, median, nearest-rank 95th percentile, and population standard deviation.
+- **FastBreakResult.java** — Adds an immutable result combining validation diagnostics with optional statistics.
+- **FastBreakDistribution.java** — Adds a sorted immutable duration distribution, median calculation, and nearest-rank percentile lookup. The percentile method validates its requested percentile range.
+- **FastBreakAnalyzerEngine.java** — Validates the snapshot and calculates descriptive statistics only for valid input. Empty input is represented explicitly with zero samples, `-1` minimum/maximum sentinels, and undefined distribution values represented as NaN. No fast-break threshold or detection verdict is applied.
+- **FastBreakAnalysisService.java** — Adds a service facade for reviewing immutable duration snapshots.
+- **FastBreakReportFormatter.java** — Adds readable reports for validation failures and valid duration summaries, and explicitly states that caller-supplied duration statistics are not proof of fast-break cheating.
+- Added a dedicated README documenting the preserved source API, exact collection behavior, all eleven Java files, example usage, scope boundaries, and verification status.
+- Updated the central StaffMod README and anti-cheat category README.
+- Updated the StaffMod CHANGELOG with a detailed responsibility description for every Java file.
+- Removed the original `SourceIdeas/anticheat Client-Side/FastBreakAnalyzer.java` after preserving its public API and behavior.
+
+The original source defines only a list of non-negative caller-supplied duration values. It does not define a block event source, block type, tool, material, hardness, vanilla break-time model, server tick assumptions, latency compensation, thresholds, or enforcement policy. No such behavior was invented. No Minecraft/Forge hooks, packet inspection, persistence, Supabase, GUI, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrency stress testing, and in-game behavior have not been verified.

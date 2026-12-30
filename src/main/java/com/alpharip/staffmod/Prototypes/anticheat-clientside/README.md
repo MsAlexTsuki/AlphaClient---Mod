@@ -131,3 +131,10 @@ Expanded the original caller-fed string map into an immutable snapshot, configur
 Folder: `EvidenceDetectionMarker/` — 9 Java files plus this prototype README.
 
 Expanded the original single-marker holder into an immutable snapshot, structural validation, descriptive metadata statistics, result model, analyzer, service facade, and report formatter. Preserves the original setter/getters, null-to-empty text conversion, confidence normalization expression (including NaN propagation), unchanged timestamps, and single-current-marker replacement behavior. No detector execution or cheat verdict is included. Compilation and runtime behavior are unverified.
+
+
+## FastBreakAnalyzer
+
+Folder: `FastBreakAnalyzer/` — 11 Java files plus this prototype README.
+
+Expanded the original duration list into immutable snapshots, configurable analysis limits, validation diagnostics, a sorted duration distribution, descriptive statistics, an analysis result, service facade, and report formatter. Preserves the original four public methods and their behavior. No block-event collection, vanilla break-time model, fast-break threshold, or cheat verdict is included. Compilation and runtime behavior are unverified.
