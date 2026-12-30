@@ -395,3 +395,8 @@ Expanded `MovementPacketAnalyzer` into `MovementPacketAnalyzer/` with fourteen J
 ## MovementPatternLibrary
 
 Expanded `MovementPatternLibrary` into `MovementPatternLibrary/` with fourteen Java files and a dedicated README. Preserves the original finite-value collector API and behavior, including insertion order, defensive-copy retrieval, empty average and clear behavior. Adds immutable snapshots, analysis-only limits, validation, distribution statistics, exact numeric-value frequencies, profile/result/service models, range filtering and readable reporting. No measurement meaning, units, pattern classes, detection threshold or cheat verdict is invented. Compilation and runtime behavior are unverified. Remaining SourceIdeas Java files: 20.
+
+
+## MovementSequenceAnalyzer
+
+Expanded `MovementSequenceAnalyzer` into a standalone folder with seventeen Java files and a dedicated README. Preserves the original finite-double collector API and behavior, including insertion order, defensive-copy snapshots, empty mean and reset behavior. Adds immutable snapshots, validation, analysis-only limits, descriptive distribution and adjacent-sequence metrics, percentiles, transition models, index-window selection, filtering and report formatting. No scalar meaning, units, movement model, threshold or cheat verdict is invented. Compilation and runtime behavior are unverified. Remaining SourceIdeas Java files: 19.

@@ -4870,3 +4870,31 @@ Created `Prototypes/anticheat-clientside/MovementPatternLibrary/` as a standalon
 The original source defines only caller-supplied finite scalar values. It does not define units, observation meaning, sample windows, player state, movement context or legitimate pattern criteria. Exact-value frequency is literal numeric equality and is not approximate clustering. No domain-specific pattern labels, normalized score, detection threshold or cheat verdict was invented.
 
 No Minecraft/Forge hooks, live movement capture, packet interception, persistence, networking, Supabase, GUI/HUD, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency behavior and in-game behavior have not been verified.
+
+
+## MovementSequenceAnalyzer — Expanded descriptive scalar sequence prototype
+
+Created `Prototypes/anticheat-clientside/MovementSequenceAnalyzer/` with seventeen Java files and a dedicated README.
+
+- **MovementSequenceAnalyzer.java** — Preserves the original public class and record, size, snapshot, mean and reset methods. Preserves finite-value acceptance, ignored NaN/infinities, insertion-order storage, unmodifiable defensive-copy snapshots, empty mean 0.0D and original unsynchronized behavior. Adds snapshot and analysis entry points.
+- **MovementSequenceSnapshot.java** — Adds an immutable defensive copy preserving sample insertion order.
+- **MovementSequenceSettings.java** — Adds analysis-only sample limits (default 10,000) and optional percentile calculations without limiting recording.
+- **MovementSequenceValidation.java** — Represents immutable validation status and diagnostics.
+- **MovementSequenceValidator.java** — Checks missing inputs, invalid limits, excessive snapshots and invalid externally supplied values.
+- **MovementSequenceStatistics.java** — Stores count, sign counts, adjacent rising/falling/equal counts, sum, mean, min/max, median, population variance/standard deviation, mean absolute adjacent step and nearest-rank percentiles.
+- **MovementSequenceAnalysisResult.java** — Combines validation and optional statistics.
+- **MovementSequenceAnalysisEngine.java** — Calculates descriptive distribution and sequence metrics, preserving insertion order for transitions and sorting a separate copy for distribution statistics.
+- **MovementSequenceAnalysisService.java** — Coordinates validation and analysis with default or injected dependencies.
+- **MovementSequenceQuery.java** — Validates optional inclusive value bounds and non-negative adjacent-step magnitude bounds.
+- **MovementSequenceFilter.java** — Filters scalar values by inclusive range while preserving order and not mutating the snapshot.
+- **MovementSequenceTransition.java** — Represents one adjacent pair with original indices, values, signed delta and absolute delta.
+- **MovementSequenceTransitionBuilder.java** — Builds adjacent transitions in original sample order.
+- **MovementSequenceWindow.java** — Represents a validated half-open index window.
+- **MovementSequenceWindowSelector.java** — Selects an immutable copy of a requested index window without mutating source samples.
+- **MovementSequenceReportFormatter.java** — Formats validation and statistics with explicit semantic limitations.
+- Added a dedicated README documenting preserved behavior, every Java file, example usage, interpretation limits, integration exclusions and verification status.
+- Updated the central StaffMod README and client-side anti-cheat category README.
+- Updated the remaining SourceIdeas Java-file count from 20 to 19.
+- Removed the original `SourceIdeas/anticheat Client-Side/MovementSequenceAnalyzer.java` after preserving its public API and behavior.
+
+The original source defines only caller-supplied finite scalar values. It does not define units, what each value represents, sampling intervals, player state, movement mode, environmental context or legitimate sequence criteria. No normalized movement score, pattern class, detection threshold or cheat verdict was invented. No live Minecraft/Forge collection or production integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency behavior and in-game behavior have not been verified.
