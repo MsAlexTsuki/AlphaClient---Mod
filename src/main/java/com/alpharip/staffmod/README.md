@@ -2754,3 +2754,30 @@ Prototype folder: `Prototypes/DailyMissions/`
 - **DailyMissionService.java** — Registers definitions, validates progress requests, caps progress at targets, records completion, exposes daily state/statistics and supports explicit current-day clearing.
 
 The prototype keeps progress in separate mission/day records. The default day key uses the JVM-local calendar date; a custom provider can represent a server reset boundary. Progress is caller-supplied: no live Minecraft event collection, automatic rewards, GUI, keybind, command, persistent storage, Supabase, network, production registration or rank/permission integration is included. Compilation and runtime behavior have not been verified. See the prototype README for the usage example and full boundaries.
+
+
+## Back — generic record-management prototype
+
+Prototype folder: \`Prototypes/Back/\`
+
+The original \`Back.java\` only defined an enabled flag and a string-record list. Because it did not define what “Back” means, this prototype deliberately expands only the existing generic record-management behavior instead of guessing at a back/undo, backup, teleport or command feature.
+
+- **Back.java** — Compatibility copy preserving the original package, enabled flag and \`isEnabled\`, \`setEnabled\`, \`addRecord\`, \`getRecords\` and \`clearRecords\` API.
+- **BackPrototype.java** — Composition root wiring settings, repository, diagnostic event log and service.
+- **BackSettings.java** — Immutable maximum record count, record text length and search-result count.
+- **BackRecord.java** — Immutable record identity, text and creation timestamp.
+- **BackResultCode.java / BackResult.java** — Typed outcomes and optional record payload.
+- **BackValidator.java** — Rejects null, blank and over-limit text before storage.
+- **BackRepository.java** — Defines add/find/list/remove/clear storage operations.
+- **InMemoryBackRepository.java** — Synchronized process-local implementation with capacity enforcement and immutable list snapshots.
+- **BackQuery.java** — Immutable normalized text query and result limit.
+- **BackFilter.java** — Case-insensitive substring search without mutating stored records.
+- **BackStatistics.java** — Record count, total character count and oldest/newest timestamps.
+- **BackSnapshot.java** — Immutable point-in-time record list and statistics.
+- **BackEventType.java / BackEvent.java / BackEventLog.java** — Typed diagnostic categories, immutable timestamped events and bounded newest-first event storage.
+- **BackAnalytics.java** — Calculates basic record-storage statistics without interpreting content.
+- **BackFormatter.java** — Formats records and summary statistics for a future presentation layer.
+- **BackCsvExporter.java** — Produces CSV text in memory and doubles embedded quotes; it does not write files.
+- **BackService.java** — Coordinates validation, add/remove/clear operations, search, snapshots, statistics and diagnostics.
+
+**Boundaries:** Records remain generic caller-supplied text. Storage is in memory only. No UI, Minecraft/Forge hooks, command, keybind, backup/restore, undo, teleport behavior, Supabase, network integration, production registration, rank or permission integration is included. Compilation, tests and in-game behavior have not been verified. See the prototype README for usage and detailed boundaries.
