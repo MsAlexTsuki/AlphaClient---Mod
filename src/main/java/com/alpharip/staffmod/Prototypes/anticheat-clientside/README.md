@@ -43,7 +43,7 @@ The original `staffops/ideas/anticheat Client-Side/` folder was moved intact to:
 
 `SourceIdeas/anticheat Client-Side/`
 
-It originally contained 63 files. ClickSequenceAnalyzer.java, CombatAwareDetection.java, CombatPacketAnalyzer.java, CombatPatternAnalyzer.java, ContainerInteractionAnalyzer.java and ContainerTimingAnalyzer.java have been expanded into standalone prototypes and removed from SourceIdeas; 30 Java source ideas remain, plus this README. Remaining files are retained as source ideas and are not described as production-ready or automatically integrated.
+It originally contained 63 files. ClickSequenceAnalyzer.java, CombatAwareDetection.java, CombatPacketAnalyzer.java, CombatPatternAnalyzer.java, ContainerInteractionAnalyzer.java and ContainerTimingAnalyzer.java have been expanded into standalone prototypes and removed from SourceIdeas; 25 Java source ideas remain, plus this README. Remaining files are retained as source ideas and are not described as production-ready or automatically integrated.
 
 ## Important distinctions
 
@@ -366,3 +366,8 @@ Folder: `Prototypes/anticheat-clientside/LadderMovementAnalyzer/` — 12 Java fi
 - Removed the original `SourceIdeas/anticheat Client-Side/LadderMovementAnalyzer.java` after preserving its public API and behavior.
 
 The original source stores finite scalar doubles but does not define whether a value represents vertical velocity, displacement, distance, a normalized score, or another measurement. It does not define units, coordinate system, sample interval, ladder-contact state, capture point, player/environment context, potion/effect modifiers, server correction behavior, or thresholds. No ladder physics or cheat classifications were invented. No Minecraft/Forge hooks, live movement capture, packet interception, persistence, networking, Supabase, GUI/HUD, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency behavior, and in-game behavior have not been verified.
+
+
+## LiquidMovementAnalyzer
+
+Expanded into `LiquidMovementAnalyzer/` with twelve Java files and a dedicated README. Preserved the original finite-double collector API and unsynchronized behavior. Added immutable snapshots, bounded analysis validation, descriptive scalar/sequence statistics, filtering, a service facade and report formatting. The source does not define liquid state, units, sampling, or physics; no liquid-specific inference or cheat verdict is added. Compilation and runtime behavior remain unverified.

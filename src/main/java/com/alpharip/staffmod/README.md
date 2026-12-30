@@ -3531,3 +3531,31 @@ Folder: `Prototypes/anticheat-clientside/LadderMovementAnalyzer/` — 12 Java fi
 - Removed the original `SourceIdeas/anticheat Client-Side/LadderMovementAnalyzer.java` after preserving its public API and behavior.
 
 The original source stores finite scalar doubles but does not define whether a value represents vertical velocity, displacement, distance, a normalized score, or another measurement. It does not define units, coordinate system, sample interval, ladder-contact state, capture point, player/environment context, potion/effect modifiers, server correction behavior, or thresholds. No ladder physics or cheat classifications were invented. No Minecraft/Forge hooks, live movement capture, packet interception, persistence, networking, Supabase, GUI/HUD, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency behavior, and in-game behavior have not been verified.
+
+
+## LiquidMovementAnalyzer
+
+Folder: `Prototypes/anticheat-clientside/LiquidMovementAnalyzer/` — 12 Java files plus a dedicated README.
+
+## LiquidMovementAnalyzer — Expanded Scalar Liquid-Movement Analysis Prototype
+
+Created `Prototypes/anticheat-clientside/LiquidMovementAnalyzer/` as a standalone prototype containing twelve Java files and a dedicated README.
+
+- **LiquidMovementAnalyzer.java** — Preserved the original non-final public class and all five public methods: record(double), size(), snapshot(), mean(), and reset(). Preserved finite-value acceptance, NaN/infinity rejection, insertion order, unmodifiable defensive snapshots, empty mean of 0.0, insertion-order summation, and reset behavior. Retained the original unsynchronized threading contract. Added createSnapshot() and analyze() entry points.
+- **LiquidMovementSnapshot.java** — Added an immutable defensive copy of scalar observations, preserving insertion order and exposing count and empty-state accessors.
+- **LiquidMovementSettings.java** — Added an analysis-only maximum sample count, defaulting to 10,000; it does not restrict original recording.
+- **LiquidMovementValidation.java** — Added immutable validation state and an unmodifiable list of diagnostic messages.
+- **LiquidMovementValidator.java** — Added checks for missing snapshots/settings, non-positive limits, oversized snapshots, and null/non-finite values in externally constructed snapshots.
+- **LiquidMovementStatistics.java** — Added immutable sample/sign counts, adjacent rising/falling/equal counts, minimum, maximum, mean, median, population standard deviation, and average absolute adjacent change.
+- **LiquidMovementAnalysisResult.java** — Added an immutable result combining validation with optional statistics.
+- **LiquidMovementAnalysisEngine.java** — Added descriptive scalar distribution and sequence aggregation. Retains source order for mean and adjacent comparisons, sorts a separate copy for median, and does not mutate the snapshot.
+- **LiquidMovementAnalysisService.java** — Added a facade coordinating validation and analysis with default or injected validator, engine, and settings.
+- **LiquidMovementQuery.java** — Added optional inclusive minimum/maximum criteria and negative/zero/positive sign selection.
+- **LiquidMovementFilter.java** — Added filtering over immutable snapshots by numeric bounds and sign; returns an unmodifiable list without changing source observations.
+- **LiquidMovementReportFormatter.java** — Added readable validation and statistical reports with explicit semantic limitations.
+- Added a dedicated README documenting the preserved API, every Java file, example usage, scope boundaries and verification status.
+- Updated the central StaffMod README and client-side anti-cheat category README.
+- Updated the remaining SourceIdeas Java-file count from 26 to 25.
+- Removed the original `SourceIdeas/anticheat Client-Side/LiquidMovementAnalyzer.java` after preserving its public API and collection behavior.
+
+The original source stores finite scalar doubles only. It does not define whether values represent liquid movement speed, vertical velocity, displacement, distance, or another measurement. It defines no units, coordinate system, sample interval, water/lava state, player/environment context, capture point, modifiers, server correction behavior, or thresholds. No liquid physics or cheat classifications were invented. No Minecraft/Forge hooks, live movement capture, packet interception, persistence, networking, Supabase, GUI/HUD, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency behavior and in-game behavior have not been verified.
