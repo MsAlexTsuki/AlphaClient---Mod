@@ -43,7 +43,7 @@ The original `staffops/ideas/anticheat Client-Side/` folder was moved intact to:
 
 `SourceIdeas/anticheat Client-Side/`
 
-It originally contained 63 files. ClickSequenceAnalyzer.java, CombatAwareDetection.java, CombatPacketAnalyzer.java, CombatPatternAnalyzer.java, ContainerInteractionAnalyzer.java and ContainerTimingAnalyzer.java have been expanded into standalone prototypes and removed from SourceIdeas; 8 Java source ideas remain, plus this README. Remaining files are retained as source ideas and are not described as production-ready or automatically integrated.
+It originally contained 63 files. ClickSequenceAnalyzer.java, CombatAwareDetection.java, CombatPacketAnalyzer.java, CombatPatternAnalyzer.java, ContainerInteractionAnalyzer.java and ContainerTimingAnalyzer.java have been expanded into standalone prototypes and removed from SourceIdeas; 6 Java source ideas remain, plus this README. Remaining files are retained as source ideas and are not described as production-ready or automatically integrated.
 
 ## Important distinctions
 
@@ -460,3 +460,8 @@ Expanded `RotationAnalyzer` into a standalone folder with seventeen Java files a
 ## Expanded source idea: RotationConsistencyScore
 
 Expanded into `RotationConsistencyScore/` with eighteen Java files and a dedicated README. Preserves the original public class and all five methods: `record`, `size`, `snapshot`, `mean` and `reset`, including finite-value filtering, insertion order, immutable defensive-copy snapshots, empty-mean result of zero and the original sum-then-divide mean calculation. Adds immutable snapshots, bounded analysis settings, validation diagnostics, indexed numeric samples, min/max/mean/median/P25/P75/population variance/standard deviation/range statistics, adjacent-value change analysis, index-window selection, before/after comparison, immutable results, a service layer and report formatting. The source does not define a score scale or consistency formula; values remain opaque numeric observations and no cheat verdict or consistency threshold is invented. No live Minecraft/Forge integration was added. Compilation and runtime behavior are unverified. Remaining SourceIdeas Java files: 7.
+
+
+## Expanded source idea: RotationPacketAnalyzer
+
+Expanded into `RotationPacketAnalyzer/` with nine Java files and a dedicated README. Preserves the original collector class, nested `RotationSample` model, public fields/constructor and `recordRotation`, `getSamples`, `clear` behavior: samples are accepted unchanged, kept in insertion order, returned through an unmodifiable defensive copy, and the collector remains unsynchronized. Adds immutable snapshots, analysis-only sample limits, validation diagnostics, indexed observations, raw adjacent yaw/pitch and timestamp differences, descriptive yaw/pitch/magnitude distributions, index-window selection, before/after comparison, immutable results, a service layer and report formatting. Yaw wraparound is not normalized and no angle units, packet source, cadence or cheat threshold are invented. No live packet interception or cheat verdict is implemented. Compilation and runtime behavior are unverified. Remaining SourceIdeas Java files: 6.

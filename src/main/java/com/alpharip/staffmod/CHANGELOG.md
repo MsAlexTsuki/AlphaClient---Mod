@@ -5249,3 +5249,25 @@ Created `Prototypes/anticheat-clientside/RotationConsistencyScore/` with eightee
 - Removed the original `SourceIdeas/anticheat Client-Side/RotationConsistencyScore.java` after preserving its public API and behavior.
 
 The original source stores finite caller-provided doubles and calculates their arithmetic mean. It does not define a score scale, formula, unit, expected range or whether higher/lower values indicate better consistency. The prototype therefore treats values as opaque numeric observations. It does not invent a rotation-consistency algorithm, score threshold, anomaly verdict or cheating classification. No live mouse/input capture, yaw/pitch collection, packet interception, Minecraft/Forge hooks, GUI/HUD, persistence, Supabase, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java/Forge compatibility, numerical edge cases, concurrency and in-game behavior have not been verified.
+
+
+## RotationPacketAnalyzer — Expanded timestamped rotation-packet observation prototype
+
+Created `Prototypes/anticheat-clientside/RotationPacketAnalyzer/` with nine Java files and a dedicated README.
+
+- **RotationPacketAnalyzer.java** — Preserves the original public class, nested `RotationSample` class, public final timestamp/yaw/pitch fields, constructor and all three collector methods. `recordRotation` still appends every caller-supplied sample unchanged; `getSamples` still returns an unmodifiable defensive copy in insertion order; `clear` still empties the collector. The collector remains unsynchronized. Adds snapshot and analysis entry points without replacing the original API.
+- **RotationPacketSnapshot.java** — Creates an immutable defensive list copy so downstream analysis is separated from later collector changes.
+- **RotationPacketSettings.java** — Adds an explicit positive maximum sample count for bounded analysis. It does not impose a yaw/pitch range or rotation threshold.
+- **RotationPacketValidation.java** — Stores immutable validation diagnostics and an overall validity state. Its nested issue model carries a stable code, message and affected sample index.
+- **RotationPacketValidator.java** — Checks required inputs, positive analysis limits, sample-count bounds, null entries in externally created snapshots and finite yaw/pitch values. Legacy collection still accepts all values exactly as before; validation only gates the new analysis path.
+- **RotationPacketAnalysis.java** — Provides immutable indexed observations, adjacent-pair deltas, timestamp differences, raw yaw/pitch differences, combined delta magnitudes and descriptive distributions (count, minimum, maximum, mean and median) for yaw, pitch and delta magnitude.
+- **RotationPacketWindow.java** — Defines a validated half-open index range and selects observations in that range without changing their order.
+- **RotationPacketComparison.java** — Compares sample counts and yaw/pitch means across two descriptive result sets and exposes the mean differences.
+- **RotationPacketAnalysisService.java** — Coordinates validation and analysis, creates the analysis result only after validation succeeds, and formats validation issues and descriptive statistics into a readable report.
+
+- Added a dedicated README documenting the preserved API, every Java file, example usage, analysis assumptions, interpretation boundaries and verification status.
+- Updated the central StaffMod README and the client-side anti-cheat category README.
+- Updated the remaining SourceIdeas Java-file count from 7 to 6.
+- Removed the original `SourceIdeas/anticheat Client-Side/RotationPacketAnalyzer.java` after preserving its public API and behavior in the prototype.
+
+The source only stores caller-supplied timestamped yaw/pitch values. It does not specify angle units, coordinate convention, sampling cadence, packet provenance, legitimate rotation limits or whether timestamps must be monotonic. The prototype therefore reports raw descriptive differences and does not normalize yaw wraparound, infer angular velocity, identify aimbot behavior or classify cheating. No live packet interception, Minecraft/Forge hooks, mouse/input capture, GUI/HUD, persistence, Supabase, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency and in-game behavior have not been verified.
