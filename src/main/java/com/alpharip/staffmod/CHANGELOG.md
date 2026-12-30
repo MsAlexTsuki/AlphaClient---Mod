@@ -2936,7 +2936,7 @@ Created `Prototypes/DectectionCenter/` as a coordinated set of **54 individual p
 ### Repository and source-file changes
 - Added **172 Java files** total: three files for each of the 54 feature prototypes (162), plus ten shared Core Java files.
 - Added **56 README files**: one for each of the 54 feature prototypes, one shared Core README and one parent Detection Center README.
-- Updated the central root `README.md` inventory from **2,715 Java files across 234 Java-containing folders** to **2,887 Java files across 290 Java-containing folders**. The inventory scope remains `src/main/java/com/alpharip/staffmod/` excluding `staffops/`.
+- Updated the central root `README.md` inventory from **2,715 Java files across 234 Java-containing folders** to **2,887 Java files across 289 Java-containing folders**. The inventory scope remains `src/main/java/com/alpharip/staffmod/` excluding `staffops/`.
 - Removed all **54 original idea files** from `src/main/java/com/alpharip/staffmod/staffops/ideas/` after moving their class contents into separate prototype packages. No unrelated idea files are targeted.
 
 ### Integration and verification boundaries
