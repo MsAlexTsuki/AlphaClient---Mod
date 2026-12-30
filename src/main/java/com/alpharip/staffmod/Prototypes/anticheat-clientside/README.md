@@ -89,3 +89,7 @@ Expanded the original finite-double observation collector into an 11-Java-file s
 
 ## Expanded source idea: DecelerationAnalyzer
 Expanded the original finite-double observation collector into a 12-Java-file standalone prototype under `DecelerationAnalyzer/`. Preserves `addObservation`, `getObservations`, `getObservationCount`, `getAverage`, and `clear`; adds synchronized collection access, validation, indexed samples, first and second discrete differences, direction counts, descriptive statistics, configurable decrease threshold, aggregate analysis, and report formatting. Since the source contains no timestamps or units, all differences are per sample index; physical deceleration is not calculated. No live game collection or cheat verdicts are included. Compilation and runtime behavior are unverified.
+
+
+## Expanded source idea: DetectionCalibration
+Expanded the original running-mean calibration collector into a 10-Java-file standalone prototype under `DetectionCalibration/`. Preserves `addSample`, `getSampleCount`, `getMean`, `isCalibrated`, and `reset`; adds synchronized collection, defensive snapshots, online mean/variance tracking, input validation, configurable sample-count bounds, optional caller-defined standard-deviation stability checks, immutable statistics/results, a service layer and report formatting. Calibration describes only supplied numeric samples; it does not tune or validate cheat detection. Compilation and runtime behavior are unverified.

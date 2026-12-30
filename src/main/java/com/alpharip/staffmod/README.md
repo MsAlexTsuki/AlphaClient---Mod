@@ -3090,3 +3090,21 @@ Prototype folder: `Prototypes/anticheat-clientside/DecelerationAnalyzer/`
 - **DecelerationReportFormatter.java** — Produces a readable report and explicitly states that sample-index differences do not establish physical deceleration or a cheat verdict.
 
 The original source contains only finite numeric observations; it provides no timestamps, units, movement vectors, entity identity, or event types. The prototype therefore uses unit-agnostic discrete differences rather than claiming physical acceleration/deceleration. It does not collect Minecraft/Forge movement events, read player velocity, measure elapsed time, account for movement states, detect knockback, calibrate cheat thresholds, issue verdicts, or trigger alerts/punishments. No persistence, Supabase, GUI, runtime/Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency stress testing, and in-game behavior have not been verified.
+
+
+## DetectionCalibration — sample sufficiency and optional stability prototype
+
+Prototype folder: `Prototypes/anticheat-clientside/DetectionCalibration/`
+
+- **DetectionCalibration.java** — Preserves the original `addSample(double)`, `getSampleCount()`, `getMean()`, `isCalibrated(long)`, and `reset()` API. Adds synchronized access, defensive snapshots, an online mean/variance update, and an extended analysis entry point.
+- **DetectionCalibrationSettings.java** — Defines minimum and maximum sample counts plus an optional maximum sample-standard-deviation limit. A value of -1 disables the optional stability check.
+- **DetectionCalibrationValidation.java** — Stores immutable validation diagnostics and an explicit validity state.
+- **DetectionCalibrationValidator.java** — Checks missing inputs, minimum/maximum sample configuration, invalid deviation limits, excessive sample counts, null observations, and non-finite values.
+- **DetectionCalibrationStatistics.java** — Stores sample count, minimum, maximum, mean, median, sample variance, and sample standard deviation.
+- **DetectionCalibrationStatus.java** — Defines INVALID_INPUT, INSUFFICIENT_SAMPLES, CALIBRATED, STABLE, and UNSTABLE outcomes.
+- **DetectionCalibrationResult.java** — Combines validation, descriptive statistics, required sample count, and the resulting calibration state.
+- **DetectionCalibrationEngine.java** — Calculates descriptive statistics and evaluates sample sufficiency. Applies a stability classification only when the caller explicitly configures a deviation limit.
+- **DetectionCalibrationService.java** — Provides the service entry point for calibration analysis.
+- **DetectionCalibrationReportFormatter.java** — Produces readable reports containing status, validation findings, sample counts, and descriptive statistics, with explicit interpretation boundaries.
+
+The prototype evaluates only caller-supplied finite numeric observations. It does not know what the samples represent, collect Minecraft/Forge events, learn player-specific cheat thresholds, optimize detection sensitivity, measure false-positive rates, validate detectors against labelled datasets, or issue cheat verdicts. The optional deviation limit is caller-supplied and is not automatically learned. No persistence, Supabase, GUI, runtime/Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency stress testing, and in-game behavior have not been verified.

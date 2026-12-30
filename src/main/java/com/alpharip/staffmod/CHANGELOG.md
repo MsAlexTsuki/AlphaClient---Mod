@@ -4137,3 +4137,24 @@ The original source does not define whether its doubles represent damage, moveme
 - Removed the original `SourceIdeas/anticheat Client-Side/DecelerationAnalyzer.java` after preserving its public collector API in the prototype facade.
 
 The original source supplies only finite numeric observations and contains no timestamps, units, movement vectors, entity identity, or event types. The prototype therefore calculates unit-agnostic differences per sample index; it does not claim to calculate physical deceleration. It does not collect live Minecraft/Forge movement events, inspect player velocity, measure elapsed time, model ground/air/liquid/vehicle states, detect knockback, calibrate cheat thresholds, issue cheat verdicts, or trigger alerts/punishments. No persistence, Supabase, GUI, runtime/Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency stress testing, and in-game behavior have not been verified.
+
+
+#### DetectionCalibration — sample sufficiency and optional stability prototype
+
+- Expanded the original running-mean calibration collector into a 10-Java-file standalone prototype under `Prototypes/anticheat-clientside/DetectionCalibration/`.
+- **DetectionCalibration.java** — Preserves the original `addSample(double)`, `getSampleCount()`, `getMean()`, `isCalibrated(long)`, and `reset()` public API. Retains the original exception behavior for NaN and infinite input, adds synchronized access, a defensive sample snapshot, an extended analysis entry point, and online mean/variance tracking instead of a potentially overflowing raw sum.
+- **DetectionCalibrationSettings.java** — Adds configurable minimum and maximum sample counts and an optional maximum sample-standard-deviation limit. A limit of -1 disables stability classification.
+- **DetectionCalibrationValidation.java** — Adds an immutable validation result containing diagnostic messages and an explicit validity state.
+- **DetectionCalibrationValidator.java** — Validates missing inputs, minimum and maximum sample configuration, invalid deviation limits, sample-count overflow, null values, and non-finite observations.
+- **DetectionCalibrationStatistics.java** — Adds sample count, minimum, maximum, mean, median, sample variance, and sample standard deviation.
+- **DetectionCalibrationStatus.java** — Defines separate outcomes for invalid input, insufficient samples, sample-count calibration, stable calibration, and unstable calibration.
+- **DetectionCalibrationResult.java** — Bundles validation findings, descriptive statistics, required sample count, and the resulting calibration status; exposes calibrated and stable checks.
+- **DetectionCalibrationEngine.java** — Calculates descriptive statistics using an online mean/variance algorithm, sorts a defensive copy for median calculation, evaluates minimum sample sufficiency, and applies the optional caller-defined stability limit.
+- **DetectionCalibrationService.java** — Adds a service facade for invoking the calibration engine.
+- **DetectionCalibrationReportFormatter.java** — Formats calibration status, validation diagnostics, sample requirements, and descriptive statistics while explaining that calibration status does not establish detection accuracy.
+- Added a dedicated README documenting the preserved source API, calibration model, all Java files, example usage, limitations, and verification status.
+- Updated the central StaffMod README and anti-cheat category README.
+- Updated the StaffMod CHANGELOG with a detailed description of all 10 Java files.
+- Removed the original `SourceIdeas/anticheat Client-Side/DetectionCalibration.java` after preserving its public collector API in the prototype facade.
+
+The prototype evaluates only caller-supplied finite numeric observations. It does not identify what the samples represent, collect Minecraft/Forge events, learn player-specific cheat thresholds, optimize detection sensitivity, measure false-positive rates, validate detectors against labelled datasets, or issue cheat verdicts. The optional deviation limit is supplied by the caller and is not automatically learned. No persistence, Supabase, GUI, runtime/Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency stress testing, and in-game behavior have not been verified.
