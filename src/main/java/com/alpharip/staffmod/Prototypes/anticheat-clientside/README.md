@@ -271,3 +271,25 @@ Folder: `KnockbackAnalyzer/` — 12 Java files plus a dedicated README.
 - Removed the original `SourceIdeas/anticheat Client-Side/KnockbackAnalyzer.java` after preserving its public API and collection behavior.
 
 The source identifies timestamps in milliseconds but does not define distance units, coordinate system, how expected distance is calculated, how observed distance is measured, applied impulse, player state, collision/environment context, potion/effect modifiers, server corrections, latency handling, or acceptable deviation thresholds. No assumptions or cheat classifications were added. No Minecraft/Forge hooks, live combat or movement capture, packet interception, persistence, networking, Supabase, GUI/HUD, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, and in-game behavior have not been verified.
+
+
+## Expanded source idea: KnockbackMovementAnalyzer
+Folder: `KnockbackMovementAnalyzer/` — 12 Java files plus a dedicated README.
+
+- **KnockbackMovementAnalyzer.java** — Preserves the original non-final public class and all five public methods: `record(double)`, `size()`, `snapshot()`, `mean()`, and `reset()`. Preserves acceptance of finite values, rejection of NaN and infinities, insertion-order storage, unmodifiable defensive-copy retrieval, zero for an empty mean, insertion-order double summation, and reset behavior. The original class is not synchronized, and its threading contract was not silently changed. Adds `createSnapshot()` and `analyze()`.
+- **KnockbackMovementSnapshot.java** — Adds an immutable defensive copy of scalar observations, preserving order and exposing count and empty-state accessors.
+- **KnockbackMovementSettings.java** — Adds an analysis-only maximum sample count, defaulting to 10,000. It does not limit the original recording method.
+- **KnockbackMovementValidation.java** — Adds immutable validation state and diagnostic messages.
+- **KnockbackMovementValidator.java** — Checks missing inputs, non-positive analysis limits, oversized snapshots, and null/non-finite values in externally constructed snapshots.
+- **KnockbackMovementStatistics.java** — Adds sample count, negative/zero/positive totals, rising/falling/equal adjacent transitions, minimum, maximum, mean, median, nearest-rank P90/P95, population standard deviation, and average absolute adjacent change.
+- **KnockbackMovementAnalysisResult.java** — Combines structural validation with optional descriptive statistics.
+- **KnockbackMovementAnalysisEngine.java** — Computes distribution and sequence metrics. Uses insertion order for the mean and adjacent comparisons, a separate sorted copy for distribution metrics, nearest-rank percentiles, and population standard deviation. Does not reorder or mutate the source snapshot.
+- **KnockbackMovementAnalysisService.java** — Coordinates validation and analysis with default or injected dependencies.
+- **KnockbackMovementQuery.java** — Defines optional inclusive minimum/maximum values and optional negative/zero/positive sign criteria.
+- **KnockbackMovementFilter.java** — Filters finite observations by supplied bounds and sign criteria, returning an unmodifiable list.
+- **KnockbackMovementReportFormatter.java** — Produces readable validation and statistical reports while stating the source's semantic limitations.
+- Added a dedicated README documenting the preserved API and behavior, all twelve Java files, example usage, interpretation boundaries, and verification status.
+- Updated the central StaffMod README and this anti-cheat category README. Remaining SourceIdeas Java files: 28.
+- Removed the original `SourceIdeas/anticheat Client-Side/KnockbackMovementAnalyzer.java` after preserving its public API and behavior.
+
+The original source stores only caller-supplied finite scalar doubles. It does not define whether a value is velocity, displacement, distance, a normalized score, an axis component, or another measurement. It does not define units, coordinate system, sample interval, capture point, knockback source, expected physics, player/environment state, potion/effect modifiers, server correction behavior, or legitimate thresholds. No semantic assumptions or cheat classifications were introduced. No Minecraft/Forge hooks, live movement or packet capture, knockback event detection, physics calculations, persistence, networking, Supabase, GUI/HUD, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency behavior, and in-game behavior have not been verified.
