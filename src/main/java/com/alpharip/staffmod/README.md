@@ -2732,3 +2732,25 @@ Expanded the original daily streak counter into a standalone service-oriented pr
 
 ### Behavior and boundaries
 A kill increments current streak and daily kills and updates the daily best when exceeded. A death resets current streak, increments daily deaths and leaves best unchanged. Records are separate per subject/date. All observations are caller-supplied; no Minecraft/Forge collection, packet inspection, server-side inference or punishments are added. Storage is in memory; no GUI, keybind, command, Supabase, network, production registration, Core/`development`, Alpha Launcher or rank/permission changes. Compilation, tests, Java 8/Forge compatibility and in-game behavior have not been verified.
+
+
+## Daily Missions
+
+Prototype folder: `Prototypes/DailyMissions/`
+
+- **DailyMissions.java** — Compatibility copy preserving the original enabled flag, option map, record/search methods, progress map and day-key reset API.
+- **DailyMissionsPrototype.java** — Composition root for settings, repository, history, diagnostics, day provider and service.
+- **MissionSettings.java** — Immutable limits for mission definitions, per-mission progress and history retention.
+- **MissionDayProvider.java / SystemMissionDayProvider.java** — Injectable daily boundary with JVM-local date as the default.
+- **MissionDefinition.java** — Immutable caller-defined mission ID, title, description, target and enabled state.
+- **MissionProgress.java / MissionProgressKey.java** — Immutable mission/day progress snapshot and composite repository key.
+- **MissionRecord.java** — Immutable record of a progress change.
+- **MissionResultCode.java / MissionResult.java** — Typed operation outcome and optional progress snapshot.
+- **MissionRepository.java / InMemoryMissionRepository.java** — Definition and progress storage contract plus synchronized in-memory implementation.
+- **MissionHistory.java / InMemoryMissionHistory.java** — Bounded newest-first progress history.
+- **MissionEvent.java / MissionEventLog.java** — Bounded diagnostic events, distinct from gameplay events.
+- **MissionStatistics.java / MissionAnalytics.java** — Daily completion totals and completion ratio.
+- **MissionFormatter.java** — Readable mission and summary formatting.
+- **DailyMissionService.java** — Registers definitions, validates progress requests, caps progress at targets, records completion, exposes daily state/statistics and supports explicit current-day clearing.
+
+The prototype keeps progress in separate mission/day records. The default day key uses the JVM-local calendar date; a custom provider can represent a server reset boundary. Progress is caller-supplied: no live Minecraft event collection, automatic rewards, GUI, keybind, command, persistent storage, Supabase, network, production registration or rank/permission integration is included. Compilation and runtime behavior have not been verified. See the prototype README for the usage example and full boundaries.
