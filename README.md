@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified repository Java inventory after this addition: **2,502 Java files** across **227 Java-containing folders**. See the complete file manifest near the end of this README.
+- Current verified repository Java inventory after this addition: **2,588 Java files** across **230 Java-containing folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -5549,3 +5549,44 @@ Location: `src/main/java/com/alpharip/staffmod/Prototypes/BlockBreakAnalyzer/`. 
 - **Scope:** preserved timestamp collector API; validation, CPS and interval statistics, distribution buckets, rhythm variability, descriptive burst windows, in-memory session repository/history, search and text reports.
 - **Boundaries:** caller-supplied timestamps only; no live mouse/Forge input, packet capture, cheat verdicts, punishment, persistence or production registration.
 - **Verification:** repository structure and documentation checked; compilation and in-game behavior not verified.
+
+
+## ClickBurstAnalyzer
+
+Folder: `Prototypes/ClickBurstAnalyzer/`
+
+Created a modular timestamp-based click-burst analysis prototype with 29 Java files and a dedicated README. The original source was a generic non-negative sample collector; because its sample unit is unspecified, the original facade retains that meaning while the new analysis pipeline accepts explicit millisecond timestamps through a separate session model.
+
+### Java files created
+
+- **ClickBurstAnalyzer.java** — Preserves the original generic non-negative sample collector and all five public methods; legacy samples are not assumed to be timestamps.
+- **ClickBurstSettings.java** — Stores the timestamp-window width, minimum click count, minimum CPS threshold, maximum session size and bounded history limit.
+- **ClickBurstSession.java** — Carries an immutable session ID, ordered caller-supplied millisecond timestamps and capture timestamp.
+- **ClickBurstValidationIssue.java** — Describes one invalid field or sample index with a readable explanation.
+- **ClickBurstValidationResult.java** — Exposes an immutable issue list and a single validity check.
+- **ClickBurstValidator.java** — Checks session identity, settings, sample limits, non-negative timestamps, null values, non-decreasing timestamp order and capture time.
+- **ClickBurstIntervalStatistics.java** — Stores interval count, minimum, maximum, mean, median, standard deviation and interval-derived average CPS.
+- **ClickBurstStatistics.java** — Stores total click count, interval count, elapsed duration and whole-session average CPS.
+- **ClickBurstWindow.java** — Describes one qualifying high-rate window, including sample indexes, count, start/end timestamps and calculated CPS.
+- **ClickBurstDetection.java** — Packages all detected windows together with the exact configured thresholds.
+- **ClickBurstDetector.java** — Scans ordered timestamps with a sliding window and records windows meeting both configured count and CPS thresholds.
+- **ClickBurstDistributionBucket.java** — Represents the click count in one half-open timeline bucket.
+- **ClickBurstDistribution.java** — Provides an immutable ordered collection of timeline buckets.
+- **ClickBurstAnalysis.java** — Combines session totals, interval statistics, burst detection and timeline distribution.
+- **ClickBurstAnalyzerEngine.java** — Calculates interval statistics, whole-session CPS, timeline buckets and qualifying burst windows from a validated session.
+- **ClickBurstResultCode.java** — Defines typed outcomes for successful and rejected analysis operations.
+- **ClickBurstResult.java** — Returns the operation code, explanation and optional analysis payload.
+- **ClickBurstRepository.java** — Defines the replaceable save/find/list/remove/clear session-storage contract.
+- **InMemoryClickBurstRepository.java** — Implements synchronized, insertion-ordered process-local session storage with defensive list snapshots.
+- **ClickBurstQuery.java** — Carries an optional normalized session-ID substring query.
+- **ClickBurstFilter.java** — Filters session snapshots case-insensitively without mutating repository data.
+- **ClickBurstHistoryEntry.java** — Associates an analysis result with the caller-supplied analysis timestamp.
+- **ClickBurstHistory.java** — Defines the add/list/clear contract for analysis history.
+- **InMemoryClickBurstHistory.java** — Maintains a synchronized, newest-first analysis history with a configured retention limit.
+- **ClickBurstEventType.java** — Defines local analyzed, rejected and history-cleared diagnostic event categories.
+- **ClickBurstEvent.java** — Stores one immutable local diagnostic event with session ID, message and timestamp.
+- **ClickBurstEventLog.java** — Maintains a synchronized bounded in-memory diagnostic event list.
+- **ClickBurstReportFormatter.java** — Formats session totals and each detected burst window into readable plain text.
+- **ClickBurstService.java** — Coordinates validation, analysis, optional repository storage, history, diagnostics, filtering and report formatting.
+
+**Integration required:** supply timestamp sessions from an approved input adapter before analysis can be used with live gameplay. The prototype does not collect mouse events or Forge input, inspect packets, identify players, issue cheat verdicts or punishments. All storage and diagnostics are in memory. No GUI, persistent storage, Supabase, telemetry, production registration, Core/development, Alpha Launcher or rank/permission changes are included. Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
