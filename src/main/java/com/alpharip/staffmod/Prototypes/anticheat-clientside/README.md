@@ -385,3 +385,8 @@ Expanded the original scalar observation collector into `MovementBaselineEngine/
 ## MovementConsistencyScore
 
 Added `MovementConsistencyScore/` with twelve Java files and a dedicated README. Preserves the original `addValue`, `getCount`, `getValues`, `getMean`, and `clear` methods and their finite-value, insertion-order, defensive-copy and empty-mean behavior. Adds immutable snapshots, analysis-only limits, validation, descriptive distribution and adjacent-transition statistics, a service/result, numeric/sign filtering and report formatting. The source does not define units or measurement semantics; no normalized consistency score or cheat verdict is inferred. No live Minecraft integration is included. Compilation and runtime behavior are unverified. Remaining SourceIdeas Java files: 22.
+
+
+## MovementPacketAnalyzer
+
+Expanded `MovementPacketAnalyzer` into `MovementPacketAnalyzer/` with thirteen Java files and a dedicated README. Preserves the original nested `PositionSample` type and `recordPosition`, `getSamples`, and `clear` methods, including unvalidated sample acceptance, insertion order, unmodifiable defensive-copy retrieval, and the original unsynchronized/unbounded collector behavior. Adds immutable snapshots, configurable analysis-only limits, validation diagnostics, XYZ displacement vectors, adjacent transition models, descriptive distance/horizontal-distance/speed metrics, an analysis result/service, optional transition filtering, and readable reporting. The source does not define coordinate units, clock source, packet types, movement context, or legitimate thresholds; no cheat verdict or live packet capture is inferred. Compilation and runtime behavior are unverified. Remaining SourceIdeas Java files: 21.
