@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.Prototypes.anticheat_clientside.ReachAnalyzer;
+public final class ReachTimeWindow {private final long start,end;public ReachTimeWindow(long s,long e){if(e<s)throw new IllegalArgumentException("End precedes start.");start=s;end=e;}public long getStartInclusive(){return start;}public long getEndInclusive(){return end;}public boolean contains(long t){return t>=start&&t<=end;}}

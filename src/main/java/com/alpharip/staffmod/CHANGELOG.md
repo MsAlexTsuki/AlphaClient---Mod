@@ -5156,3 +5156,35 @@ Created `Prototypes/anticheat-clientside/PingAwareDetection/` with seventeen Jav
 - Removed the original `SourceIdeas/anticheat Client-Side/PingAwareDetection.java` after preserving its public API and behavior.
 
 The original source accepts finite, non-negative double values but does not specify a unit, measurement endpoint, clock, sampling interval, transport, smoothing method or round-trip-time semantics. Statistical flags may reflect ordinary network variation and are not proof of cheating. No live network sampling, Minecraft/Forge hooks, packet interception, movement compensation, GUI/HUD, persistence, Supabase, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency and in-game behavior have not been verified.
+
+
+## ReachAnalyzer — Expanded coordinate-distance analysis prototype
+
+Created `Prototypes/anticheat-clientside/ReachAnalyzer/` with nineteen Java files and a dedicated README.
+
+- **ReachAnalyzer.java** — Preserves the original public final class, nested public Measurement type and constructor/getters, Euclidean distance method, synchronized add/getMeasurements methods, null filtering, insertion order and unmodifiable defensive-copy retrieval. Adds immutable snapshot creation and an explicitly configured analysis entry point.
+- **ReachMeasurementSnapshot.java** — Adds an immutable defensive copy of measurement objects in insertion order.
+- **ReachAnalysisSettings.java** — Requires an explicit caller-supplied maximum distance, non-negative tolerance and analysis-only sample cap; no universal Minecraft reach threshold is assumed.
+- **ReachValidationIssue.java** — Adds an immutable indexed diagnostic with a stable code and explanation.
+- **ReachValidationResult.java** — Adds an immutable validation issue collection and overall validity state.
+- **ReachValidator.java** — Validates required inputs, finite positive distance limit, finite non-negative tolerance, positive sample cap, finite effective limit, sample cap and finite non-negative measurement distances. Legacy collector acceptance is unchanged.
+- **ReachSample.java** — Adds an immutable indexed analysis sample retaining its original timestamp and distance.
+- **ReachDistributionStatistics.java** — Stores count, minimum, maximum, mean, median, P95 and range.
+- **ReachStatisticsCalculator.java** — Calculates descriptive statistics and interpolated median/P95 from a sorted copy without changing sample order.
+- **ReachClassification.java** — Defines the two caller-configured outcomes: WITHIN_LIMIT and ABOVE_LIMIT.
+- **ReachAssessment.java** — Stores one sample's comparison against the configured effective limit and the amount above that limit.
+- **ReachAssessmentSummary.java** — Stores aggregate within-limit, above-limit and total assessment counts.
+- **ReachAssessmentEngine.java** — Applies the explicit configured distance limit to samples and creates aggregate counts. Above-limit means only that a supplied value exceeds the configured comparison value.
+- **ReachTimeWindow.java** — Defines an inclusive timestamp interval and validates its ordering.
+- **ReachTimeWindowSelector.java** — Selects measurements inside an inclusive timestamp window while preserving source order.
+- **ReachComparison.java** — Compares two distributions by sample count and mean, including their mean delta.
+- **ReachAnalysisResult.java** — Combines validation, indexed samples, individual assessments, distribution statistics and aggregate counts.
+- **ReachAnalysisService.java** — Coordinates validation, indexed sample creation, statistics and configured-limit assessment without collecting or intercepting game events.
+- **ReachReportFormatter.java** — Formats descriptive statistics and configured-limit counts while stating that the result is not an attack-reach verdict.
+
+- Added a dedicated README documenting the original API, preserved behavior, every Java file, example usage, configuration requirements, interpretation boundaries and verification status.
+- Updated the central StaffMod README and client-side anti-cheat category README.
+- Updated the remaining SourceIdeas Java-file count from 10 to 9.
+- Removed the original `SourceIdeas/anticheat Client-Side/ReachAnalyzer.java` after preserving its public API and behavior.
+
+The original source calculates Euclidean distance from caller-supplied coordinate triples and stores caller-supplied timestamp/distance measurements. It does not inspect attack packets, player/entity positions, hitboxes, eye height, interpolation, ping, tick timing or server-side state. No universal reach threshold is defined; the expanded analyzer requires explicit caller configuration. An above-limit sample is only a comparison result and is not proof of an invalid attack or cheating. No live Minecraft/Forge hooks, packet interception, attack validation, hitbox reconstruction, GUI/HUD, persistence, Supabase, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency and in-game behavior have not been verified.

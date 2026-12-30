@@ -445,3 +445,8 @@ Expanded the original string collector into a standalone prototype containing ei
 ## PingAwareDetection
 
 Expanded `PingAwareDetection` into a standalone prototype containing seventeen Java files and a dedicated README. Preserves `record(double)`, `snapshot()`, `average()` and `clear()`, including finite/non-negative filtering, insertion order, unmodifiable defensive-copy snapshots, zero for empty average, original double summation and unsynchronized/unbounded collection. Adds indexed snapshots, validation, analysis-only limits, mean/median/percentile/spread statistics, high-side statistical flags, window selection, before/after mean comparison and reporting. Ping units and measurement semantics are not defined by the source; flags are not cheat verdicts. Compilation and runtime behavior are unverified. Remaining SourceIdeas Java files: 10.
+
+
+## Expanded source idea: ReachAnalyzer
+
+Expanded `ReachAnalyzer` into a standalone folder with nineteen Java files and a dedicated README. Preserves the original class, nested `Measurement` API, Euclidean coordinate-distance calculation, synchronized add/getMeasurements methods, null filtering, insertion order and unmodifiable defensive-copy retrieval. Adds immutable snapshots, explicit caller-configured distance/tolerance settings, validation, indexed timestamped samples, descriptive statistics, per-sample configured-limit assessments, summary counts, timestamp-window selection, distribution comparison, an analysis service and reporting. No universal reach threshold is assumed. The source does not inspect attack packets or game hitboxes; an above-limit result is not a cheat verdict. Compilation and runtime behavior are unverified. Remaining SourceIdeas Java files: 9.
