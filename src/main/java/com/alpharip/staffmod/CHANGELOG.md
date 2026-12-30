@@ -3514,3 +3514,72 @@ The work remains a prototype framework. No live Minecraft/Forge hooks, packet in
 - Updated all 54 feature record constructors to apply the shared basic privacy filter before retaining payload text in their feature repositories. This reduces accidental retention of obvious token/password/secret/authorization key-value values; it is not comprehensive redaction.
 - Bounded the cross-feature workspace index to the latest 5,000 events, matching the shared bus history capacity and preventing an unbounded in-memory event index.
 - Corrected the verified Java inventory to **3,159 Java files across 289 Java-containing folders**. The count includes the two additional Core workspace Java files.
+
+
+## DectectionCenter — Feature-specific domain engines
+
+Added **54 dedicated domain-engine Java files**, one in every feature folder. Each engine implements algorithms specific to its prototype rather than relying only on the common record/query/repository/analytics framework. Updated all 54 module adapters to expose both their feature service and their domain engine. Rewrote the parent Detection Center README as the index of the 54 feature engines and their responsibilities.
+
+### Engine implementations
+- **DetectionAlertCenter/AlertCenterEngine.java** — severity filtering and counts by level.
+- **DetectionAlertComparison/AlertComparisonEngine.java** — expected-versus-actual comparison with agreement metrics.
+- **DetectionAlertEscalation/AlertEscalationEngine.java** — ordered escalation threshold resolution.
+- **DetectionAlertHistory/AlertHistoryEngine.java** — time-window retention filtering.
+- **DetectionAlertLevels/AlertLevelsEngine.java** — numeric score-to-severity resolution.
+- **DetectionAlertRouting/AlertRoutingEngine.java** — case-insensitive destination resolution.
+- **DetectionAlertSearch/AlertSearchEngine.java** — kind and text filtering.
+- **DetectionAlertSuppression/AlertSuppressionEngine.java** — time-bounded suppression evaluation.
+- **DetectionBenchmarkSuite/BenchmarkSuiteEngine.java** — minimum, maximum, mean, median and p95 statistics.
+- **DetectionBlacklist/BlacklistEngine.java** — normalized identifier matching.
+- **DetectionCPUProfiler/CPUProfilerEngine.java** — average and peak CPU summaries.
+- **DetectionContextWindow/ContextWindowEngine.java** — time filtering and latest-N context selection.
+- **DetectionCooldown/CooldownEngine.java** — clock-aware cooldown readiness.
+- **DetectionDebugConsole/DebugConsoleEngine.java** — severity and text filtering.
+- **DetectionDebugGraph/DebugGraphEngine.java** — timestamp-ordered numeric series extraction.
+- **DetectionDebugOverlay/DebugOverlayEngine.java** — overlay grouping by section.
+- **DetectionDebugTimeline/DebugTimelineEngine.java** — diagnostic gap detection.
+- **DetectionDebugger/DebuggerEngine.java** — breakpoint matching and watch snapshots.
+- **DetectionEventAggregator/EventAggregatorEngine.java** — per-kind event counts.
+- **DetectionEventCapture/EventCaptureEngine.java** — include/exclude capture filtering.
+- **DetectionEventDeduplicator/EventDeduplicatorEngine.java** — stable normalized event fingerprints.
+- **DetectionEventLogger/EventLoggerEngine.java** — log-level threshold comparison.
+- **DetectionEventProfiler/EventProfilerEngine.java** — events-per-second calculation.
+- **DetectionEvidenceAutoLinker/EvidenceAutoLinkerEngine.java** — case and time-window evidence candidate matching.
+- **DetectionExporter/ExporterEngine.java** — CSV serialization with escaping.
+- **DetectionGraph/GraphEngine.java** — breadth-first graph reachability.
+- **DetectionHeatmap/HeatmapEngine.java** — normalized cell intensity.
+- **DetectionIgnoreList/IgnoreListEngine.java** — normalized ignore matching.
+- **DetectionImporter/ImporterEngine.java** — line parsing and oversized-line reporting.
+- **DetectionInvestigationAssistant/InvestigationAssistantEngine.java** — investigation checklist completion ratio.
+- **DetectionMemoryProfiler/MemoryProfilerEngine.java** — average and peak memory summaries.
+- **DetectionPerformanceMonitor/PerformanceMonitorEngine.java** — duration percentile and budget checks.
+- **DetectionPerformanceProfiler/PerformanceProfilerEngine.java** — slowest-operation ranking.
+- **DetectionPermissionGuard/PermissionGuardEngine.java** — all-of and any-of caller-supplied permission checks.
+- **DetectionPrivacyFilter/PrivacyFilterEngine.java** — configurable key-based text redaction.
+- **DetectionProfiles/ProfilesEngine.java** — configuration profile diffing.
+- **DetectionReplayLinker/ReplayLinkerEngine.java** — replay reference resolution.
+- **DetectionReplaySimulator/ReplaySimulatorEngine.java** — linear interpolation across replay samples.
+- **DetectionReviewMode/ReviewModeEngine.java** — read-only and reviewer-confirmation gates.
+- **DetectionRuleEditor/RuleEditorEngine.java** — basic expression structure validation.
+- **DetectionRuleExporter/RuleExporterEngine.java** — deterministic key/value serialization.
+- **DetectionRuleImporter/RuleImporterEngine.java** — key/value rule parsing.
+- **DetectionRulePreview/RulePreviewEngine.java** — added/removed line-set comparison.
+- **DetectionRuleProfiles/RuleProfilesEngine.java** — ordered inherited/local rule merging.
+- **DetectionRuleRollback/RuleRollbackEngine.java** — safe historical version selection.
+- **DetectionRuleTester/RuleTesterEngine.java** — numeric operator evaluation.
+- **DetectionRuleVersioning/RuleVersioningEngine.java** — latest version and index checks.
+- **DetectionScenarioSimulator/ScenarioSimulatorEngine.java** — threshold-based scenario result summaries.
+- **DetectionScreenshotCapture/ScreenshotCaptureEngine.java** — external screenshot-reference validation.
+- **DetectionSimulationMode/SimulationModeEngine.java** — simulation state-transition validation.
+- **DetectionThresholdSimulator/ThresholdSimulatorEngine.java** — candidate threshold sweep.
+- **DetectionTimeline/TimelineEngine.java** — timestamp-range selection and ordering.
+- **DetectionTrainingMode/TrainingModeEngine.java** — attempt score and best-score summary.
+- **DetectionWhitelist/WhitelistEngine.java** — normalized trusted-identifier matching.
+
+### Integration updates
+- **All 54 feature Module.java files** — now construct and expose their matching domain engine through `getEngine()`, alongside their existing feature service. Accepted module publications continue to be recorded locally and broadcast to the shared event bus.
+- **DectectionCenter/README.md** — updated the complete feature index and cross-feature workflow.
+- **README.md** — updated the verified repository inventory from **3,159 Java files** to **3,213 Java files** across **289 Java-containing folders**.
+
+### Boundaries
+These engines operate on caller-supplied values and records. They do not add live Minecraft/Forge collection, packet inspection, automatic player monitoring, punishments, external persistence, Supabase, GUI or production hooks. Some parsers and expression checks intentionally implement a small documented prototype format, not a full external standard. Compilation, automated tests, Java 8 compatibility and in-game behavior have not been verified.

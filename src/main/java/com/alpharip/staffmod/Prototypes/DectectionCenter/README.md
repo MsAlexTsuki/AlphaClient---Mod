@@ -1,99 +1,252 @@
 # DectectionCenter — Expanded Combined Detection Center
 
-**Branch:** `mod-ideas`
 **Feature prototypes:** 54
-**Java files after expansion:** 444
-**Feature Java files:** 432 (eight per feature)
-**Shared Core Java files:** 12
+**Java files:** 498 (nine per feature + twelve shared Core files)
+**Per feature:** original class, module adapter, validator, record model, query, repository, analytics, service and domain engine.
 
-## Architecture
+Each feature is isolated in its own folder. The original class and public API remain available. The feature service provides bounded, timestamped records and filters; the domain engine adds algorithms specific to that feature rather than relying only on a generic adapter.
 
-Each of the 54 ideas remains in its own folder. Every feature now contains:
-1. The original Java class with its existing public API and behavior.
-2. A feature module adapter that owns a feature service and publishes accepted records.
-3. A feature-specific event validator.
-4. An immutable typed record model.
-5. A filter query supporting kind, text and timestamp ranges.
-6. A bounded, synchronized repository with lookup, removal and defensive snapshots.
-7. A feature analytics class with totals, per-kind counts, critical markers, timestamps, payload statistics and numeric averages.
-8. A feature service that creates records, exposes the feature-specific operation, supports querying and generates analytics.
-9. A README documenting the feature and every Java file.
+## Feature engines
 
-## All 54 feature areas
+### DetectionAlertCenter
+- **AlertCenterEngine.java** — severity filtering and counts by level.
+- **Module integration:** `DetectionAlertCenterModule` exposes both `AlertCenterService` and `AlertCenterEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
 
-- **DetectionAlertCenter** (`alerts`) — Collects and queries alert records from detection components.
-- **DetectionAlertComparison** (`alerts`) — Compares alert records against reference labels and stores comparison outcomes.
-- **DetectionAlertEscalation** (`alerts`) — Tracks escalation counts and escalation events by alert identifier.
-- **DetectionAlertHistory** (`alerts`) — Maintains alert history entries and timestamped history queries.
-- **DetectionAlertLevels** (`alerts`) — Defines ordered alert severity and records severity decisions for reporting.
-- **DetectionAlertRouting** (`alerts`) — Maps alert levels to destinations and records routing decisions.
-- **DetectionAlertSearch** (`alerts`) — Indexes alert text and supports filtered searches over stored alert records.
-- **DetectionAlertSuppression** (`alerts`) — Tracks suppressed alert keys and records why an alert was suppressed.
-- **DetectionBenchmarkSuite** (`performance`) — Stores benchmark measurements and calculates aggregate and percentile statistics.
-- **DetectionBlacklist** (`policy`) — Maintains configured identifiers requiring special review and records policy changes.
-- **DetectionContextWindow** (`context`) — Maintains bounded contextual records with searchable time and source filters.
-- **DetectionCooldown** (`alerts`) — Tracks keyed cooldown decisions using caller-provided timestamps rather than a hidden clock.
-- **DetectionCPUProfiler** (`performance`) — Stores CPU measurements and derives average, peak and trend summaries.
-- **DetectionDebugConsole** (`debugging`) — Stores structured diagnostic messages with severity and searchable text.
-- **DetectionDebugger** (`debugging`) — Organizes debug sessions, trace records and diagnostic state without attaching live game hooks.
-- **DetectionDebugGraph** (`debugging`) — Stores named numeric debug series and supports graph-ready snapshots.
-- **DetectionDebugOverlay** (`debugging`) — Stores overlay sections and key/value display entries for a future UI renderer.
-- **DetectionDebugTimeline** (`debugging`) — Stores timestamped diagnostic markers and returns chronological debug traces.
-- **DetectionEventAggregator** (`events`) — Aggregates event counts by category and exposes timestamped aggregate inputs.
-- **DetectionEventCapture** (`events`) — Captures typed event records and maintains a bounded searchable capture history.
-- **DetectionEventDeduplicator** (`events`) — Tracks event fingerprints and records accepted or duplicate decisions.
-- **DetectionEventLogger** (`events`) — Stores structured event log entries with level-aware filtering and query support.
-- **DetectionEventProfiler** (`performance`) — Aggregates event counters and event-rate measurements by event name.
-- **DetectionEvidenceAutoLinker** (`evidence`) — Associates detection cases with evidence references and records link provenance.
-- **DetectionExporter** (`data-transfer`) — Builds export-ready records and manifests without writing files or transmitting data.
-- **DetectionGraph** (`visualization`) — Stores directed detection relationships and exposes graph-ready node and edge snapshots.
-- **DetectionHeatmap** (`visualization`) — Aggregates event intensity by caller-defined heatmap cell and timestamp.
-- **DetectionIgnoreList** (`policy`) — Maintains ignored identifiers and records explicit ignore-list changes.
-- **DetectionImporter** (`data-transfer`) — Stages import records, validates them and exposes a reviewable import preview.
-- **DetectionInvestigationAssistant** (`investigation`) — Tracks investigation cases, ordered steps and completion summaries for manual review.
-- **DetectionMemoryProfiler** (`performance`) — Stores memory measurements and calculates averages, peaks and sample trends.
-- **DetectionPerformanceMonitor** (`performance`) — Tracks operation durations and exposes rolling latency, peak and percentile summaries.
-- **DetectionPerformanceProfiler** (`performance`) — Profiles named operations independently and compares accumulated duration samples.
-- **DetectionPermissionGuard** (`policy`) — Evaluates caller-supplied permission decisions and audits allowed or denied outcomes.
-- **DetectionPrivacyFilter** (`privacy`) — Applies configurable redaction rules to supplied text and records redaction outcomes.
-- **DetectionProfiles** (`configuration`) — Stores named configuration profiles and produces immutable snapshots and profile diffs.
-- **DetectionReplayLinker** (`replay`) — Associates detection IDs with replay references and maintains a searchable link history.
-- **DetectionReplaySimulator** (`replay`) — Stores replay samples and supports deterministic sequence summaries and playback planning.
-- **DetectionReviewMode** (`review`) — Tracks review mode, review sessions and explicit human review decisions.
-- **DetectionRuleEditor** (`rules`) — Maintains rule drafts, validates draft metadata and records draft revisions.
-- **DetectionRuleExporter** (`rules`) — Serializes caller-supplied rule definitions into export documents and manifests.
-- **DetectionRuleImporter** (`rules`) — Parses and stages caller-supplied rule definitions for validation and preview.
-- **DetectionRulePreview** (`rules`) — Creates read-only rule previews and compares draft text with a supplied baseline.
-- **DetectionRuleProfiles** (`rules`) — Groups rules into named profiles and produces profile-level rule snapshots.
-- **DetectionRuleRollback** (`rules`) — Stores historical rule snapshots and records explicit rollback selections.
-- **DetectionRuleTester** (`rules`) — Evaluates rule test cases and records pass/fail results with diagnostic details.
-- **DetectionRuleVersioning** (`rules`) — Tracks rule versions and supports version history, comparison and rollback planning.
-- **DetectionScenarioSimulator** (`simulation`) — Stores scenario inputs and outcomes and provides deterministic scenario-run summaries.
-- **DetectionScreenshotCapture** (`evidence`) — Manages screenshot capture requests and references returned by an external capture provider.
-- **DetectionSimulationMode** (`simulation`) — Maintains isolated simulation sessions and records simulated events without affecting live gameplay.
-- **DetectionThresholdSimulator** (`simulation`) — Sweeps candidate thresholds against supplied scores and summarizes pass/fail distributions.
-- **DetectionTimeline** (`visualization`) — Stores timestamped detection events and provides chronological filtering and summaries.
-- **DetectionTrainingMode** (`training`) — Tracks training sessions, attempts and progress without modifying live detection decisions.
-- **DetectionWhitelist** (`policy`) — Maintains trusted identifiers and records explicit whitelist changes and decisions.
+### DetectionAlertComparison
+- **AlertComparisonEngine.java** — expected-versus-actual comparison with agreement metrics.
+- **Module integration:** `DetectionAlertComparisonModule` exposes both `AlertComparisonService` and `AlertComparisonEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
 
-## Shared cross-feature flow
+### DetectionAlertEscalation
+- **AlertEscalationEngine.java** — ordered escalation threshold resolution.
+- **Module integration:** `DetectionAlertEscalationModule` exposes both `AlertEscalationService` and `AlertEscalationEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
 
-The 12 Core Java files provide module registration, event validation, a bounded shared event bus, immutable event envelopes, listener contracts, privacy filtering and a workspace index. Every module's accepted publication is stored in its own feature repository and also sent to the common event bus. The workspace subscribes to that bus, so events from all 54 modules become searchable and countable in one cross-feature view.
+### DetectionAlertHistory
+- **AlertHistoryEngine.java** — time-window retention filtering.
+- **Module integration:** `DetectionAlertHistoryModule` exposes both `AlertHistoryService` and `AlertHistoryEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
 
-## Feature-specific service entry points
+### DetectionAlertLevels
+- **AlertLevelsEngine.java** — numeric score-to-severity resolution.
+- **Module integration:** `DetectionAlertLevelsModule` exposes both `AlertLevelsService` and `AlertLevelsEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
 
-Each feature service exposes a named operation documented in its own README, such as `addAlert`, `recordCpuSample`, `recordPermissionCheck`, `recordRuleDraft`, `recordScreenshotReference` or `recordTrainingAttempt`. The module also exposes `getService()` for direct access through the registry.
+### DetectionAlertRouting
+- **AlertRoutingEngine.java** — case-insensitive destination resolution.
+- **Module integration:** `DetectionAlertRoutingModule` exposes both `AlertRoutingService` and `AlertRoutingEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
 
-## Important boundaries
+### DetectionAlertSearch
+- **AlertSearchEngine.java** — kind and text filtering.
+- **Module integration:** `DetectionAlertSearchModule` exposes both `AlertSearchService` and `AlertSearchEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
 
-- Original classes and their public APIs are retained.
-- New feature services add a structured record/query/repository/analytics workflow; they do not silently rewrite the original component's existing storage semantics.
-- Events and records are caller-supplied. There are no live Minecraft/Forge hooks, packet inspection, player tracking or automated cheat verdicts.
-- Screenshot capture is represented by external references only; no screen capture implementation is added.
-- Import/export features prepare and track data in memory; no filesystem writes or network transfers are added.
-- Permission decisions remain caller-supplied. Alpha rank, Founder/Owner and StaffMods permission rules are unchanged.
-- Storage is process-local and bounded per feature. Restart persistence, Supabase, GUI and production registration are not included.
-- The privacy filter is basic and is not a complete security boundary.
+### DetectionAlertSuppression
+- **AlertSuppressionEngine.java** — time-bounded suppression evaluation.
+- **Module integration:** `DetectionAlertSuppressionModule` exposes both `AlertSuppressionService` and `AlertSuppressionEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionBenchmarkSuite
+- **BenchmarkSuiteEngine.java** — minimum, maximum, mean, median and p95 statistics.
+- **Module integration:** `DetectionBenchmarkSuiteModule` exposes both `BenchmarkSuiteService` and `BenchmarkSuiteEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionBlacklist
+- **BlacklistEngine.java** — normalized identifier matching.
+- **Module integration:** `DetectionBlacklistModule` exposes both `BlacklistService` and `BlacklistEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionCPUProfiler
+- **CPUProfilerEngine.java** — average and peak CPU summaries.
+- **Module integration:** `DetectionCPUProfilerModule` exposes both `CPUProfilerService` and `CPUProfilerEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionContextWindow
+- **ContextWindowEngine.java** — time filtering and latest-N context selection.
+- **Module integration:** `DetectionContextWindowModule` exposes both `ContextWindowService` and `ContextWindowEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionCooldown
+- **CooldownEngine.java** — clock-aware cooldown readiness.
+- **Module integration:** `DetectionCooldownModule` exposes both `CooldownService` and `CooldownEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionDebugConsole
+- **DebugConsoleEngine.java** — severity and text filtering.
+- **Module integration:** `DetectionDebugConsoleModule` exposes both `DebugConsoleService` and `DebugConsoleEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionDebugGraph
+- **DebugGraphEngine.java** — timestamp-ordered numeric series extraction.
+- **Module integration:** `DetectionDebugGraphModule` exposes both `DebugGraphService` and `DebugGraphEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionDebugOverlay
+- **DebugOverlayEngine.java** — overlay grouping by section.
+- **Module integration:** `DetectionDebugOverlayModule` exposes both `DebugOverlayService` and `DebugOverlayEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionDebugTimeline
+- **DebugTimelineEngine.java** — diagnostic gap detection.
+- **Module integration:** `DetectionDebugTimelineModule` exposes both `DebugTimelineService` and `DebugTimelineEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionDebugger
+- **DebuggerEngine.java** — breakpoint matching and watch snapshots.
+- **Module integration:** `DetectionDebuggerModule` exposes both `DebuggerService` and `DebuggerEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionEventAggregator
+- **EventAggregatorEngine.java** — per-kind event counts.
+- **Module integration:** `DetectionEventAggregatorModule` exposes both `EventAggregatorService` and `EventAggregatorEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionEventCapture
+- **EventCaptureEngine.java** — include/exclude capture filtering.
+- **Module integration:** `DetectionEventCaptureModule` exposes both `EventCaptureService` and `EventCaptureEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionEventDeduplicator
+- **EventDeduplicatorEngine.java** — stable normalized event fingerprints.
+- **Module integration:** `DetectionEventDeduplicatorModule` exposes both `EventDeduplicatorService` and `EventDeduplicatorEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionEventLogger
+- **EventLoggerEngine.java** — log-level threshold comparison.
+- **Module integration:** `DetectionEventLoggerModule` exposes both `EventLoggerService` and `EventLoggerEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionEventProfiler
+- **EventProfilerEngine.java** — events-per-second calculation.
+- **Module integration:** `DetectionEventProfilerModule` exposes both `EventProfilerService` and `EventProfilerEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionEvidenceAutoLinker
+- **EvidenceAutoLinkerEngine.java** — case and time-window evidence candidate matching.
+- **Module integration:** `DetectionEvidenceAutoLinkerModule` exposes both `EvidenceAutoLinkerService` and `EvidenceAutoLinkerEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionExporter
+- **ExporterEngine.java** — CSV serialization with escaping.
+- **Module integration:** `DetectionExporterModule` exposes both `ExporterService` and `ExporterEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionGraph
+- **GraphEngine.java** — breadth-first graph reachability.
+- **Module integration:** `DetectionGraphModule` exposes both `GraphService` and `GraphEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionHeatmap
+- **HeatmapEngine.java** — normalized cell intensity.
+- **Module integration:** `DetectionHeatmapModule` exposes both `HeatmapService` and `HeatmapEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionIgnoreList
+- **IgnoreListEngine.java** — normalized ignore matching.
+- **Module integration:** `DetectionIgnoreListModule` exposes both `IgnoreListService` and `IgnoreListEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionImporter
+- **ImporterEngine.java** — line parsing and oversized-line reporting.
+- **Module integration:** `DetectionImporterModule` exposes both `ImporterService` and `ImporterEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionInvestigationAssistant
+- **InvestigationAssistantEngine.java** — investigation checklist completion ratio.
+- **Module integration:** `DetectionInvestigationAssistantModule` exposes both `InvestigationAssistantService` and `InvestigationAssistantEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionMemoryProfiler
+- **MemoryProfilerEngine.java** — average and peak memory summaries.
+- **Module integration:** `DetectionMemoryProfilerModule` exposes both `MemoryProfilerService` and `MemoryProfilerEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionPerformanceMonitor
+- **PerformanceMonitorEngine.java** — duration percentile and budget checks.
+- **Module integration:** `DetectionPerformanceMonitorModule` exposes both `PerformanceMonitorService` and `PerformanceMonitorEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionPerformanceProfiler
+- **PerformanceProfilerEngine.java** — slowest-operation ranking.
+- **Module integration:** `DetectionPerformanceProfilerModule` exposes both `PerformanceProfilerService` and `PerformanceProfilerEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionPermissionGuard
+- **PermissionGuardEngine.java** — all-of and any-of caller-supplied permission checks.
+- **Module integration:** `DetectionPermissionGuardModule` exposes both `PermissionGuardService` and `PermissionGuardEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionPrivacyFilter
+- **PrivacyFilterEngine.java** — configurable key-based text redaction.
+- **Module integration:** `DetectionPrivacyFilterModule` exposes both `PrivacyFilterService` and `PrivacyFilterEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionProfiles
+- **ProfilesEngine.java** — configuration profile diffing.
+- **Module integration:** `DetectionProfilesModule` exposes both `ProfilesService` and `ProfilesEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionReplayLinker
+- **ReplayLinkerEngine.java** — replay reference resolution.
+- **Module integration:** `DetectionReplayLinkerModule` exposes both `ReplayLinkerService` and `ReplayLinkerEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionReplaySimulator
+- **ReplaySimulatorEngine.java** — linear interpolation across replay samples.
+- **Module integration:** `DetectionReplaySimulatorModule` exposes both `ReplaySimulatorService` and `ReplaySimulatorEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionReviewMode
+- **ReviewModeEngine.java** — read-only and reviewer-confirmation gates.
+- **Module integration:** `DetectionReviewModeModule` exposes both `ReviewModeService` and `ReviewModeEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionRuleEditor
+- **RuleEditorEngine.java** — basic expression structure validation.
+- **Module integration:** `DetectionRuleEditorModule` exposes both `RuleEditorService` and `RuleEditorEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionRuleExporter
+- **RuleExporterEngine.java** — deterministic key/value serialization.
+- **Module integration:** `DetectionRuleExporterModule` exposes both `RuleExporterService` and `RuleExporterEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionRuleImporter
+- **RuleImporterEngine.java** — key/value rule parsing.
+- **Module integration:** `DetectionRuleImporterModule` exposes both `RuleImporterService` and `RuleImporterEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionRulePreview
+- **RulePreviewEngine.java** — added/removed line-set comparison.
+- **Module integration:** `DetectionRulePreviewModule` exposes both `RulePreviewService` and `RulePreviewEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionRuleProfiles
+- **RuleProfilesEngine.java** — ordered inherited/local rule merging.
+- **Module integration:** `DetectionRuleProfilesModule` exposes both `RuleProfilesService` and `RuleProfilesEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionRuleRollback
+- **RuleRollbackEngine.java** — safe historical version selection.
+- **Module integration:** `DetectionRuleRollbackModule` exposes both `RuleRollbackService` and `RuleRollbackEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionRuleTester
+- **RuleTesterEngine.java** — numeric operator evaluation.
+- **Module integration:** `DetectionRuleTesterModule` exposes both `RuleTesterService` and `RuleTesterEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionRuleVersioning
+- **RuleVersioningEngine.java** — latest version and index checks.
+- **Module integration:** `DetectionRuleVersioningModule` exposes both `RuleVersioningService` and `RuleVersioningEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionScenarioSimulator
+- **ScenarioSimulatorEngine.java** — threshold-based scenario result summaries.
+- **Module integration:** `DetectionScenarioSimulatorModule` exposes both `ScenarioSimulatorService` and `ScenarioSimulatorEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionScreenshotCapture
+- **ScreenshotCaptureEngine.java** — external screenshot-reference validation.
+- **Module integration:** `DetectionScreenshotCaptureModule` exposes both `ScreenshotCaptureService` and `ScreenshotCaptureEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionSimulationMode
+- **SimulationModeEngine.java** — simulation state-transition validation.
+- **Module integration:** `DetectionSimulationModeModule` exposes both `SimulationModeService` and `SimulationModeEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionThresholdSimulator
+- **ThresholdSimulatorEngine.java** — candidate threshold sweep.
+- **Module integration:** `DetectionThresholdSimulatorModule` exposes both `ThresholdSimulatorService` and `ThresholdSimulatorEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionTimeline
+- **TimelineEngine.java** — timestamp-range selection and ordering.
+- **Module integration:** `DetectionTimelineModule` exposes both `TimelineService` and `TimelineEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionTrainingMode
+- **TrainingModeEngine.java** — attempt score and best-score summary.
+- **Module integration:** `DetectionTrainingModeModule` exposes both `TrainingModeService` and `TrainingModeEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+### DetectionWhitelist
+- **WhitelistEngine.java** — normalized trusted-identifier matching.
+- **Module integration:** `DetectionWhitelistModule` exposes both `WhitelistService` and `WhitelistEngine`; accepted module publications are stored in the local feature repository and broadcast to the shared event bus.
+
+## Shared Core
+
+The twelve Core classes provide module registration, event validation, a bounded shared event bus, immutable event envelopes, listener contracts, basic privacy filtering, and a cross-feature workspace. The workspace indexes the latest 5,000 events, supports cross-module/type/text searches, exposes module lookup and returns aggregate counts by module and event type.
+
+## Cross-feature workflow
+
+1. A caller submits an event through a registered feature module.
+2. The feature validator checks the event envelope.
+3. The feature service creates a typed record in its bounded repository.
+4. The feature engine is available for domain-specific analysis and decisions.
+5. The module publishes the accepted event to the shared bus.
+6. The workspace indexes the event so staff tools can search and aggregate across all 54 features.
+
+## Boundaries
+
+- Original classes and public APIs are retained.
+- Feature services add an additional structured record/query/analytics workflow; they do not silently rewrite the original component's existing storage behavior.
+- All inputs are caller-supplied. No live Minecraft/Forge hooks, packet inspection, player tracking or automated cheat verdicts are included.
+- Screenshot capture validates external references only; it does not capture the screen.
+- Import/export helpers prepare in-memory data only; no file system writes or network transfers are added.
+- Permission checks use caller-supplied permission sets. Alpha rank, Founder/Owner and StaffMods permission rules are unchanged.
+- Storage is process-local and bounded per feature. No Supabase, remote persistence, GUI or production registration is added.
+- Privacy redaction is basic, not a complete security boundary.
 - Compilation, automated tests, Java 8 compatibility and in-game behavior have not been verified.
 
-See each feature README and `Core/README.md` for implementation details.
+See each feature README and `Core/README.md` for the full file-by-file responsibilities.
