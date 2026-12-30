@@ -3458,3 +3458,28 @@ Expanded the original caller-driven response collector into a 12-Java-file stand
 
 ## Expanded source idea: KnockbackMovementAnalyzer
 Expanded the original finite scalar observation store into a 12-Java-file standalone prototype under `Prototypes/anticheat-clientside/KnockbackMovementAnalyzer/`. Preserves the original non-final public class and all five public methods, finite-only recording, ignored non-finite inputs, insertion order, unmodifiable defensive-copy snapshot, empty mean of 0.0, insertion-order mean summation, and reset behavior. Adds immutable analysis snapshots, validation, distribution and adjacent-sequence statistics, inclusive value/sign filtering, a service facade, and report formatting. The source does not define the scalar's unit or physical meaning; no live movement capture or cheat verdict is implemented. Remaining SourceIdeas Java files: 28. Compilation and runtime behavior are unverified.
+
+
+## Knockback Tracking
+
+Folder: `Prototypes/anticheat-clientside/KnockbackTracking/` — 14 Java files plus a dedicated README.
+
+- **KnockbackTracking.java** — Preserves the original final public class, public feature constants, enabled-state API, option API, record API, search behavior, and clear behavior. Null/blank option keys remain ignored; null option values remove entries; null records remain ignored; blank records and duplicates remain accepted; retrieval remains insertion-ordered and unmodifiable through defensive copies. Search remains case-insensitive substring matching using `Locale.ROOT`. Clearing records does not clear options or reset enabled state. Adds snapshot and analysis entry points.
+- **KnockbackTrackingSnapshot.java** — Adds an immutable defensive copy of enabled state, options, and records, plus size, empty-state, and insertion-ordered distinct-record accessors.
+- **KnockbackTrackingSettings.java** — Adds an analysis-only maximum record count, defaulting to 10,000. It does not cap the original recording API.
+- **KnockbackTrackingValidation.java** — Adds immutable validation state and diagnostic messages.
+- **KnockbackTrackingValidator.java** — Checks missing inputs, non-positive analysis limits, oversized snapshots, and null records in externally constructed snapshots.
+- **KnockbackTrackingStatistics.java** — Adds total, distinct, duplicate-occurrence, and blank-record counts, plus exact-string frequency data.
+- **KnockbackTrackingAnalysisResult.java** — Combines structural validation with optional descriptive statistics.
+- **KnockbackTrackingAnalysisEngine.java** — Calculates exact-string frequencies and duplicate summaries without parsing record contents as knockback measurements.
+- **KnockbackTrackingAnalysisService.java** — Coordinates validation and analysis using default or injected dependencies.
+- **KnockbackTrackingQuery.java** — Defines optional case-sensitive or case-insensitive substring criteria.
+- **KnockbackTrackingFilter.java** — Filters immutable snapshots without mutating the source.
+- **KnockbackTrackingReportFormatter.java** — Formats validation and record statistics while explicitly limiting interpretation.
+- **KnockbackTrackingOption.java** — Adds an immutable key/value representation for export-oriented callers.
+- **KnockbackTrackingRecordSearch.java** — Adds reusable case-insensitive search over immutable snapshots.
+- Added a dedicated README documenting the preserved API, all fourteen Java files, example usage, scope boundaries, and verification status.
+- Updated the central StaffMod README and this anti-cheat category README. Remaining SourceIdeas Java files: 27.
+- Removed the original `SourceIdeas/anticheat Client-Side/KnockbackTracking.java` after preserving its public API and behavior.
+
+The original description mentions measured horizontal and vertical knockback values, but the original API stores only opaque strings. It defines no structured record schema, units, coordinate system, timestamps, capture source, measurement method, expected physics, player/environment context, or legitimate thresholds. No parsing assumptions, measurement calculations, or cheat classifications were introduced. No Minecraft/Forge hooks, packet capture, persistence, networking, Supabase, GUI/HUD, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. The original collector is not synchronized; its threading contract was not changed. Compilation, automated tests, Java 8/Forge compatibility, concurrent access, and in-game behavior have not been verified.
