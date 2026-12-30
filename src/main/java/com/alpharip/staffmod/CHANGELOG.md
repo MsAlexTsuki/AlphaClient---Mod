@@ -4114,3 +4114,26 @@ The prototype evaluates caller-supplied context attributes and caller-defined ru
 - Removed the original `SourceIdeas/anticheat Client-Side/DamageMovementAnalyzer.java` after preserving its collector API in the prototype facade.
 
 The original source does not define whether its doubles represent damage, movement, or another measurement. The prototype therefore treats them as generic numeric observations and does not infer physical units or event meaning. It does not collect live Minecraft/Forge events, inspect entities or packets, model knockback, calibrate cheat thresholds, issue cheat verdicts, or trigger alerts or punishments. No persistence, Supabase, GUI, or runtime/Core integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, and in-game behavior have not been verified.
+
+
+#### DecelerationAnalyzer — discrete observation sequence analysis prototype
+
+- Expanded the original finite-double observation collector into a 12-Java-file standalone prototype under `Prototypes/anticheat-clientside/DecelerationAnalyzer/`.
+- **DecelerationAnalyzer.java** — Preserves the original `addObservation(double)`, `getObservations()`, `getObservationCount()`, `getAverage()`, and `clear()` public API. Adds synchronized access, defensive unmodifiable snapshots, and an optional analysis entry point.
+- **DecelerationSettings.java** — Adds a configurable maximum observation count and an optional minimum-decrease threshold for flagging sufficiently large downward sample changes.
+- **DecelerationValidation.java** — Adds an immutable validation result with diagnostic messages and an explicit validity state.
+- **DecelerationValidator.java** — Validates missing inputs, missing settings, non-positive maximum counts, negative/non-finite thresholds, excessive observation counts, null observations, and NaN/infinite values.
+- **DecelerationSample.java** — Represents each supplied numeric observation with its original insertion index.
+- **DecelerationStep.java** — Stores the current value, first discrete difference from the previous observation, second discrete difference from the previous first difference, and decrease/significance flags.
+- **DecelerationTrend.java** — Defines increasing, decreasing, flat, mixed, and insufficient-data classifications for the ordered value sequence.
+- **DecelerationStatistics.java** — Stores observation count, minimum, maximum, arithmetic mean, first and last values, total change, mean change per sample interval, mean absolute change, mean second discrete difference, largest single decrease, and decreasing/increasing/unchanged counts.
+- **DecelerationAnalysis.java** — Provides an immutable aggregate of validation, indexed samples, per-step results, descriptive statistics, and trend classification.
+- **DecelerationEngine.java** — Implements validation and first/second discrete-difference calculations while retaining input order. Computes descriptive metrics and applies the optional decrease threshold without assigning a cheat verdict.
+- **DecelerationService.java** — Adds a service facade that coordinates analysis through the engine.
+- **DecelerationReportFormatter.java** — Formats validation messages, sequence trend, descriptive statistics, and change counts; explicitly documents that sample-index differences are not physical acceleration measurements.
+- Added a dedicated README describing the original API, every Java file, calculations, example usage, limitations, and verification status.
+- Updated the central StaffMod README and anti-cheat category README.
+- Updated the StaffMod CHANGELOG with a detailed description of all 12 Java files.
+- Removed the original `SourceIdeas/anticheat Client-Side/DecelerationAnalyzer.java` after preserving its public collector API in the prototype facade.
+
+The original source supplies only finite numeric observations and contains no timestamps, units, movement vectors, entity identity, or event types. The prototype therefore calculates unit-agnostic differences per sample index; it does not claim to calculate physical deceleration. It does not collect live Minecraft/Forge movement events, inspect player velocity, measure elapsed time, model ground/air/liquid/vehicle states, detect knockback, calibrate cheat thresholds, issue cheat verdicts, or trigger alerts/punishments. No persistence, Supabase, GUI, runtime/Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency stress testing, and in-game behavior have not been verified.

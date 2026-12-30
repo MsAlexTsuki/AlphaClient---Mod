@@ -85,3 +85,7 @@ Expanded into `ContextAwareDetection/` with 11 Java files and a dedicated README
 
 ## DamageMovementAnalyzer
 Expanded the original finite-double observation collector into an 11-Java-file standalone prototype in `DamageMovementAnalyzer/`. Preserves `record`, `size`, `snapshot`, `mean`, and `reset`; adds configurable sample limits, validation, per-sample deltas, descriptive statistics, trend classification, significant-delta flags, aggregate results, and report formatting. The source does not identify the values' physical meaning, so the prototype treats them as generic numeric observations. No live game collection or cheat verdicts are included; compilation and runtime behavior are unverified.
+
+
+## Expanded source idea: DecelerationAnalyzer
+Expanded the original finite-double observation collector into a 12-Java-file standalone prototype under `DecelerationAnalyzer/`. Preserves `addObservation`, `getObservations`, `getObservationCount`, `getAverage`, and `clear`; adds synchronized collection access, validation, indexed samples, first and second discrete differences, direction counts, descriptive statistics, configurable decrease threshold, aggregate analysis, and report formatting. Since the source contains no timestamps or units, all differences are per sample index; physical deceleration is not calculated. No live game collection or cheat verdicts are included. Compilation and runtime behavior are unverified.

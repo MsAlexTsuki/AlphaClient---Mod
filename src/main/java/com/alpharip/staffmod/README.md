@@ -3070,3 +3070,23 @@ Prototype folder: `Prototypes/anticheat-clientside/DamageMovementAnalyzer/`
 - **DamageMovementReportFormatter.java** — Formats validation, statistics, trend, and change counts while documenting that no damage/movement semantics or cheat verdicts are inferred.
 
 The original source stores generic finite doubles and does not define their physical meaning. The prototype therefore analyzes generic numeric sequences only. It does not collect Minecraft/Forge events, inspect entities or packets, model knockback, calibrate cheat thresholds, issue verdicts, or trigger alerts or punishments. No persistence, Supabase, GUI, or runtime/Core integration is included. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, and in-game behavior have not been verified.
+
+
+## DecelerationAnalyzer — client-side anti-cheat observation prototype
+
+Prototype folder: `Prototypes/anticheat-clientside/DecelerationAnalyzer/`
+
+- **DecelerationAnalyzer.java** — Preserves the original `addObservation`, `getObservations`, `getObservationCount`, `getAverage`, and `clear` API; synchronizes collection access, returns defensive unmodifiable snapshots, and adds an optional analysis entry point.
+- **DecelerationSettings.java** — Configures the maximum observation count and optional minimum decrease threshold.
+- **DecelerationValidation.java** — Stores immutable validation diagnostics and an explicit validity state.
+- **DecelerationValidator.java** — Checks missing inputs, invalid configuration, observation-count limits, null values, and non-finite observations.
+- **DecelerationSample.java** — Represents each supplied observation with its insertion index and numeric value.
+- **DecelerationStep.java** — Stores each sample's value, first discrete difference, second discrete difference, and decrease/significance flags.
+- **DecelerationTrend.java** — Defines increasing, decreasing, flat, mixed, and insufficient-data sequence classifications.
+- **DecelerationStatistics.java** — Stores sample count, minimum, maximum, mean, total change, mean change per sample interval, mean absolute change, mean second discrete difference, largest decrease, and direction counts.
+- **DecelerationAnalysis.java** — Bundles validation, indexed samples, per-step calculations, aggregate statistics, and trend classification.
+- **DecelerationEngine.java** — Validates input and calculates first/second discrete differences and descriptive metrics while preserving sample order.
+- **DecelerationService.java** — Provides the service-level analysis entry point.
+- **DecelerationReportFormatter.java** — Produces a readable report and explicitly states that sample-index differences do not establish physical deceleration or a cheat verdict.
+
+The original source contains only finite numeric observations; it provides no timestamps, units, movement vectors, entity identity, or event types. The prototype therefore uses unit-agnostic discrete differences rather than claiming physical acceleration/deceleration. It does not collect Minecraft/Forge movement events, read player velocity, measure elapsed time, account for movement states, detect knockback, calibrate cheat thresholds, issue verdicts, or trigger alerts/punishments. No persistence, Supabase, GUI, runtime/Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency stress testing, and in-game behavior have not been verified.
