@@ -3508,3 +3508,26 @@ Folder: `Prototypes/anticheat-clientside/KnockbackTracking/` — 14 Java files p
 - Removed the original `SourceIdeas/anticheat Client-Side/KnockbackTracking.java` after preserving its API and behavior.
 
 The original description mentions horizontal and vertical knockback values, but the original API stores opaque strings only. It defines no structured record schema, units, coordinate system, timestamps, capture source, measurement method, physics model, environmental context, or thresholds. No parsing assumptions or cheat classifications were introduced. No Minecraft/Forge hooks, packet capture, persistence, networking, Supabase, GUI/HUD, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. The original collector is unsynchronized; that threading contract was not changed. Compilation, automated tests, Java 8/Forge compatibility, concurrent access, and in-game behavior have not been verified.
+
+
+## LadderMovementAnalyzer
+
+Folder: `Prototypes/anticheat-clientside/LadderMovementAnalyzer/` — 12 Java files plus a dedicated README.
+
+- **LadderMovementAnalyzer.java** — Preserves the original non-final public class and all five methods: `record(double)`, `size()`, `snapshot()`, `mean()`, and `reset()`. Preserves finite-value acceptance, NaN/infinity rejection, insertion order, unmodifiable defensive snapshots, empty mean of 0.0, insertion-order summation, and reset behavior. Retains the original unsynchronized threading contract. Adds `createSnapshot()` and `analyze()`.
+- **LadderMovementSnapshot.java** — Adds an immutable defensive copy with insertion order, sample count, and empty-state accessors.
+- **LadderMovementSettings.java** — Adds an analysis-only maximum sample count, default 10,000; does not limit recording.
+- **LadderMovementValidation.java** — Adds immutable validation state and diagnostics.
+- **LadderMovementValidator.java** — Checks missing inputs, invalid limits, oversized snapshots, and null/non-finite values in externally constructed snapshots.
+- **LadderMovementStatistics.java** — Adds sample/sign counts, adjacent rising/falling/equal transitions, minimum, maximum, mean, median, nearest-rank P90/P95, population standard deviation, and average absolute adjacent change.
+- **LadderMovementAnalysisResult.java** — Combines validation with optional statistics.
+- **LadderMovementAnalysisEngine.java** — Calculates distribution and sequence statistics while preserving source order; sorts a separate copy for distribution metrics and does not mutate the snapshot.
+- **LadderMovementAnalysisService.java** — Coordinates validation and analysis with default or injected dependencies.
+- **LadderMovementQuery.java** — Defines optional inclusive minimum/maximum bounds and negative/zero/positive sign selection.
+- **LadderMovementFilter.java** — Filters immutable snapshots without changing source observations.
+- **LadderMovementReportFormatter.java** — Produces readable validation and statistical reports with explicit interpretation boundaries.
+- Added a dedicated README documenting the preserved API, every Java file, example usage, scope boundaries, and verification status.
+- Updated the central StaffMod README and this anti-cheat category README. Remaining SourceIdeas Java files: 26.
+- Removed the original `SourceIdeas/anticheat Client-Side/LadderMovementAnalyzer.java` after preserving its public API and behavior.
+
+The original source stores finite scalar doubles but does not define whether a value represents vertical velocity, displacement, distance, a normalized score, or another measurement. It does not define units, coordinate system, sample interval, ladder-contact state, capture point, player/environment context, potion/effect modifiers, server correction behavior, or thresholds. No ladder physics or cheat classifications were invented. No Minecraft/Forge hooks, live movement capture, packet interception, persistence, networking, Supabase, GUI/HUD, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency behavior, and in-game behavior have not been verified.
