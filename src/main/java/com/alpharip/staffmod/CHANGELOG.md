@@ -4222,3 +4222,25 @@ The source defines only caller-supplied key-to-label grouping. It does not defin
 - Removed the original `SourceIdeas/anticheat Client-Side/DetectionEventCorrelator.java` after preserving its three-method collector API and behavior in the prototype facade.
 
 The original source defines only opaque strings in an ordered list. It provides no event schema, timestamps, IDs, categories, correlation keys, or correlation algorithm. The prototype therefore does not correlate event meaning or timing, collect live Minecraft/Forge events, inspect packets, infer causation, issue cheat verdicts, or trigger alerts/punishments. No persistence, Supabase, GUI, runtime/Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrency stress testing, and in-game behavior have not been verified.
+
+
+
+#### DetectionEvidenceBuilder — structured evidence-note review prototype
+
+- Expanded the original evidence-note builder into a 10-Java-file standalone prototype under `Prototypes/anticheat-clientside/DetectionEvidenceBuilder/`.
+- **DetectionEvidenceBuilder.java** — Preserves `add(long,String,String)`, `getEvidence()`, and `clear()`; preserves nested public `EvidenceItem`, its constructor and public final `timestampMillis`, `category`, and `description` fields. Null categories/descriptions still become empty strings; duplicates and insertion order are retained; snapshots remain unmodifiable defensive copies. Adds synchronized access and an optional review entry point.
+- **DetectionEvidenceReviewSettings.java** — Adds configurable maximum item count and optional non-empty category/description requirements.
+- **DetectionEvidenceReviewValidation.java** — Adds immutable validation diagnostics and an explicit validity state.
+- **DetectionEvidenceReviewValidator.java** — Checks missing inputs, invalid limits, excessive item counts, null records and optional blank-field requirements.
+- **DetectionEvidenceReviewStatistics.java** — Adds item count, distinct category count, empty category/description counts, adjacent timestamp decreases in insertion order and earliest/latest timestamp values.
+- **DetectionEvidenceTimeline.java** — Adds an immutable chronological view retaining original insertion indexes; equal timestamps retain deterministic insertion order.
+- **DetectionEvidenceReviewResult.java** — Bundles validation, statistics and the chronological view.
+- **DetectionEvidenceReviewAnalyzer.java** — Validates snapshots, calculates descriptive counts and sorts a separate timeline without changing the builder's insertion order.
+- **DetectionEvidenceReviewService.java** — Adds a service facade that obtains a defensive builder snapshot and delegates analysis.
+- **DetectionEvidenceReviewReportFormatter.java** — Adds readable diagnostics, summary statistics and chronological note formatting with an explicit warning that organization does not authenticate evidence or prove cheating.
+- Added a dedicated README documenting the preserved API, nested item type, null handling, all ten Java files, example usage, boundaries and verification status.
+- Updated the central StaffMod README and anti-cheat category README.
+- Updated the StaffMod CHANGELOG with a detailed responsibility summary for every Java file.
+- Removed the original `SourceIdeas/anticheat Client-Side/DetectionEvidenceBuilder.java` after preserving its API, nested data type and input behavior.
+
+The original source defines only caller-provided timestamps, categories and descriptions. It does not verify evidence authenticity, timestamp accuracy, event identity, causal relationships or detector output. The prototype does not collect live Minecraft/Forge events, inspect packets, produce confidence scores, infer cheating, or trigger alerts/punishments. No persistence, Supabase, GUI, runtime/Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrency stress testing and in-game behavior have not been verified.

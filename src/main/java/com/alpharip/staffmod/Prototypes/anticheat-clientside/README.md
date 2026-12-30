@@ -105,3 +105,7 @@ Expanded the original caller-supplied key-to-label grouping collector into a 10-
 
 ## Expanded source idea: DetectionEventCorrelator
 Expanded the original opaque-string event-reference collector into a 9-Java-file standalone prototype under `DetectionEventCorrelator/`. Preserves `add`, `snapshot`, and `clear`: only null is rejected, all other strings including empty strings are retained unchanged, snapshots are immutable defensive copies, and insertion order is retained. Adds synchronized access, optional snapshot analysis, configurable analysis bounds, validation diagnostics, immutable statistics/results, a service facade and report formatting. Since the source defines no event schema, timestamps, keys or correlation algorithm, analysis is limited to exact-string counts and does not infer event relationships or cheat verdicts. Compilation and runtime behavior are unverified.
+
+
+## Expanded source idea: DetectionEvidenceBuilder
+Expanded the original insertion-ordered evidence-note builder into a 10-Java-file standalone prototype under `DetectionEvidenceBuilder/`. Preserves `add`, `getEvidence`, `clear`, nested `EvidenceItem`, public final fields, null-to-empty category/description conversion and duplicate retention. Adds synchronized access, optional validation, configurable review settings, immutable results/statistics, a chronological view retaining original indexes, a service facade and report formatting. It only organizes caller-provided notes and does not authenticate evidence or determine cheating. Compilation/runtime behavior unverified.

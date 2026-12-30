@@ -3159,3 +3159,20 @@ Folder: `Prototypes/anticheat-clientside/DetectionEventCorrelator/`
 - **DetectionEventCorrelationReportFormatter.java** — Formats validation and count output with an explicit interpretation boundary.
 
 The source defines only an ordered list of opaque strings. It does not define event identity, timestamps, event types, correlation keys or a correlation algorithm. The prototype therefore does not correlate events, collect Minecraft/Forge events, inspect packets, infer causation, issue cheat verdicts, or trigger alerts/punishments. No persistence, Supabase, GUI, runtime/Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrency stress testing and in-game behavior have not been verified.
+
+
+## DetectionEvidenceBuilder
+Folder: `Prototypes/anticheat-clientside/DetectionEvidenceBuilder/`
+
+- **DetectionEvidenceBuilder.java** — Preserves `add`, `getEvidence`, `clear`, nested `EvidenceItem`, its public fields and null-to-empty behavior; adds synchronized access and optional review.
+- **DetectionEvidenceReviewSettings.java** — Configures maximum note count and optional non-empty category/description requirements.
+- **DetectionEvidenceReviewValidation.java** — Stores immutable validation diagnostics and validity.
+- **DetectionEvidenceReviewValidator.java** — Checks missing inputs, invalid limits, oversized lists, null items and optional blank-field requirements.
+- **DetectionEvidenceReviewStatistics.java** — Stores item/category counts, empty-field counts, timestamp decreases in insertion order and timestamp range.
+- **DetectionEvidenceTimeline.java** — Exposes an immutable timestamp-sorted view retaining original insertion indexes.
+- **DetectionEvidenceReviewResult.java** — Combines validation, statistics and timeline.
+- **DetectionEvidenceReviewAnalyzer.java** — Validates notes, calculates descriptive statistics and creates a stable chronological view without changing collector order.
+- **DetectionEvidenceReviewService.java** — Provides a service facade over defensive snapshots.
+- **DetectionEvidenceReviewReportFormatter.java** — Formats diagnostics, statistics and chronological notes with interpretation limitations.
+
+Notes remain caller-supplied. The prototype does not authenticate evidence, verify timestamps, collect live Minecraft/Forge events, establish causation, generate confidence scores, issue cheat verdicts or trigger alerts/punishments. No persistence, Supabase, GUI, runtime/Core, Alpha Launcher, rank or permission integration was added. Compilation, tests, Java 8/Forge compatibility, concurrency and in-game behavior are unverified.
