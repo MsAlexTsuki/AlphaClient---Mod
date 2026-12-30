@@ -3298,3 +3298,21 @@ Folder: `Prototypes/anticheat-clientside/FirstHitReactionTime/`
 - `FirstHitReactionTimeReportFormatter.java` formats review output without declaring cheating.
 
 The prototype only stores and reviews caller-reported observation and hit timestamps. It does not collect combat events or define human reaction baselines. Compilation and runtime behavior are unverified.
+
+
+## FlyAnalyzer — flight-observation review prototype
+
+Folder: `Prototypes/anticheat-clientside/FlyAnalyzer/`
+
+- `FlyAnalyzer.java` preserves the original package, nested `Observation` class, constructor/getters, and `add`, `getObservations`, and `clear` methods. Null additions remain ignored; non-null observations are retained verbatim and in insertion order. Adds snapshots and optional analysis.
+- `FlyObservationSnapshot.java` provides an immutable insertion-ordered copy.
+- `FlyAnalysisSettings.java` provides a default 10,000-observation analysis limit without restricting recording.
+- `FlyValidation.java` stores immutable structural diagnostics.
+- `FlyValidator.java` checks missing inputs, invalid limits, over-limit snapshots, and null snapshot entries without imposing flight heuristics.
+- `FlyMovementStatistics.java` stores grounded/airborne counts, finite/non-finite vertical-delta counts, finite min/max/mean, and descending adjacent timestamp-pair count.
+- `FlyAnalysisResult.java` combines validation and optional statistics.
+- `FlyAnalysisEngine.java` calculates descriptive metrics in insertion order.
+- `FlyAnalysisService.java` provides default and configured analysis entry points.
+- `FlyReportFormatter.java` formats review output without declaring flight cheating.
+
+This is a caller-data review prototype, not a live detector. No Minecraft movement hooks, physics thresholds, or enforcement behavior are implemented. Compilation and runtime behavior are unverified.

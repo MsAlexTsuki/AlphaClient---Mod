@@ -152,3 +152,10 @@ Expanded the original timestamp holder into an immutable snapshot, validation, a
 Folder: `FirstHitReactionTime/` — 9 Java files plus this prototype README.
 
 Expanded the original first-hit timer into immutable observation snapshots, structural validation, a descriptive result model, analysis service, and report formatter. Preserves the original package, five public methods, sentinel values, timestamp acceptance/rejection rules, and first-hit-only behavior. No combat event collection, reaction-time threshold, or cheat verdict is implemented. Compilation and runtime behavior are unverified.
+
+
+## FlyAnalyzer
+
+Folder: `FlyAnalyzer/` — 10 Java files plus this prototype README.
+
+Expanded the original synchronized observation list into immutable snapshots, optional bounded analysis, structural validation, descriptive vertical-delta/ground-state statistics, a result model, service facade, and report formatter. Preserves the original nested `Observation` API and collection behavior. No live movement collection, flight heuristics, or cheat verdict is implemented. Compilation and runtime behavior are unverified.

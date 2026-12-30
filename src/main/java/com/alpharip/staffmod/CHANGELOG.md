@@ -4391,3 +4391,24 @@ The original source defines only caller-supplied timestamps and the difference b
 - Removed the original `SourceIdeas/anticheat Client-Side/FirstHitReactionTime.java` after preserving its package, public API, and behavior.
 
 The original source stores one caller-defined observation start and at most one caller-reported first-hit duration. It does not define a combat event source, target selection, hit confirmation, input capture, human reaction baseline, ping compensation, latency correction, thresholds, or enforcement policy. No such behavior was invented. No Minecraft/Forge hooks, persistence, networking, Supabase, GUI, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrency stress testing, and in-game behavior have not been verified.
+
+
+#### FlyAnalyzer — flight-observation review prototype
+
+- Expanded the original flight-observation list into a 10-Java-file standalone prototype under `Prototypes/anticheat-clientside/FlyAnalyzer/`.
+- **FlyAnalyzer.java** — Preserved the original fully qualified package `com.alpharip.staffmod.staffops.ideas`, class name, nested public `Observation` class, its constructor `Observation(long timestampMillis, double verticalDelta, boolean onGround)`, and its three getters. Preserved `add(Observation)`, `getObservations()`, and `clear()`. Null observations passed to `add` remain ignored; all non-null observations are retained verbatim and in insertion order. The getter remains an unmodifiable defensive copy. Added synchronized snapshot creation and an optional analysis entry point.
+- **FlyObservationSnapshot.java** — Added an immutable defensive copy of the observation list that preserves insertion order.
+- **FlyAnalysisSettings.java** — Added an optional maximum observation count for analysis, defaulting to 10,000. This review limit does not cap or otherwise change the original recording API.
+- **FlyValidation.java** — Added immutable structural validation issues and an explicit validity state.
+- **FlyValidator.java** — Added checks for missing snapshots/settings, non-positive analysis limits, snapshots above the configured limit, and null entries in externally constructed snapshots. It does not impose flight-detection heuristics or reject unusual timestamp/vertical-delta values.
+- **FlyMovementStatistics.java** — Added observation, grounded, and airborne counts; finite and non-finite vertical-delta counts; minimum, maximum, and arithmetic mean of finite vertical deltas; and a count of adjacent timestamp pairs whose later list entry has an earlier timestamp.
+- **FlyAnalysisResult.java** — Added an immutable result combining structural validation and optional movement statistics.
+- **FlyAnalysisEngine.java** — Added descriptive calculations over observations in insertion order. Non-finite vertical deltas are counted separately and excluded from finite min/max/mean calculations. Descending timestamps are counted only against the immediately preceding observation; input order is not modified or sorted. No flight threshold or cheat verdict is applied.
+- **FlyAnalysisService.java** — Added a facade with default settings and a configurable analysis overload.
+- **FlyReportFormatter.java** — Added readable valid/invalid reports showing available counts and descriptive values, with an explicit statement that supplied observations and metrics are not proof of flight cheating.
+- Added a dedicated README documenting the preserved nested API, exact collection behavior, all ten Java files, example usage, scope boundaries, and verification status.
+- Updated the central StaffMod README and anti-cheat category README.
+- Updated the StaffMod CHANGELOG with a detailed responsibility description for every Java file.
+- Removed the original `SourceIdeas/anticheat Client-Side/FlyAnalyzer.java` after preserving its package, nested public type, public API, and behavior.
+
+The original source defines only a synchronized list of caller-supplied timestamp, vertical-delta, and on-ground observations. It does not define a Minecraft event source, player/world context, physics model, flight thresholds, effect handling, knockback handling, ping compensation, or enforcement policy. No such behavior was invented. No Minecraft/Forge hooks, persistence, networking, Supabase, GUI, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrency stress testing, and in-game behavior have not been verified.
