@@ -5188,3 +5188,33 @@ Created `Prototypes/anticheat-clientside/ReachAnalyzer/` with nineteen Java file
 - Removed the original `SourceIdeas/anticheat Client-Side/ReachAnalyzer.java` after preserving its public API and behavior.
 
 The original source calculates Euclidean distance from caller-supplied coordinate triples and stores caller-supplied timestamp/distance measurements. It does not inspect attack packets, player/entity positions, hitboxes, eye height, interpolation, ping, tick timing or server-side state. No universal reach threshold is defined; the expanded analyzer requires explicit caller configuration. An above-limit sample is only a comparison result and is not proof of an invalid attack or cheating. No live Minecraft/Forge hooks, packet interception, attack validation, hitbox reconstruction, GUI/HUD, persistence, Supabase, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency and in-game behavior have not been verified.
+
+
+## RotationAnalyzer — Expanded rotation-delta analysis prototype
+
+Created `Prototypes/anticheat-clientside/RotationAnalyzer/` with seventeen Java files and a dedicated README.
+
+- **RotationAnalyzer.java** — Preserves the original public final class, nested public `Delta` type and constructor/getters, synchronized `add`, `getDeltas` and `clear` methods, null filtering, insertion order and unmodifiable defensive-copy retrieval. Adds immutable snapshot creation and an analysis entry point.
+- **RotationSnapshot.java** — Stores an immutable defensive list snapshot of the original delta observations without changing their order.
+- **RotationAnalysisSettings.java** — Defines an analysis-only maximum sample count and an explicit caller-supplied maximum combined yaw/pitch delta magnitude. It does not constrain the legacy collector or invent a default threshold.
+- **RotationValidationIssue.java** — Stores a validation code, explanation and affected sample index.
+- **RotationValidationResult.java** — Exposes immutable validation diagnostics and a validity state.
+- **RotationValidator.java** — Validates required inputs, positive sample limits, finite non-negative configured magnitude, snapshot size and finite yaw/pitch values. Invalid observations are reported before analysis.
+- **RotationSample.java** — Creates an indexed view containing the original timestamp, yaw delta, pitch delta and their Euclidean combined magnitude.
+- **RotationStatistics.java** — Stores sample count, minimum, maximum, mean, median and P95 combined magnitude.
+- **RotationStatisticsCalculator.java** — Calculates descriptive statistics from a sorted copy and interpolates median/P95 without modifying the original observation order.
+- **RotationAssessment.java** — Compares an individual sample magnitude with the configured maximum; the result is a threshold comparison only.
+- **RotationAnalysisResult.java** — Combines validation, indexed samples, per-sample assessments, descriptive statistics and the count above the configured limit.
+- **RotationAnalysisEngine.java** — Builds samples, statistics and configured-limit assessments only after successful validation; invalid input produces an empty analysis payload with its diagnostics retained.
+- **RotationAnalysisService.java** — Coordinates validation and analysis and allows the validator and engine to be injected.
+- **RotationTimeWindow.java** — Defines a validated inclusive timestamp range.
+- **RotationWindowSelector.java** — Selects samples inside a timestamp range while preserving their original order.
+- **RotationComparison.java** — Compares sample counts and mean magnitudes from two analysis periods.
+- **RotationReportFormatter.java** — Formats validation issues, sample count, magnitude distribution and configured-limit totals, and states that the output is not a cheat verdict.
+
+- Added a dedicated README describing the preserved API, every Java file, example usage, configuration, interpretation boundaries and verification status.
+- Updated the central StaffMod README and client-side anti-cheat category README.
+- Updated the remaining SourceIdeas Java-file count from 9 to 8.
+- Removed the original `SourceIdeas/anticheat Client-Side/RotationAnalyzer.java` after preserving its public API and behavior.
+
+The original source stores caller-provided timestamped yaw/pitch deltas only. It does not define angle units, sampling cadence, sensitivity, camera interpolation, packet provenance or legitimate rotation limits. The prototype does not capture input or packets, normalize yaw wraparound, infer angular velocity, detect aim snapping/aimbots, or issue cheat verdicts. No live Minecraft/Forge hooks, GUI/HUD, persistence, Supabase, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java/Forge compatibility, numerical edge cases, concurrency beyond the preserved synchronized collector and in-game behavior have not been verified.
