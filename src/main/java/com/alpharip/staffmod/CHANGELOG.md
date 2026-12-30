@@ -4788,3 +4788,29 @@ Created `Prototypes/anticheat-clientside/MovementAnalyzer/` as a standalone prot
 - Removed the original `SourceIdeas/anticheat Client-Side/MovementAnalyzer.java` after preserving its public API and collection behavior.
 
 The original source provides only timestamps and X/Y/Z coordinates. It does not specify coordinate units, timestamp origin or clock, sampling guarantees, world/dimension, collision state, ground/liquid/ladder state, movement mode, velocity modifiers, teleport/correction semantics, or legitimate movement limits. Calculated distances and speeds therefore use caller-provided coordinate units and per-second time conversion; they are not asserted to represent Minecraft blocks or authoritative server movement. No cheat score or classification is produced. No Minecraft/Forge hooks, live movement capture, packet interception, persistence, networking, Supabase, GUI/HUD, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, and in-game behavior have not been verified.
+
+
+## MovementBaselineEngine — Expanded Movement Baseline Analysis Prototype
+
+Created `Prototypes/anticheat-clientside/MovementBaselineEngine/` as a standalone prototype containing twelve Java files and a dedicated README.
+
+- **MovementBaselineEngine.java** — Preserved the original non-final public class and all five original public methods: `addObservation(double value)`, `getObservations()`, `getObservationCount()`, `getAverage()`, and `clear()`. Preserved finite-value acceptance and ignored NaN and positive/negative infinity. Preserved insertion-order storage, unmodifiable defensive-copy retrieval, a 0.0D average for an empty collection, insertion-order summation for non-empty averages, and clear behavior. Retained the original unsynchronized and unbounded collector contract. Added `createSnapshot()` and `analyze()` without removing the original API.
+- **MovementBaselineSnapshot.java** — Added an immutable defensive copy of observations. Preserves insertion order and exposes the copied values, count, and empty-state information.
+- **MovementBaselineSettings.java** — Added a configurable analysis-only maximum sample count, defaulting to 10,000. This limit does not restrict or alter the original collector's recording behavior.
+- **MovementBaselineValidation.java** — Added an immutable validation outcome with a validity flag and an unmodifiable list of diagnostic messages.
+- **MovementBaselineValidator.java** — Added checks for missing snapshots/settings, non-positive analysis limits, snapshots exceeding the configured limit, and null or non-finite values in externally constructed snapshots.
+- **MovementBaselineStatistics.java** — Added an immutable statistics model containing observation count, adjacent rising/falling/equal transition counts, minimum, maximum, arithmetic mean, median, population standard deviation, and average absolute adjacent change.
+- **MovementBaselineAnalysisResult.java** — Added an immutable result that combines validation with optional statistics and exposes whether statistics are available.
+- **MovementBaselineAnalysisEngine.java** — Added distribution and sequence aggregation. Calculates mean and adjacent transitions in source insertion order, sorts a separate copy for median calculation, and does not reorder or mutate the source snapshot.
+- **MovementBaselineAnalysisService.java** — Added a service facade that coordinates validation and analysis. Supports default dependencies and constructor-injected validator, engine, and settings; null dependencies are replaced with defaults.
+- **MovementBaselineQuery.java** — Added optional inclusive minimum/maximum numeric bounds and a sign selector for any, negative, zero, or positive values.
+- **MovementBaselineFilter.java** — Added filtering over immutable snapshots using the query bounds and sign selector. Returns an unmodifiable result and does not modify the source snapshot.
+- **MovementBaselineReportFormatter.java** — Added readable validation and statistical reporting for sample count, range, mean/median, population standard deviation, adjacent transition directions, and average absolute change. Includes an explicit statement that the measurements are caller-supplied scalar values and are not a cheat verdict.
+- Added a dedicated README documenting the preserved API, each Java file's responsibility, example usage, interpretation boundaries, integration exclusions, and verification status.
+- Updated the central StaffMod README and client-side anti-cheat category README.
+- Updated the remaining SourceIdeas Java-file count from 24 to 23.
+- Removed the original `SourceIdeas/anticheat Client-Side/MovementBaselineEngine.java` after preserving its original public API and collection behavior.
+
+The original source defines only caller-supplied finite scalar doubles. It does not specify whether a value represents speed, displacement, acceleration, a normalized score, or another measurement. It does not define units, coordinate system, sample interval, capture source, player state, movement mode, environmental modifiers, server corrections, or legitimate thresholds. No physical movement baseline, game-specific threshold, or cheat classification was invented.
+
+No Minecraft/Forge hooks, live movement capture, packet interception, persistence, networking, Supabase, GUI/HUD, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, and in-game behavior have not been verified.

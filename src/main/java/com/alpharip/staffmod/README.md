@@ -3578,3 +3578,8 @@ Folder: `Prototypes/anticheat-clientside/MovementAnalyzer/` — 15 Java files pl
 - Added a dedicated README and updated the anti-cheat category README and changelog. Remaining SourceIdeas Java files: 24.
 
 Only caller-supplied timestamps and coordinates are available. Units, timestamp origin, sampling guarantees, game state and movement physics are unspecified; no cheat verdict or live capture is implemented. Compilation and runtime behavior have not been verified.
+
+
+## MovementBaselineEngine — Client-side Anti-Cheat Prototype
+
+Added `Prototypes/anticheat-clientside/MovementBaselineEngine/` with twelve Java files and a dedicated README. The original `MovementBaselineEngine` collector API and behavior are preserved: finite observations only, insertion-order storage, unmodifiable defensive-copy retrieval, an empty average of 0.0, insertion-order average calculation, and clear behavior. The collector remains unsynchronized and unbounded. The additional classes provide immutable snapshots, analysis-only limits, validation diagnostics, descriptive statistics, an analysis service/result, optional numeric/sign filtering and readable reporting. The scalar's physical meaning and units are unspecified, so the prototype does not infer a movement model or cheat verdict. It is caller-fed and is not wired to live Minecraft events. Compilation and runtime behavior are unverified.

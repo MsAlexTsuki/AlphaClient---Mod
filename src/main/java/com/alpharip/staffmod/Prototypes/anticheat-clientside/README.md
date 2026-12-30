@@ -43,7 +43,7 @@ The original `staffops/ideas/anticheat Client-Side/` folder was moved intact to:
 
 `SourceIdeas/anticheat Client-Side/`
 
-It originally contained 63 files. ClickSequenceAnalyzer.java, CombatAwareDetection.java, CombatPacketAnalyzer.java, CombatPatternAnalyzer.java, ContainerInteractionAnalyzer.java and ContainerTimingAnalyzer.java have been expanded into standalone prototypes and removed from SourceIdeas; 24 Java source ideas remain, plus this README. Remaining files are retained as source ideas and are not described as production-ready or automatically integrated.
+It originally contained 63 files. ClickSequenceAnalyzer.java, CombatAwareDetection.java, CombatPacketAnalyzer.java, CombatPatternAnalyzer.java, ContainerInteractionAnalyzer.java and ContainerTimingAnalyzer.java have been expanded into standalone prototypes and removed from SourceIdeas; 23 Java source ideas remain, plus this README. Remaining files are retained as source ideas and are not described as production-ready or automatically integrated.
 
 ## Important distinctions
 
@@ -375,3 +375,8 @@ Expanded into `LiquidMovementAnalyzer/` with twelve Java files and a dedicated R
 
 ## Expanded source idea: MovementAnalyzer
 Expanded into `MovementAnalyzer/` with fifteen Java files and a dedicated README. Preserved the original synchronized collector and nested Sample API. Added immutable snapshots, validation, displacement/transition models, descriptive distance and speed statistics, timestamp-window selection, filtering, service orchestration and report formatting. Only caller-supplied coordinates and timestamps are processed; no live capture or cheat verdict is included. Compilation and runtime behavior remain unverified.
+
+
+## MovementBaselineEngine
+
+Expanded the original scalar observation collector into `MovementBaselineEngine/` with twelve Java files and a dedicated README. Preserves `addObservation`, `getObservations`, `getObservationCount`, `getAverage`, and `clear`, including finite-value acceptance, NaN/infinity rejection, insertion order, unmodifiable defensive copies, the empty average of 0.0, insertion-order summation and the original unsynchronized/unbounded collector behavior. Adds immutable snapshots, analysis-only sample limits, structural validation, descriptive distribution and adjacent-transition statistics, an analysis result/service, numeric/sign filtering and report formatting. The source does not define the scalar measurement or units; no movement physics, threshold or cheat verdict is inferred. No live Minecraft collection or integration is included. Compilation and runtime behavior are unverified. Remaining SourceIdeas Java files: 23.

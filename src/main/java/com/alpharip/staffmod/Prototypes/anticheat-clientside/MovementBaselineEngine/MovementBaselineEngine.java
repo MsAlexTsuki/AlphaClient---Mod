@@ -32,4 +32,14 @@ public class MovementBaselineEngine {
     public void clear() {
         observations.clear();
     }
+
+    /** Creates an immutable copy without changing the original collector. */
+    public MovementBaselineSnapshot createSnapshot() {
+        return new MovementBaselineSnapshot(getObservations());
+    }
+
+    /** Analyzes the current observations using the default analysis settings. */
+    public MovementBaselineAnalysisResult analyze() {
+        return new MovementBaselineAnalysisService().analyze(createSnapshot());
+    }
 }
