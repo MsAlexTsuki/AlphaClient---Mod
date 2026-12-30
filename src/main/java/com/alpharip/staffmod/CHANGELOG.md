@@ -3796,3 +3796,47 @@ Created \`Prototypes/BackgroundFPSLimit/\` with **21 Java files** and a dedicate
 
 ### Scope and verification
 The prototype selects a target FPS and calculates a theoretical frame interval. It does not detect actual Minecraft window focus or apply a delay to the Minecraft 1.8.9/Forge render loop. No actual FPS enforcement, frame pacing, GUI, settings persistence, Supabase, network integration, Alpha Launcher, rank or permission rules were added or changed. Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
+
+
+## Back Up Minecraft Options — expanded option backup prototype
+
+Created `Prototypes/BackUpMinecraftOptions/` with **25 Java files** and a dedicated README. The source idea contained only an enabled flag and a mode string; its comment explicitly stated that runtime integration was absent. The prototype implements a generic caller-supplied option snapshot/backup/restore architecture, not direct access to Minecraft's live options file.
+
+### Java files created
+- **BackUpMinecraftOptions.java** — Compatibility copy in the original idea package, preserving public `enabled = true` and `mode = "default"` fields.
+- **BackupPrototype.java** — Composition root exposing settings, repository, history, diagnostics and service, with injectable dependencies.
+- **BackupSettings.java** — Immutable maximum backup, option, key, value and name limits with constructor validation.
+- **BackupOption.java** — Immutable validated option key/value pair.
+- **OptionSnapshot.java** — Immutable sorted copy of option values and capture timestamp.
+- **BackupRecord.java** — Immutable backup ID, name, snapshot, SHA-256 checksum and creation timestamp.
+- **BackupResultCode.java** — Typed operation outcomes for success, invalid input, missing backup, capacity and restore failures.
+- **BackupResult.java** — Operation result with typed code, message and optional backup record.
+- **BackupValidator.java** — Validates backup name, snapshot presence, option count and key/value length limits.
+- **BackupChecksum.java** — Calculates deterministic SHA-256 over length-prefixed UTF-8 keys and values.
+- **BackupRepository.java** — Defines add, find, list, remove and clear storage operations.
+- **InMemoryBackupRepository.java** — Synchronized bounded process-local repository with duplicate-ID rejection and newest-first immutable list snapshots.
+- **BackupHistoryEntry.java** — Immutable operation-history item with action, backup ID, detail and timestamp.
+- **BackupHistory.java** — Maintains bounded newest-first operation history.
+- **BackupEventType.java** — Enumerates typed backup, import, validation and restore diagnostic categories.
+- **BackupEvent.java** — Immutable diagnostic event with type, backup ID, detail and timestamp.
+- **BackupEventLog.java** — Bounded synchronized newest-first diagnostic event log.
+- **BackupDiff.java** — Compares snapshots and separates added keys, changed values and removed keys.
+- **RestoreMode.java** — Defines MERGE and REPLACE restore semantics.
+- **RestorePlan.java** — Immutable restore preview with backup ID, mode, resulting values and expected removal count.
+- **RestoreTarget.java** — Defines the adapter boundary for reading and applying options; no Minecraft implementation is included.
+- **InMemoryRestoreTarget.java** — Isolated in-memory restore target with availability state; it does not touch game files.
+- **BackupCodec.java** — Versioned line-oriented text codec using Base64 UTF-8 fields; rejects unsupported headers, malformed rows, invalid timestamps, invalid Base64 and duplicate keys, without filesystem I/O.
+- **BackupFormatter.java** — Formats backup metadata and diff counts for future UI/debug use.
+- **BackupService.java** — Coordinates validation, creation, checksums, bounded storage, removal/clear, text import/export, diff, MERGE/REPLACE planning, explicit target application, history and diagnostics.
+
+### Workflow
+Creation validates and snapshots caller-supplied values, calculates a checksum and stores a bounded record. Export returns versioned text; import validates that text and creates a new record. Comparison reports added/changed/removed keys. Restore planning is separate from application: MERGE retains unrelated current keys; REPLACE removes keys not in the saved snapshot. The caller must explicitly invoke apply with a target.
+
+### Documentation and source cleanup
+- **Prototypes/BackUpMinecraftOptions/README.md** — Added purpose, source interpretation, file index, workflow, example and limitations.
+- **staffmod/README.md** — Added central architecture and file-role summary.
+- **staffmod/CHANGELOG.md** — Added this file-by-file implementation record.
+- **staffops/ideas/BackUpMinecraftOptions.java** — Deleted after preserving its original public fields and defaults in the compatibility class.
+
+### Scope and verification
+No live Minecraft options access, Forge adapter, GUI, keybind, command, automatic scheduling, durable disk persistence, Supabase, network, AlphaClient Core/`development`, Alpha Launcher, rank or permission changes were made. Compatibility fields are not wired into the service. Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
