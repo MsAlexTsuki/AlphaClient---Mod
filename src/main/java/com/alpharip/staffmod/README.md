@@ -2781,3 +2781,28 @@ The original \`Back.java\` only defined an enabled flag and a string-record list
 - **BackService.java** — Coordinates validation, add/remove/clear operations, search, snapshots, statistics and diagnostics.
 
 **Boundaries:** Records remain generic caller-supplied text. Storage is in memory only. No UI, Minecraft/Forge hooks, command, keybind, backup/restore, undo, teleport behavior, Supabase, network integration, production registration, rank or permission integration is included. Compilation, tests and in-game behavior have not been verified. See the prototype README for usage and detailed boundaries.
+
+
+## BackgroundFPSLimit — background frame-cap policy prototype
+
+Prototype folder: \`Prototypes/BackgroundFPSLimit/\`
+
+The original idea specifies an enabled flag, a default FPS value of 30 and a 1–240 clamp for a cap intended to apply while the game window is unfocused. The prototype expands this into a policy/timing layer without claiming to connect to the Minecraft render loop.
+
+- **BackgroundFPSLimit.java** — Compatibility copy preserving the original API and clamp.
+- **BackgroundFPSLimitPrototype.java** — Composition root.
+- **BackgroundFpsSettings.java** — Thread-safe enabled/background/foreground target settings.
+- **FpsWindowState.java** — Focused, unfocused and unknown states.
+- **FpsClock.java / SystemFpsClock.java** — Injectable monotonic clock and system implementation.
+- **FpsLimitDecision.java / FpsPolicyResult.java** — Typed policy decision and immutable result.
+- **FpsPolicy.java** — Selects the background cap only when unfocused; focused and unknown states use the foreground target; disabled mode also uses the foreground target.
+- **FpsWindowStateProvider.java / MutableFpsWindowStateProvider.java** — Future focus-source adapter contract and a mutable test/manual state provider.
+- **FpsLimiter.java** — Calculates target frame intervals and remaining nanosecond delay; it does not wait or throttle a render thread.
+- **FpsTimingSample.java** — Immutable timing sample.
+- **FpsEventType.java / FpsEvent.java / BackgroundFpsEventLog.java** — Typed diagnostic events and bounded synchronized history.
+- **FpsPolicyStatistics.java / FpsPolicyMetrics.java** — Counts policy selections; these are not measured frame rates.
+- **FpsSnapshot.java** — Immutable policy and metrics snapshot.
+- **BackgroundFpsService.java** — Coordinates policy evaluation, state-change events, timing samples and metrics.
+- **FpsSettingsFormatter.java** — Formats settings and policy decisions for future display.
+
+**Boundaries:** No actual window-focus detection, Minecraft/Forge render-loop hook, frame pacing, FPS enforcement, persistence, GUI or network integration is connected. Compilation, tests and in-game behavior have not been verified. See the prototype README for the full behavior description.
