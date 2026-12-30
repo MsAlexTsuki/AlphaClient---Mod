@@ -3953,3 +3953,17 @@ Files relocated:
 - Existing Java contents, package declarations, detection logic and thresholds were preserved. No new runtime integration, detection behavior, GUI, event hook, rank or permission change was made.
 
 **Verification:** Repository tree paths and file counts were checked after the relocation. Compilation, automated tests, Java 8/Forge compatibility, detection accuracy, false-positive rates and in-game behavior were not tested or verified.
+
+
+#### ClickSequenceAnalyzer — click sequence analysis prototype
+- Expanded the original collector into an 8-Java-file standalone prototype under `Prototypes/anticheat-clientside/ClickSequenceAnalyzer/`.
+- **ClickSequenceAnalyzer.java** — Preserves `addValue`, `getCount`, `getValues`, `getMean` and `clear`, including finite-number filtering and immutable snapshots.
+- **ClickSequenceInput.java** — Adds immutable sequence identity and caller-supplied timestamps.
+- **ClickSequenceSettings.java** — Adds configurable input bounds and burst-gap limit.
+- **ClickSequenceValidator.java** — Checks missing input/settings, empty IDs, maximum size, null/negative timestamps and ordering.
+- **ClickSequenceStatistics.java** — Stores interval count, mean, median, standard deviation, coefficient of variation and duration bounds.
+- **ClickSequenceAnalyzerEngine.java** — Calculates descriptive interval statistics.
+- **ClickSequenceResult.java** — Bundles validation diagnostics and optional statistics.
+- **ClickSequenceService.java** — Coordinates validation and analysis.
+- Added a dedicated README and updated central/category documentation. Deleted the original source idea after preserving its public API in the prototype facade.
+- No live mouse capture, Minecraft/Forge hooks, packet interception, cheat verdicts, punishments, staff alerts, persistence, Supabase, Core, development, Alpha Launcher or rank/permission changes. Compilation and in-game behavior have not been verified.

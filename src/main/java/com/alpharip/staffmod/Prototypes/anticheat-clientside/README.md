@@ -43,7 +43,7 @@ The original `staffops/ideas/anticheat Client-Side/` folder was moved intact to:
 
 `SourceIdeas/anticheat Client-Side/`
 
-It contains 63 existing files, including its own README. These files are retained as source ideas and are not described as production-ready or automatically integrated.
+It originally contained 63 files. ClickSequenceAnalyzer.java has been expanded into a standalone prototype and removed from SourceIdeas; 62 files remain, including the README. Remaining files are retained as source ideas and are not described as production-ready or automatically integrated.
 
 ## Important distinctions
 
@@ -53,3 +53,7 @@ It contains 63 existing files, including its own README. These files are retaine
 - **Not changed:** detection logic, thresholds, permissions, ranks, staff modules, AlphaClient development, Alpha Launcher and Supabase.
 
 The folder name is a category label. It does not imply that every prototype currently detects cheats in a live Minecraft session; some are analysis components, frameworks or source ideas awaiting integration.
+
+
+## Expanded source idea: ClickSequenceAnalyzer
+Expanded into `ClickSequenceAnalyzer/` with 8 Java files and a dedicated README. The original five-method public collector API is preserved. Added timestamp validation and interval statistics. The source file was removed after conversion. Caller-supplied data only; no live input capture or cheat verdicts. Compilation and runtime behavior remain unverified.

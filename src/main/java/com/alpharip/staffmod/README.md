@@ -2920,3 +2920,16 @@ The complete existing `staffops/ideas/anticheat Client-Side/` folder (63 files, 
 - Existing source contents and package declarations were preserved during relocation.
 - No detection thresholds, algorithms, event hooks, runtime behavior, GUI, ranks, permissions, or staff access rules were changed.
 - No production integration, build, compilation, automated tests, Java 8/Forge compatibility, or in-game behavior is claimed as verified by this organization change.
+
+
+## ClickSequenceAnalyzer — caller-driven click sequence prototype
+Folder: `Prototypes/anticheat-clientside/ClickSequenceAnalyzer/`
+- **ClickSequenceAnalyzer.java** — Preserves the original five-method collector API and adds analysis.
+- **ClickSequenceInput.java** — Immutable ID and caller-supplied timestamps.
+- **ClickSequenceSettings.java** — Configures input bounds and burst-gap limit.
+- **ClickSequenceValidator.java** — Validates identity, timestamps, order and input size.
+- **ClickSequenceStatistics.java** and **ClickSequenceAnalyzerEngine.java** — Calculate interval statistics.
+- **ClickSequenceResult.java** — Bundles validation and statistics.
+- **ClickSequenceService.java** — Coordinates validation and analysis.
+
+Only caller-supplied timestamps are analyzed. No live input capture, Forge hooks, packet interception or cheat verdicts. Compilation and in-game behavior have not been verified.
