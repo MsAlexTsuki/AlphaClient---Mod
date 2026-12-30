@@ -415,3 +415,8 @@ Expanded `PacketBurstDetector` into a standalone folder with fifteen Java files 
 ## PacketCounter
 
 Expanded `PacketCounter` into a standalone folder with fifteen Java files and a dedicated README. Preserves the original enabled flag and ordered string key/value store, including its original public methods, key/query validation, null-value normalization, case-insensitive substring search, defensive-copy snapshot and unsynchronized behavior. Adds immutable snapshots, entry views, validation, analysis-only limits, descriptive entry/value-length statistics, snapshot search, comparison/diff and report formatting. The source does not actually count network packets; no packet semantics, rate calculations or cheat verdict are invented. Compilation and runtime behavior are unverified. Remaining SourceIdeas Java files: 16.
+
+
+## PacketGapAnalyzer
+
+Expanded `PacketGapAnalyzer` into a standalone folder with fifteen Java files and a dedicated README. Preserves `add(String)`, `snapshot()`, `size()` and `clear()`, including ignored null/blank input, trimming, insertion order, unmodifiable defensive-copy snapshots and original unsynchronized/unbounded collection behavior. Adds immutable snapshots, indexed observations, validation, analysis-only limits, duplicate detection, descriptive string-length statistics, substring filtering, index-window selection, an analysis service and report formatting. The source does not define timestamps, units or numeric gap semantics; no packet rate or cheat verdict is inferred. Compilation and runtime behavior are unverified. Remaining SourceIdeas Java files: 15.

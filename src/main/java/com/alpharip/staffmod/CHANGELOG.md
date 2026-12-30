@@ -4980,3 +4980,31 @@ Created `Prototypes/anticheat-clientside/PacketCounter/` with fifteen Java files
 - Removed the original `SourceIdeas/anticheat Client-Side/PacketCounter.java` after preserving its public API and behavior.
 
 The original source is not a network packet counter: it stores string key/value entries and offers enabled-state access, lookup, removal, defensive-copy snapshots and case-insensitive substring search. Its enabled flag does not gate the original operations. No packet events, rates, timing windows, packet schemas or cheat verdict are defined or invented. No live Minecraft/Forge integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrent access behavior and in-game behavior have not been verified.
+
+
+## PacketGapAnalyzer — Expanded textual observation analysis prototype
+
+Created `Prototypes/anticheat-clientside/PacketGapAnalyzer/` with fifteen Java files and a dedicated README.
+
+- **PacketGapAnalyzer.java** — Preserves the original public class and all four methods: add(String), snapshot(), size(), and clear(). Preserves ignoring null/blank values, trimming accepted values, insertion order, unmodifiable defensive-copy snapshots, and unsynchronized collection behavior. Adds snapshot creation and an analysis entry point.
+- **PacketGapSnapshot.java** — Adds an immutable defensive copy of observations in their original order.
+- **PacketGapObservation.java** — Adds an immutable indexed view of each observation.
+- **PacketGapSettings.java** — Adds analysis-only maximum observation count (default 10,000) and duplicate-detection configuration; it does not cap or change the original collector.
+- **PacketGapValidation.java** — Represents immutable validation status and diagnostics.
+- **PacketGapValidator.java** — Checks missing snapshots/settings, invalid analysis limits, oversized snapshots, and null/blank values in externally constructed snapshots.
+- **PacketGapDuplicate.java** — Represents a repeated textual value and its first and repeated positions.
+- **PacketGapStatistics.java** — Stores observation count, unique-value count, repeated-occurrence count, total character count, minimum/maximum string length and average string length.
+- **PacketGapAnalysisResult.java** — Combines validation, optional statistics, ordered observations and immutable duplicate findings.
+- **PacketGapAnalysisEngine.java** — Builds ordered observation views and descriptive string-length/duplicate metrics. It does not interpret values as milliseconds or any other time unit.
+- **PacketGapAnalysisService.java** — Coordinates validation and analysis with default or injected collaborators.
+- **PacketGapQuery.java** — Defines a validated case-insensitive substring query.
+- **PacketGapFilter.java** — Filters observations by substring while preserving original observation order.
+- **PacketGapWindow.java** — Defines a validated half-open index range over the observation list.
+- **PacketGapWindowSelector.java** — Selects an immutable range of observations without changing the original snapshot.
+- **PacketGapReportFormatter.java** — undefined
+- Added a dedicated README documenting the preserved API and behavior, every Java file, example usage, interpretation boundaries, integration exclusions and verification status.
+- Updated the central StaffMod README and client-side anti-cheat category README.
+- Updated the remaining SourceIdeas Java-file count from 16 to 15.
+- Removed the original `SourceIdeas/anticheat Client-Side/PacketGapAnalyzer.java` after preserving its public API and behavior.
+
+The original source stores textual observations only. It ignores null/blank input, trims accepted values and returns an unmodifiable defensive copy in insertion order. It does not parse numeric values, record timestamps, specify time units or calculate packet gaps/rates. No network timing semantics or cheat verdict were invented. No live Minecraft/Forge integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrent access behavior and in-game behavior have not been verified.

@@ -3618,3 +3618,8 @@ Added `Prototypes/anticheat-clientside/PacketBurstDetector/` with fifteen Java f
 ## PacketCounter — Client-side Anti-Cheat Prototype
 
 Added `Prototypes/anticheat-clientside/PacketCounter/` with fifteen Java files and a dedicated README. Preserves the original enabled flag and ordered string-entry store, including all original methods, trimmed nonblank keys/queries, null-to-empty value normalization, case-insensitive Locale.ROOT substring search, defensive-copy snapshot and unsynchronized behavior. Adds immutable snapshots and entry views, analysis-only limits, validation, descriptive entry/value-length statistics, snapshot search, snapshot comparison/diff and report formatting. Despite its name, the original source does not count packets or calculate rates; no packet capture, timing, threshold or cheat verdict is invented. Compilation and runtime behavior are unverified.
+
+
+## PacketGapAnalyzer — Client-side Anti-Cheat Prototype
+
+Added `Prototypes/anticheat-clientside/PacketGapAnalyzer/` with fifteen Java files and a dedicated README. Preserves the original four-method textual observation collector, including ignored null/blank inputs, trimming, insertion order, unmodifiable defensive-copy snapshots and unsynchronized/unbounded storage. Adds immutable snapshots and indexed observations, analysis-only limits, validation, duplicate detection, descriptive string-length statistics, substring filtering, index-window selection, an analysis service and report formatting. The source does not parse values, record timestamps, define time units or calculate network gaps; no timing or cheat verdict is invented. Compilation and runtime behavior are unverified.
