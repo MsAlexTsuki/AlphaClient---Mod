@@ -5765,3 +5765,10 @@ Created a 32-file Java prototype expanding the original non-negative `long` samp
 - **RhythmService.java** — Coordinates validation, analysis, duplicate checks, optional repository/history storage, local events, filtering, removal and report formatting.
 
 **Integration required:** an approved caller must provide ordered click timestamps in milliseconds. The prototype calculates descriptive interval statistics, variability, median-relative rhythm classes, histogram buckets, window summaries and an early-versus-late trend. It does not collect mouse input, subscribe to Minecraft/Forge events, inspect packets, identify players, issue cheat verdicts or apply punishments. Rhythm classes and regularity are not proof of automation. Repository, history and diagnostics are in-memory only. No GUI, persistence, Supabase, network activity, telemetry, production registration, Core/development, Alpha Launcher or rank/permission changes are included. Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
+
+
+## DectectionCenter — Combined Detection Center Prototype
+
+Added `src/main/java/com/alpharip/staffmod/Prototypes/DectectionCenter/` containing 54 separate feature prototypes, each with its own folder, three Java files and dedicated README. Ten shared Core Java files register and connect all feature adapters through a bounded in-memory event bus, registry, common validation and basic secret redaction. The original idea classes retain their existing public APIs and in-memory behavior in isolated packages. The original 54 source files have been removed from `staffops/ideas/` after migration.
+
+This remains a prototype framework. It does not collect live Minecraft/Forge events, inspect packets, identify players, issue automated cheat verdicts or punishments, or add persistence, networking, Supabase or GUI functionality. Permission state is caller-supplied; Alpha rank and permission rules are unchanged. Privacy redaction is basic, not a complete security guarantee. Compilation and tests have not been verified.

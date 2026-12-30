@@ -2587,3 +2587,359 @@ Created `Prototypes/ClickRhythmAnalyzer/` with **32 Java source files** and a de
 The new pipeline validates caller-supplied ordered timestamps, derives adjacent intervals, calculates mean/median/min/max, population standard deviation, coefficient of variation, median absolute deviation, interpolated quartiles, histogram buckets, median-relative SHORT/ON_BEAT/LONG labels, consecutive-window summaries, an early-versus-late trend and a readable text report. These are descriptive statistics only; they do not prove automation or misconduct. No live mouse/Forge hooks, packet inspection, player identification, automated alerts, punishments, GUI, persistent storage, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher or rank/permission changes are included.
 
 Repository structure and documentation were prepared for verification. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases and in-game behavior have **not** been verified.
+
+
+## DectectionCenter — Combined Detection Center Prototype
+
+Created `Prototypes/DectectionCenter/` as a coordinated set of **54 individual prototypes**. Each source idea has its own child directory, a dedicated README, the preserved original idea class, a feature-specific module adapter and a feature-specific validator. Ten shared Core Java files provide the composition root, module registry, bounded event bus, event envelope, listener contract, shared validation, basic privacy filtering and typed results. The composition root registers all 54 feature adapters so they can exchange caller-supplied events through one common bus.
+
+### All 54 feature prototypes and their Java files
+
+#### DetectionAlertCenter (alerts)
+- **DetectionAlertCenter.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Collects alert records supplied by another detection component. Public API: add, getAlerts, clear.
+- **DetectionAlertCenterModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionAlertCenterValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionAlertComparison (alerts)
+- **DetectionAlertComparison.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Compares detection alerts using stored reference labels; UI, persistence and live integration remain external. Public API: addRecord, getRecords, isEnabled, setEnabled, clear.
+- **DetectionAlertComparisonModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionAlertComparisonValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionAlertEscalation (alerts)
+- **DetectionAlertEscalation.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Tracks escalation levels by alert identifier. Public API: record, get, snapshot, clear.
+- **DetectionAlertEscalationModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionAlertEscalationValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionAlertHistory (alerts)
+- **DetectionAlertHistory.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Stores alert history entries. Public API: add, snapshot, clear.
+- **DetectionAlertHistoryModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionAlertHistoryValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionAlertLevels (alerts)
+- **DetectionAlertLevels.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Defines ordered INFO, LOW, MEDIUM, HIGH and CRITICAL severity levels. Public API: getSeverity, isAtLeast.
+- **DetectionAlertLevelsModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionAlertLevelsValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionAlertRouting (alerts)
+- **DetectionAlertRouting.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Maps alert levels to destination labels. Public API: setRoute, getRoute, snapshot.
+- **DetectionAlertRoutingModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionAlertRoutingValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionAlertSearch (alerts)
+- **DetectionAlertSearch.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Searches stored alert entries by text. Public API: add, search.
+- **DetectionAlertSearchModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionAlertSearchValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionAlertSuppression (alerts)
+- **DetectionAlertSuppression.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Tracks alert keys currently suppressed. Public API: suppress, isSuppressed, unsuppress.
+- **DetectionAlertSuppressionModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionAlertSuppressionValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionBenchmarkSuite (performance)
+- **DetectionBenchmarkSuite.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Stores finite named benchmark measurements and exposes snapshots and average. Public API: record, snapshot, size, average, clear.
+- **DetectionBenchmarkSuiteModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionBenchmarkSuiteValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionBlacklist (policy)
+- **DetectionBlacklist.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Stores identifiers explicitly marked for special review by configuration. Public API: add, remove, contains, getIdentifiers, clear.
+- **DetectionBlacklistModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionBlacklistValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionContextWindow (context)
+- **DetectionContextWindow.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Maintains a bounded sequence of caller-supplied context entries. Public API: setCapacity, getCapacity, add, getEntries, clear.
+- **DetectionContextWindowModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionContextWindowValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionCooldown (alerts)
+- **DetectionCooldown.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Tracks cooldown timing using caller-supplied current time. Public API: setCooldownMillis, getCooldownMillis, isReady, tryTrigger, reset.
+- **DetectionCooldownModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionCooldownValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionCPUProfiler (performance)
+- **DetectionCPUProfiler.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Records caller-supplied CPU usage measurements and exposes snapshots and average. Public API: record, snapshot, size, average, clear.
+- **DetectionCPUProfilerModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionCPUProfilerValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionDebugConsole (debugging)
+- **DetectionDebugConsole.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Stores diagnostic messages. Public API: add, snapshot, clear.
+- **DetectionDebugConsoleModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionDebugConsoleValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionDebugger (debugging)
+- **DetectionDebugger.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Stores enabled state and troubleshooting entries; detection logic and integration remain external. Public API: isEnabled, setEnabled, addEntry, getEntries, clearEntries.
+- **DetectionDebuggerModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionDebuggerValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionDebugGraph (debugging)
+- **DetectionDebugGraph.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Stores string samples intended for a future debug graph. Public API: add, snapshot, clear.
+- **DetectionDebugGraphModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionDebugGraphValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionDebugOverlay (debugging)
+- **DetectionDebugOverlay.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Stores values intended for a future debug overlay UI. Public API: add, snapshot, clear.
+- **DetectionDebugOverlayModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionDebugOverlayValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionDebugTimeline (debugging)
+- **DetectionDebugTimeline.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Stores timestamped debug entries. Public API: getTimestamp, getMessage, add, snapshot, clear.
+- **DetectionDebugTimelineModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionDebugTimelineValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionEventAggregator (events)
+- **DetectionEventAggregator.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Aggregates counts by event category. Public API: record, get, snapshot, clear.
+- **DetectionEventAggregatorModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionEventAggregatorValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionEventCapture (events)
+- **DetectionEventCapture.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Stores typed event records supplied by another component. Public API: getType, getTimestamp, getDetails, add, getRecords, clear.
+- **DetectionEventCaptureModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionEventCaptureValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionEventDeduplicator (events)
+- **DetectionEventDeduplicator.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Tracks event identifiers to reject duplicate occurrences. Public API: firstOccurrence, clear, size.
+- **DetectionEventDeduplicatorModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionEventDeduplicatorValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionEventLogger (events)
+- **DetectionEventLogger.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Stores event log entries behind an enabled flag; live event collection remains external. Public API: isEnabled, setEnabled, addEntry, getEntries, clearEntries.
+- **DetectionEventLoggerModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionEventLoggerValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionEventProfiler (performance)
+- **DetectionEventProfiler.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Counts caller-supplied event categories and amounts. Public API: record, get, snapshot, clear.
+- **DetectionEventProfilerModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionEventProfilerValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionEvidenceAutoLinker (evidence)
+- **DetectionEvidenceAutoLinker.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Stores links between detection cases and evidence references; UI and persistence remain external. Public API: addRecord, getRecords, isEnabled, setEnabled, clear.
+- **DetectionEvidenceAutoLinkerModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionEvidenceAutoLinkerValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionExporter (data-transfer)
+- **DetectionExporter.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Stores export entries behind an enabled flag; actual file export is not implemented. Public API: isEnabled, setEnabled, addEntry, getEntries, clearEntries.
+- **DetectionExporterModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionExporterValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionGraph (visualization)
+- **DetectionGraph.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Stores directed relationships between caller-supplied detection nodes. Public API: connect, getEdges, clear.
+- **DetectionGraphModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionGraphValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionHeatmap (visualization)
+- **DetectionHeatmap.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Aggregates supplied event counts by caller-defined cell key. Public API: record, getCellCounts, clear.
+- **DetectionHeatmapModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionHeatmapValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionIgnoreList (policy)
+- **DetectionIgnoreList.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Maintains identifiers ignored by a caller. Public API: add, remove, contains, getIdentifiers, clear.
+- **DetectionIgnoreListModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionIgnoreListValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionImporter (data-transfer)
+- **DetectionImporter.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Stores import entries behind an enabled flag; actual file import is not implemented. Public API: isEnabled, setEnabled, addEntry, getEntries, clearEntries.
+- **DetectionImporterModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionImporterValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionInvestigationAssistant (investigation)
+- **DetectionInvestigationAssistant.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Stores investigation-step records behind an enabled flag; UI and persistence remain external. Public API: addRecord, getRecords, isEnabled, setEnabled, clear.
+- **DetectionInvestigationAssistantModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionInvestigationAssistantValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionMemoryProfiler (performance)
+- **DetectionMemoryProfiler.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Records caller-supplied memory measurements and exposes snapshots and average. Public API: record, snapshot, size, average, clear.
+- **DetectionMemoryProfilerModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionMemoryProfilerValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionPerformanceMonitor (performance)
+- **DetectionPerformanceMonitor.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Aggregates caller-supplied operation durations without automatic instrumentation. Public API: recordDuration, getSampleCount, getTotalNanos, getMaximumNanos, getAverageNanos, reset.
+- **DetectionPerformanceMonitorModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionPerformanceMonitorValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionPerformanceProfiler (performance)
+- **DetectionPerformanceProfiler.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Accumulates caller-supplied durations for named operations. Public API: record, get, snapshot, clear.
+- **DetectionPerformanceProfilerModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionPerformanceProfilerValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionPermissionGuard (policy)
+- **DetectionPermissionGuard.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Passes through a caller-supplied permission decision; permission sources remain external. Public API: isAllowed.
+- **DetectionPermissionGuardModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionPermissionGuardValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionPrivacyFilter (privacy)
+- **DetectionPrivacyFilter.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Optionally redacts simple token/password/secret assignments in caller-supplied text. Public API: isEnabled, setEnabled, filter.
+- **DetectionPrivacyFilterModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionPrivacyFilterValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionProfiles (configuration)
+- **DetectionProfiles.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Stores named detection settings as key/value profiles. Public API: create, setValue, getValue, remove, snapshot.
+- **DetectionProfilesModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionProfilesValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionReplayLinker (replay)
+- **DetectionReplayLinker.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Associates detection identifiers with caller-supplied replay references. Public API: link, getReplayReference, unlink, snapshot.
+- **DetectionReplayLinkerModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionReplayLinkerValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionReplaySimulator (replay)
+- **DetectionReplaySimulator.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Stores finite numeric replay/simulation samples and exposes snapshots and average. Public API: record, snapshot, size, average, clear.
+- **DetectionReplaySimulatorModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionReplaySimulatorValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionReviewMode (review)
+- **DetectionReviewMode.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Stores MANUAL, ASSISTED or READ_ONLY review mode and whether manual decisions are allowed. Public API: getMode, setMode, allowsManualDecisions.
+- **DetectionReviewModeModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionReviewModeValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionRuleEditor (rules)
+- **DetectionRuleEditor.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Maintains editable detection-rule draft entries. Public API: add, snapshot, clear.
+- **DetectionRuleEditorModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionRuleEditorValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionRuleExporter (rules)
+- **DetectionRuleExporter.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Stores rule text entries intended for export; no filesystem writing is included. Public API: add, snapshot, clear.
+- **DetectionRuleExporterModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionRuleExporterValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionRuleImporter (rules)
+- **DetectionRuleImporter.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Stores rule text supplied by a caller; no filesystem parsing is included. Public API: add, snapshot, clear.
+- **DetectionRuleImporterModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionRuleImporterValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionRulePreview (rules)
+- **DetectionRulePreview.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Maintains a read-only snapshot of supplied rule draft entries. Public API: add, snapshot, clear.
+- **DetectionRulePreviewModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionRulePreviewValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionRuleProfiles (rules)
+- **DetectionRuleProfiles.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Stores named groups of detection rule strings. Public API: addRule, getRules.
+- **DetectionRuleProfilesModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionRuleProfilesValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionRuleRollback (rules)
+- **DetectionRuleRollback.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Stores rule text versions and returns a selected historical version. Public API: save, get, rollbackTo, snapshot.
+- **DetectionRuleRollbackModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionRuleRollbackValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionRuleTester (rules)
+- **DetectionRuleTester.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Evaluates finite numeric values against inclusive minimum and maximum thresholds. Public API: atLeast, atMost.
+- **DetectionRuleTesterModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionRuleTesterValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionRuleVersioning (rules)
+- **DetectionRuleVersioning.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Stores successive rule text versions and returns selected versions. Public API: save, get, rollbackTo, snapshot.
+- **DetectionRuleVersioningModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionRuleVersioningValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionScenarioSimulator (simulation)
+- **DetectionScenarioSimulator.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Stores finite numeric scenario samples; scenario execution is not implemented. Public API: record, snapshot, size, average, clear.
+- **DetectionScenarioSimulatorModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionScenarioSimulatorValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionScreenshotCapture (evidence)
+- **DetectionScreenshotCapture.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Stores references supplied by an external screenshot-capture implementation. Public API: addReference, getReferences, clear.
+- **DetectionScreenshotCaptureModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionScreenshotCaptureValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionSimulationMode (simulation)
+- **DetectionSimulationMode.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Stores enabled state and simulation entries; simulation execution remains external. Public API: isEnabled, setEnabled, addEntry, getEntries, clearEntries.
+- **DetectionSimulationModeModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionSimulationModeValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionThresholdSimulator (simulation)
+- **DetectionThresholdSimulator.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Compares a supplied finite score against a proposed threshold. Public API: exceeds.
+- **DetectionThresholdSimulatorModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionThresholdSimulatorValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionTimeline (visualization)
+- **DetectionTimeline.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Stores timestamped detection entries and returns them chronologically. Public API: add, getEntriesChronologically, clear.
+- **DetectionTimelineModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionTimelineValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionTrainingMode (training)
+- **DetectionTrainingMode.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Stores enabled state and training entries; training workflow remains external. Public API: isEnabled, setEnabled, addEntry, getEntries, clearEntries.
+- **DetectionTrainingModeModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionTrainingModeValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+#### DetectionWhitelist (policy)
+- **DetectionWhitelist.java** — original idea class moved into its isolated package with public API and current in-memory behavior preserved. Original purpose: Stores identifiers explicitly marked as trusted by configuration. Public API: add, remove, contains, getIdentifiers, clear.
+- **DetectionWhitelistModule.java** — feature-specific adapter that binds this module to the shared registry and publishes validated caller-supplied events through the common bus.
+- **DetectionWhitelistValidator.java** — feature-bound validation wrapper checking event type, payload and non-negative millisecond timestamp for this module ID.
+- **README.md** — documents the original idea, preserved API, each Java-file responsibility, shared integration and limitations.
+
+### Ten shared Core Java files
+- **Core/DetectionCenter.java** — composition root; instantiates and registers all 54 feature adapters, and exposes module discovery, event publishing, recent-event snapshots and listener subscription.
+- **Core/DetectionCenterBus.java** — bounded synchronized in-memory event history and listener fan-out; isolates a listener's runtime exception so other observers still receive events.
+- **Core/DetectionCenterDescriptor.java** — immutable module ID and category metadata used by the registry.
+- **Core/DetectionCenterEvent.java** — immutable event envelope containing event ID, module ID, event type, caller timestamp and filtered payload.
+- **Core/DetectionCenterListener.java** — observer interface for modules or tools that need to receive shared events.
+- **Core/DetectionCenterModule.java** — common adapter base; validates metadata, assigns a module-local sequence ID, filters obvious secret-like values and publishes through the bus.
+- **Core/DetectionCenterPrivacyFilter.java** — redacts simple token/password/secret/authorization key-value strings before event publication; not a comprehensive privacy control.
+- **Core/DetectionCenterRegistry.java** — ordered module registry with duplicate-ID rejection, descriptor snapshots, lookup and module-ID-based dispatch.
+- **Core/DetectionCenterValidationResult.java** — typed accepted/rejected result with a readable message.
+- **Core/DetectionCenterValidator.java** — common checks for module ID, event type, non-negative timestamp and non-null payload.
+- **Core/README.md** — documents the shared architecture, event flow and security/integration limitations.
+- **DectectionCenter/README.md** — indexes all 54 feature folders and explains the composition architecture and usage.
+
+### Repository and source-file changes
+- Added **172 Java files** total: three files for each of the 54 feature prototypes (162), plus ten shared Core Java files.
+- Added **56 README files**: one for each of the 54 feature prototypes, one shared Core README and one parent Detection Center README.
+- Updated the central root `README.md` inventory from **2,715 Java files across 234 Java-containing folders** to **2,887 Java files across 290 Java-containing folders**. The inventory scope remains `src/main/java/com/alpharip/staffmod/` excluding `staffops/`.
+- Removed all **54 original idea files** from `src/main/java/com/alpharip/staffmod/staffops/ideas/` after moving their class contents into separate prototype packages. No unrelated idea files are targeted.
+
+### Integration and verification boundaries
+The shared framework only distributes records explicitly supplied by a caller. The adapters do not automatically invoke or modify the original idea classes' own state. There is no live Minecraft/Forge event collection, mouse or player tracking, packet inspection, automated cheat verdict, kick/ban/punishment, local screenshot capture, filesystem import/export, external persistence, network transport, telemetry, Supabase, GUI or production registration. The permission module does not alter Alpha rank or staff permission rules. Basic redaction is not a complete security guarantee. All new data structures are in-memory unless the original class itself already behaved otherwise.
+
+The repository tree and source moves are verified after commit. Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have **not** been verified.

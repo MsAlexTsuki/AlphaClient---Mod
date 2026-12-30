@@ -1,0 +1,22 @@
+# DetectionTimeline Prototype
+
+**Parent:** `Prototypes/DectectionCenter/`
+**Category:** `visualization`
+**Package:** `com.alpharip.staffmod.detectioncenter.timeline`
+
+## Original idea
+Stores detection-related timeline entries and can return them chronologically.
+
+The original class is isolated in its own package. Existing public methods and nested public types are retained; only the package declaration changes.
+
+**Existing public API:** add, getEntriesChronologically, compare, clear.
+
+## Files
+- **DetectionTimeline.java** — original idea class and its current in-memory API/behavior.
+- **DetectionTimelineModule.java** — adapter connecting this feature to the shared module registry and event bus.
+- **DetectionTimelineValidator.java** — feature-bound validator for event type, payload and non-negative millisecond timestamp.
+
+## Integration
+The adapter publishes caller-supplied records through the shared Core event bus. Other Detection Center modules can observe those events.
+
+No live Minecraft/Forge hooks, automatic player monitoring, packet inspection, screenshots, automated punishments, external persistence, networking, Supabase or GUI are added. Data is caller-supplied and in-memory. Shared redaction is basic, not a complete security boundary. Compilation, tests and in-game integration have not been verified.
