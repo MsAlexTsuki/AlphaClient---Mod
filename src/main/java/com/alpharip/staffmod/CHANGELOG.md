@@ -4244,3 +4244,24 @@ The original source defines only opaque strings in an ordered list. It provides 
 - Removed the original `SourceIdeas/anticheat Client-Side/DetectionEvidenceBuilder.java` after preserving its API, nested data type and input behavior.
 
 The original source defines only caller-provided timestamps, categories and descriptions. It does not verify evidence authenticity, timestamp accuracy, event identity, causal relationships or detector output. The prototype does not collect live Minecraft/Forge events, inspect packets, produce confidence scores, infer cheating, or trigger alerts/punishments. No persistence, Supabase, GUI, runtime/Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrency stress testing and in-game behavior have not been verified.
+
+
+
+#### DetectionSensitivity — normalized sensitivity configuration prototype
+
+- Expanded the original scalar sensitivity setting into a 9-Java-file standalone prototype under `Prototypes/anticheat-clientside/DetectionSensitivity/`.
+- **DetectionSensitivity.java** — Preserves the default value of `0.5D`, the no-argument and value constructors, `getValue()`, and `setValue(double)`. Non-finite values still throw `IllegalArgumentException`; finite values are still clamped to [0.0, 1.0]. Adds synchronized access and an immutable snapshot entry point.
+- **DetectionSensitivitySnapshot.java** — Adds an immutable point-in-time representation that accepts only finite normalized values.
+- **DetectionSensitivityValidation.java** — Adds an immutable validation result containing validity, the normalized value and a diagnostic message.
+- **DetectionSensitivityValidator.java** — Distinguishes NaN/infinite input from finite input and reports whether the original clamp behavior would adjust the value.
+- **DetectionSensitivityRange.java** — Adds an immutable finite numeric range and rejects invalid or reversed bounds.
+- **DetectionSensitivityThresholdMapper.java** — Adds linear interpolation from a normalized sensitivity value into a range explicitly supplied by the caller; no universal threshold meaning is assumed.
+- **DetectionSensitivityProfile.java** — Adds a named immutable configuration combining a sensitivity snapshot with its caller-defined numeric range and resolved mapped value.
+- **DetectionSensitivityProfileSet.java** — Adds an insertion-ordered in-memory profile registry supporting add/replace, lookup, removal, listing and clearing.
+- **DetectionSensitivityReportFormatter.java** — Adds readable scalar and profile reports and explicitly distinguishes normalized configuration from probability or cheat-score semantics.
+- Added a dedicated README describing the original behavior, preserved API, all nine Java files, example mapping, and implementation boundaries.
+- Updated the central StaffMod README and anti-cheat category README.
+- Updated the StaffMod CHANGELOG with a detailed responsibility summary for every Java file.
+- Removed the original `SourceIdeas/anticheat Client-Side/DetectionSensitivity.java` after preserving its constructors, getter, setter and normalization behavior.
+
+The original source defines only a normalized scalar value. It does not define sensitivity presets, detector-specific thresholds, threshold direction, probability semantics or anticheat policy. The prototype does not invent those semantics or connect the setting to live detection. No persistence, Supabase, GUI, Minecraft/Forge hooks, production Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrency stress testing and in-game behavior have not been verified.

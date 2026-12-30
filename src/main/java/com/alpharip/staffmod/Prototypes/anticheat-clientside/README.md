@@ -109,3 +109,7 @@ Expanded the original opaque-string event-reference collector into a 9-Java-file
 
 ## Expanded source idea: DetectionEvidenceBuilder
 Expanded the original insertion-ordered evidence-note builder into a 10-Java-file standalone prototype under `DetectionEvidenceBuilder/`. Preserves `add`, `getEvidence`, `clear`, nested `EvidenceItem`, public final fields, null-to-empty category/description conversion and duplicate retention. Adds synchronized access, optional validation, configurable review settings, immutable results/statistics, a chronological view retaining original indexes, a service facade and report formatting. It only organizes caller-provided notes and does not authenticate evidence or determine cheating. Compilation/runtime behavior unverified.
+
+
+## Expanded source idea: DetectionSensitivity
+Expanded the normalized scalar setting into an 9-Java-file standalone prototype under `DetectionSensitivity/`. Preserves the default value (0.5), both constructors, `getValue()`, finite-value rejection and clamping to [0,1]. Adds immutable snapshots, raw-input validation, finite numeric ranges, explicit linear mapping, named caller-configured profiles, an in-memory profile set and report formatting. No built-in detector semantics or presets are invented. Compilation/runtime behavior unverified.

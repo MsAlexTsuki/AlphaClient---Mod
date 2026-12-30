@@ -3176,3 +3176,19 @@ Folder: `Prototypes/anticheat-clientside/DetectionEvidenceBuilder/`
 - **DetectionEvidenceReviewReportFormatter.java** — Formats diagnostics, statistics and chronological notes with interpretation limitations.
 
 Notes remain caller-supplied. The prototype does not authenticate evidence, verify timestamps, collect live Minecraft/Forge events, establish causation, generate confidence scores, issue cheat verdicts or trigger alerts/punishments. No persistence, Supabase, GUI, runtime/Core, Alpha Launcher, rank or permission integration was added. Compilation, tests, Java 8/Forge compatibility, concurrency and in-game behavior are unverified.
+
+
+## DetectionSensitivity
+Folder: `Prototypes/anticheat-clientside/DetectionSensitivity/`
+
+- **DetectionSensitivity.java** — Preserves default 0.5, both constructors, `getValue()`, finite-value rejection and clamping to [0,1]; adds synchronized access and immutable snapshots.
+- **DetectionSensitivitySnapshot.java** — Holds an immutable validated normalized value.
+- **DetectionSensitivityValidation.java** — Stores raw-input validation state, normalized value and diagnostic.
+- **DetectionSensitivityValidator.java** — Rejects non-finite values and reports whether finite values require clamping.
+- **DetectionSensitivityRange.java** — Defines finite ordered numeric ranges.
+- **DetectionSensitivityThresholdMapper.java** — Maps normalized values linearly into caller-defined ranges without assigning threshold semantics.
+- **DetectionSensitivityProfile.java** — Combines a named snapshot and caller-defined range.
+- **DetectionSensitivityProfileSet.java** — Stores named profiles in an insertion-ordered in-memory registry.
+- **DetectionSensitivityReportFormatter.java** — Formats value/profile reports and warns that sensitivity is not a probability or cheat score.
+
+The source defines only a normalized scalar setting; no detector presets or gameplay semantics were present. No persistence, Supabase, GUI, live Minecraft/Forge hooks, production Core, Alpha Launcher, rank or permission integration. Compilation, tests, Java 8/Forge compatibility, concurrency and in-game behavior remain unverified.
