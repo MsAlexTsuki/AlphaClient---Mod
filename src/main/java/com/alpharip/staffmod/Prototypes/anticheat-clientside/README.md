@@ -124,3 +124,10 @@ Expanded the named finite-number threshold map into a 9-Java-file standalone pro
 Folder: `EnvironmentAwareDetection/` — 10 Java files plus this prototype README.
 
 Expanded the original caller-fed string map into an immutable snapshot, configurable review limit, validation diagnostics, structural statistics, result model, analyzer, service facade, and report formatter. The original `put`, `get`, `snapshot`, and `clear` behavior is preserved. No Minecraft/Forge environment collection or cheat classification is included. Compilation and runtime behavior are unverified.
+
+
+## EvidenceDetectionMarker
+
+Folder: `EvidenceDetectionMarker/` — 9 Java files plus this prototype README.
+
+Expanded the original single-marker holder into an immutable snapshot, structural validation, descriptive metadata statistics, result model, analyzer, service facade, and report formatter. Preserves the original setter/getters, null-to-empty text conversion, confidence normalization expression (including NaN propagation), unchanged timestamps, and single-current-marker replacement behavior. No detector execution or cheat verdict is included. Compilation and runtime behavior are unverified.

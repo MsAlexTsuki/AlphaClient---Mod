@@ -3226,3 +3226,20 @@ Folder: `Prototypes/anticheat-clientside/EnvironmentAwareDetection/`
 - `EnvironmentAwareDetectionReportFormatter.java` formats review output and warns that structural counts are not environment verification or cheat evidence.
 
 The prototype accepts caller-supplied strings only. It does not collect Minecraft/Forge environment state, define trusted environment fields, infer risk, or issue cheat verdicts. No Core, GUI, persistence, Supabase, Alpha Launcher, rank, or permission integration is included. Compilation and runtime behavior are unverified.
+
+
+## EvidenceDetectionMarker — detection marker prototype
+
+Folder: `Prototypes/anticheat-clientside/EvidenceDetectionMarker/`
+
+- `EvidenceDetectionMarker.java` preserves `setDetection(String,String,double,long)` and the four original getters. It retains null-to-empty text conversion, the original confidence clamp expression (including NaN propagation), unchanged timestamps, and replacement of the current marker. Adds synchronized access, immutable snapshots, and optional structural review.
+- `EvidenceDetectionMarkerSnapshot.java` provides an immutable point-in-time marker.
+- `EvidenceDetectionMarkerValidation.java` stores immutable structural diagnostics.
+- `EvidenceDetectionMarkerValidator.java` checks missing snapshots and explicitly reports NaN confidence without changing the source behavior.
+- `EvidenceDetectionMarkerStatistics.java` stores label/description lengths, confidence finiteness/range, and timestamp sign information.
+- `EvidenceDetectionMarkerResult.java` combines validation and optional statistics.
+- `EvidenceDetectionMarkerAnalyzer.java` performs structural review only.
+- `EvidenceDetectionMarkerService.java` provides the review facade.
+- `EvidenceDetectionMarkerReportFormatter.java` formats the marker and review details, warning that metadata/confidence are not proof of cheating.
+
+The marker is caller-supplied metadata. No detector execution, confidence calibration, probability semantics, evidence authentication, Minecraft/Forge collection, enforcement, Core, GUI, persistence, Supabase, Alpha Launcher, rank, or permission integration is included. Compilation and runtime behavior are unverified.

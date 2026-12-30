@@ -4307,3 +4307,23 @@ The original source defines only a map of trimmed names to finite doubles. It de
 - Removed the original `SourceIdeas/anticheat Client-Side/EnvironmentAwareDetection.java` after preserving its API and behavior.
 
 The original source defines only a caller-managed string-to-string context map. It does not define environment fields, data sources, trust levels, environmental classifications, detector thresholds, risk scores, or cheat semantics. The prototype therefore does not collect Minecraft/Forge state, inspect packets, infer environment conditions, authenticate supplied values, or issue alerts/punishments. No persistence, Supabase, GUI, runtime/Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrency stress testing, and in-game behavior have not been verified.
+
+
+#### EvidenceDetectionMarker — detection marker prototype
+
+- Expanded the original single detection-marker holder into a 9-Java-file standalone prototype under `Prototypes/anticheat-clientside/EvidenceDetectionMarker/`.
+- **EvidenceDetectionMarker.java** — Preserves the original public `setDetection(String detector, String description, double confidence, long timestampMillis)` method and the `getDetector()`, `getDescription()`, `getConfidence()`, and `getTimestampMillis()` getters. Preserves null-to-empty conversion for detector and description, the original `Math.max(0.0, Math.min(1.0, confidence))` normalization, unchanged timestamp values, and replacement of the previous marker on each setter call. This also preserves the original NaN behavior: NaN remains NaN rather than being silently converted. Adds synchronized access, immutable snapshot creation, and an optional structural review entry point.
+- **EvidenceDetectionMarkerSnapshot.java** — Adds an immutable point-in-time representation of detector label, description, confidence, and timestamp. Text nulls are normalized to empty strings consistently with the original holder.
+- **EvidenceDetectionMarkerValidation.java** — Adds an immutable list of structural diagnostic messages and a validity check.
+- **EvidenceDetectionMarkerValidator.java** — Checks for a missing snapshot and reports NaN confidence explicitly. It does not impose detector-name or description formats, reject negative timestamps, or alter the marker values.
+- **EvidenceDetectionMarkerStatistics.java** — Adds descriptive metadata measurements: detector-label length, description length, confidence finiteness, whether confidence is within the normalized interval, and whether the timestamp is non-negative. These fields describe the marker only; they are not detection scores.
+- **EvidenceDetectionMarkerResult.java** — Adds an immutable result combining validation diagnostics and optional statistics.
+- **EvidenceDetectionMarkerAnalyzer.java** — Performs structural validation and calculates metadata measurements only when the marker passes validation. It does not interpret confidence as a calibrated probability or decide whether a player cheated.
+- **EvidenceDetectionMarkerService.java** — Adds a service facade for reviewing immutable marker snapshots.
+- **EvidenceDetectionMarkerReportFormatter.java** — Adds readable marker and review output, including an explicit warning that marker metadata and confidence do not independently prove cheating.
+- Added a dedicated README documenting the preserved source API, exact normalization behavior, all nine Java files, example usage, scope boundaries, and verification status.
+- Updated the central StaffMod README and anti-cheat category README.
+- Updated the StaffMod CHANGELOG with a detailed responsibility description for every Java file.
+- Removed the original `SourceIdeas/anticheat Client-Side/EvidenceDetectionMarker.java` after preserving its API and behavior.
+
+The original source defines only one mutable marker containing detector text, description text, a normalized confidence value, and a timestamp. It does not define detector execution, evidence provenance, confidence calibration, probability semantics, severity, thresholds, or enforcement policy. The prototype therefore does not collect player state, verify evidence authenticity, run detection logic, or issue alerts/punishments. No Minecraft/Forge hooks, persistence, Supabase, GUI, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrency stress testing, and in-game behavior have not been verified.
