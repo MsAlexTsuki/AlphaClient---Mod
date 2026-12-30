@@ -8,5 +8,5 @@ public class RotationPacketAnalyzer {
  public List<RotationSample> getSamples(){return Collections.unmodifiableList(new ArrayList<RotationSample>(samples));}
  public void clear(){samples.clear();}
  public RotationPacketSnapshot createSnapshot(){return new RotationPacketSnapshot(getSamples());}
- public RotationPacketResult analyze(RotationPacketSettings settings){return new RotationPacketAnalysisService().analyze(createSnapshot(),settings);}
+ public RotationPacketAnalysis analyze(RotationPacketSettings settings){return new RotationPacketAnalysisService().analyze(createSnapshot(),settings);}
 }
