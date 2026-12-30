@@ -1,0 +1,4 @@
+package com.alpharip.staffmod.prototypes.anticheat.packet; import java.util.*;
+public final class PacketEventAnalysis {private final PacketValidationResult validation;private final List<CombatPacketAnalyzer.CombatPacketEvent> matched;private final PacketEventStatistics statistics;
+ public PacketEventAnalysis(PacketValidationResult v,List<CombatPacketAnalyzer.CombatPacketEvent> m,List<CombatPacketAnalyzer.CombatPacketEvent> all){validation=v;matched=Collections.unmodifiableList(new ArrayList<CombatPacketAnalyzer.CombatPacketEvent>(m));statistics=new PacketEventStatistics(all,m.size());}
+ public PacketValidationResult getValidation(){return validation;}public List<CombatPacketAnalyzer.CombatPacketEvent> getMatchedEvents(){return matched;}public PacketEventStatistics getStatistics(){return statistics;}}

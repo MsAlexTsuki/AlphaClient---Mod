@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.prototypes.anticheat.packet; public final class PacketEventFilter {private final String type,target;public PacketEventFilter(String t,String id){type=t;target=id;}
+ public boolean matches(CombatPacketAnalyzer.CombatPacketEvent e){return e!=null&&(type==null||type.equalsIgnoreCase(e.eventType))&&(target==null||target.equals(e.targetId));}}

@@ -3985,3 +3985,23 @@ Files relocated:
 - Added a dedicated README with usage example, file inventory, integration boundaries and verification status; updated central and anti-cheat category documentation.
 - Deleted the original `SourceIdeas/anticheat Client-Side/CombatAwareDetection.java` after preserving its public map API in the prototype facade.
 - No live Minecraft combat event collection, packet interception, cheat verdicts, punishments, staff alerts, persistent storage, Supabase, Core, development, Alpha Launcher or rank/permission changes. Compilation and in-game behavior have not been verified.
+
+
+#### CombatPacketAnalyzer — combat packet summary prototype
+- Expanded the original event-summary collector into a 12-Java-file standalone prototype under `Prototypes/anticheat-clientside/CombatPacketAnalyzer/`.
+- **CombatPacketAnalyzer.java** — Preserves the original nested event type and recordEvent/getEvents/clear API; adds optional analysis.
+- **CombatPacketEvent.java** — Provides a separate immutable normalized event-summary model.
+- **PacketEventValidator.java** — Checks missing lists, null records, negative timestamps, empty event types and timestamp ordering.
+- **PacketValidationResult.java** — Carries immutable validation diagnostics and a validity flag.
+- **PacketEventFilter.java** — Matches optional event-type and target identifiers.
+- **PacketEventQuery.java** — Defines an inclusive timestamp window with an optional filter.
+- **PacketEventStatistics.java** — Summarizes recorded/matched counts, unique event types/targets and observed time span.
+- **PacketEventWindow.java** — Represents a bounded time-window selection of supplied events.
+- **PacketEventAnalysis.java** — Combines validation, selected events and descriptive statistics.
+- **PacketEventAnalyzer.java** — Validates and filters supplied event summaries without interpreting packet payloads.
+- **PacketEventService.java** — Coordinates the analysis pipeline.
+- **PacketEventReportFormatter.java** — Formats validation findings and descriptive statistics into readable text.
+- Added a dedicated README with source interpretation, usage example, file inventory, analysis behavior, boundaries and verification status.
+- Updated the central StaffMod README and anti-cheat category README.
+- Deleted the original `SourceIdeas/anticheat Client-Side/CombatPacketAnalyzer.java` after preserving its event-recording API and nested event-summary structure.
+- No live packet interception, Minecraft/Forge packet listener, protocol decoding, cheat verdicts, punishments, staff alerts, persistent storage, Supabase, Core, development, Alpha Launcher or rank/permission changes. Compilation, protocol correctness and in-game behavior have not been verified.
