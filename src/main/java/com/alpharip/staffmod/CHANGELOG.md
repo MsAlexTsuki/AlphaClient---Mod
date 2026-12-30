@@ -2438,3 +2438,53 @@ Created `Prototypes/ClickConsistencyAnalyzer/` with 32 Java files and a dedicate
 The new pipeline validates caller-supplied timestamps, calculates interval distribution and robust variability metrics, creates rolling windows, compares adjacent windows and produces a text report. The descriptive consistency index is derived from coefficient of variation; it is not a probability, confidence value or cheat verdict. Variability labels are not calibrated against players and cannot establish automation. There are no live mouse/Forge hooks, packet inspection, player identification, automated alerts, punishments, GUI, disk/database persistence, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher or rank/permission changes.
 
 Repository structure and documentation are prepared for verification. Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
+
+
+## ClickDistributionAnalyzer Prototype
+
+Created `Prototypes/ClickDistributionAnalyzer/` with 32 Java files and a dedicated README. The original idea source was a small finite-double collector with five public methods: add a finite value, count values, return an immutable defensive copy, calculate the arithmetic mean and clear the collection. It did not define the unit or semantic meaning of its values. The compatibility facade preserves that behavior; the new analyzer treats caller-supplied data as generic numeric observations.
+
+### Java files created — detailed change record
+
+- **ClickDistributionAnalyzer.java** — Compatibility facade preserving addValue, getCount, getValues, getMean and clear, including rejection of NaN and infinite inputs.
+- **ClickDistributionSettings.java** — Immutable maximum dataset size, history limit, histogram bucket count and top-frequency limit, with bounded defaults.
+- **ClickDistributionDataset.java** — Immutable named dataset containing a defensive copy of numeric observations and a caller-supplied capture timestamp.
+- **ClickDistributionValidationIssue.java** — Identifies an invalid dataset field or observation index with an explanation.
+- **ClickDistributionValidationResult.java** — Exposes an immutable collection of validation issues and a validity check.
+- **ClickDistributionValidator.java** — Checks dataset identity, configuration, sample limits, capture time and each observation for null, NaN or infinity.
+- **DistributionPercentile.java** — Small immutable percentile/value pair model for future percentile-specific presentation.
+- **DistributionQuantiles.java** — Stores minimum, first quartile, median, third quartile, maximum and interquartile range.
+- **DistributionStatistics.java** — Stores count, unique-value count, sum, mean, population variance and standard deviation, minimum, maximum, range, skewness and excess kurtosis.
+- **DistributionBucket.java** — Represents one histogram interval, count and whether its upper edge is included.
+- **DistributionHistogram.java** — Wraps ordered histogram buckets in an immutable collection.
+- **DistributionFrequency.java** — Represents one exact numeric value and its occurrence count.
+- **DistributionFrequencyTable.java** — Provides an immutable ranking of the most frequent exact values.
+- **DistributionOutlier.java** — Identifies an observation outside a Tukey 1.5-IQR fence and retains its original source index.
+- **DistributionOutlierAnalysis.java** — Stores lower/upper Tukey fences and an immutable list of statistical outlier flags.
+- **DistributionShape.java** — Defines neutral distribution-shape labels based on skewness, including insufficient data.
+- **DistributionAnalysis.java** — Combines dataset identity, aggregate statistics, quantiles, histogram, frequency ranking, outlier analysis and shape.
+- **DistributionResultCode.java** — Defines typed accepted, invalid, duplicate and not-found operation outcomes.
+- **DistributionResult.java** — Returns a typed result, explanatory message and optional analysis payload.
+- **DistributionAnalyzerEngine.java** — Sorts observations and computes online population moments, interpolated quartiles, configurable histogram buckets, exact-value frequencies, Tukey outliers and a neutral skewness label.
+- **DistributionRepository.java** — Defines a replaceable dataset save/find/list/remove/clear storage contract.
+- **InMemoryDistributionRepository.java** — Implements synchronized insertion-ordered process-local dataset storage and immutable list snapshots.
+- **DistributionQuery.java** — Carries an optional normalized dataset-ID substring.
+- **DistributionFilter.java** — Filters dataset snapshots case-insensitively without mutating repository contents.
+- **DistributionHistoryEntry.java** — Associates an analysis with the caller-supplied analysis timestamp.
+- **DistributionHistory.java** — Defines add/list/clear operations for bounded analysis history.
+- **InMemoryDistributionHistory.java** — Maintains synchronized newest-first process-local history with a configured retention limit.
+- **DistributionEventType.java** — Defines local accepted, rejected and dataset-removed diagnostic categories.
+- **DistributionEvent.java** — Stores one immutable diagnostic event with dataset ID, message and timestamp.
+- **DistributionEventLog.java** — Maintains a synchronized bounded process-local diagnostic log and defensive snapshots.
+- **DistributionReportFormatter.java** — Formats sample counts, central tendency, spread, quartiles, skewness, kurtosis, outlier count and histogram size into readable text.
+- **DistributionService.java** — Coordinates validation, analysis, optional repository storage, filtering, bounded history, diagnostics and report formatting.
+
+### Other repository changes
+- Added `src/main/java/com/alpharip/staffmod/Prototypes/ClickDistributionAnalyzer/README.md` with the preserved API, architecture, example usage, metric definitions, every Java-file responsibility and integration boundaries.
+- Updated the root `README.md` with the prototype overview, full Java-file responsibility list and refreshed inventory: 2,652 Java files across 232 Java-containing folders (scope: `com/alpharip/staffmod/` excluding `staffops/`).
+- Removed the original source `src/main/java/com/alpharip/staffmod/staffops/ideas/anticheat Client-Side/ClickDistributionAnalyzer.java` after preserving its five public methods and behavior in the compatibility facade.
+
+### Scope and verification
+The pipeline validates caller-supplied finite numeric values and calculates population statistics, interpolated quartiles, a configurable equal-width histogram, exact-value frequencies, Tukey 1.5-IQR outlier flags, skewness, excess kurtosis and a readable report. Statistical flags are not evidence of cheating. No live mouse/Forge hooks, packet inspection, CPS inference, player identification, automated alerts, punishments, GUI, persistent storage, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher or rank/permission changes are included.
+
+Repository structure and documentation are prepared for verification. Compilation, automated tests, Java 8/Forge compatibility, numerical edge-case behavior and in-game behavior have not been verified.

@@ -5634,3 +5634,47 @@ Created a 32-file Java prototype that expands the original generic sample collec
 - **ClickConsistencyService.java** — Coordinates validation, analysis, optional repository storage, filtering, bounded history, diagnostics and report formatting.
 
 **Integration required:** an approved input adapter must supply ordered click timestamps before the analysis can be used with live gameplay. The prototype does not collect mouse input, inspect Minecraft/Forge events or packets, identify players, issue automated cheat verdicts or apply punishments. The score and variability bands are descriptive mathematical summaries, not evidence of cheating. Storage and diagnostics are in memory. No GUI, persistence, Supabase, production registration, Core/development, Alpha Launcher or rank/permission changes are included. Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
+
+
+## ClickDistributionAnalyzer Prototype
+
+Folder: `Prototypes/ClickDistributionAnalyzer/`
+
+Created a 32-file Java prototype expanding the original finite-double sample collector into a caller-driven numeric distribution-analysis pipeline. The original source did not define the unit or meaning of its values, so the compatibility facade preserves its generic numeric behavior and the new analysis treats inputs as generic finite observations.
+
+### Java files created
+
+- **ClickDistributionAnalyzer.java** — Compatibility facade preserving addValue, getCount, getValues, getMean and clear, including rejection of NaN and infinite inputs.
+- **ClickDistributionSettings.java** — Immutable maximum dataset size, history limit, histogram bucket count and top-frequency limit, with bounded defaults.
+- **ClickDistributionDataset.java** — Immutable named dataset containing a defensive copy of numeric observations and a caller-supplied capture timestamp.
+- **ClickDistributionValidationIssue.java** — Identifies an invalid dataset field or observation index with an explanation.
+- **ClickDistributionValidationResult.java** — Exposes an immutable collection of validation issues and a validity check.
+- **ClickDistributionValidator.java** — Checks dataset identity, configuration, sample limits, capture time and each observation for null, NaN or infinity.
+- **DistributionPercentile.java** — Small immutable percentile/value pair model for future percentile-specific presentation.
+- **DistributionQuantiles.java** — Stores minimum, first quartile, median, third quartile, maximum and interquartile range.
+- **DistributionStatistics.java** — Stores count, unique-value count, sum, mean, population variance and standard deviation, minimum, maximum, range, skewness and excess kurtosis.
+- **DistributionBucket.java** — Represents one histogram interval, count and whether its upper edge is included.
+- **DistributionHistogram.java** — Wraps ordered histogram buckets in an immutable collection.
+- **DistributionFrequency.java** — Represents one exact numeric value and its occurrence count.
+- **DistributionFrequencyTable.java** — Provides an immutable ranking of the most frequent exact values.
+- **DistributionOutlier.java** — Identifies an observation outside a Tukey 1.5-IQR fence and retains its original source index.
+- **DistributionOutlierAnalysis.java** — Stores lower/upper Tukey fences and an immutable list of statistical outlier flags.
+- **DistributionShape.java** — Defines neutral distribution-shape labels based on skewness, including insufficient data.
+- **DistributionAnalysis.java** — Combines dataset identity, aggregate statistics, quantiles, histogram, frequency ranking, outlier analysis and shape.
+- **DistributionResultCode.java** — Defines typed accepted, invalid, duplicate and not-found operation outcomes.
+- **DistributionResult.java** — Returns a typed result, explanatory message and optional analysis payload.
+- **DistributionAnalyzerEngine.java** — Sorts observations and computes online population moments, interpolated quartiles, configurable histogram buckets, exact-value frequencies, Tukey outliers and a neutral skewness label.
+- **DistributionRepository.java** — Defines a replaceable dataset save/find/list/remove/clear storage contract.
+- **InMemoryDistributionRepository.java** — Implements synchronized insertion-ordered process-local dataset storage and immutable list snapshots.
+- **DistributionQuery.java** — Carries an optional normalized dataset-ID substring.
+- **DistributionFilter.java** — Filters dataset snapshots case-insensitively without mutating repository contents.
+- **DistributionHistoryEntry.java** — Associates an analysis with the caller-supplied analysis timestamp.
+- **DistributionHistory.java** — Defines add/list/clear operations for bounded analysis history.
+- **InMemoryDistributionHistory.java** — Maintains synchronized newest-first process-local history with a configured retention limit.
+- **DistributionEventType.java** — Defines local accepted, rejected and dataset-removed diagnostic categories.
+- **DistributionEvent.java** — Stores one immutable diagnostic event with dataset ID, message and timestamp.
+- **DistributionEventLog.java** — Maintains a synchronized bounded process-local diagnostic log and defensive snapshots.
+- **DistributionReportFormatter.java** — Formats sample counts, central tendency, spread, quartiles, skewness, kurtosis, outlier count and histogram size into readable text.
+- **DistributionService.java** — Coordinates validation, analysis, optional repository storage, filtering, bounded history, diagnostics and report formatting.
+
+**Integration required:** an approved caller must supply the dataset and define the domain-specific meaning and units of its values. The prototype does not collect live input, inspect Minecraft/Forge events or packets, infer CPS, identify players, issue cheat verdicts or apply punishments. Outlier flags and distribution-shape labels are descriptive statistics only. Storage and history are in memory. No GUI, persistence, Supabase, production registration, Core/development, Alpha Launcher or rank/permission changes are included. Compilation, tests, Java 8/Forge compatibility and in-game behavior have not been verified.
