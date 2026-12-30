@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** Foundational data holder for MovementConsistencyScore; analysis and rendering are future integrations. */
+/** Original finite-value collector, extended with opt-in descriptive consistency analysis. */
 public class MovementConsistencyScore {
     private final List<Double> values = new ArrayList<Double>();
 
@@ -22,4 +22,14 @@ public class MovementConsistencyScore {
         return total / values.size();
     }
     public void clear() { values.clear(); }
+
+    /** Creates an immutable copy of the current values. */
+    public MovementConsistencySnapshot createSnapshot() {
+        return new MovementConsistencySnapshot(getValues());
+    }
+
+    /** Runs descriptive analysis without changing the original collection. */
+    public MovementConsistencyAnalysisResult analyze() {
+        return new MovementConsistencyAnalysisService().analyze(createSnapshot());
+    }
 }

@@ -4814,3 +4814,29 @@ Created `Prototypes/anticheat-clientside/MovementBaselineEngine/` as a standalon
 The original source defines only caller-supplied finite scalar doubles. It does not specify whether a value represents speed, displacement, acceleration, a normalized score, or another measurement. It does not define units, coordinate system, sample interval, capture source, player state, movement mode, environmental modifiers, server corrections, or legitimate thresholds. No physical movement baseline, game-specific threshold, or cheat classification was invented.
 
 No Minecraft/Forge hooks, live movement capture, packet interception, persistence, networking, Supabase, GUI/HUD, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, and in-game behavior have not been verified.
+
+
+## MovementConsistencyScore — Expanded Descriptive Consistency Analysis Prototype
+
+Created `Prototypes/anticheat-clientside/MovementConsistencyScore/` as a standalone prototype containing twelve Java files and a dedicated README.
+
+- **MovementConsistencyScore.java** — Preserved the original non-final public class and all five public methods: `addValue(double value)`, `getCount()`, `getValues()`, `getMean()`, and `clear()`. Preserved finite-value acceptance and ignored NaN and positive/negative infinity. Preserved insertion-order storage, unmodifiable defensive-copy retrieval, a 0.0D mean for an empty collection, insertion-order summation for non-empty means, and clear behavior. Retained the original unsynchronized and unbounded collector contract. Added `createSnapshot()` and `analyze()` without removing the original API.
+- **MovementConsistencySnapshot.java** — Added an immutable defensive copy of values, preserving insertion order and exposing count and empty-state information.
+- **MovementConsistencySettings.java** — Added an analysis-only maximum value count, defaulting to 10,000. This setting does not cap or otherwise change the original collector.
+- **MovementConsistencyValidation.java** — Added an immutable validation outcome with an unmodifiable diagnostic list.
+- **MovementConsistencyValidator.java** — Added checks for missing snapshots/settings, non-positive maximum counts, snapshots above the configured limit, and null/non-finite values in externally constructed snapshots.
+- **MovementConsistencyStatistics.java** — Added immutable descriptive metrics: count, mean, minimum, maximum, median, population variance, population standard deviation, mean absolute deviation, coefficient of variation, and adjacent rising/falling/equal transition counts.
+- **MovementConsistencyAnalysisResult.java** — Added an immutable result combining validation and optional statistics.
+- **MovementConsistencyAnalysisEngine.java** — Added descriptive distribution and sequence aggregation. Uses insertion order for the mean and adjacent transition counts and a separate sorted copy for median calculation. Does not mutate the source snapshot.
+- **MovementConsistencyAnalysisService.java** — Added a facade coordinating validation and analysis, with default dependencies and constructor injection.
+- **MovementConsistencyQuery.java** — Added optional inclusive minimum/maximum bounds and negative/zero/positive sign selection.
+- **MovementConsistencyFilter.java** — Added filtering over immutable snapshots using the query bounds and sign criteria. Returns an unmodifiable result without changing source values.
+- **MovementConsistencyReportFormatter.java** — Added readable validation and statistical reporting for count, range, mean/median, variance, standard deviation, mean absolute deviation, coefficient of variation and adjacent transitions. States that the metrics are descriptive and do not constitute a cheat verdict.
+- Added a dedicated README documenting the preserved API, every Java file, example usage, interpretation limits, integration exclusions and verification status.
+- Updated the central StaffMod README and client-side anti-cheat category README.
+- Updated the remaining SourceIdeas Java-file count from 23 to 22.
+- Removed the original `SourceIdeas/anticheat Client-Side/MovementConsistencyScore.java` after preserving its public API and collection behavior.
+
+The original source defines only caller-supplied finite scalar values. It does not define units, what is being measured, sample timing, expected ranges, player state, movement mode, environmental modifiers, server corrections or legitimate consistency criteria. No normalized consistency score, game-specific threshold, movement model or cheat classification was invented. The coefficient of variation is undefined when the mean is zero and is represented as NaN.
+
+No Minecraft/Forge hooks, live movement capture, packet interception, persistence, networking, Supabase, GUI/HUD, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases and in-game behavior have not been verified.
