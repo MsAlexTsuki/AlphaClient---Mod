@@ -1,0 +1,1 @@
+package com.alpharip.staffmod.Prototypes.BackUpMinecraftOptions;import java.util.Map;/** Adapter boundary; no live Minecraft options adapter is included. */public interface RestoreTarget{Map<String,String>readCurrentOptions();boolean isAvailable();void apply(Map<String,String>writes,Iterable<String>removals);}
