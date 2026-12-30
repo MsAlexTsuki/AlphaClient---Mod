@@ -390,3 +390,8 @@ Added `MovementConsistencyScore/` with twelve Java files and a dedicated README.
 ## MovementPacketAnalyzer
 
 Expanded `MovementPacketAnalyzer` into `MovementPacketAnalyzer/` with fourteen Java files and a dedicated README. Preserves the original nested `PositionSample` type and `recordPosition`, `getSamples`, and `clear` methods, including unvalidated sample acceptance, insertion order, unmodifiable defensive-copy retrieval, and the original unsynchronized/unbounded collector behavior. Adds immutable snapshots, configurable analysis-only limits, validation diagnostics, XYZ displacement vectors, adjacent transition models, descriptive distance/horizontal-distance/speed metrics, an analysis result/service, optional transition filtering, and readable reporting. The source does not define coordinate units, clock source, packet types, movement context, or legitimate thresholds; no cheat verdict or live packet capture is inferred. Compilation and runtime behavior are unverified. Remaining SourceIdeas Java files: 21.
+
+
+## MovementPatternLibrary
+
+Expanded `MovementPatternLibrary` into `MovementPatternLibrary/` with fourteen Java files and a dedicated README. Preserves the original finite-value collector API and behavior, including insertion order, defensive-copy retrieval, empty average and clear behavior. Adds immutable snapshots, analysis-only limits, validation, distribution statistics, exact numeric-value frequencies, profile/result/service models, range filtering and readable reporting. No measurement meaning, units, pattern classes, detection threshold or cheat verdict is invented. Compilation and runtime behavior are unverified. Remaining SourceIdeas Java files: 20.
