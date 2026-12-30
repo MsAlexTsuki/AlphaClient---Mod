@@ -2810,7 +2810,7 @@ The original idea specifies an enabled flag, a default FPS value of 30 and a 1�
 
 ## Back Up Minecraft Options — option snapshot and restore prototype
 
-Folder: `Prototypes/BackUpMinecraftOptions/`
+Folder: `Prototypes/backup/BackUpMinecraftOptions/`
 
 The source idea contains only `enabled = true` and `mode = "default"` and explicitly says runtime integration is absent. This prototype expands the named backup concept over caller-supplied string key/value data; it does not read or write Minecraft's live options file.
 
@@ -2832,3 +2832,14 @@ The source idea contains only `enabled = true` and `mode = "default"` and explic
 - **BackupService.java** — Coordinates creation, validation, checksum, list/remove, import/export, comparison, restore planning and explicit target application.
 
 The default repository is in-memory only. A real Minecraft options adapter, GUI/confirmation, durable storage, safe file replacement and runtime hooks remain absent. Compatibility fields are not wired into the service. Compilation, tests, Java 8/Forge compatibility and in-game behavior have not been verified. See the prototype README for full details.
+
+
+## Backup prototypes — organized folder
+
+Backup-related prototypes are grouped under `Prototypes/backup/` to keep them separate from unrelated prototype folders.
+
+- `backup/BackUpMinecraftOptions/` — Generic Minecraft-option snapshot, backup, comparison, import/export and restore-planning prototype. Its existing Java sources and module README were relocated without changing their contents.
+- `backup/autosave/` — Existing AutoSave prototype, including `AutoSave.java`, `AutoSaveEventHandler.java`, `AutoSaveFormatter.java`, `AutoSaveGui.java`, `AutoSaveHud.java`, `AutoSaveSettings.java`, `AutoSaveState.java` and `AutoSaveStorage.java`. These files were relocated without changing their contents.
+- `backup/README.md` — Folder index for both grouped prototypes.
+
+The relocation does not connect either prototype to live Minecraft runtime behavior or change its implementation status.

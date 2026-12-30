@@ -3840,3 +3840,48 @@ Creation validates and snapshots caller-supplied values, calculates a checksum a
 
 ### Scope and verification
 No live Minecraft options access, Forge adapter, GUI, keybind, command, automatic scheduling, durable disk persistence, Supabase, network, AlphaClient Core/`development`, Alpha Launcher, rank or permission changes were made. Compatibility fields are not wired into the service. Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
+
+
+#### Backup prototype organization — folder relocation
+- Created `Prototypes/backup/` as a category folder and added `Prototypes/backup/README.md` as its index for the two existing backup-related prototypes.
+- Relocated the existing Back Up Minecraft Options prototype into `Prototypes/backup/BackUpMinecraftOptions/` and the existing AutoSave prototype into `Prototypes/backup/autosave/`.
+- Moved all 33 Java source files by reusing their existing Git blobs; their file contents were not rewritten as part of this organization change.
+- Preserved the existing module-specific `BackUpMinecraftOptions/README.md` in its new location.
+- Updated the central `staffmod/README.md` to point to the new Back Up Minecraft Options path and document the new backup category and AutoSave folder.
+- No prototype logic, runtime integration, GUI behavior, storage behavior, package declarations, ranks, permissions, Supabase settings, development branch or Alpha Launcher files were changed.
+
+Files relocated:
+- `BackUpMinecraftOptions/BackUpMinecraftOptions.java` → `backup/BackUpMinecraftOptions/BackUpMinecraftOptions.java`
+- `BackUpMinecraftOptions/BackupChecksum.java` → `backup/BackUpMinecraftOptions/BackupChecksum.java`
+- `BackUpMinecraftOptions/BackupCodec.java` → `backup/BackUpMinecraftOptions/BackupCodec.java`
+- `BackUpMinecraftOptions/BackupDiff.java` → `backup/BackUpMinecraftOptions/BackupDiff.java`
+- `BackUpMinecraftOptions/BackupEvent.java` → `backup/BackUpMinecraftOptions/BackupEvent.java`
+- `BackUpMinecraftOptions/BackupEventLog.java` → `backup/BackUpMinecraftOptions/BackupEventLog.java`
+- `BackUpMinecraftOptions/BackupEventType.java` → `backup/BackUpMinecraftOptions/BackupEventType.java`
+- `BackUpMinecraftOptions/BackupFormatter.java` → `backup/BackUpMinecraftOptions/BackupFormatter.java`
+- `BackUpMinecraftOptions/BackupHistory.java` → `backup/BackUpMinecraftOptions/BackupHistory.java`
+- `BackUpMinecraftOptions/BackupHistoryEntry.java` → `backup/BackUpMinecraftOptions/BackupHistoryEntry.java`
+- `BackUpMinecraftOptions/BackupOption.java` → `backup/BackUpMinecraftOptions/BackupOption.java`
+- `BackUpMinecraftOptions/BackupPrototype.java` → `backup/BackUpMinecraftOptions/BackupPrototype.java`
+- `BackUpMinecraftOptions/BackupRecord.java` → `backup/BackUpMinecraftOptions/BackupRecord.java`
+- `BackUpMinecraftOptions/BackupRepository.java` → `backup/BackUpMinecraftOptions/BackupRepository.java`
+- `BackUpMinecraftOptions/BackupResult.java` → `backup/BackUpMinecraftOptions/BackupResult.java`
+- `BackUpMinecraftOptions/BackupResultCode.java` → `backup/BackUpMinecraftOptions/BackupResultCode.java`
+- `BackUpMinecraftOptions/BackupService.java` → `backup/BackUpMinecraftOptions/BackupService.java`
+- `BackUpMinecraftOptions/BackupSettings.java` → `backup/BackUpMinecraftOptions/BackupSettings.java`
+- `BackUpMinecraftOptions/BackupValidator.java` → `backup/BackUpMinecraftOptions/BackupValidator.java`
+- `BackUpMinecraftOptions/InMemoryBackupRepository.java` → `backup/BackUpMinecraftOptions/InMemoryBackupRepository.java`
+- `BackUpMinecraftOptions/InMemoryRestoreTarget.java` → `backup/BackUpMinecraftOptions/InMemoryRestoreTarget.java`
+- `BackUpMinecraftOptions/OptionSnapshot.java` → `backup/BackUpMinecraftOptions/OptionSnapshot.java`
+- `BackUpMinecraftOptions/README.md` → `backup/BackUpMinecraftOptions/README.md`
+- `BackUpMinecraftOptions/RestoreMode.java` → `backup/BackUpMinecraftOptions/RestoreMode.java`
+- `BackUpMinecraftOptions/RestorePlan.java` → `backup/BackUpMinecraftOptions/RestorePlan.java`
+- `BackUpMinecraftOptions/RestoreTarget.java` → `backup/BackUpMinecraftOptions/RestoreTarget.java`
+- `autosave/AutoSave.java` → `backup/autosave/AutoSave.java`
+- `autosave/AutoSaveEventHandler.java` → `backup/autosave/AutoSaveEventHandler.java`
+- `autosave/AutoSaveFormatter.java` → `backup/autosave/AutoSaveFormatter.java`
+- `autosave/AutoSaveGui.java` → `backup/autosave/AutoSaveGui.java`
+- `autosave/AutoSaveHud.java` → `backup/autosave/AutoSaveHud.java`
+- `autosave/AutoSaveSettings.java` → `backup/autosave/AutoSaveSettings.java`
+- `autosave/AutoSaveState.java` → `backup/autosave/AutoSaveState.java`
+- `autosave/AutoSaveStorage.java` → `backup/autosave/AutoSaveStorage.java`
