@@ -1,7 +1,7 @@
 # DectectionCenter — Expanded Combined Detection Center
 
 **Feature prototypes:** 54
-**Java files:** 498 (nine per feature + twelve shared Core files)
+**Java files:** 501 (nine per feature + fifteen shared Core files)
 **Per feature:** original class, module adapter, validator, record model, query, repository, analytics, service and domain engine.
 
 Each feature is isolated in its own folder. The original class and public API remain available. The feature service provides bounded, timestamped records and filters; the domain engine adds algorithms specific to that feature rather than relying only on a generic adapter.
@@ -228,14 +228,23 @@ Each feature is isolated in its own folder. The original class and public API re
 
 The twelve Core classes provide module registration, event validation, a bounded shared event bus, immutable event envelopes, listener contracts, basic privacy filtering, and a cross-feature workspace. The workspace indexes the latest 5,000 events, supports cross-module/type/text searches, exposes module lookup and returns aggregate counts by module and event type.
 
-## Cross-feature workflow
+## Cross-feature workflows
 
-1. A caller submits an event through a registered feature module.
-2. The feature validator checks the event envelope.
-3. The feature service creates a typed record in its bounded repository.
-4. The feature engine is available for domain-specific analysis and decisions.
-5. The module publishes the accepted event to the shared bus.
-6. The workspace indexes the event so staff tools can search and aggregate across all 54 features.
+### Signal-to-alert workflow
+
+Call `DetectionCenter.getWorkflow().processSignal(...)` with a caller-supplied signal, score and immutable `DetectionCenterWorkflowPolicy`. The workflow coordinates the following feature engines and services in order:
+
+1. **DetectionEventCapture** — applies the caller's include/exclude event-type policy.
+2. **DetectionBlacklist**, **DetectionWhitelist** and **DetectionIgnoreList** — evaluate the supplied identifier sets. Whitelist enforcement is opt-in through `whitelistRequired`.
+3. **DetectionEventDeduplicator** — fingerprints the normalized event and checks previously recorded fingerprints.
+4. **DetectionCooldown** — checks the last accepted timestamp for the same identifier and records allowed/blocked decisions.
+5. **DetectionAlertLevels** and **DetectionAlertEscalation** — combine score-derived severity with repeat-alert thresholds.
+6. **DetectionAlertSuppression** — checks the caller-supplied suppression window.
+7. **DetectionAlertRouting** — resolves the destination for the resulting severity.
+8. **DetectionAlertCenter**, **DetectionAlertHistory**, **DetectionEventAggregator**, **DetectionTimeline**, **DetectionEventLogger** and **DetectionInvestigationAssistant** — record the resulting alert and its audit trail.
+9. Each accepted module publication enters the shared bus and is indexed by `DetectionCenterWorkspace`.
+
+The returned `DetectionCenterWorkflowResult` distinguishes ALERT_CREATED, FILTERED, BLOCKED, DUPLICATE, COOLDOWN, SUPPRESSED and REJECTED outcomes and lists completed stages. The workflow never treats an input as proof of cheating and does not issue punishments.
 
 ## Boundaries
 

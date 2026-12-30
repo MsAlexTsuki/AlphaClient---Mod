@@ -3587,3 +3587,26 @@ These engines operate on caller-supplied values and records. They do not add liv
 
 ### Feature README alignment
 Updated all 54 feature README files to list the new domain engine and explain the full nine-Java-file structure, module access points, local record flow, domain algorithm and integration limitations.
+
+
+## Detection Center — coordinated signal-to-alert workflows
+
+Added a concrete workflow coordinator and exposed it from the Detection Center composition root.
+
+### New Core Java files
+- **Core/DetectionCenterWorkflow.java** — coordinates 16 existing feature modules in a caller-driven signal-to-alert pipeline: event capture filtering; blacklist, optional whitelist and ignore-list checks; fingerprint deduplication; per-identifier cooldown; score-derived severity; repeat-count escalation; timed suppression; severity-based destination routing; alert creation; and history, aggregation, timeline, logging and investigation records. Accepted publications flow through the existing shared event bus and workspace.
+- **Core/DetectionCenterWorkflowPolicy.java** — immutable configuration for event-type filters, identifier sets, optional whitelist enforcement, cooldown duration, suppression window, escalation thresholds, route mapping and fallback destination. Defaults do not invent lists or routes.
+- **Core/DetectionCenterWorkflowResult.java** — structured result states ALERT_CREATED, FILTERED, BLOCKED, DUPLICATE, COOLDOWN, SUPPRESSED and REJECTED, including reason, fingerprint, severity, destination, occurrence count and completed stages.
+
+### Existing files integrated
+- **Core/DetectionCenter.java** — constructs the workflow after registering the 54 feature modules and initializing the shared workspace; exposes it through `getWorkflow()`.
+- **Detection Center parent README** — documents the signal-to-alert pipeline and the responsibilities of the participating feature modules.
+- **Core/README.md** — documents the three new Core classes and how callers execute the workflow.
+- **README.md** — updated the verified repository inventory from **3,213 Java files** to **3,216 Java files** across **289 Java-containing folders**.
+
+### Workflow boundaries
+- Inputs, identifiers, scores, policy sets, suppression windows and destinations are supplied by the caller; no automatic Minecraft/Forge collection or live player monitoring is added.
+- The default policy does not require a whitelist, blacklist or ignore entries and uses an UNROUTED fallback until the caller supplies route mappings.
+- A workflow result is an alert-processing outcome, not a cheat verdict. No automatic punishments, bans or rank/permission changes are performed.
+- Data remains process-local and bounded by the existing feature repositories and event bus. No Supabase, network transport, GUI or production game hooks are added.
+- Compilation, automated tests, Java 8 compatibility and in-game behavior have not been verified.

@@ -18,10 +18,11 @@ The Core is the shared infrastructure for all 54 feature prototypes.
 - **DetectionCenterWorkspace.java** — subscribes to the shared bus, indexes accepted events from every feature, supports cross-module/type/text search, returns recent events, exposes registered modules and can detach from the bus.
 - **DetectionCenterWorkspaceSnapshot.java** — immutable cross-feature totals, first/last timestamps and counts by module and event type.
 
-## Cross-feature workflow
-1. A feature module validates and stores its own typed record through its feature service.
-2. The same accepted input is published as a shared immutable event.
-3. The workspace receives the event through its listener subscription and indexes it.
-4. Staff tooling can query one feature, search across modules or inspect aggregate workspace statistics.
+## Coordinated signal-to-alert workflow
+- **DetectionCenterWorkflow.java** — composes 16 typed feature modules and coordinates capture policy, blacklist/whitelist/ignore checks, fingerprint deduplication, per-identifier cooldown, score severity, repeat-count escalation, suppression, routing, alert creation and downstream audit records. Every accepted module publication is indexed by the shared workspace.
+- **DetectionCenterWorkflowPolicy.java** — immutable caller-supplied include/exclude lists, identifier policies, cooldown/suppression windows, escalation thresholds and severity destinations. The default policy is permissive and does not invent player lists or routing destinations.
+- **DetectionCenterWorkflowResult.java** — immutable outcome with status, reason, fingerprint, severity, destination, occurrence count and completed workflow stages.
+
+`DetectionCenter.getWorkflow()` exposes the coordinator. Call `processSignal(...)` to run a signal through the complete prototype workflow. The policy's whitelist requirement is opt-in; identifier lists and suppression windows are supplied by the caller. Cooldown state is derived from previously accepted workflow records in the local repository.
 
 The workspace indexes only events explicitly supplied by callers. It does not collect Minecraft events automatically or decide whether a player cheated. No Alpha rank/permission logic is changed. Storage is in-memory; privacy redaction is basic; no Supabase, network transport, GUI or production game hooks are included.

@@ -58,7 +58,7 @@ import com.alpharip.staffmod.detectioncenter.whitelist.DetectionWhitelistModule;
 public final class DetectionCenter {
  private final DetectionCenterBus bus=new DetectionCenterBus(5000);
  private final DetectionCenterRegistry registry=new DetectionCenterRegistry();
- private DetectionCenterWorkspace workspace;
+ private DetectionCenterWorkspace workspace;\n private DetectionCenterWorkflow workflow;
  public DetectionCenter(){
   registry.register(new DetectionAlertCenterModule(bus));
   registry.register(new DetectionAlertComparisonModule(bus));
@@ -114,9 +114,9 @@ public final class DetectionCenter {
   registry.register(new DetectionTimelineModule(bus));
   registry.register(new DetectionTrainingModeModule(bus));
   registry.register(new DetectionWhitelistModule(bus));
-  workspace=new DetectionCenterWorkspace(bus,registry);
+  workspace=new DetectionCenterWorkspace(bus,registry);\n  workflow=new DetectionCenterWorkflow(registry);
  }
- public DetectionCenterWorkspace getWorkspace(){return workspace;}
+ public DetectionCenterWorkspace getWorkspace(){return workspace;}\n public DetectionCenterWorkflow getWorkflow(){return workflow;}
  public DetectionCenterBus getBus(){return bus;} public DetectionCenterRegistry getRegistry(){return registry;}
  public List<DetectionCenterDescriptor> getModules(){return registry.descriptors();}
  public List<DetectionCenterEvent> getRecentEvents(){return bus.snapshot();}
