@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified repository Java inventory after this addition: **2652 Java files** across **232 Java-containing folders**. See the complete file manifest near the end of this README.
+- Current verified repository Java inventory after this addition: **2683 Java files** across **233 Java-containing folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -5678,3 +5678,46 @@ Created a 32-file Java prototype expanding the original finite-double sample col
 - **DistributionService.java** — Coordinates validation, analysis, optional repository storage, filtering, bounded history, diagnostics and report formatting.
 
 **Integration required:** an approved caller must supply the dataset and define the domain-specific meaning and units of its values. The prototype does not collect live input, inspect Minecraft/Forge events or packets, infer CPS, identify players, issue cheat verdicts or apply punishments. Outlier flags and distribution-shape labels are descriptive statistics only. Storage and history are in memory. No GUI, persistence, Supabase, production registration, Core/development, Alpha Launcher or rank/permission changes are included. Compilation, tests, Java 8/Forge compatibility and in-game behavior have not been verified.
+
+
+## ClickIntervalAnalyzer Prototype
+
+Folder: `Prototypes/ClickIntervalAnalyzer/`
+
+Created a 31-file Java prototype expanding the original finite-double collector into a separate, caller-driven timestamp interval-analysis pipeline. The original source did not define the unit or meaning of its stored doubles. Its five public methods and finite-value behavior are preserved by the compatibility facade; click timing is analyzed only through an explicit session of millisecond timestamps.
+
+### Java files created
+
+- **ClickIntervalAnalyzer.java** — Preserves the original `addValue(double)`, `getCount()`, `getValues()`, `getMean()` and `clear()` API. It continues to accept finite doubles only, returns an immutable defensive copy, returns `0.0D` for an empty mean, and adds a separate timestamp-session analysis entry point without reinterpreting legacy values.
+- **ClickIntervalSettings.java** — Defines immutable, bounded limits for timestamp count, histogram bucket count, retained history and interval-window size, with a default configuration.
+- **ClickIntervalSession.java** — Holds a session identifier, a defensive immutable copy of caller-supplied millisecond timestamps, and the capture timestamp.
+- **ClickIntervalValidationIssue.java** — Identifies a validation field, optional timestamp index and human-readable reason.
+- **ClickIntervalValidationResult.java** — Exposes an immutable issue list and a single validity check.
+- **ClickIntervalValidator.java** — Rejects missing sessions/IDs/timestamp lists, fewer than two timestamps, oversized sessions, null or negative timestamps, timestamps out of chronological order, and negative capture times.
+- **ClickIntervalSample.java** — Represents one interval between adjacent timestamps, including source indexes, start/end timestamps and elapsed milliseconds.
+- **ClickIntervalQuantiles.java** — Stores minimum, first quartile, median, third quartile, maximum and interquartile range.
+- **ClickIntervalStatistics.java** — Stores interval count, minimum/maximum/mean/median duration, population standard deviation, coefficient of variation, median absolute deviation and the descriptive event rate per second.
+- **ClickIntervalBucket.java** — Represents one histogram bucket with lower/upper millisecond boundaries, count and upper-bound inclusion metadata.
+- **ClickIntervalHistogram.java** — Provides an immutable ordered list of histogram buckets.
+- **ClickIntervalOutlier.java** — Records an interval index and duration flagged outside the statistical Tukey fences.
+- **ClickIntervalOutlierAnalysis.java** — Stores the lower/upper 1.5-IQR fences and an immutable list of flagged interval observations.
+- **ClickIntervalWindow.java** — Stores the starting interval index, interval count and average duration for one consecutive analysis window.
+- **ClickIntervalTrend.java** — Represents the comparison between early and later window means as insufficient data, stable, increasing or decreasing, with both means and their difference.
+- **ClickIntervalAnalysis.java** — Immutable aggregate containing session identity, timestamp/interval totals, elapsed time, individual intervals, statistics, quantiles, histogram, outlier analysis, windows and trend.
+- **ClickIntervalAnalyzerEngine.java** — Converts adjacent timestamps into intervals and calculates interpolated quartiles, population spread, CV, MAD, event rate, equal-width histogram buckets, Tukey outliers, fixed-size windows and a descriptive first-half/second-half trend.
+- **ClickIntervalResultCode.java** — Defines accepted, invalid-session, duplicate-session, not-found, removed and cleared operation outcomes.
+- **ClickIntervalResult.java** — Carries a typed result code, explanation and optional analysis payload.
+- **ClickIntervalRepository.java** — Defines the replaceable save/find/list/remove/clear contract for session records.
+- **InMemoryClickIntervalRepository.java** — Implements synchronized insertion-ordered process-local session storage and immutable list snapshots; duplicate or blank IDs are rejected.
+- **ClickIntervalQuery.java** — Normalizes an optional session-ID substring filter using `Locale.ROOT`.
+- **ClickIntervalFilter.java** — Filters session snapshots by case-insensitive ID substring without mutating repository contents.
+- **ClickIntervalHistoryEntry.java** — Wraps one immutable analysis as a history record.
+- **ClickIntervalHistory.java** — Defines add/list-newest-first/clear operations for analysis history.
+- **InMemoryClickIntervalHistory.java** — Implements synchronized newest-first in-memory analysis history with a configured retention cap and defensive snapshots.
+- **ClickIntervalEventType.java** — Defines local analysis-accepted, analysis-rejected, session-removed and history-cleared diagnostic categories.
+- **ClickIntervalEvent.java** — Stores one immutable local diagnostic event with type, optional session ID, message and caller-supplied timestamp.
+- **ClickIntervalEventLog.java** — Maintains a synchronized, bounded, newest-first diagnostic log with immutable snapshots.
+- **ClickIntervalReportFormatter.java** — Produces a readable text report containing session totals, elapsed time, interval statistics, variability, rate, outlier count, histogram size and trend direction.
+- **ClickIntervalService.java** — Coordinates validation, analysis, optional repository storage, duplicate checks, history, local events, filtering, removal and report formatting.
+
+**Integration required:** an approved input adapter must supply ordered click timestamps before this can analyze live gameplay. The prototype does not collect mouse input, subscribe to Minecraft/Forge events, inspect packets, identify players, issue automated cheat verdicts or apply punishments. Tukey outliers and trend labels are descriptive statistical outputs, not proof of automation or misconduct. Repository, history and diagnostics are process-local only. No GUI, disk/database persistence, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher or rank/permission changes are included. Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.

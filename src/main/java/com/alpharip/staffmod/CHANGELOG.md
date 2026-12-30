@@ -2488,3 +2488,52 @@ Created `Prototypes/ClickDistributionAnalyzer/` with 32 Java files and a dedicat
 The pipeline validates caller-supplied finite numeric values and calculates population statistics, interpolated quartiles, a configurable equal-width histogram, exact-value frequencies, Tukey 1.5-IQR outlier flags, skewness, excess kurtosis and a readable report. Statistical flags are not evidence of cheating. No live mouse/Forge hooks, packet inspection, CPS inference, player identification, automated alerts, punishments, GUI, persistent storage, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher or rank/permission changes are included.
 
 Repository structure and documentation are prepared for verification. Compilation, automated tests, Java 8/Forge compatibility, numerical edge-case behavior and in-game behavior have not been verified.
+
+
+## ClickIntervalAnalyzer Prototype
+
+Created `src/main/java/com/alpharip/staffmod/Prototypes/ClickIntervalAnalyzer/` with 31 Java source files and a dedicated README. The original idea file was a finite-double collection only; it did not calculate click intervals, define the values' unit, read mouse input or integrate with Minecraft. The new compatibility facade preserves the five original methods and their behavior. A separate timestamp-session API explicitly uses millisecond timestamps for interval calculations.
+
+### Java files created — detailed change record
+
+- **ClickIntervalAnalyzer.java** — Preserves the original `addValue(double)`, `getCount()`, `getValues()`, `getMean()` and `clear()` API. It continues to accept finite doubles only, returns an immutable defensive copy, returns `0.0D` for an empty mean, and adds a separate timestamp-session analysis entry point without reinterpreting legacy values.
+- **ClickIntervalSettings.java** — Defines immutable, bounded limits for timestamp count, histogram bucket count, retained history and interval-window size, with a default configuration.
+- **ClickIntervalSession.java** — Holds a session identifier, a defensive immutable copy of caller-supplied millisecond timestamps, and the capture timestamp.
+- **ClickIntervalValidationIssue.java** — Identifies a validation field, optional timestamp index and human-readable reason.
+- **ClickIntervalValidationResult.java** — Exposes an immutable issue list and a single validity check.
+- **ClickIntervalValidator.java** — Rejects missing sessions/IDs/timestamp lists, fewer than two timestamps, oversized sessions, null or negative timestamps, timestamps out of chronological order, and negative capture times.
+- **ClickIntervalSample.java** — Represents one interval between adjacent timestamps, including source indexes, start/end timestamps and elapsed milliseconds.
+- **ClickIntervalQuantiles.java** — Stores minimum, first quartile, median, third quartile, maximum and interquartile range.
+- **ClickIntervalStatistics.java** — Stores interval count, minimum/maximum/mean/median duration, population standard deviation, coefficient of variation, median absolute deviation and the descriptive event rate per second.
+- **ClickIntervalBucket.java** — Represents one histogram bucket with lower/upper millisecond boundaries, count and upper-bound inclusion metadata.
+- **ClickIntervalHistogram.java** — Provides an immutable ordered list of histogram buckets.
+- **ClickIntervalOutlier.java** — Records an interval index and duration flagged outside the statistical Tukey fences.
+- **ClickIntervalOutlierAnalysis.java** — Stores the lower/upper 1.5-IQR fences and an immutable list of flagged interval observations.
+- **ClickIntervalWindow.java** — Stores the starting interval index, interval count and average duration for one consecutive analysis window.
+- **ClickIntervalTrend.java** — Represents the comparison between early and later window means as insufficient data, stable, increasing or decreasing, with both means and their difference.
+- **ClickIntervalAnalysis.java** — Immutable aggregate containing session identity, timestamp/interval totals, elapsed time, individual intervals, statistics, quantiles, histogram, outlier analysis, windows and trend.
+- **ClickIntervalAnalyzerEngine.java** — Converts adjacent timestamps into intervals and calculates interpolated quartiles, population spread, CV, MAD, event rate, equal-width histogram buckets, Tukey outliers, fixed-size windows and a descriptive first-half/second-half trend.
+- **ClickIntervalResultCode.java** — Defines accepted, invalid-session, duplicate-session, not-found, removed and cleared operation outcomes.
+- **ClickIntervalResult.java** — Carries a typed result code, explanation and optional analysis payload.
+- **ClickIntervalRepository.java** — Defines the replaceable save/find/list/remove/clear contract for session records.
+- **InMemoryClickIntervalRepository.java** — Implements synchronized insertion-ordered process-local session storage and immutable list snapshots; duplicate or blank IDs are rejected.
+- **ClickIntervalQuery.java** — Normalizes an optional session-ID substring filter using `Locale.ROOT`.
+- **ClickIntervalFilter.java** — Filters session snapshots by case-insensitive ID substring without mutating repository contents.
+- **ClickIntervalHistoryEntry.java** — Wraps one immutable analysis as a history record.
+- **ClickIntervalHistory.java** — Defines add/list-newest-first/clear operations for analysis history.
+- **InMemoryClickIntervalHistory.java** — Implements synchronized newest-first in-memory analysis history with a configured retention cap and defensive snapshots.
+- **ClickIntervalEventType.java** — Defines local analysis-accepted, analysis-rejected, session-removed and history-cleared diagnostic categories.
+- **ClickIntervalEvent.java** — Stores one immutable local diagnostic event with type, optional session ID, message and caller-supplied timestamp.
+- **ClickIntervalEventLog.java** — Maintains a synchronized, bounded, newest-first diagnostic log with immutable snapshots.
+- **ClickIntervalReportFormatter.java** — Produces a readable text report containing session totals, elapsed time, interval statistics, variability, rate, outlier count, histogram size and trend direction.
+- **ClickIntervalService.java** — Coordinates validation, analysis, optional repository storage, duplicate checks, history, local events, filtering, removal and report formatting.
+
+### Other repository changes
+- Added `src/main/java/com/alpharip/staffmod/Prototypes/ClickIntervalAnalyzer/README.md` documenting the preserved API, architecture, processing flow, metric definitions, example usage, all 31 Java-file responsibilities and integration boundaries.
+- Updated the central root `README.md` with the prototype inventory and current Java-file count: **2,683 Java files across 233 Java-containing folders**, counting `com/alpharip/staffmod/` outside `staffops/`.
+- Removed only the original idea source `src/main/java/com/alpharip/staffmod/staffops/ideas/anticheat Client-Side/ClickIntervalAnalyzer.java` after adding the compatibility facade and prototype documentation.
+
+### Scope and verification
+The pipeline validates caller-supplied millisecond timestamps and derives adjacent intervals, min/max/mean/median, population standard deviation, coefficient of variation, median absolute deviation, interpolated quartiles, equal-width histogram buckets, Tukey 1.5-IQR outlier flags, fixed-size window means, a coarse early-versus-late interval trend and a readable text report. Event rate is calculated as 1,000 divided by mean interval milliseconds; it is a descriptive rate, not a cheat classification. Statistical outliers and trends do not identify their cause. There are no live mouse/Forge hooks, packet inspection, player identification, automated alerts, punishments, GUI, persistent storage, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher or rank/permission changes.
+
+Repository structure and documentation are prepared for verification. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases and in-game behavior have not been verified.

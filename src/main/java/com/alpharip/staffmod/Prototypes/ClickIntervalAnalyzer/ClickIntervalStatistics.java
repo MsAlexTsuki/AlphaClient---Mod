@@ -1,0 +1,6 @@
+package com.alpharip.staffmod.clickintervalanalyzer;
+public final class ClickIntervalStatistics {
+ private final int count; private final double minimum,maximum,mean,median,standardDeviation,coefficientOfVariation,medianAbsoluteDeviation,eventsPerSecond;
+ public ClickIntervalStatistics(int count,double minimum,double maximum,double mean,double median,double sd,double cv,double mad,double rate){this.count=count;this.minimum=minimum;this.maximum=maximum;this.mean=mean;this.median=median;this.standardDeviation=sd;this.coefficientOfVariation=cv;this.medianAbsoluteDeviation=mad;this.eventsPerSecond=rate;}
+ public int getCount(){return count;} public double getMinimumMillis(){return minimum;} public double getMaximumMillis(){return maximum;} public double getMeanMillis(){return mean;} public double getMedianMillis(){return median;} public double getStandardDeviationMillis(){return standardDeviation;} public double getCoefficientOfVariation(){return coefficientOfVariation;} public double getMedianAbsoluteDeviationMillis(){return medianAbsoluteDeviation;} public double getEventsPerSecond(){return eventsPerSecond;}
+}
