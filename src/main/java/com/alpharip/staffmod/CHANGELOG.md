@@ -4898,3 +4898,31 @@ Created `Prototypes/anticheat-clientside/MovementSequenceAnalyzer/` with sixteen
 - Removed the original `SourceIdeas/anticheat Client-Side/MovementSequenceAnalyzer.java` after preserving its public API and behavior.
 
 The original source defines only caller-supplied finite scalar values. It does not define units, what each value represents, sampling intervals, player state, movement mode, environmental context or legitimate sequence criteria. No normalized movement score, pattern class, detection threshold or cheat verdict was invented. No live Minecraft/Forge collection or production integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency behavior and in-game behavior have not been verified.
+
+
+## NoFallAnalyzer — Expanded fall and landing observation review prototype
+
+Created `Prototypes/anticheat-clientside/NoFallAnalyzer/` with sixteen Java files and a dedicated README.
+
+- **NoFallAnalyzer.java** — Preserves the original final public class, nested FallObservation constructor and four getters, synchronized add/getObservations/clear methods, null-item rejection, insertion order and unmodifiable defensive-copy retrieval. Adds snapshot and analysis entry points.
+- **NoFallSnapshot.java** — Adds an immutable defensive copy of observation references while preserving insertion order; the nested observations themselves are immutable.
+- **NoFallSettings.java** — Adds an analysis-only maximum observation count (default 10,000) and an option to include finite-distance summaries; it does not cap original collection.
+- **NoFallValidation.java** — Represents immutable validation status and diagnostic messages.
+- **NoFallValidator.java** — Checks missing inputs, invalid analysis limits, oversized snapshots, null observations and non-finite fall-distance values.
+- **NoFallStatistics.java** — Stores observation totals, landed/not-landed counts, damage/no-damage counts, both mismatched flag combinations, and optional finite-distance count, sum, average, minimum and maximum.
+- **NoFallAnalysisResult.java** — Combines validation output with optional aggregate statistics.
+- **NoFallAnalysisEngine.java** — Calculates literal boolean combinations and finite-distance summaries without inferring a NoFall violation.
+- **NoFallAnalysisService.java** — Coordinates validation and analysis with default or injected collaborators.
+- **NoFallQuery.java** — Defines validated optional inclusive timestamp and fall-distance bounds plus landed and damage-reported selectors.
+- **NoFallFilter.java** — Filters observations by supplied timestamp, distance and boolean criteria while preserving insertion order.
+- **NoFallTimelineEntry.java** — Provides an immutable indexed view of one supplied observation.
+- **NoFallTimelineBuilder.java** — Builds an insertion-order timeline without sorting timestamps or modifying observations.
+- **NoFallTimeWindow.java** — Defines a validated inclusive timestamp interval.
+- **NoFallWindowSelector.java** — Selects observations in an inclusive timestamp interval, preserving insertion order.
+- **NoFallReportFormatter.java** — Formats validation and aggregate summaries and explicitly states that raw combinations are not a cheat verdict.
+- Added a dedicated README documenting the preserved API, every Java file, example usage, interpretation boundaries, integration exclusions and verification status.
+- Updated the central StaffMod README and client-side anti-cheat category README.
+- Updated the remaining SourceIdeas Java-file count from 19 to 18.
+- Removed the original `SourceIdeas/anticheat Client-Side/NoFallAnalyzer.java` after preserving its public API and behavior.
+
+The original source defines only supplied timestamps, scalar fall distances and landed/damage-reported flags. It does not define units, clock source, landing detection, damage rules, server authority, latency, environmental exceptions or legitimate criteria. No expected-damage model, detection threshold or cheat verdict was invented. No live Minecraft/Forge collection or production integration was added. Compilation, automated tests, Java 8/Forge compatibility, timestamp edge cases, concurrency behavior beyond the preserved synchronized collector, and in-game behavior have not been verified.

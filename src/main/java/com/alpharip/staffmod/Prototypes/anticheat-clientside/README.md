@@ -400,3 +400,8 @@ Expanded `MovementPatternLibrary` into `MovementPatternLibrary/` with fourteen J
 ## MovementSequenceAnalyzer
 
 Expanded `MovementSequenceAnalyzer` into a standalone folder with sixteen Java files and a dedicated README. Preserves the original finite-double collector API and behavior, including insertion order, defensive-copy snapshots, empty mean and reset behavior. Adds immutable snapshots, validation, analysis-only limits, descriptive distribution and adjacent-sequence metrics, percentiles, transition models, index-window selection, filtering and report formatting. No scalar meaning, units, movement model, threshold or cheat verdict is invented. Compilation and runtime behavior are unverified. Remaining SourceIdeas Java files: 19.
+
+
+## NoFallAnalyzer
+
+Expanded `NoFallAnalyzer` into a standalone folder with sixteen Java files and a dedicated README. Preserves the original synchronized observation collector and nested `FallObservation` API, including null rejection, insertion order and defensive-copy retrieval. Adds immutable snapshots, validation, analysis-only limits, landed/damage aggregate counts, optional finite-distance summaries, timestamp/distance/status filters, timeline and time-window utilities, and readable reporting. No expected-damage model, NoFall threshold or cheat verdict is invented. Compilation and runtime behavior are unverified. Remaining SourceIdeas Java files: 18.
