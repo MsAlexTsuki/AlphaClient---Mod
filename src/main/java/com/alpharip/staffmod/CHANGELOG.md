@@ -3723,3 +3723,39 @@ Created `Prototypes/DailyMissions/` with 21 Java files and a dedicated README. T
 
 ### Scope and verification
 Mission definitions and progress increments are caller-supplied. The default day boundary is the JVM-local date; a server-specific reset schedule requires an injected provider. Previous-day records remain stored separately until explicitly removed by a storage-level operation; the service's reset clears only current-day progress. No live Minecraft/Forge event hooks, reward granting, GUI, keybind, command, disk persistence, Supabase, network, telemetry, production registration, AlphaClient Core, `development` branch, Alpha Launcher, rank rules or StaffMods permissions were changed. Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
+
+
+## Back — expanded generic record-management prototype
+
+Created \`Prototypes/Back/\` with **19 Java files** and a dedicated README. The source idea only defined a boolean enabled flag and a string list; it did not specify a concrete “Back” feature. The implementation therefore expands the observable record-management foundation without inventing a backup, undo, teleport or command meaning.
+
+### Java files created
+- **Back.java** — Compatibility copy in the original \`com.alpharip.staffmod.staffops.ideas\` package. Preserves \`isEnabled()\`, \`setEnabled(boolean)\`, \`addRecord(String)\`, \`getRecords()\` and \`clearRecords()\`.
+- **BackPrototype.java** — Composition root that wires the settings, repository, diagnostic log and service, with constructor injection for replaceable dependencies.
+- **BackSettings.java** — Immutable positive limits for total records, record text length and search results.
+- **BackRecord.java** — Immutable record model containing a stable UUID, original text and creation timestamp.
+- **BackResultCode.java** — Enumerates accepted, invalid-input, not-found, capacity-reached and cleared outcomes.
+- **BackResult.java** — Carries the typed result code, explanatory message and optional affected record.
+- **BackValidator.java** — Checks null text, blank text and configured maximum length before records reach storage.
+- **BackRepository.java** — Defines the storage boundary for adding, finding, listing, removing and clearing records.
+- **InMemoryBackRepository.java** — Implements synchronized process-local storage, duplicate-ID rejection, capacity enforcement and immutable list snapshots.
+- **BackQuery.java** — Normalizes a search string using locale-independent lowercase conversion and stores a positive result limit.
+- **BackFilter.java** — Performs case-insensitive substring filtering without changing repository contents and stops at the requested limit.
+- **BackStatistics.java** — Stores aggregate record count, total text character count, oldest timestamp and newest timestamp.
+- **BackSnapshot.java** — Combines an immutable copy of the current records with the calculated statistics.
+- **BackEventType.java** — Defines diagnostic categories for added, removed and cleared records, invalid requests and capacity rejection.
+- **BackEvent.java** — Immutable diagnostic event with type, record ID, message and timestamp.
+- **BackEventLog.java** — Provides bounded synchronized newest-first diagnostic history and immutable snapshots.
+- **BackAnalytics.java** — Calculates record and timestamp statistics without assigning meaning to record contents.
+- **BackFormatter.java** — Produces readable individual-record and aggregate-statistics strings for a future UI or log consumer.
+- **BackCsvExporter.java** — Serializes records to CSV text in memory and escapes embedded quotation marks by doubling them; no file is written.
+- **BackService.java** — Coordinates validation, UUID/timestamp assignment, capacity checks, record addition/removal/clearing, case-insensitive search, snapshots, statistics and diagnostic events.
+
+### Documentation and source cleanup
+- **Prototypes/Back/README.md** — Added purpose, the interpretation boundary, every Java file responsibility, example usage, behavior and limitations.
+- **staffmod/README.md** — Added the prototype architecture and component index.
+- **staffmod/CHANGELOG.md** — Added this file-by-file implementation record.
+- **staffops/ideas/Back.java** — Deleted after preserving its original API in the prototype compatibility class.
+
+### Scope and verification
+The prototype remains a generic record manager because the original idea does not define the meaning of “Back”. It does not add a GUI, Minecraft/Forge integration, command, keybind, backup/restore, undo or teleport behavior. Repository data and diagnostics are in-memory only; CSV export returns text only. No Supabase, network, production registration, Alpha Launcher, rank or permission rules were changed. Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
