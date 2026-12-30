@@ -3126,3 +3126,20 @@ Prototype folder: `Prototypes/anticheat-clientside/DetectionConfidenceCalibratio
 - **DetectionConfidenceCalibrationReportFormatter.java** — Produces readable reports and explicitly limits what the numeric statistics establish.
 
 The original source defines no score range, unit, detector meaning, labelled outcome, probability semantics, or expected distribution. The prototype therefore does not perform probability calibration, learn detection thresholds, compare predictions with ground-truth labels, measure false-positive/false-negative rates, collect Minecraft/Forge events, or issue cheat verdicts. No persistence, Supabase, GUI, runtime/Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency stress testing, and in-game behavior have not been verified.
+
+
+## DetectionCorrelationEngine
+Folder: `Prototypes/anticheat-clientside/DetectionCorrelationEngine/`
+
+- **DetectionCorrelationEngine.java** — Preserves the original `addSignal`, `getSignals`, and `clearKey` API and its trim/reject/duplicate behavior; adds synchronized access, immutable snapshots and optional analysis.
+- **DetectionCorrelationSettings.java** — Configures maximum group and signal counts for analysis.
+- **DetectionCorrelationValidation.java** — Stores immutable validation diagnostics and validity.
+- **DetectionCorrelationValidator.java** — Checks settings, group/signal limits, keys, lists and labels.
+- **DetectionCorrelationGroup.java** — Represents one immutable key and ordered label collection.
+- **DetectionCorrelationStatistics.java** — Stores group count, signal count, distinct-label count, repeated label occurrences and largest group size.
+- **DetectionCorrelationResult.java** — Combines validation, immutable groups and aggregate statistics.
+- **DetectionCorrelationAnalyzer.java** — Validates snapshots and calculates descriptive grouping statistics.
+- **DetectionCorrelationService.java** — Exposes the service-level snapshot-analysis entry point.
+- **DetectionCorrelationReportFormatter.java** — Formats diagnostics and statistics with an explicit interpretation boundary.
+
+The correlation key is supplied by the caller. The prototype groups labels but does not establish causal or statistical correlation, collect live Minecraft/Forge events, generate signals, learn thresholds, issue cheat verdicts, or trigger alerts/punishments. No persistence, Supabase, GUI, runtime/Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrency stress testing and in-game behavior have not been verified.

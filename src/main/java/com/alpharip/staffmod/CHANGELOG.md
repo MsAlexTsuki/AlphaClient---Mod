@@ -4179,3 +4179,25 @@ The prototype evaluates only caller-supplied finite numeric observations. It doe
 - Removed the original `SourceIdeas/anticheat Client-Side/DetectionConfidenceCalibration.java` after preserving its collector API and input behavior in the prototype facade.
 
 The original source defines no score range, unit, detector meaning, labelled outcome, probability semantics, or expected distribution. The prototype therefore does not perform probability calibration, learn detection thresholds, compare predictions against ground-truth labels, measure false-positive/false-negative rates, collect Minecraft/Forge events, or issue cheat verdicts. No persistence, Supabase, GUI, runtime/Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency stress testing, and in-game behavior have not been verified.
+
+
+
+#### DetectionCorrelationEngine — caller-defined signal grouping prototype
+
+- Expanded the original key-to-label map into a 10-Java-file standalone prototype under `Prototypes/anticheat-clientside/DetectionCorrelationEngine/`.
+- **DetectionCorrelationEngine.java** — Preserves the original `addSignal(String, String)`, `getSignals(String)`, and `clearKey(String)` public API. Preserves normalization and acceptance behavior: null/blank keys and labels are rejected, accepted values are trimmed, duplicates are retained, unknown keys return an empty list, and returned signal lists are unmodifiable defensive copies. Adds synchronized collection access, an immutable insertion-ordered snapshot and an optional analysis entry point.
+- **DetectionCorrelationSettings.java** — Adds configurable maximum group and signal counts for analysis, plus defaults.
+- **DetectionCorrelationValidation.java** — Adds an immutable validation outcome containing diagnostic messages and an explicit validity state.
+- **DetectionCorrelationValidator.java** — Validates missing snapshots/settings, positive group/signal limits, configured count limits, null/blank keys, null group lists and null/blank labels.
+- **DetectionCorrelationGroup.java** — Adds an immutable representation of one correlation key and its ordered labels.
+- **DetectionCorrelationStatistics.java** — Adds descriptive counts for groups, total labels, distinct labels across the snapshot, repeated label occurrences across the snapshot, and the largest group.
+- **DetectionCorrelationResult.java** — Bundles validation, immutable group results and aggregate statistics.
+- **DetectionCorrelationAnalyzer.java** — Validates caller-supplied snapshots and calculates descriptive grouping statistics; invalid input returns diagnostics without running the calculations.
+- **DetectionCorrelationService.java** — Adds a service facade that obtains a defensive collector snapshot and delegates analysis.
+- **DetectionCorrelationReportFormatter.java** — Adds readable validation and statistics output and states that shared-key grouping does not prove causal relationships or cheating.
+- Added a dedicated README documenting the preserved API and behavior, all 10 Java files, example usage, scope boundaries and verification status.
+- Updated the central StaffMod README and the anti-cheat category README.
+- Updated the StaffMod CHANGELOG with a detailed responsibility summary for every Java file.
+- Removed the original `SourceIdeas/anticheat Client-Side/DetectionCorrelationEngine.java` after preserving its three-method public API and input behavior in the prototype facade.
+
+The source defines only caller-supplied key-to-label grouping. It does not define event timestamps, causal relationships, a correlation coefficient, detector semantics, or a cheat threshold. The prototype therefore does not calculate statistical/temporal correlation, collect Minecraft/Forge events, generate signals, issue cheat verdicts, or trigger alerts or punishments. No persistence, Supabase, GUI, runtime/Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrency stress testing, and in-game behavior have not been verified.

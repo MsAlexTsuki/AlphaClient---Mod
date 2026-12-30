@@ -97,3 +97,7 @@ Expanded the original running-mean calibration collector into a 10-Java-file sta
 
 ## Expanded source idea: DetectionConfidenceCalibration
 Expanded the original finite-number collector into a 10-Java-file standalone prototype under `DetectionConfidenceCalibration/`. Preserves `record`, `snapshot`, `size`, `average`, and `clear`, including silently ignoring NaN and infinite input. Adds synchronized collection, online mean tracking, settings/input validation, descriptive distribution statistics, optional caller-defined dispersion checks, immutable results, a service layer and report formatting. The source defines no score scale or probability semantics, so the prototype does not claim probability calibration. Compilation and runtime behavior are unverified.
+
+
+## Expanded source idea: DetectionCorrelationEngine
+Expanded the original caller-supplied key-to-label grouping collector into a 10-Java-file standalone prototype under `DetectionCorrelationEngine/`. Preserves `addSignal`, `getSignals`, and `clearKey`, including trimming accepted keys/labels, rejecting null or blank values, allowing duplicates, returning an empty list for unknown keys, and exposing an unmodifiable defensive list. Adds synchronized access, immutable snapshots, configurable analysis limits, validation diagnostics, immutable group/result models, aggregate group/label counts, a service facade and report formatting. A shared key remains only a caller-defined grouping label; the prototype does not infer causation or issue cheat verdicts. Compilation and runtime behavior are unverified.
