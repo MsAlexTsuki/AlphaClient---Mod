@@ -3422,3 +3422,23 @@ Folder: `Prototypes/anticheat-clientside/InventoryInteractionAnalyzer/`
 - Updated the central StaffMod README and client-side anti-cheat category README; remaining source ideas in this category now total 33 Java files.
 - Removed the original `SourceIdeas/anticheat Client-Side/InventoryInteractionAnalyzer.java` after preserving its public API and behavior in the prototype facade.
 - No live inventory reading, GUI/event hooks, packet interception, player identity, persistence, networking, Supabase, staff alerts, punishments, AlphaClient Core, `development`, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
+
+
+## InventoryTimingAnalyzer — client-side anti-cheat analysis prototype
+
+Folder: `Prototypes/anticheat-clientside/InventoryTimingAnalyzer/` (10 Java files plus README).
+
+- **InventoryTimingAnalyzer.java** — Preserves the original public non-final class and five methods: `record(long)`, `getCount()`, `getSamples()`, `getAverage()`, and `clear()`. Retains non-negative-only recording, insertion order, unmodifiable defensive-copy retrieval, zero for an empty average and insertion-order double summation. Adds snapshot and default analysis methods.
+- **InventoryTimingSnapshot.java** — Immutable defensive copy of recorded values.
+- **InventoryTimingSettings.java** — Analysis-only maximum sample and histogram bucket settings, defaulting to 10,000 and 10; recording remains unchanged.
+- **InventoryTimingValidation.java** — Immutable validation messages and validity state.
+- **InventoryTimingValidator.java** — Checks missing inputs, invalid limits, excessive snapshots and null/negative values in externally constructed snapshots.
+- **InventoryTimingStatistics.java** — Adds count, zero/positive counts, min/max/average/median, nearest-rank P90/P95, population standard deviation, adjacent rise/fall/equality counts, average absolute adjacent difference, histogram counts and sorted sample copy.
+- **InventoryTimingAnalysisResult.java** — Combines validation with optional statistics.
+- **InventoryTimingAnalysisEngine.java** — Calculates descriptive metrics using original order for average and adjacent comparisons and a separate sorted copy for distribution statistics; does not mutate samples.
+- **InventoryTimingAnalysisService.java** — Coordinates validation and analysis with default or injected dependencies.
+- **InventoryTimingReportFormatter.java** — Formats validation diagnostics or descriptive statistics and explicitly states that no units, baselines, thresholds or cheat verdicts are defined.
+- Added a dedicated README documenting preserved API/behavior, all ten Java files, example usage, interpretation boundaries and verification status.
+- Updated the central StaffMod README and anti-cheat category README. Remaining source ideas in this category: 32 Java files.
+- Removed the original `SourceIdeas/anticheat Client-Side/InventoryTimingAnalyzer.java` after preserving its public API and behavior.
+- No live inventory hooks, packet interception, input capture, persistence, networking, Supabase, staff alerts, punishments, AlphaClient Core, production `development`, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.

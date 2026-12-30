@@ -4554,3 +4554,22 @@ The original source defines only a list of caller-supplied non-negative long val
 - Updated the central StaffMod README and client-side anti-cheat category README. The category README now records 33 remaining Java source ideas.
 - Removed the original `SourceIdeas/anticheat Client-Side/InventoryInteractionAnalyzer.java` after preserving its public API and behavior in the prototype facade.
 - No live inventory reading, inventory GUI hooks, Forge event registration, packet interception, player identity, persistence, networking, Supabase, staff alerts, punishments, AlphaClient Core, `development`, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, live event wiring and in-game behavior have not been verified.
+
+
+#### InventoryTimingAnalyzer — descriptive timing analysis prototype
+- Expanded the original timing sample collector into a 10-Java-file standalone prototype under `Prototypes/anticheat-clientside/InventoryTimingAnalyzer/`.
+- **InventoryTimingAnalyzer.java** — Preserved the original public non-final class and all five public methods: `record(long sample)`, `getCount()`, `getSamples()`, `getAverage()`, and `clear()`. Preserved acceptance of zero and positive samples, rejection of negative samples, insertion-order storage, unmodifiable defensive-copy retrieval, zero average for an empty collection and insertion-order double summation for non-empty averages. Added snapshot creation and a default analysis entry point.
+- **InventoryTimingSnapshot.java** — Added an immutable defensive copy of timing samples in original order.
+- **InventoryTimingSettings.java** — Added analysis-only maximum sample and histogram bucket limits, defaulting to 10,000 and 10; these settings do not restrict recording.
+- **InventoryTimingValidation.java** — Added immutable validation diagnostics and validity state.
+- **InventoryTimingValidator.java** — Added checks for missing snapshots/settings, non-positive limits, excessive snapshots and null/negative values in externally constructed snapshots.
+- **InventoryTimingStatistics.java** — Added sample count, zero/positive counts, minimum, maximum, average, median, nearest-rank P90/P95, population standard deviation, adjacent rise/fall/equality counts, average absolute adjacent difference, histogram counts and sorted defensive sample copy.
+- **InventoryTimingAnalysisResult.java** — Added immutable validation and optional statistics result.
+- **InventoryTimingAnalysisEngine.java** — Calculates descriptive distribution and sequence metrics, using original order for average and adjacent comparisons and a separate sorted copy for distribution calculations. The source sequence is not reordered or modified.
+- **InventoryTimingAnalysisService.java** — Added a facade coordinating validation and analysis with default or injected dependencies.
+- **InventoryTimingReportFormatter.java** — Added readable reports for invalid input, empty snapshots and completed analyses, with explicit interpretation limitations.
+- Added a dedicated README documenting the preserved API, original recording behavior, all ten Java files, example usage, statistical conventions, scope boundaries and verification status.
+- Updated the central StaffMod README and client-side anti-cheat category README. Updated the remaining SourceIdeas count from 33 to 32.
+- Removed the original `SourceIdeas/anticheat Client-Side/InventoryTimingAnalyzer.java` after preserving its public API and behavior.
+
+The source only stores caller-supplied non-negative long values. It does not define whether they represent milliseconds, ticks, frames, elapsed durations, click intervals, inventory-open durations or another quantity. No unit, event source, expected baseline, suspicious threshold or cheat classification was invented. No Minecraft/Forge hooks, live input capture, inventory GUI hooks, packet interception, persistence, networking, Supabase, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency behavior and in-game behavior have not been verified.

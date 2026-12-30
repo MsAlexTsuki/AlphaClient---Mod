@@ -43,7 +43,7 @@ The original `staffops/ideas/anticheat Client-Side/` folder was moved intact to:
 
 `SourceIdeas/anticheat Client-Side/`
 
-It originally contained 63 files. ClickSequenceAnalyzer.java, CombatAwareDetection.java, CombatPacketAnalyzer.java, CombatPatternAnalyzer.java, ContainerInteractionAnalyzer.java and ContainerTimingAnalyzer.java have been expanded into standalone prototypes and removed from SourceIdeas; 33 Java source ideas remain, plus this README. Remaining files are retained as source ideas and are not described as production-ready or automatically integrated.
+It originally contained 63 files. ClickSequenceAnalyzer.java, CombatAwareDetection.java, CombatPacketAnalyzer.java, CombatPatternAnalyzer.java, ContainerInteractionAnalyzer.java and ContainerTimingAnalyzer.java have been expanded into standalone prototypes and removed from SourceIdeas; 32 Java source ideas remain, plus this README. Remaining files are retained as source ideas and are not described as production-ready or automatically integrated.
 
 ## Important distinctions
 
@@ -201,3 +201,7 @@ Expanded `InteractionTimingAnalyzer/` into a 10-Java-file standalone prototype w
 
 ## Expanded source idea: InventoryInteractionAnalyzer
 Expanded the original caller-supplied inventory action collector into a 12-Java-file standalone prototype under `InventoryInteractionAnalyzer/`. Preserved the original final class, nested Action constructor/getters, `add`, `getActions` and `clear` behavior, including null-to-empty string normalization, trimming, ignored null actions, retained negative timestamp/slot values, insertion order and unmodifiable defensive list copies. Added immutable snapshots, analysis-only limits, validation, descriptive action-type/slot counts, timestamp-order observations, adjacent duplicate counts, exact filters, a service facade and report formatting. The source remains caller-driven: no inventory reading, GUI hooks, packet interception or cheat verdicts. Compilation and runtime behavior are unverified.
+
+
+## Expanded source idea: InventoryTimingAnalyzer
+Expanded the original non-negative timing sample collector into a 10-Java-file standalone prototype under `InventoryTimingAnalyzer/`. Preserved its public non-final class and five original methods, including negative-sample rejection, insertion order, unmodifiable defensive-copy retrieval, zero for an empty average, and insertion-order double summation. Added immutable snapshots, analysis-only bounds, validation, descriptive distribution and adjacent-sequence statistics, a service layer and readable reports. Values remain caller-supplied and semantically unspecified; no live inventory events or cheat verdicts are implemented. Compilation and runtime behavior are unverified.
