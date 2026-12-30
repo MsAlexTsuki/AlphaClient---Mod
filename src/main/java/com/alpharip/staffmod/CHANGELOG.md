@@ -3641,3 +3641,48 @@ Added a second coordinated workflow for staff investigation preparation.
 - **DetectionEventDeduplicator/EventDeduplicatorEngine.java** — replaced the 32-bit `String.hashCode()` fingerprint with a normalized SHA-256 fingerprint, reducing collision risk in the signal deduplication workflow.
 - **Core/DetectionCenterWorkflowPolicy.java** — changed default repeat-escalation thresholds to an effectively inactive configuration. Callers must explicitly provide escalation thresholds instead of inheriting invented defaults; score-derived severity remains available through DetectionAlertLevels.
 - **README.md**, **DectectionCenter/README.md** and **Core/README.md** — corrected the Detection Center architecture summary to nine Java files per feature, eighteen Core files and both coordinated workflows.
+
+
+## DailyBestKillStreak — expanded daily kill-streak prototype
+
+Created `Prototypes/DailyBestKillStreak/` as a standalone local prototype and removed the original idea file from `staffops/ideas/` after preserving its API in a compatibility class.
+
+### Java files created
+- **DailyBestKillStreakPrototype.java** — Composition root constructing and exposing settings, daily repository, bounded event history, diagnostic log, date provider and orchestration service.
+- **DailyBestKillStreak.java** — Compatibility copy of the original class retaining `startDay`, `recordKill`, `recordDeath`, `getDay`, `getCurrentStreak` and `getBestStreak` with the original counter/reset behavior.
+- **KillStreakSettings.java** — Immutable limits for tracked subjects, retained history and diagnostic events.
+- **KillStreakDateProvider.java** — Injectable date boundary for callers that need a specific timezone or server-reset calendar.
+- **SystemKillStreakDateProvider.java** — Default date provider using the JVM local date.
+- **DailyKillStreak.java** — Immutable per-subject/per-date snapshot with current streak, daily best, kill/death totals and update timestamp; validates non-negative and consistent counters.
+- **KillStreakSession.java** — Internal mutable accumulator initialized from a stored day and converted to immutable snapshots.
+- **KillStreakRecord.java** — Immutable KILL/DEATH event record with subject, date, resulting streak values and timestamp.
+- **KillStreakValidationIssue.java** — Field-specific validation error model.
+- **KillStreakValidationResult.java** — Immutable collection of validation issues with a validity check.
+- **KillStreakValidator.java** — Validates required subject identity, calendar date and non-negative timestamp.
+- **KillStreakResultCode.java** — Defines accepted, invalid-input, subject-capacity, not-found and cleared outcomes.
+- **KillStreakResult.java** — Structured service response containing status, message and optional daily snapshot.
+- **KillStreakRepository.java** — Defines the replaceable save/find/list/remove/clear persistence boundary.
+- **InMemoryKillStreakRepository.java** — Implements synchronized subject/date storage and immutable list snapshots; process-local only.
+- **KillStreakHistory.java** — Defines append, snapshot and clear operations for individual event history.
+- **KillStreakHistoryEntry.java** — Wraps a record with a monotonic local sequence number.
+- **InMemoryKillStreakHistory.java** — Provides bounded synchronized newest-first history in memory.
+- **KillStreakStatistics.java** — Immutable aggregate totals for days, kills, deaths, highest daily best/current streak and average daily best.
+- **KillStreakAnalytics.java** — Calculates aggregate values from supplied daily records without inferring skill or misconduct.
+- **KillStreakSnapshot.java** — Combines a subject ID, immutable daily records and aggregate statistics.
+- **KillStreakQuery.java** — Normalizes a case-insensitive subject-ID substring and validates a positive result limit.
+- **KillStreakFilter.java** — Filters daily snapshots without mutating repository data and applies the query limit.
+- **KillStreakEventType.java** — Defines local diagnostic categories for kill/death recording, invalid input and daily-record clearing.
+- **KillStreakEvent.java** — Immutable timestamped diagnostic record separate from actual Minecraft events.
+- **KillStreakEventLog.java** — Maintains a bounded synchronized newest-first diagnostic log.
+- **KillStreakFormatter.java** — Formats individual daily records and aggregate statistics as readable text.
+- **KillStreakCsvExporter.java** — Serializes daily records to an in-memory CSV string without writing a file.
+- **DailyKillStreakService.java** — Central coordinator validating caller-supplied observations; loading or initializing the subject/date state; incrementing kills/current streak; resetting current streak on death while preserving best; saving snapshots; appending history and diagnostics; and exposing lookups, subject snapshots and explicit day removal.
+
+### Documentation and source cleanup
+- **Prototypes/DailyBestKillStreak/README.md** — Added purpose, architecture, full Java file index, event flow, example usage, limitations and verification status.
+- **staffmod/README.md** — Added the prototype to the central implementation guide with file responsibilities and behavior boundaries.
+- **staffmod/CHANGELOG.md** — Added this file-by-file implementation record.
+- **staffops/ideas/DailyBestKillStreak.java** — Deleted after migration into the prototype compatibility class.
+
+### Scope and verification
+The prototype consumes caller-supplied observations only. It adds no Minecraft/Forge event listeners, packet inspection, GUI, keybind, command, persistence across restarts, Supabase, networking, telemetry or production registration. It does not modify AlphaClient Core, the `development` branch, Alpha Launcher, rank rules or StaffMods permissions. The JVM local date is the default; server reset timezone/day boundary requires an explicit integration decision. Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
