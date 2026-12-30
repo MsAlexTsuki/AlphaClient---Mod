@@ -3583,3 +3583,7 @@ Added **54 dedicated domain-engine Java files**, one in every feature folder. Ea
 
 ### Boundaries
 These engines operate on caller-supplied values and records. They do not add live Minecraft/Forge collection, packet inspection, automatic player monitoring, punishments, external persistence, Supabase, GUI or production hooks. Some parsers and expression checks intentionally implement a small documented prototype format, not a full external standard. Compilation, automated tests, Java 8 compatibility and in-game behavior have not been verified.
+
+
+### Feature README alignment
+Updated all 54 feature README files to list the new domain engine and explain the full nine-Java-file structure, module access points, local record flow, domain algorithm and integration limitations.

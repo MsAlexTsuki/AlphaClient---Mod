@@ -1,29 +1,24 @@
 # DetectionEventAggregator
 
 **Category:** `events`
-**Purpose:** Aggregates event counts by category and exposes timestamped aggregate inputs.
+**Domain purpose:** Per-kind event counts.
 
-## Preserved original component
-- **DetectionEventAggregator.java** — retains the original public API and existing in-memory behavior: `record, get, snapshot, clear`.
+## Java files
 
-## Expanded feature implementation
-- **EventAggregatorRecord.java** — immutable, validated feature record with stable ID, kind, caller-supplied timestamp and payload.
-- **EventAggregatorQuery.java** — composable filter criteria for kind, text and timestamp range; provides an all-records query.
-- **EventAggregatorRepository.java** — synchronized insertion-ordered repository with bounded capacity, lookup, removal, filtered query and defensive snapshots.
-- **EventAggregatorAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric-payload average and per-kind counts; also supports newest-first ordering.
-- **EventAggregatorService.java** — feature service that creates unique records, exposes the feature-specific operation below, queries and snapshots the repository, and produces analytics.
-- **DetectionEventAggregatorValidator.java** — validates the module-specific event envelope before storage and publication.
-- **DetectionEventAggregatorModule.java** — exposes the feature service and publishes accepted records to the shared Detection Center event bus.
+- **DetectionEventAggregator.java** — original idea class, retained in its own package with its original public API and behavior.
+- **DetectionEventAggregatorModule.java** — feature adapter. Exposes the feature service and domain engine. Accepted module publications are stored locally and sent to the shared event bus.
+- **DetectionEventAggregatorValidator.java** — validates non-empty event type, non-null payload and non-negative caller timestamp before storage/publication.
+- **EventAggregatorRecord.java** — immutable timestamped record with generated ID, kind and privacy-filtered payload.
+- **EventAggregatorQuery.java** — reusable kind, text and timestamp-range criteria.
+- **EventAggregatorRepository.java** — synchronized bounded repository with duplicate rejection, oldest-record eviction, lookup, removal, filtered query and defensive snapshots.
+- **EventAggregatorAnalytics.java** — calculates totals, critical markers, distinct kinds, first/last timestamps, average payload length, numeric-payload average and per-kind counts; also supports newest-first ordering.
+- **EventAggregatorService.java** — creates feature records, exposes the feature-specific operation and coordinates repository queries and analytics.
+- **EventAggregatorEngine.java** — implements the domain algorithm: per-kind event counts.
 
-## Feature-specific operation
-`aggregateEvent(long timestampMillis, String eventType, long amount)` — Aggregates event counts by category and exposes timestamped aggregate inputs.
+## Integration
 
-## Data flow
-1. The caller submits a feature event to the module or calls its service.
-2. The validator rejects blank types, null payloads and negative timestamps.
-3. The service stores an immutable record in its bounded repository.
-4. The module adapter publishes the accepted event through the shared event bus.
-5. Consumers can query local feature history or subscribe to the shared event stream.
+Use the module through the shared registry. Its `getService()` method exposes record storage, queries and analytics; `getEngine()` exposes the feature-specific algorithm. Publishing through the module records the accepted input locally and broadcasts it to the shared Detection Center workspace.
 
-## Boundaries
-All records are caller-supplied and process-local. This prototype does not add automatic Minecraft/Forge hooks, packet inspection, player identification, external persistence, network transport, Supabase or automated punishment. Existing public APIs remain available. Compile and runtime behavior are not yet verified.
+## Scope and limitations
+
+Inputs are caller-supplied. The original component's own storage behavior remains separate from the added structured record stream. No live Minecraft/Forge collection, packet inspection, player tracking, automatic cheat verdicts or punishments are implemented. External capture references are not actual screenshots; import/export helpers do not write files. Permission decisions remain caller-supplied and do not change Alpha rank or staff permission rules. Data is in-memory and bounded. Privacy redaction is basic. Compilation and runtime behavior have not been verified.
