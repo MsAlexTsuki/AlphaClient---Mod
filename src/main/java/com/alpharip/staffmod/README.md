@@ -3351,3 +3351,20 @@ Folder: `Prototypes/anticheat-clientside/HitAccuracyPercentage/`
 - `HitAccuracyReportFormatter.java` formats descriptive reports without making aim or cheat judgments.
 
 The percentage represents caller-supplied attempt outcomes only. No Minecraft combat event collection, aim analysis, thresholds, or enforcement behavior is implemented. Compilation and runtime behavior are unverified.
+
+
+## HitDelayIndicator — hit-interval review prototype
+
+Folder: `Prototypes/anticheat-clientside/HitDelayIndicator/`
+
+- `HitDelayIndicator.java` — Preserves the original non-final class, package, and three public methods. Retains the `-1L` last-timestamp sentinel, zero initial interval, per-call hit counter increment, conditional interval calculation only when the previous timestamp is non-negative, `Math.max(0L, timestampMillis - lastHitMillis)`, timestamp replacement, and Java long/int arithmetic behavior. Adds synchronized access, immutable snapshots, and optional analysis.
+- `HitDelaySnapshot.java` — Immutable copy of the latest timestamp, interval, hit count, and interval availability.
+- `HitDelayValidation.java` — Immutable structural validation diagnostics.
+- `HitDelayValidator.java` — Checks missing snapshots, interval availability with fewer than two recorded hits, and negative stored intervals. Negative timestamps remain accepted.
+- `HitDelayStatistics.java` — Describes the hit count and availability/value of the last timestamp and interval without inventing an average or distribution.
+- `HitDelayAnalysisResult.java` — Combines validation and optional statistics.
+- `HitDelayAnalysisEngine.java` — Converts a validated snapshot into descriptive state; no normal/suspicious timing classification is applied.
+- `HitDelayAnalysisService.java` — Provides the snapshot-analysis facade.
+- `HitDelayReportFormatter.java` — Formats valid/invalid reports and clearly labels unavailable timing data.
+
+The source accepts caller-supplied timestamps and retains only the latest timestamp, latest calculated interval, and number of calls. No combat event source, timing threshold, human baseline, latency compensation, or cheat verdict is defined. Compilation and runtime behavior are unverified.

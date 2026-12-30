@@ -173,3 +173,10 @@ Expanded the original finite-double observation list into immutable snapshots, o
 Folder: `HitAccuracyPercentage/` — 9 Java files plus this prototype README.
 
 Expanded the original two-counter tracker into immutable snapshots, counter validation, descriptive hit/miss statistics, a result model, analysis engine/service, and report formatter. Preserves the original four public methods and exact percentage calculation. No actual combat event source, aim-quality assessment, detection threshold, or cheat verdict is implemented. Compilation and runtime behavior are unverified.
+
+
+## HitDelayIndicator
+
+Folder: `HitDelayIndicator/` — 9 Java files plus this prototype README.
+
+Expanded the original last-hit timestamp/interval holder into immutable snapshots, structural validation, a descriptive timing summary, result model, analysis engine/service, and report formatter. Preserves the original three public methods and interval calculation semantics. No Minecraft combat event collection or suspicious-delay threshold is implemented. Compilation and runtime behavior are unverified.

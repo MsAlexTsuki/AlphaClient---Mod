@@ -4453,3 +4453,23 @@ The original source defines only a list of finite caller-supplied doubles. It do
 - Removed the original `SourceIdeas/anticheat Client-Side/HitAccuracyPercentage.java` after preserving its package, class shape, public API, and behavior.
 
 The original source defines only caller-reported attempt/success booleans and two counters. It does not define an attack event source, hit registration, target selection, ray tracing, weapon/range context, aim measurement, latency compensation, thresholds, or enforcement policy. No such behavior was invented. No Minecraft/Forge hooks, persistence, networking, Supabase, GUI, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrency stress testing, and in-game behavior have not been verified.
+
+
+#### HitDelayIndicator — hit-interval review prototype
+
+- Expanded the original last-hit timestamp and interval holder into a 9-Java-file standalone prototype under `Prototypes/anticheat-clientside/HitDelayIndicator/`.
+- **HitDelayIndicator.java** — Preserved the original fully qualified package `com.alpharip.staffmod.staffops.ideas`, non-final class declaration, and all three public methods: `recordHit(long timestampMillis)`, `getLastIntervalMillis()`, and `getHitsRecorded()`. Preserved the initial `lastHitMillis = -1L` sentinel, zero initial interval, zero initial hit count, incrementing the hit count on every call (including negative timestamps), recalculating the interval only when the previous timestamp is non-negative, applying `Math.max(0L, timestampMillis - lastHitMillis)`, and always replacing the stored timestamp with the supplied timestamp. Java long subtraction and int counter overflow semantics remain unchanged. Added synchronized access, an immutable snapshot, and an optional analysis entry point.
+- **HitDelaySnapshot.java** — Added an immutable point-in-time copy of the last timestamp, last calculated interval, recorded-hit count, and explicit interval-availability state for analysis.
+- **HitDelayValidation.java** — Added immutable structural diagnostics and an explicit validity state.
+- **HitDelayValidator.java** — Added checks for missing snapshots, an interval marked available with fewer than two recorded hits, and negative stored intervals. Negative timestamps are deliberately accepted because the original recorder accepts them.
+- **HitDelayStatistics.java** — Added a descriptive summary of the recorded-hit count and last timestamp/interval values with explicit availability flags. No average, distribution, or historical series is fabricated because the source retains only one interval.
+- **HitDelayAnalysisResult.java** — Added an immutable result combining validation diagnostics and optional statistics.
+- **HitDelayAnalysisEngine.java** — Added conversion of a validated snapshot into descriptive state. It does not label intervals as legitimate or suspicious.
+- **HitDelayAnalysisService.java** — Added a facade for analyzing immutable snapshots.
+- **HitDelayReportFormatter.java** — Added readable valid/invalid reports showing hit count and the latest available timing values, while explicitly stating that caller-supplied timestamps are not proof of combat behavior or cheating.
+- Added a dedicated README documenting the preserved package and API, exact timestamp and interval behavior, all nine Java files, example usage, scope boundaries, and verification status.
+- Updated the central StaffMod README and anti-cheat category README.
+- Updated the StaffMod CHANGELOG with a detailed responsibility description for every Java file.
+- Removed the original `SourceIdeas/anticheat Client-Side/HitDelayIndicator.java` after preserving its package, class shape, public API, and behavior.
+
+The original source defines only caller-supplied timestamps, a latest-hit timestamp, a latest interval, and a count of recorded calls. It does not define a Minecraft attack/hit event source, packet timing, target/weapon context, a human reaction baseline, latency compensation, suspicious-delay thresholds, or enforcement policy. No such behavior was invented. No Minecraft/Forge hooks, persistence, networking, Supabase, GUI, HUD, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrency stress testing, and in-game behavior have not been verified.
