@@ -3759,3 +3759,40 @@ Created \`Prototypes/Back/\` with **19 Java files** and a dedicated README. The 
 
 ### Scope and verification
 The prototype remains a generic record manager because the original idea does not define the meaning of “Back”. It does not add a GUI, Minecraft/Forge integration, command, keybind, backup/restore, undo or teleport behavior. Repository data and diagnostics are in-memory only; CSV export returns text only. No Supabase, network, production registration, Alpha Launcher, rank or permission rules were changed. Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
+
+
+## BackgroundFPSLimit — expanded background frame-cap prototype
+
+Created \`Prototypes/BackgroundFPSLimit/\` with **21 Java files** and a dedicated README. The original source defines an enabled flag, a 30 FPS default and a 1–240 clamp for a cap intended to apply when the game window is unfocused. It does not implement focus detection or render-loop enforcement. The prototype adds a testable policy/timing architecture while keeping those integration gaps explicit.
+
+### Java files created
+- **BackgroundFPSLimit.java** — Compatibility copy in the original \`com.alpharip.staffmod.staffops.ideas\` package. Preserves the original \`isEnabled()\`, \`setEnabled(boolean)\`, \`getFps()\` and \`setFps(int)\` methods, including the 1–240 clamp.
+- **BackgroundFPSLimitPrototype.java** — Composition root that wires settings, bounded diagnostic log, clock and service.
+- **BackgroundFpsSettings.java** — Thread-safe settings for enabled state, background target and foreground target. Background target defaults to 30 FPS; both values clamp to 1–240.
+- **FpsWindowState.java** — Defines focused, unfocused and unknown focus states.
+- **FpsClock.java** — Injectable monotonic-time contract to make elapsed-time calculations controllable.
+- **SystemFpsClock.java** — Supplies system monotonic time through \`System.nanoTime()\`.
+- **FpsLimitDecision.java** — Describes background-cap, foreground-cap, disabled and unknown-state policy outcomes.
+- **FpsPolicyResult.java** — Immutable policy output containing the selected target FPS, decision and observed window state.
+- **FpsPolicy.java** — Pure selection logic: applies the background target only when enabled and unfocused; uses the foreground target when focused, disabled or focus is unknown.
+- **FpsWindowStateProvider.java** — Defines the adapter boundary for a future real window-focus source.
+- **MutableFpsWindowStateProvider.java** — Provides a thread-safe mutable state holder for manual driving or integration tests.
+- **FpsLimiter.java** — Converts a target FPS to a nanosecond frame interval and calculates remaining delay from elapsed frame time. It does not sleep or enforce the delay.
+- **FpsTimingSample.java** — Immutable timing result containing elapsed time, remaining delay and target FPS.
+- **FpsEventType.java** — Defines policy, state-change, settings, timing and invalid-input diagnostic categories.
+- **FpsEvent.java** — Stores immutable diagnostic type, detail and timestamp.
+- **BackgroundFpsEventLog.java** — Stores a bounded, synchronized, newest-first diagnostic event history.
+- **FpsPolicyStatistics.java** — Immutable counters for policy evaluations and selected policy categories.
+- **FpsPolicyMetrics.java** — Maintains synchronized policy-selection counters; it does not measure rendered FPS.
+- **FpsSnapshot.java** — Combines current focus state, policy result and policy metrics in an immutable snapshot.
+- **BackgroundFpsService.java** — Coordinates focus-state evaluation, policy decisions, state-change diagnostics, timing calculations and metrics.
+- **FpsSettingsFormatter.java** — Formats settings and policy results for future UI or debug presentation.
+
+### Documentation and source cleanup
+- **Prototypes/BackgroundFPSLimit/README.md** — Added the purpose, all Java file responsibilities, example usage, policy behavior and integration boundaries.
+- **staffmod/README.md** — Added a central architecture and file-role summary.
+- **staffmod/CHANGELOG.md** — Added this detailed file-by-file implementation record.
+- **staffops/ideas/BackgroundFPSLimit.java** — Deleted after preserving its original API in the prototype compatibility class.
+
+### Scope and verification
+The prototype selects a target FPS and calculates a theoretical frame interval. It does not detect actual Minecraft window focus or apply a delay to the Minecraft 1.8.9/Forge render loop. No actual FPS enforcement, frame pacing, GUI, settings persistence, Supabase, network integration, Alpha Launcher, rank or permission rules were added or changed. Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
