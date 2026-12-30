@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.staffops.ideas;
+public final class LadderMovementAnalysisResult {private final LadderMovementValidation validation;private final LadderMovementStatistics statistics;public LadderMovementAnalysisResult(LadderMovementValidation v,LadderMovementStatistics s){validation=v;statistics=s;}public LadderMovementValidation getValidation(){return validation;}public LadderMovementStatistics getStatistics(){return statistics;}public boolean hasStatistics(){return statistics!=null;}}
