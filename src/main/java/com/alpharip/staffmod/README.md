@@ -2806,3 +2806,29 @@ The original idea specifies an enabled flag, a default FPS value of 30 and a 1�
 - **FpsSettingsFormatter.java** — Formats settings and policy decisions for future display.
 
 **Boundaries:** No actual window-focus detection, Minecraft/Forge render-loop hook, frame pacing, FPS enforcement, persistence, GUI or network integration is connected. Compilation, tests and in-game behavior have not been verified. See the prototype README for the full behavior description.
+
+
+## Back Up Minecraft Options — option snapshot and restore prototype
+
+Folder: `Prototypes/BackUpMinecraftOptions/`
+
+The source idea contains only `enabled = true` and `mode = "default"` and explicitly says runtime integration is absent. This prototype expands the named backup concept over caller-supplied string key/value data; it does not read or write Minecraft's live options file.
+
+- **BackUpMinecraftOptions.java** — Compatibility copy preserving original public fields and defaults.
+- **BackupPrototype.java** — Composition root and dependency-injection entry point.
+- **BackupSettings.java** — Immutable limits for backup count, option count, key/value lengths and name length.
+- **BackupOption.java / OptionSnapshot.java** — Validated key/value object and immutable sorted snapshot.
+- **BackupRecord.java** — Immutable backup identity, name, snapshot, checksum and timestamp.
+- **BackupResultCode.java / BackupResult.java** — Typed operation outcomes and result payload.
+- **BackupValidator.java / BackupChecksum.java** — Input validation and deterministic length-prefixed SHA-256.
+- **BackupRepository.java / InMemoryBackupRepository.java** — Storage contract and bounded synchronized process-local implementation.
+- **BackupHistoryEntry.java / BackupHistory.java** — Bounded newest-first operation history.
+- **BackupEventType.java / BackupEvent.java / BackupEventLog.java** — Typed diagnostic events and bounded history.
+- **BackupDiff.java** — Added, changed and removed option comparison.
+- **RestoreMode.java / RestorePlan.java** — Explicit MERGE/REPLACE modes and immutable preview.
+- **RestoreTarget.java / InMemoryRestoreTarget.java** — Restore adapter boundary and isolated in-memory target.
+- **BackupCodec.java** — Versioned Base64 text codec; no filesystem access.
+- **BackupFormatter.java** — Backup metadata and diff summaries.
+- **BackupService.java** — Coordinates creation, validation, checksum, list/remove, import/export, comparison, restore planning and explicit target application.
+
+The default repository is in-memory only. A real Minecraft options adapter, GUI/confirmation, durable storage, safe file replacement and runtime hooks remain absent. Compatibility fields are not wired into the service. Compilation, tests, Java 8/Forge compatibility and in-game behavior have not been verified. See the prototype README for full details.
