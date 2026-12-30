@@ -4072,3 +4072,24 @@ Files relocated:
 - Updated the central StaffMod README and anti-cheat category README.
 - Deleted the original `SourceIdeas/anticheat Client-Side/ContainerTimingAnalyzer.java` after preserving its public collector API.
 - No live Minecraft container/GUI event capture, inventory reading or modification, packet interception, predefined cheat thresholds, cheat verdicts, punishments, staff alerts, persistent storage, Supabase, Core, development, Alpha Launcher or rank/permission changes. Compilation, automated tests, Java 8/Forge compatibility, statistical edge cases and in-game behavior have not been verified.
+
+
+#### ContextAwareDetection — context-aware rule evaluation prototype
+
+- Expanded the original context attribute map into an 11-Java-file standalone prototype under `Prototypes/anticheat-clientside/ContextAwareDetection/`.
+- **ContextAwareDetection.java** — Preserves the original `put`, `get`, `snapshot`, and `clear` methods; synchronizes access and adds an evaluation entry point.
+- **ContextSnapshot.java** — Adds an immutable normalized snapshot of supplied context attributes.
+- **ContextRuleOperator.java** — Defines existence, missing-key, equality, inequality, substring, prefix, suffix, and numeric comparison operators.
+- **ContextRule.java** — Adds named rule definitions with an identifier, description, context key, operator, and expected value.
+- **ContextRuleValidation.java** — Adds an immutable validation result with diagnostic messages and an explicit validity state.
+- **ContextRuleValidator.java** — Validates missing inputs, rule-count limits, null rules, empty and duplicate identifiers, missing keys/operators, required values, and non-numeric expected values for numeric operators.
+- **ContextRuleResult.java** — Adds an immutable per-rule outcome with match state, observed value, and diagnostic text.
+- **ContextEvaluation.java** — Aggregates validation and per-rule results and exposes matched/unmatched counts.
+- **ContextRuleEvaluator.java** — Implements supported comparisons against one immutable context snapshot.
+- **ContextAwareDetectionService.java** — Coordinates snapshot creation, validation, and evaluation; invalid rule collections do not proceed, and runtime comparison errors become diagnostics.
+- **ContextReportFormatter.java** — Formats validation findings, per-rule outcomes, and aggregate counts while stating that rule matches are not cheat verdicts.
+- Added a dedicated README documenting all Java files, operators, example usage, limitations, and verification status.
+- Updated the central StaffMod README and anti-cheat category README.
+- Removed the original `SourceIdeas/anticheat Client-Side/ContextAwareDetection.java` after preserving its context storage API in the prototype facade.
+
+The prototype evaluates caller-supplied context attributes and caller-defined rules only. It does not collect live Minecraft/Forge events, inspect player/world/packet state, calibrate cheat thresholds, issue cheat verdicts, or trigger alerts or punishments. No persistence, Supabase, GUI, Core, development, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrency behavior, numeric edge cases, and in-game behavior have not been verified.

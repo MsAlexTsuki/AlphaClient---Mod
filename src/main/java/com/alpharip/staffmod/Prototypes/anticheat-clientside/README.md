@@ -77,3 +77,7 @@ Expanded into `ContainerInteractionAnalyzer/` with 11 Java files and a dedicated
 
 ## Expanded source idea: ContainerTimingAnalyzer
 Expanded into `ContainerTimingAnalyzer/` with 16 Java files and a dedicated README. Preserved the original record/getCount/getSamples/getAverage/clear API. Added input validation, unit-agnostic descriptive statistics, histogram distribution, IQR outlier candidates, coarse sequence trend analysis and report formatting. It analyzes caller-supplied values only; statistical anomalies are not cheat verdicts. Compilation and runtime behavior remain unverified.
+
+
+## Expanded source idea: ContextAwareDetection
+Expanded into `ContextAwareDetection/` with 11 Java files and a dedicated README. Preserved the original `put`, `get`, `snapshot`, and `clear` API; synchronized access and added immutable snapshots, caller-defined context rules, string/numeric operators, validation, per-rule results, aggregate evaluation, and report formatting. It evaluates caller-supplied key/value data only; rule matches are not cheat verdicts. Compilation and runtime behavior remain unverified.

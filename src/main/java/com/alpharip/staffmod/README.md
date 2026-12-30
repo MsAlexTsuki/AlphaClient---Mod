@@ -3032,3 +3032,22 @@ Folder: `Prototypes/anticheat-clientside/ContainerTimingAnalyzer/`
 - **ContainerTimingReportFormatter.java** — Formats validation, statistical measures, outlier count, trend and distribution size into a readable report.
 
 The original collector API is preserved. Samples remain unit-agnostic because the source does not define a measurement unit. The prototype analyzes caller-supplied values only; it does not capture live Minecraft container events or issue cheat verdicts. Compilation, tests and in-game behavior have not been verified.
+
+
+## ContextAwareDetection — context-aware rule evaluation prototype
+
+Prototype folder: `Prototypes/anticheat-clientside/ContextAwareDetection/`
+
+- **ContextAwareDetection.java** — Preserves the original `put`, `get`, `snapshot`, and `clear` API; synchronizes map access and adds an evaluation entry point.
+- **ContextSnapshot.java** — Creates an immutable, normalized copy of caller-supplied context attributes.
+- **ContextRuleOperator.java** — Defines existence, missing-key, string comparison, and numeric comparison operators.
+- **ContextRule.java** — Stores a rule identifier, description, context key, operator, and expected value.
+- **ContextRuleValidation.java** — Stores immutable validation issues and validity state.
+- **ContextRuleValidator.java** — Checks missing inputs, maximum rule count, null rules, empty or duplicate identifiers, empty keys, missing operators, required values, and invalid numeric expected values.
+- **ContextRuleResult.java** — Stores one rule's match state, observed value, and diagnostic.
+- **ContextEvaluation.java** — Bundles validation and individual results and exposes matched/unmatched counts.
+- **ContextRuleEvaluator.java** — Evaluates one validated condition against the immutable context snapshot.
+- **ContextAwareDetectionService.java** — Coordinates snapshot creation, validation, and evaluation; invalid rule collections are not evaluated and runtime comparison errors become diagnostics.
+- **ContextReportFormatter.java** — Formats validation findings, rule outcomes, and aggregate counts while explicitly distinguishing rule matches from cheat verdicts.
+
+The prototype evaluates caller-supplied context attributes only. It does not collect Minecraft/Forge events, inspect live player/world/packet state, calibrate thresholds, issue cheat verdicts, or trigger alerts or punishments. No persistence, Supabase, GUI, Core, development, Alpha Launcher, rank, or permission integration is included. Compilation, automated tests, Java 8/Forge compatibility, concurrency behavior, numeric edge cases, and in-game behavior have not been verified.
