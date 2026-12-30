@@ -3917,3 +3917,39 @@ Files relocated:
 - **staffops/ideas/BackupRestoreTest.java** — Deleted the original idea file after moving its inspect behavior into the prototype facade.
 
 **Scope and verification:** This is a string-based archive validation and in-memory restore simulation. It does not extract archives or write to the filesystem, and it does not connect to Minecraft/Forge. Checksums are integrity checks, not signatures or proof of origin; Base64 is not encryption. No Alpha Launcher, Supabase, rank, permission, Miro or `development` branch changes were made. Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
+
+
+## Client-side anti-cheat detection collection — prototype organization
+
+- Created `Prototypes/anticheat-clientside/` as the central category for existing client-side cheat-detection and analysis work.
+- Relocated **1109 existing files across 23 prototype folders** by reusing their existing Git blobs. No Java source contents were rewritten during the move.
+- **Aim Pattern Library/** — relocated 9 existing files.
+- **AimAccelerationAnalyzer/** — relocated 21 existing files.
+- **AimAnalyzer/** — relocated 24 existing files.
+- **AimChangeAnalyzer/** — relocated 24 existing files.
+- **AimDecelerationAnalyzer/** — relocated 23 existing files.
+- **AimSequenceAnalyzer/** — relocated 22 existing files.
+- **AimSmoothnessAnalyzer/** — relocated 22 existing files.
+- **AirMovementAnalyzer/** — relocated 22 existing files.
+- **AlphaCombatCore/** — relocated 23 existing files.
+- **AlphaDetectionCore/** — relocated 21 existing files.
+- **AlphaDetectionLaboratory/** — relocated 22 existing files.
+- **AutoClickPatternDetector/** — relocated 21 existing files.
+- **AverageCombatCps/** — relocated 22 existing files.
+- **BehaviorAnomalyDetector/** — relocated 25 existing files.
+- **BlockBreakAnalyzer/** — relocated 28 existing files.
+- **BlockPlacementAnalyzer/** — relocated 29 existing files.
+- **ClickAnalyzer/** — relocated 30 existing files.
+- **ClickBurstAnalyzer/** — relocated 30 existing files.
+- **ClickConsistencyAnalyzer/** — relocated 33 existing files.
+- **ClickDistributionAnalyzer/** — relocated 33 existing files.
+- **ClickIntervalAnalyzer/** — relocated 32 existing files.
+- **ClickRhythmAnalyzer/** — relocated 33 existing files.
+- **DectectionCenter/** — relocated 560 existing files.
+- The collection now groups click/CPS pattern analysis, aim and rotation analysis, combat analysis, movement analysis, block-break and block-placement analysis, detection infrastructure, and the full `DectectionCenter` prototype.
+- Relocated the complete `staffops/ideas/anticheat Client-Side/` source folder (**63 files including its README**) to `Prototypes/anticheat-clientside/SourceIdeas/anticheat Client-Side/`. The original idea files remain source material and were not rewritten.
+- Added `Prototypes/anticheat-clientside/README.md` with the category purpose, prototype inventory, source-idea location and verification boundaries.
+- Updated `staffmod/README.md` with the new paths and category inventory.
+- Existing Java contents, package declarations, detection logic and thresholds were preserved. No new runtime integration, detection behavior, GUI, event hook, rank or permission change was made.
+
+**Verification:** Repository tree paths and file counts were checked after the relocation. Compilation, automated tests, Java 8/Forge compatibility, detection accuracy, false-positive rates and in-game behavior were not tested or verified.

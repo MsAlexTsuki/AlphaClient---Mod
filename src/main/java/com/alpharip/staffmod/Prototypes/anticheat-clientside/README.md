@@ -1,0 +1,55 @@
+# Client-side Anti-Cheat Detection
+
+**Location:** `src/main/java/com/alpharip/staffmod/Prototypes/anticheat-clientside/`  
+**Branch:** `mod-ideas`
+
+## Purpose
+
+This folder collects the existing prototype work related to client-side cheat detection and the analysis of suspicious player input, combat, movement, block interaction and packet patterns. Existing source files were relocated without changing their contents.
+
+## Prototype inventory
+
+| Prototype folder | Files relocated | Scope |
+|---|---:|---|
+| `Aim Pattern Library/` | 9 | Aim and rotation-pattern analysis |
+| `AimAccelerationAnalyzer/` | 21 | Aim and rotation-pattern analysis |
+| `AimAnalyzer/` | 24 | Aim and rotation-pattern analysis |
+| `AimChangeAnalyzer/` | 24 | Aim and rotation-pattern analysis |
+| `AimDecelerationAnalyzer/` | 23 | Aim and rotation-pattern analysis |
+| `AimSequenceAnalyzer/` | 22 | Aim and rotation-pattern analysis |
+| `AimSmoothnessAnalyzer/` | 22 | Aim and rotation-pattern analysis |
+| `AirMovementAnalyzer/` | 22 | Movement behavior analysis |
+| `AlphaCombatCore/` | 23 | Combat analysis and shared combat infrastructure |
+| `AlphaDetectionCore/` | 21 | Detection infrastructure and anomaly analysis |
+| `AlphaDetectionLaboratory/` | 22 | Detection infrastructure and anomaly analysis |
+| `AutoClickPatternDetector/` | 21 | Click timing, CPS and click-pattern analysis |
+| `AverageCombatCps/` | 22 | Click timing, CPS and click-pattern analysis |
+| `BehaviorAnomalyDetector/` | 25 | Detection infrastructure and anomaly analysis |
+| `BlockBreakAnalyzer/` | 28 | Block breaking or placement behavior analysis |
+| `BlockPlacementAnalyzer/` | 29 | Block breaking or placement behavior analysis |
+| `ClickAnalyzer/` | 30 | Click timing, CPS and click-pattern analysis |
+| `ClickBurstAnalyzer/` | 30 | Click timing, CPS and click-pattern analysis |
+| `ClickConsistencyAnalyzer/` | 33 | Click timing, CPS and click-pattern analysis |
+| `ClickDistributionAnalyzer/` | 33 | Click timing, CPS and click-pattern analysis |
+| `ClickIntervalAnalyzer/` | 32 | Click timing, CPS and click-pattern analysis |
+| `ClickRhythmAnalyzer/` | 33 | Click timing, CPS and click-pattern analysis |
+| `DectectionCenter/` | 560 | Central detection framework and its feature modules |
+
+**Prototype files relocated:** 1109 across 23 prototype folders.
+
+## Source idea files
+
+The original `staffops/ideas/anticheat Client-Side/` folder was moved intact to:
+
+`SourceIdeas/anticheat Client-Side/`
+
+It contains 63 existing files, including its own README. These files are retained as source ideas and are not described as production-ready or automatically integrated.
+
+## Important distinctions
+
+- **Present:** the listed source files exist in this collection.
+- **Relocated:** their Git blob contents were preserved; only repository paths changed.
+- **Not verified:** compilation, automated tests, Java 8/Forge compatibility, runtime event wiring, detection accuracy, false-positive rates and in-game behavior were not tested as part of this move.
+- **Not changed:** detection logic, thresholds, permissions, ranks, staff modules, AlphaClient development, Alpha Launcher and Supabase.
+
+The folder name is a category label. It does not imply that every prototype currently detects cheats in a live Minecraft session; some are analysis components, frameworks or source ideas awaiting integration.

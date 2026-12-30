@@ -2675,7 +2675,7 @@ Prototype folder: `Prototypes/PlayerPingViewer/`
 
 ## Alpha Detection Laboratory
 
-Folder: `Prototypes/AlphaDetectionLaboratory/`
+Folder: `Prototypes/anticheat-clientside/AlphaDetectionLaboratory/`
 
 - **ExperimentStatus.java** — Defines draft, ready, running, completed, failed, and disabled lifecycle vocabulary.
 - **ExperimentSettings.java** — Stores the laboratory enable flag, record and observation limits, and local string options with synchronized access.
@@ -2875,3 +2875,48 @@ This prototype expands the original Security idea, which only checked whether a 
 - **BackupRestoreTestPrototype.java** — Composition root providing safe in-memory defaults.
 
 **Boundaries:** The prototype accepts text supplied by its caller. It does not open, extract, create, overwrite or delete files. Restore tests use an in-memory adapter and do not modify Minecraft options, worlds or other user data. SHA-256 checksums detect content changes but do not authenticate the archive's origin; Base64 is encoding, not encryption. No live Minecraft/Forge adapter, filesystem sandbox, GUI, command, keybind, automatic scheduling, persistent history, Supabase or network integration is included. Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified. See the prototype README for the format and detailed limitations.
+
+
+## Client-side anti-cheat detection collection
+
+**Category folder:** `Prototypes/anticheat-clientside/`
+
+This category groups the existing client-side cheat-detection and analysis prototypes in one place. The move preserves the existing Java blob contents; it is an organizational relocation, not a rewrite or a claim that the modules are production-ready.
+
+### Prototype groups relocated
+
+- **Aim Pattern Library/** — 9 existing files relocated.
+- **AimAccelerationAnalyzer/** — 21 existing files relocated.
+- **AimAnalyzer/** — 24 existing files relocated.
+- **AimChangeAnalyzer/** — 24 existing files relocated.
+- **AimDecelerationAnalyzer/** — 23 existing files relocated.
+- **AimSequenceAnalyzer/** — 22 existing files relocated.
+- **AimSmoothnessAnalyzer/** — 22 existing files relocated.
+- **AirMovementAnalyzer/** — 22 existing files relocated.
+- **AlphaCombatCore/** — 23 existing files relocated.
+- **AlphaDetectionCore/** — 21 existing files relocated.
+- **AlphaDetectionLaboratory/** — 22 existing files relocated.
+- **AutoClickPatternDetector/** — 21 existing files relocated.
+- **AverageCombatCps/** — 22 existing files relocated.
+- **BehaviorAnomalyDetector/** — 25 existing files relocated.
+- **BlockBreakAnalyzer/** — 28 existing files relocated.
+- **BlockPlacementAnalyzer/** — 29 existing files relocated.
+- **ClickAnalyzer/** — 30 existing files relocated.
+- **ClickBurstAnalyzer/** — 30 existing files relocated.
+- **ClickConsistencyAnalyzer/** — 33 existing files relocated.
+- **ClickDistributionAnalyzer/** — 33 existing files relocated.
+- **ClickIntervalAnalyzer/** — 32 existing files relocated.
+- **ClickRhythmAnalyzer/** — 33 existing files relocated.
+- **DectectionCenter/** — 560 existing files relocated.
+
+The collection includes click/CPS pattern analysis, aim and rotation analysis, combat analysis, movement analysis, block-break and block-placement analysis, detection infrastructure, and the complete `DectectionCenter` prototype.
+
+### Original client-side anti-cheat idea files
+
+The complete existing `staffops/ideas/anticheat Client-Side/` folder (63 files, including its README) was relocated without rewriting its contents to `Prototypes/anticheat-clientside/SourceIdeas/anticheat Client-Side/`. These remain source-idea files; they are not represented as fully integrated detection modules.
+
+### Boundaries
+
+- Existing source contents and package declarations were preserved during relocation.
+- No detection thresholds, algorithms, event hooks, runtime behavior, GUI, ranks, permissions, or staff access rules were changed.
+- No production integration, build, compilation, automated tests, Java 8/Forge compatibility, or in-game behavior is claimed as verified by this organization change.
