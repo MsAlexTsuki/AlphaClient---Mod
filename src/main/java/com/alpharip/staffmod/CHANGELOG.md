@@ -4926,3 +4926,30 @@ Created `Prototypes/anticheat-clientside/NoFallAnalyzer/` with sixteen Java file
 - Removed the original `SourceIdeas/anticheat Client-Side/NoFallAnalyzer.java` after preserving its public API and behavior.
 
 The original source defines only supplied timestamps, scalar fall distances and landed/damage-reported flags. It does not define units, clock source, landing detection, damage rules, server authority, latency, environmental exceptions or legitimate criteria. No expected-damage model, detection threshold or cheat verdict was invented. No live Minecraft/Forge collection or production integration was added. Compilation, automated tests, Java 8/Forge compatibility, timestamp edge cases, concurrency behavior beyond the preserved synchronized collector, and in-game behavior have not been verified.
+
+
+## PacketBurstDetector — Expanded packet-count window analysis prototype
+
+Created `Prototypes/anticheat-clientside/PacketBurstDetector/` with fifteen Java files and a dedicated README.
+
+- **PacketBurstDetector.java** — Preserves the original public class and all four methods: recordWindowPacketCount, getObservedPacketCounts, exceedsThreshold, and clear. Preserves acceptance of non-negative counts, ignored negative counts, insertion-order storage, unmodifiable defensive-copy retrieval, strict count > threshold comparison, and the original unsynchronized/unbounded collector. Adds snapshot and analysis entry points.
+- **PacketBurstSnapshot.java** — Adds an immutable defensive copy of recorded packet counts while preserving insertion order.
+- **PacketBurstSettings.java** — Adds caller-defined threshold, analysis-only maximum window count (default 10,000), and optional distribution metrics; does not cap collection.
+- **PacketBurstValidation.java** — Represents immutable validation state and diagnostics.
+- **PacketBurstValidator.java** — Checks missing inputs, negative threshold, invalid analysis limit, oversized snapshots and null/negative externally supplied counts.
+- **PacketBurstWindowResult.java** — Represents one indexed count and its strict comparison against the configured threshold.
+- **PacketBurstStatistics.java** — Stores total windows, exceedance count/rate, at-or-below count, min/max, long total, average, median and P90.
+- **PacketBurstAnalysisResult.java** — Combines validation, optional aggregate statistics and immutable per-window outcomes.
+- **PacketBurstAnalysisEngine.java** — Evaluates each count in source order and calculates distribution metrics using a separate sorted copy.
+- **PacketBurstAnalysisService.java** — Coordinates validation and analysis with default or injected dependencies.
+- **PacketBurstQuery.java** — Defines validated optional inclusive count bounds and an exceedance-state selector.
+- **PacketBurstFilter.java** — Filters per-window outcomes without changing source order.
+- **PacketBurstWindow.java** — Defines a validated half-open index range.
+- **PacketBurstWindowSelector.java** — Selects an immutable count range without modifying the snapshot.
+- **PacketBurstReportFormatter.java** — Formats threshold and distribution summaries and documents strict comparison semantics and interpretation limits.
+- Added a dedicated README documenting the preserved API and behavior, every Java file, example usage, interpretation boundaries, integration exclusions and verification status.
+- Updated the central StaffMod README and client-side anti-cheat category README.
+- Updated the remaining SourceIdeas Java-file count from 18 to 17.
+- Removed the original `SourceIdeas/anticheat Client-Side/PacketBurstDetector.java` after preserving its public API and behavior.
+
+The original source accepts only caller-supplied aggregated integer counts and a caller-defined threshold. It does not define window duration, overlap, packet types, direction, protocol, connection state, capture point, network conditions, server tick rate or legitimate burst criteria. Threshold exceedance retains the original strict greater-than comparison and is not evidence of cheating. No adaptive threshold, timing reconstruction, packet capture or automated punishment was invented. No live Minecraft/Forge integration was added. Compilation, automated tests, Java 8/Forge compatibility, aggregate overflow edge cases, concurrency behavior and in-game behavior have not been verified.

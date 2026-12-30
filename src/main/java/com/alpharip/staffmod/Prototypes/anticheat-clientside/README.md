@@ -405,3 +405,8 @@ Expanded `MovementSequenceAnalyzer` into a standalone folder with sixteen Java f
 ## NoFallAnalyzer
 
 Expanded `NoFallAnalyzer` into a standalone folder with sixteen Java files and a dedicated README. Preserves the original synchronized observation collector and nested `FallObservation` API, including null rejection, insertion order and defensive-copy retrieval. Adds immutable snapshots, validation, analysis-only limits, landed/damage aggregate counts, optional finite-distance summaries, timestamp/distance/status filters, timeline and time-window utilities, and readable reporting. No expected-damage model, NoFall threshold or cheat verdict is invented. Compilation and runtime behavior are unverified. Remaining SourceIdeas Java files: 18.
+
+
+## PacketBurstDetector
+
+Expanded `PacketBurstDetector` into a standalone folder with fifteen Java files and a dedicated README. Preserves the original non-negative count collector and all four public methods, including insertion order, defensive-copy retrieval and strict threshold comparison. Adds immutable snapshots, validation, analysis-only limits, per-window threshold outcomes, aggregate exceedance/distribution metrics, filters, index-window selection and report formatting. No window duration, packet semantics, adaptive threshold or cheat verdict is invented. Compilation and runtime behavior are unverified. Remaining SourceIdeas Java files: 17.
