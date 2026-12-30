@@ -1,18 +1,27 @@
 # Detection Center Core
 
-This package composes and connects the 54 feature prototypes.
+The Core is the shared infrastructure for all 54 feature prototypes.
 
-## Java files
-- **DetectionCenter.java** — composition root; creates the shared event bus and registers all 54 feature adapters. Exposes module discovery, event publishing, recent-event snapshots and listener subscription.
-- **DetectionCenterBus.java** — bounded synchronized in-memory event history and listener fan-out; isolates observer runtime exceptions.
+## Existing Core Java files
+- **DetectionCenter.java** — composition root; creates one bounded event bus, registers all feature modules, creates the cross-feature workspace and exposes the registry, bus, modules and recent events.
+- **DetectionCenterBus.java** — bounded synchronized event history and listener fan-out.
 - **DetectionCenterDescriptor.java** — immutable module ID and category metadata.
-- **DetectionCenterEvent.java** — immutable event envelope with event ID, module ID, type, caller timestamp and filtered payload.
-- **DetectionCenterListener.java** — observer contract for shared event delivery.
-- **DetectionCenterModule.java** — common adapter base; validates metadata, creates module-local event IDs, redacts obvious secret-like values and publishes events.
-- **DetectionCenterPrivacyFilter.java** — basic token/password/secret/authorization key-value redaction.
-- **DetectionCenterRegistry.java** — ordered module registration, duplicate-ID rejection, discovery and ID-based dispatch.
-- **DetectionCenterValidationResult.java** — typed accepted/rejected result with explanation.
-- **DetectionCenterValidator.java** — validates module ID, event type, non-negative timestamp and non-null payload.
+- **DetectionCenterEvent.java** — immutable event envelope with ID, module, type, caller timestamp and filtered payload.
+- **DetectionCenterListener.java** — observer contract.
+- **DetectionCenterModule.java** — common validation and event-publication base class.
+- **DetectionCenterPrivacyFilter.java** — basic redaction of obvious secret-like key/value strings.
+- **DetectionCenterRegistry.java** — ordered module registration, lookup and ID-based dispatch.
+- **DetectionCenterValidationResult.java** — typed accepted/rejected result.
+- **DetectionCenterValidator.java** — shared event-envelope validation.
 
-## Boundaries
-The privacy filter is not comprehensive. Permission state is supplied by the caller; no Alpha staff rank or permission rules are changed. All events remain in memory. There is no live Minecraft/Forge collection, packet inspection, player identification, external persistence, network transport, Supabase, telemetry, GUI or automatic enforcement. This is a prototype integration layer, not a production-ready monitoring system.
+## Expanded workspace Java files
+- **DetectionCenterWorkspace.java** — subscribes to the shared bus, indexes accepted events from every feature, supports cross-module/type/text search, returns recent events, exposes registered modules and can detach from the bus.
+- **DetectionCenterWorkspaceSnapshot.java** — immutable cross-feature totals, first/last timestamps and counts by module and event type.
+
+## Cross-feature workflow
+1. A feature module validates and stores its own typed record through its feature service.
+2. The same accepted input is published as a shared immutable event.
+3. The workspace receives the event through its listener subscription and indexes it.
+4. Staff tooling can query one feature, search across modules or inspect aggregate workspace statistics.
+
+The workspace indexes only events explicitly supplied by callers. It does not collect Minecraft events automatically or decide whether a player cheated. No Alpha rank/permission logic is changed. Storage is in-memory; privacy redaction is basic; no Supabase, network transport, GUI or production game hooks are included.

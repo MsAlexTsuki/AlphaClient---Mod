@@ -1,22 +1,29 @@
-# DetectionPrivacyFilter Prototype
+# DetectionPrivacyFilter
 
-**Parent:** `Prototypes/DectectionCenter/`
 **Category:** `privacy`
-**Package:** `com.alpharip.staffmod.detectioncenter.privacyfilter`
+**Purpose:** Applies configurable redaction rules to supplied text and records redaction outcomes.
 
-## Original idea
-Basic opt-in filter for sensitive text supplied by callers.
+## Preserved original component
+- **DetectionPrivacyFilter.java** — retains the original public API and existing in-memory behavior: `isEnabled, setEnabled, filter`.
 
-The original class is isolated in its own package. Existing public methods and nested public types are retained; only the package declaration changes.
+## Expanded feature implementation
+- **PrivacyFilterRecord.java** — immutable, validated feature record with stable ID, kind, caller-supplied timestamp and payload.
+- **PrivacyFilterQuery.java** — composable filter criteria for kind, text and timestamp range; provides an all-records query.
+- **PrivacyFilterRepository.java** — synchronized insertion-ordered repository with bounded capacity, lookup, removal, filtered query and defensive snapshots.
+- **PrivacyFilterAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric-payload average and per-kind counts; also supports newest-first ordering.
+- **PrivacyFilterService.java** — feature service that creates unique records, exposes the feature-specific operation below, queries and snapshots the repository, and produces analytics.
+- **DetectionPrivacyFilterValidator.java** — validates the module-specific event envelope before storage and publication.
+- **DetectionPrivacyFilterModule.java** — exposes the feature service and publishes accepted records to the shared Detection Center event bus.
 
-**Existing public API:** isEnabled, setEnabled, filter.
+## Feature-specific operation
+`recordRedaction(long timestampMillis, String field, String result)` — Applies configurable redaction rules to supplied text and records redaction outcomes.
 
-## Files
-- **DetectionPrivacyFilter.java** — original idea class and its current in-memory API/behavior.
-- **DetectionPrivacyFilterModule.java** — adapter connecting this feature to the shared module registry and event bus.
-- **DetectionPrivacyFilterValidator.java** — feature-bound validator for event type, payload and non-negative millisecond timestamp.
+## Data flow
+1. The caller submits a feature event to the module or calls its service.
+2. The validator rejects blank types, null payloads and negative timestamps.
+3. The service stores an immutable record in its bounded repository.
+4. The module adapter publishes the accepted event through the shared event bus.
+5. Consumers can query local feature history or subscribe to the shared event stream.
 
-## Integration
-The adapter publishes caller-supplied records through the shared Core event bus. Other Detection Center modules can observe those events.
-
-No live Minecraft/Forge hooks, automatic player monitoring, packet inspection, screenshots, automated punishments, external persistence, networking, Supabase or GUI are added. Data is caller-supplied and in-memory. Shared redaction is basic, not a complete security boundary. Compilation, tests and in-game integration have not been verified.
+## Boundaries
+All records are caller-supplied and process-local. This prototype does not add automatic Minecraft/Forge hooks, packet inspection, player identification, external persistence, network transport, Supabase or automated punishment. Existing public APIs remain available. Compile and runtime behavior are not yet verified.

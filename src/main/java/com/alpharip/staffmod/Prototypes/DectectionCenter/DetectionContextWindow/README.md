@@ -1,22 +1,29 @@
-# DetectionContextWindow Prototype
+# DetectionContextWindow
 
-**Parent:** `Prototypes/DectectionCenter/`
 **Category:** `context`
-**Package:** `com.alpharip.staffmod.detectioncenter.contextwindow`
+**Purpose:** Maintains bounded contextual records with searchable time and source filters.
 
-## Original idea
-Keeps a bounded sequence of caller-supplied context entries.
+## Preserved original component
+- **DetectionContextWindow.java** — retains the original public API and existing in-memory behavior: `setCapacity, getCapacity, add, getEntries, clear`.
 
-The original class is isolated in its own package. Existing public methods and nested public types are retained; only the package declaration changes.
+## Expanded feature implementation
+- **ContextWindowRecord.java** — immutable, validated feature record with stable ID, kind, caller-supplied timestamp and payload.
+- **ContextWindowQuery.java** — composable filter criteria for kind, text and timestamp range; provides an all-records query.
+- **ContextWindowRepository.java** — synchronized insertion-ordered repository with bounded capacity, lookup, removal, filtered query and defensive snapshots.
+- **ContextWindowAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric-payload average and per-kind counts; also supports newest-first ordering.
+- **ContextWindowService.java** — feature service that creates unique records, exposes the feature-specific operation below, queries and snapshots the repository, and produces analytics.
+- **DetectionContextWindowValidator.java** — validates the module-specific event envelope before storage and publication.
+- **DetectionContextWindowModule.java** — exposes the feature service and publishes accepted records to the shared Detection Center event bus.
 
-**Existing public API:** setCapacity, getCapacity, add, getEntries, clear.
+## Feature-specific operation
+`appendContext(long timestampMillis, String source, String context)` — Maintains bounded contextual records with searchable time and source filters.
 
-## Files
-- **DetectionContextWindow.java** — original idea class and its current in-memory API/behavior.
-- **DetectionContextWindowModule.java** — adapter connecting this feature to the shared module registry and event bus.
-- **DetectionContextWindowValidator.java** — feature-bound validator for event type, payload and non-negative millisecond timestamp.
+## Data flow
+1. The caller submits a feature event to the module or calls its service.
+2. The validator rejects blank types, null payloads and negative timestamps.
+3. The service stores an immutable record in its bounded repository.
+4. The module adapter publishes the accepted event through the shared event bus.
+5. Consumers can query local feature history or subscribe to the shared event stream.
 
-## Integration
-The adapter publishes caller-supplied records through the shared Core event bus. Other Detection Center modules can observe those events.
-
-No live Minecraft/Forge hooks, automatic player monitoring, packet inspection, screenshots, automated punishments, external persistence, networking, Supabase or GUI are added. Data is caller-supplied and in-memory. Shared redaction is basic, not a complete security boundary. Compilation, tests and in-game integration have not been verified.
+## Boundaries
+All records are caller-supplied and process-local. This prototype does not add automatic Minecraft/Forge hooks, packet inspection, player identification, external persistence, network transport, Supabase or automated punishment. Existing public APIs remain available. Compile and runtime behavior are not yet verified.

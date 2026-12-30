@@ -1,8 +1,13 @@
 package com.alpharip.staffmod.detectioncenter.alertcomparison;
 import com.alpharip.staffmod.detectioncenter.core.DetectionCenterValidationResult;
 import com.alpharip.staffmod.detectioncenter.core.DetectionCenterValidator;
-/** Feature-bound validator for DetectionAlertComparison. */
+/** Validates records accepted by the DetectionAlertComparison service before they enter the shared event stream. */
 public final class DetectionAlertComparisonValidator {
  private final DetectionCenterValidator delegate=new DetectionCenterValidator();
- public DetectionCenterValidationResult validate(String type,String payload,long timestampMillis){return delegate.validate("DetectionAlertComparison",type,timestampMillis,payload);}
+ public DetectionCenterValidationResult validate(String type,String payload,long timestampMillis){
+  if(type==null||type.trim().isEmpty())return DetectionCenterValidationResult.rejected("DetectionAlertComparison: record type is required.");
+  if(payload==null)return DetectionCenterValidationResult.rejected("DetectionAlertComparison: payload is required.");
+  if(timestampMillis<0L)return DetectionCenterValidationResult.rejected("DetectionAlertComparison: timestamp must be non-negative.");
+  return delegate.validate("DetectionAlertComparison",type,timestampMillis,payload);
+ }
 }

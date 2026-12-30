@@ -2943,3 +2943,568 @@ Created `Prototypes/DectectionCenter/` as a coordinated set of **54 individual p
 The shared framework only distributes records explicitly supplied by a caller. The adapters do not automatically invoke or modify the original idea classes' own state. There is no live Minecraft/Forge event collection, mouse or player tracking, packet inspection, automated cheat verdict, kick/ban/punishment, local screenshot capture, filesystem import/export, external persistence, network transport, telemetry, Supabase, GUI or production registration. The permission module does not alter Alpha rank or staff permission rules. Basic redaction is not a complete security guarantee. All new data structures are in-memory unless the original class itself already behaved otherwise.
 
 The repository tree and source moves are verified after commit. Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have **not** been verified.
+
+
+## DectectionCenter — Second-stage functional expansion
+
+Expanded the 54 feature prototypes beyond the original class + adapter + validator skeleton. Added **270 feature-specific Java files** (five per prototype), expanded all 54 module adapters to own a feature service and store each accepted publication locally before broadcasting it, and expanded the shared Core with a cross-feature workspace and workspace snapshot. The 54 original idea classes and their public APIs remain present.
+
+### Per-feature Java files added
+#### DetectionAlertCenter
+- **AlertCenterRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **AlertCenterQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **AlertCenterRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **AlertCenterAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **AlertCenterService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `addAlert(long timestampMillis, String level, String message)`.
+- **DetectionAlertCenterModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionAlertCenterValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionAlertComparison
+- **AlertComparisonRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **AlertComparisonQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **AlertComparisonRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **AlertComparisonAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **AlertComparisonService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordComparison(long timestampMillis, String outcome, String detail)`.
+- **DetectionAlertComparisonModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionAlertComparisonValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionAlertEscalation
+- **AlertEscalationRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **AlertEscalationQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **AlertEscalationRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **AlertEscalationAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **AlertEscalationService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordEscalation(long timestampMillis, String alertId, String level)`.
+- **DetectionAlertEscalationModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionAlertEscalationValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionAlertHistory
+- **AlertHistoryRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **AlertHistoryQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **AlertHistoryRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **AlertHistoryAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **AlertHistoryService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `appendHistory(long timestampMillis, String eventType, String details)`.
+- **DetectionAlertHistoryModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionAlertHistoryValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionAlertLevels
+- **AlertLevelsRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **AlertLevelsQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **AlertLevelsRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **AlertLevelsAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **AlertLevelsService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordLevel(long timestampMillis, String level, String alertId)`.
+- **DetectionAlertLevelsModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionAlertLevelsValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionAlertRouting
+- **AlertRoutingRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **AlertRoutingQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **AlertRoutingRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **AlertRoutingAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **AlertRoutingService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordRoute(long timestampMillis, String level, String destination)`.
+- **DetectionAlertRoutingModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionAlertRoutingValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionAlertSearch
+- **AlertSearchRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **AlertSearchQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **AlertSearchRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **AlertSearchAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **AlertSearchService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `indexAlert(long timestampMillis, String alertId, String searchableText)`.
+- **DetectionAlertSearchModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionAlertSearchValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionAlertSuppression
+- **AlertSuppressionRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **AlertSuppressionQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **AlertSuppressionRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **AlertSuppressionAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **AlertSuppressionService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordSuppression(long timestampMillis, String alertKey, String reason)`.
+- **DetectionAlertSuppressionModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionAlertSuppressionValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionBenchmarkSuite
+- **BenchmarkSuiteRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **BenchmarkSuiteQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **BenchmarkSuiteRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **BenchmarkSuiteAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **BenchmarkSuiteService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordBenchmark(long timestampMillis, String benchmarkName, double value)`.
+- **DetectionBenchmarkSuiteModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionBenchmarkSuiteValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionBlacklist
+- **BlacklistRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **BlacklistQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **BlacklistRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **BlacklistAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **BlacklistService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordBlacklistChange(long timestampMillis, String identifier, String action)`.
+- **DetectionBlacklistModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionBlacklistValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionContextWindow
+- **ContextWindowRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **ContextWindowQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **ContextWindowRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **ContextWindowAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **ContextWindowService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `appendContext(long timestampMillis, String source, String context)`.
+- **DetectionContextWindowModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionContextWindowValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionCooldown
+- **CooldownRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **CooldownQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **CooldownRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **CooldownAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **CooldownService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordCooldownDecision(long timestampMillis, String key, boolean allowed)`.
+- **DetectionCooldownModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionCooldownValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionCPUProfiler
+- **CPUProfilerRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **CPUProfilerQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **CPUProfilerRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **CPUProfilerAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **CPUProfilerService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordCpuSample(long timestampMillis, double cpuPercent)`.
+- **DetectionCPUProfilerModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionCPUProfilerValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionDebugConsole
+- **DebugConsoleRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **DebugConsoleQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **DebugConsoleRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **DebugConsoleAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **DebugConsoleService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `writeMessage(long timestampMillis, String level, String message)`.
+- **DetectionDebugConsoleModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionDebugConsoleValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionDebugger
+- **DebuggerRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **DebuggerQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **DebuggerRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **DebuggerAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **DebuggerService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordDebugStep(long timestampMillis, String sessionId, String detail)`.
+- **DetectionDebuggerModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionDebuggerValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionDebugGraph
+- **DebugGraphRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **DebugGraphQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **DebugGraphRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **DebugGraphAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **DebugGraphService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordGraphPoint(long timestampMillis, String series, double value)`.
+- **DetectionDebugGraphModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionDebugGraphValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionDebugOverlay
+- **DebugOverlayRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **DebugOverlayQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **DebugOverlayRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **DebugOverlayAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **DebugOverlayService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `setOverlayValue(long timestampMillis, String key, String value)`.
+- **DetectionDebugOverlayModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionDebugOverlayValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionDebugTimeline
+- **DebugTimelineRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **DebugTimelineQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **DebugTimelineRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **DebugTimelineAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **DebugTimelineService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `mark(long timestampMillis, String label, String detail)`.
+- **DetectionDebugTimelineModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionDebugTimelineValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionEventAggregator
+- **EventAggregatorRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **EventAggregatorQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **EventAggregatorRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **EventAggregatorAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **EventAggregatorService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `aggregateEvent(long timestampMillis, String eventType, long amount)`.
+- **DetectionEventAggregatorModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionEventAggregatorValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionEventCapture
+- **EventCaptureRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **EventCaptureQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **EventCaptureRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **EventCaptureAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **EventCaptureService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `captureEvent(long timestampMillis, String eventType, String details)`.
+- **DetectionEventCaptureModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionEventCaptureValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionEventDeduplicator
+- **EventDeduplicatorRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **EventDeduplicatorQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **EventDeduplicatorRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **EventDeduplicatorAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **EventDeduplicatorService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordDeduplication(long timestampMillis, String eventId, boolean firstOccurrence)`.
+- **DetectionEventDeduplicatorModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionEventDeduplicatorValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionEventLogger
+- **EventLoggerRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **EventLoggerQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **EventLoggerRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **EventLoggerAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **EventLoggerService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `log(long timestampMillis, String level, String message)`.
+- **DetectionEventLoggerModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionEventLoggerValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionEventProfiler
+- **EventProfilerRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **EventProfilerQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **EventProfilerRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **EventProfilerAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **EventProfilerService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordEventMetric(long timestampMillis, String eventName, long amount)`.
+- **DetectionEventProfilerModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionEventProfilerValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionEvidenceAutoLinker
+- **EvidenceAutoLinkerRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **EvidenceAutoLinkerQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **EvidenceAutoLinkerRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **EvidenceAutoLinkerAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **EvidenceAutoLinkerService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `linkEvidence(long timestampMillis, String caseId, String evidenceReference)`.
+- **DetectionEvidenceAutoLinkerModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionEvidenceAutoLinkerValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionExporter
+- **ExporterRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **ExporterQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **ExporterRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **ExporterAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **ExporterService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordExport(long timestampMillis, String format, int itemCount)`.
+- **DetectionExporterModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionExporterValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionGraph
+- **GraphRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **GraphQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **GraphRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **GraphAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **GraphService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `connectNodes(long timestampMillis, String from, String to)`.
+- **DetectionGraphModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionGraphValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionHeatmap
+- **HeatmapRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **HeatmapQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **HeatmapRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **HeatmapAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **HeatmapService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordCell(long timestampMillis, String cellKey, long amount)`.
+- **DetectionHeatmapModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionHeatmapValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionIgnoreList
+- **IgnoreListRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **IgnoreListQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **IgnoreListRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **IgnoreListAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **IgnoreListService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordIgnoreChange(long timestampMillis, String identifier, String action)`.
+- **DetectionIgnoreListModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionIgnoreListValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionImporter
+- **ImporterRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **ImporterQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **ImporterRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **ImporterAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **ImporterService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordImport(long timestampMillis, String source, int itemCount)`.
+- **DetectionImporterModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionImporterValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionInvestigationAssistant
+- **InvestigationAssistantRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **InvestigationAssistantQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **InvestigationAssistantRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **InvestigationAssistantAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **InvestigationAssistantService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordInvestigationStep(long timestampMillis, String caseId, String step, String status)`.
+- **DetectionInvestigationAssistantModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionInvestigationAssistantValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionMemoryProfiler
+- **MemoryProfilerRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **MemoryProfilerQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **MemoryProfilerRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **MemoryProfilerAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **MemoryProfilerService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordMemorySample(long timestampMillis, long usedBytes)`.
+- **DetectionMemoryProfilerModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionMemoryProfilerValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionPerformanceMonitor
+- **PerformanceMonitorRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **PerformanceMonitorQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **PerformanceMonitorRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **PerformanceMonitorAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **PerformanceMonitorService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordDurationSample(long timestampMillis, String operation, long nanos)`.
+- **DetectionPerformanceMonitorModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionPerformanceMonitorValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionPerformanceProfiler
+- **PerformanceProfilerRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **PerformanceProfilerQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **PerformanceProfilerRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **PerformanceProfilerAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **PerformanceProfilerService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordOperation(long timestampMillis, String operation, long nanos)`.
+- **DetectionPerformanceProfilerModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionPerformanceProfilerValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionPermissionGuard
+- **PermissionGuardRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **PermissionGuardQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **PermissionGuardRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **PermissionGuardAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **PermissionGuardService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordPermissionCheck(long timestampMillis, String permission, boolean allowed)`.
+- **DetectionPermissionGuardModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionPermissionGuardValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionPrivacyFilter
+- **PrivacyFilterRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **PrivacyFilterQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **PrivacyFilterRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **PrivacyFilterAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **PrivacyFilterService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordRedaction(long timestampMillis, String field, String result)`.
+- **DetectionPrivacyFilterModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionPrivacyFilterValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionProfiles
+- **ProfilesRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **ProfilesQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **ProfilesRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **ProfilesAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **ProfilesService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordProfileChange(long timestampMillis, String profile, String setting, String value)`.
+- **DetectionProfilesModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionProfilesValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionReplayLinker
+- **ReplayLinkerRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **ReplayLinkerQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **ReplayLinkerRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **ReplayLinkerAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **ReplayLinkerService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `linkReplay(long timestampMillis, String detectionId, String replayReference)`.
+- **DetectionReplayLinkerModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionReplayLinkerValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionReplaySimulator
+- **ReplaySimulatorRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **ReplaySimulatorQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **ReplaySimulatorRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **ReplaySimulatorAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **ReplaySimulatorService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordReplaySample(long timestampMillis, String frameId, double value)`.
+- **DetectionReplaySimulatorModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionReplaySimulatorValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionReviewMode
+- **ReviewModeRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **ReviewModeQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **ReviewModeRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **ReviewModeAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **ReviewModeService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordReviewDecision(long timestampMillis, String caseId, String decision, String reviewer)`.
+- **DetectionReviewModeModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionReviewModeValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionRuleEditor
+- **RuleEditorRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **RuleEditorQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **RuleEditorRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **RuleEditorAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **RuleEditorService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordRuleDraft(long timestampMillis, String ruleId, String expression)`.
+- **DetectionRuleEditorModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionRuleEditorValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionRuleExporter
+- **RuleExporterRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **RuleExporterQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **RuleExporterRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **RuleExporterAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **RuleExporterService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordRuleExport(long timestampMillis, String ruleId, String format)`.
+- **DetectionRuleExporterModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionRuleExporterValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionRuleImporter
+- **RuleImporterRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **RuleImporterQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **RuleImporterRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **RuleImporterAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **RuleImporterService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordRuleImport(long timestampMillis, String ruleId, String status)`.
+- **DetectionRuleImporterModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionRuleImporterValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionRulePreview
+- **RulePreviewRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **RulePreviewQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **RulePreviewRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **RulePreviewAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **RulePreviewService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordRulePreview(long timestampMillis, String ruleId, String previewResult)`.
+- **DetectionRulePreviewModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionRulePreviewValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionRuleProfiles
+- **RuleProfilesRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **RuleProfilesQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **RuleProfilesRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **RuleProfilesAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **RuleProfilesService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordProfileRule(long timestampMillis, String profile, String ruleId)`.
+- **DetectionRuleProfilesModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionRuleProfilesValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionRuleRollback
+- **RuleRollbackRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **RuleRollbackQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **RuleRollbackRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **RuleRollbackAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **RuleRollbackService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordRollback(long timestampMillis, String ruleId, String version)`.
+- **DetectionRuleRollbackModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionRuleRollbackValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionRuleTester
+- **RuleTesterRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **RuleTesterQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **RuleTesterRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **RuleTesterAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **RuleTesterService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordTestResult(long timestampMillis, String ruleId, boolean passed, String details)`.
+- **DetectionRuleTesterModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionRuleTesterValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionRuleVersioning
+- **RuleVersioningRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **RuleVersioningQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **RuleVersioningRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **RuleVersioningAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **RuleVersioningService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordVersion(long timestampMillis, String ruleId, String version, String checksum)`.
+- **DetectionRuleVersioningModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionRuleVersioningValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionScenarioSimulator
+- **ScenarioSimulatorRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **ScenarioSimulatorQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **ScenarioSimulatorRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **ScenarioSimulatorAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **ScenarioSimulatorService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordScenario(long timestampMillis, String scenarioId, String outcome, double score)`.
+- **DetectionScenarioSimulatorModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionScenarioSimulatorValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionScreenshotCapture
+- **ScreenshotCaptureRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **ScreenshotCaptureQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **ScreenshotCaptureRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **ScreenshotCaptureAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **ScreenshotCaptureService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordScreenshotReference(long timestampMillis, String caseId, String reference)`.
+- **DetectionScreenshotCaptureModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionScreenshotCaptureValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionSimulationMode
+- **SimulationModeRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **SimulationModeQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **SimulationModeRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **SimulationModeAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **SimulationModeService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordSimulation(long timestampMillis, String sessionId, String event, String outcome)`.
+- **DetectionSimulationModeModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionSimulationModeValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionThresholdSimulator
+- **ThresholdSimulatorRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **ThresholdSimulatorQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **ThresholdSimulatorRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **ThresholdSimulatorAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **ThresholdSimulatorService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordThresholdResult(long timestampMillis, String metric, double threshold, double score)`.
+- **DetectionThresholdSimulatorModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionThresholdSimulatorValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionTimeline
+- **TimelineRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **TimelineQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **TimelineRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **TimelineAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **TimelineService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordTimelineEvent(long timestampMillis, String eventType, String details)`.
+- **DetectionTimelineModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionTimelineValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionTrainingMode
+- **TrainingModeRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **TrainingModeQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **TrainingModeRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **TrainingModeAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **TrainingModeService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordTrainingAttempt(long timestampMillis, String scenario, double score)`.
+- **DetectionTrainingModeModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionTrainingModeValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+#### DetectionWhitelist
+- **WhitelistRecord.java** — immutable, validated feature record with ID, kind, caller timestamp and payload.
+- **WhitelistQuery.java** — filter object for event kind, case-insensitive payload text and inclusive timestamp range.
+- **WhitelistRepository.java** — synchronized bounded insertion-ordered storage with duplicate-ID rejection, eviction of oldest entries, lookup, filtered query, removal and defensive snapshots.
+- **WhitelistAnalytics.java** — computes total records, critical markers, distinct kinds, first/last timestamps, average payload length, numeric payload average and counts by kind; also provides newest-first ordering.
+- **WhitelistService.java** — feature service with unique record IDs, repository lifecycle, querying, analytics and the named feature operation `recordWhitelistChange(long timestampMillis, String identifier, String action)`.
+- **DetectionWhitelistModule.java** — updated to expose the feature service, store accepted records locally and publish accepted events to the shared bus.
+- **DetectionWhitelistValidator.java** — updated to reject blank event types, null payloads and negative timestamps before module storage/publication.
+- **README.md** — updated to document the expanded feature architecture, data flow and boundaries.
+
+### Shared Core expansion
+- **Core/DetectionCenterWorkspace.java** — subscribes to the shared event bus and indexes events from all 54 feature modules. Supports cross-module, event-type and payload-text searches, recent-event retrieval, module lookup, aggregate snapshots and explicit listener detachment.
+- **Core/DetectionCenterWorkspaceSnapshot.java** — immutable aggregate of total event count, first/last timestamps, counts by module and counts by event type.
+- **Core/DetectionCenter.java** — updated to instantiate the workspace after registering the 54 feature modules and expose it through `getWorkspace()`.
+- **Core/README.md** — updated with all Core responsibilities and the cross-feature event flow.
+- **DectectionCenter/README.md** — rewritten as the complete index of all 54 expanded feature areas and their common architecture.
+
+### Repository inventory
+- Added **270 Java files**, five per feature prototype.
+- Updated all **54 feature module adapters** and all **54 feature validators**.
+- Added **2 shared Core Java files** and updated the Core composition root.
+- Updated all **54 feature READMEs**, the parent Detection Center README and the Core README.
+- Updated the central root README inventory from **2,887 Java files across 289 Java-containing folders** to **3,157 Java files across 289 Java-containing folders**. The inventory scope remains `src/main/java/com/alpharip/staffmod/` excluding `staffops/`.
+
+### Functional and verification boundaries
+Each module now has a feature-local bounded record repository, timestamped records, filters, analytics and a named service operation. Publishing through a registered module stores a feature-local record and emits the same accepted event to the common bus. The workspace indexes those shared events, making cross-feature search and aggregate counts available. The feature service record stream is an additional expanded workflow; it does not silently alter the original component's existing storage behavior.
+
+The work remains a prototype framework. No live Minecraft/Forge hooks, packet inspection, player tracking, automatic cheat verdicts, punishments, screenshot capture implementation, filesystem import/export, persistence, network transport, Supabase, GUI or production registration were added. Permission decisions remain caller-supplied and Alpha rank/permission rules are unchanged. The privacy filter is basic. Compilation, automated tests, Java 8 compatibility and in-game behavior have **not** been verified.
