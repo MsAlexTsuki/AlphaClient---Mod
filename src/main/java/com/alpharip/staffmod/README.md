@@ -3334,3 +3334,20 @@ Folder: `Prototypes/anticheat-clientside/GroundMovementAnalyzer/`
 - `GroundMovementReportFormatter.java` formats review output without inferring ground contact or cheating.
 
 The source does not define the meaning or units of its doubles. This prototype does not interpret them as coordinates, velocity, displacement, or ground-state evidence. No live movement hooks or detection rules are implemented. Compilation and runtime behavior are unverified.
+
+
+## HitAccuracyPercentage — hit-outcome percentage review prototype
+
+Folder: `Prototypes/anticheat-clientside/HitAccuracyPercentage/`
+
+- `HitAccuracyPercentage.java` preserves the original non-final class, package, and four public methods. It retains per-call attempt increments, success-only hit increments, the zero-attempt `0.0` result, and the original percentage expression. Adds synchronized access, immutable snapshots, and optional analysis.
+- `HitAccuracySnapshot.java` provides immutable attempt/hit counter values.
+- `HitAccuracyValidation.java` stores immutable structural diagnostics.
+- `HitAccuracyValidator.java` checks missing snapshots, negative counters, and hit totals greater than attempts.
+- `HitAccuracyStatistics.java` stores attempts, hits, derived misses, and percentage.
+- `HitAccuracyAnalysisResult.java` combines validation and statistics.
+- `HitAccuracyAnalysisEngine.java` validates counts, derives misses, and uses the original percentage formula.
+- `HitAccuracyAnalysisService.java` provides the analysis facade.
+- `HitAccuracyReportFormatter.java` formats descriptive reports without making aim or cheat judgments.
+
+The percentage represents caller-supplied attempt outcomes only. No Minecraft combat event collection, aim analysis, thresholds, or enforcement behavior is implemented. Compilation and runtime behavior are unverified.

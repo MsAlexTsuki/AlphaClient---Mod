@@ -4433,3 +4433,23 @@ The original source defines only a synchronized list of caller-supplied timestam
 - Removed the original `SourceIdeas/anticheat Client-Side/GroundMovementAnalyzer.java` after preserving its package, class shape, public API, and behavior.
 
 The original source defines only a list of finite caller-supplied doubles. It does not define their meaning, units, coordinate system, relationship to ground contact, or whether they represent position, velocity, displacement, or another measurement. No such interpretation was invented. No Minecraft/Forge hooks, persistence, networking, Supabase, GUI, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrency stress testing, and in-game behavior have not been verified.
+
+
+#### HitAccuracyPercentage — hit-outcome percentage review prototype
+
+- Expanded the original two-counter hit tracker into a 9-Java-file standalone prototype under `Prototypes/anticheat-clientside/HitAccuracyPercentage/`.
+- **HitAccuracyPercentage.java** — Preserved the original fully qualified package `com.alpharip.staffmod.staffops.ideas`, non-final class declaration, and all four public methods: `recordAttempt(boolean successful)`, `getAttempts()`, `getHits()`, and `getAccuracyPercent()`. Preserved the exact counter behavior: every call increments attempts, successful calls also increment hits, unsuccessful calls do not increment hits, and a zero attempt count returns `0.0`. Preserved the original percentage expression `(double) hits * 100.0 / attempts` and Java long counter overflow semantics. Added synchronized access, immutable snapshot creation, and an optional analysis entry point.
+- **HitAccuracySnapshot.java** — Added an immutable point-in-time copy of the attempts and successful-hit counters.
+- **HitAccuracyValidation.java** — Added immutable structural validation issues and an explicit validity state.
+- **HitAccuracyValidator.java** — Added checks for missing snapshots, negative counters, and successful-hit totals greater than attempts. No accuracy threshold or suspicion score is applied.
+- **HitAccuracyStatistics.java** — Added an immutable summary containing attempts, successful hits, derived misses, and hit-accuracy percentage.
+- **HitAccuracyAnalysisResult.java** — Added an immutable result combining validation diagnostics and optional statistics.
+- **HitAccuracyAnalysisEngine.java** — Added validation and descriptive calculation. Misses are derived as attempts minus hits, and the accuracy percentage uses the same expression as the original source. Invalid externally constructed counter combinations produce validation issues instead of a misleading summary.
+- **HitAccuracyAnalysisService.java** — Added a facade for analyzing immutable counter snapshots.
+- **HitAccuracyReportFormatter.java** — Added readable valid/invalid reports showing attempts, hits, misses, and percentage, with an explicit statement that supplied outcomes do not establish aim quality, combat legitimacy, or cheating.
+- Added a dedicated README documenting the preserved class/API, exact counter and percentage behavior, all nine Java files, example usage, scope boundaries, and verification status.
+- Updated the central StaffMod README and anti-cheat category README.
+- Updated the StaffMod CHANGELOG with a detailed responsibility description for every Java file.
+- Removed the original `SourceIdeas/anticheat Client-Side/HitAccuracyPercentage.java` after preserving its package, class shape, public API, and behavior.
+
+The original source defines only caller-reported attempt/success booleans and two counters. It does not define an attack event source, hit registration, target selection, ray tracing, weapon/range context, aim measurement, latency compensation, thresholds, or enforcement policy. No such behavior was invented. No Minecraft/Forge hooks, persistence, networking, Supabase, GUI, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrency stress testing, and in-game behavior have not been verified.

@@ -166,3 +166,10 @@ Expanded the original synchronized observation list into immutable snapshots, op
 Folder: `GroundMovementAnalyzer/` — 10 Java files plus this prototype README.
 
 Expanded the original finite-double observation list into immutable snapshots, optional bounded analysis, structural validation, descriptive numeric statistics, a result model, service facade, and report formatter. Preserves the original non-final class and five public methods, including the empty-average and insertion-order arithmetic behavior. The source does not define the observations' units or meaning; no ground-contact inference or flight heuristic is added. Compilation and runtime behavior are unverified.
+
+
+## HitAccuracyPercentage
+
+Folder: `HitAccuracyPercentage/` — 9 Java files plus this prototype README.
+
+Expanded the original two-counter tracker into immutable snapshots, counter validation, descriptive hit/miss statistics, a result model, analysis engine/service, and report formatter. Preserves the original four public methods and exact percentage calculation. No actual combat event source, aim-quality assessment, detection threshold, or cheat verdict is implemented. Compilation and runtime behavior are unverified.
