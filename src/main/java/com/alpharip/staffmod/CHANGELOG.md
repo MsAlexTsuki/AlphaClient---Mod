@@ -4874,7 +4874,7 @@ No Minecraft/Forge hooks, live movement capture, packet interception, persistenc
 
 ## MovementSequenceAnalyzer — Expanded descriptive scalar sequence prototype
 
-Created `Prototypes/anticheat-clientside/MovementSequenceAnalyzer/` with seventeen Java files and a dedicated README.
+Created `Prototypes/anticheat-clientside/MovementSequenceAnalyzer/` with sixteen Java files and a dedicated README.
 
 - **MovementSequenceAnalyzer.java** — Preserves the original public class and record, size, snapshot, mean and reset methods. Preserves finite-value acceptance, ignored NaN/infinities, insertion-order storage, unmodifiable defensive-copy snapshots, empty mean 0.0D and original unsynchronized behavior. Adds snapshot and analysis entry points.
 - **MovementSequenceSnapshot.java** — Adds an immutable defensive copy preserving sample insertion order.
