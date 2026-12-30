@@ -5065,3 +5065,33 @@ Created `Prototypes/anticheat-clientside/PacketSequenceAnalyzer/` with sixteen J
 - Removed the original `SourceIdeas/anticheat Client-Side/PacketSequenceAnalyzer.java` after preserving its public API and behavior.
 
 The original source stores caller-supplied strings only. It ignores null and blank input, trims accepted labels, preserves insertion order, and exposes unmodifiable defensive-copy snapshots. It does not capture packets, inspect packet objects, decode a Minecraft protocol, or validate network sequence numbers. No packet-loss, timing, protocol-validity or cheat conclusion is inferred. No live Minecraft/Forge integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrent access behavior and in-game behavior have not been verified.
+
+
+## PacketTimingAnalyzer — Expanded packet inter-arrival timing analysis prototype
+
+Created `Prototypes/anticheat-clientside/PacketTimingAnalyzer/` with seventeen Java files and a dedicated README.
+
+- **PacketTimingAnalyzer.java** — Preserves all four original collector methods and semantics; adds snapshot and analysis entry points.
+- **PacketTimingSnapshot.java** — Immutable defensive copy preserving timestamp order.
+- **PacketTimingSettings.java** — Analysis-only maximum of 10,000 observations by default and optional interval details.
+- **PacketTimingValidation.java** — Immutable validation status and diagnostics.
+- **PacketTimingValidator.java** — Checks required inputs, analysis limits, and null externally supplied values.
+- **PacketTimingInterval.java** — Adjacent pair with indices, exact BigInteger delta, legacy long delta, and direction helpers.
+- **PacketTimingStatistics.java** — Counts positive, zero and negative intervals and stores exact total/minimum/maximum deltas.
+- **PacketTimingAnalysisResult.java** — Immutable validation, statistics and interval result.
+- **PacketTimingAnalysisEngine.java** — Processes adjacent values in original order and calculates exact descriptive statistics.
+- **PacketTimingAnalysisService.java** — Coordinates validation and analysis with injectable collaborators.
+- **PacketTimingWindow.java** — Validated half-open interval-index range.
+- **PacketTimingWindowSelector.java** — Selects immutable interval subranges without mutation.
+- **PacketTimingQuery.java** — Increasing/equal/decreasing direction query.
+- **PacketTimingFilter.java** — Filters intervals by direction while preserving order.
+- **PacketTimingReportFormatter.java** — Formats results and explicitly avoids cheat verdicts.
+- **PacketTimingComparison.java** — Stores before/after counts and exact total deltas.
+- **PacketTimingComparator.java** — Compares two valid results without mutation.
+
+- Added a dedicated README documenting the preserved API and behavior, every Java file, example usage, interpretation boundaries, integration exclusions, and verification status.
+- Updated the central StaffMod README and client-side anti-cheat category README.
+- Updated the remaining SourceIdeas Java-file count from 13 to 12.
+- Removed the original `SourceIdeas/anticheat Client-Side/PacketTimingAnalyzer.java` after preserving its public API and behavior.
+
+The original source records caller-supplied timestamp values only. It does not define the clock source, capture point, packet type/direction, protocol, tick rate, sampling policy, or legitimate timing ranges. Negative or zero adjacent differences are descriptive observations and are not proof of cheating. No packet capture, latency/jitter inference, packet-loss model, live Minecraft/Forge integration, GUI/HUD, persistence, Supabase, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, overflow edge cases, concurrent access behavior, and in-game behavior have not been verified.

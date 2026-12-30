@@ -430,3 +430,8 @@ Expanded `PacketOrderAnalyzer` into a standalone folder with seventeen Java file
 ## PacketSequenceAnalyzer
 
 Expanded `PacketSequenceAnalyzer` into a standalone folder with sixteen Java files and a dedicated README. Preserves `add(String)`, `snapshot()`, `size()` and `clear()`, including ignored null/blank input, trimming, insertion order, unmodifiable defensive-copy snapshots and original unsynchronized/unbounded behavior. Adds immutable snapshots, indexed entries, validation, analysis-only limits, label-frequency statistics, exact/substring filtering, index-window selection, sequence comparison, an analysis service and reporting. It remains a textual label collector, not packet capture or protocol decoding. Compilation and runtime behavior are unverified. Remaining SourceIdeas Java files: 13.
+
+
+## PacketTimingAnalyzer
+
+Expanded `PacketTimingAnalyzer` into a standalone folder with seventeen Java files and a dedicated README. Preserves `recordPacket(long)`, `getPacketTimestampsMillis()`, `getLastInterArrivalMillis()` and `clear()`, including acceptance of all long timestamps, insertion order, unmodifiable defensive-copy retrieval, unsynchronized/unbounded storage, and the original `-1L` result for fewer than two timestamps. The legacy last-interval method retains Java long subtraction semantics. Adds immutable snapshots, validation, analysis-only limits, exact BigInteger adjacent deltas, positive/zero/negative interval statistics, index-window selection, direction filtering, before/after comparison, an analysis service and reporting. No clock source, packet capture, protocol, latency model or cheat verdict is inferred. Compilation and runtime behavior are unverified. Remaining SourceIdeas Java files: 12.

@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.Prototypes.anticheat_clientside.PacketTimingAnalyzer;
+import java.util.*; public final class PacketTimingSnapshot {private final List<Long> timestamps; public PacketTimingSnapshot(List<Long> v){if(v==null)throw new IllegalArgumentException("timestamps required");timestamps=Collections.unmodifiableList(new ArrayList<Long>(v));} public List<Long> getTimestampsMillis(){return timestamps;} public int size(){return timestamps.size();}}
