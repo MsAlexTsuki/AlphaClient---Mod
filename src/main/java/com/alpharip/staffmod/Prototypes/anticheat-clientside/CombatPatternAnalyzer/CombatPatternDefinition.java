@@ -1,0 +1,4 @@
+package com.alpharip.staffmod.prototypes.anticheat.combatpattern; import java.util.*;
+public final class CombatPatternDefinition {private final String id,description;private final CombatPatternMode mode;private final List<CombatPatternStep> steps;
+ public CombatPatternDefinition(String i,String d,CombatPatternMode m,List<CombatPatternStep>s){id=i==null?"":i.trim();description=d==null?"":d.trim();mode=m;steps=Collections.unmodifiableList(s==null?new ArrayList<CombatPatternStep>():new ArrayList<CombatPatternStep>(s));}
+ public String getId(){return id;}public String getDescription(){return description;}public CombatPatternMode getMode(){return mode;}public List<CombatPatternStep> getSteps(){return steps;}}

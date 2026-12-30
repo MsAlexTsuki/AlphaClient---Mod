@@ -2968,3 +2968,24 @@ Folder: `Prototypes/anticheat-clientside/CombatPacketAnalyzer/`
 - **PacketEventReportFormatter.java** — Formats validation findings and descriptive statistics into readable text.
 
 The prototype analyzes caller-supplied packet-event summaries only. It does not intercept live network packets or make cheat verdicts. Compilation and in-game behavior have not been verified.
+
+
+## CombatPatternAnalyzer — combat event pattern prototype
+
+Folder: `Prototypes/anticheat-clientside/CombatPatternAnalyzer/`
+
+- **CombatPatternAnalyzer.java** — Preserves the original Event constructor and add/getEvents/clear collector API; adds an analysis entry point.
+- **CombatPatternStep.java** — Defines one required event type and an optional case-insensitive detail substring.
+- **CombatPatternMode.java** — Defines contiguous ordered, ordered-with-gaps and unordered matching modes.
+- **CombatPatternDefinition.java** — Stores a named pattern, description, mode and immutable step list.
+- **CombatPatternSettings.java** — Defines event/pattern count limits and maximum timing bounds, with default settings.
+- **CombatPatternValidationResult.java** — Carries immutable validation diagnostics and an explicit validity flag.
+- **CombatPatternValidator.java** — Checks missing inputs, size limits, null records, negative timestamps, empty types, event ordering, duplicate IDs, missing modes and invalid steps.
+- **CombatPatternMatch.java** — Stores each pattern outcome, supporting event indexes, time bounds and diagnostic.
+- **CombatPatternMatcher.java** — Matches supplied events using the selected sequence mode and configured total-duration limit.
+- **CombatPatternStatistics.java** — Summarizes event/pattern counts, matched/unmatched totals and observed time span.
+- **CombatPatternAnalysis.java** — Combines validation, per-pattern outcomes and aggregate statistics.
+- **CombatPatternService.java** — Coordinates validation and runs matching only when all input is valid.
+- **CombatPatternReportFormatter.java** — Formats validation findings, matched event references and summary statistics.
+
+The prototype evaluates caller-defined sequences against manually supplied event labels and timestamps. It does not capture live combat data or issue cheat verdicts. Compilation, tests and in-game behavior have not been verified.

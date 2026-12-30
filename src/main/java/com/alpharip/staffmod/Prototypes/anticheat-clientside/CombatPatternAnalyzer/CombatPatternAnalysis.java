@@ -1,0 +1,4 @@
+package com.alpharip.staffmod.prototypes.anticheat.combatpattern; import java.util.*;
+public final class CombatPatternAnalysis {private final CombatPatternValidationResult validation;private final List<CombatPatternMatch>matches;private final CombatPatternStatistics statistics;
+ public CombatPatternAnalysis(CombatPatternValidationResult v,List<CombatPatternMatch>m,List<CombatPatternAnalyzer.Event>e){validation=v;matches=Collections.unmodifiableList(new ArrayList<CombatPatternMatch>(m));statistics=new CombatPatternStatistics(e,m);}
+ public CombatPatternValidationResult getValidation(){return validation;}public List<CombatPatternMatch> getMatches(){return matches;}public CombatPatternStatistics getStatistics(){return statistics;}}

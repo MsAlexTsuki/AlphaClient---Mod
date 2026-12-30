@@ -4005,3 +4005,25 @@ Files relocated:
 - Updated the central StaffMod README and anti-cheat category README.
 - Deleted the original `SourceIdeas/anticheat Client-Side/CombatPacketAnalyzer.java` after preserving its event-recording API and nested event-summary structure.
 - No live packet interception, Minecraft/Forge packet listener, protocol decoding, cheat verdicts, punishments, staff alerts, persistent storage, Supabase, Core, development, Alpha Launcher or rank/permission changes. Compilation, protocol correctness and in-game behavior have not been verified.
+
+
+#### CombatPatternAnalyzer — combat event pattern prototype
+
+- Expanded the original event collector into a 13-Java-file standalone prototype under `Prototypes/anticheat-clientside/CombatPatternAnalyzer/`.
+- **CombatPatternAnalyzer.java** — Preserves the original Event constructor and add/getEvents/clear collector API; adds an analysis entry point.
+- **CombatPatternStep.java** — Defines one required event type and an optional case-insensitive detail substring.
+- **CombatPatternMode.java** — Defines contiguous ordered, ordered-with-gaps and unordered matching modes.
+- **CombatPatternDefinition.java** — Stores a named pattern, description, mode and immutable step list.
+- **CombatPatternSettings.java** — Defines event/pattern count limits and maximum timing bounds, with default settings.
+- **CombatPatternValidationResult.java** — Carries immutable validation diagnostics and an explicit validity flag.
+- **CombatPatternValidator.java** — Checks missing inputs, size limits, null records, negative timestamps, empty types, event ordering, duplicate IDs, missing modes and invalid steps.
+- **CombatPatternMatch.java** — Stores each pattern outcome, supporting event indexes, time bounds and diagnostic.
+- **CombatPatternMatcher.java** — Matches supplied events using the selected sequence mode and configured total-duration limit.
+- **CombatPatternStatistics.java** — Summarizes event/pattern counts, matched/unmatched totals and observed time span.
+- **CombatPatternAnalysis.java** — Combines validation, per-pattern outcomes and aggregate statistics.
+- **CombatPatternService.java** — Coordinates validation and runs matching only when all input is valid.
+- **CombatPatternReportFormatter.java** — Formats validation findings, matched event references and summary statistics.
+- Added a dedicated README with source interpretation, matching modes, validation limits, usage example, complete file inventory, boundaries and verification status.
+- Updated the central StaffMod README and anti-cheat category README.
+- Deleted the original `SourceIdeas/anticheat Client-Side/CombatPatternAnalyzer.java` after preserving its event constructor and public collector API.
+- No live Minecraft event capture, packet interception, predefined cheat signatures, cheat verdicts, punishments, staff alerts, persistent storage, Supabase, Core, development, Alpha Launcher or rank/permission changes. Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.

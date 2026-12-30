@@ -43,7 +43,7 @@ The original `staffops/ideas/anticheat Client-Side/` folder was moved intact to:
 
 `SourceIdeas/anticheat Client-Side/`
 
-It originally contained 63 files. ClickSequenceAnalyzer.java, CombatAwareDetection.java and CombatPacketAnalyzer.java have been expanded into standalone prototypes and removed from SourceIdeas; 59 Java source ideas remain, plus this README. Remaining files are retained as source ideas and are not described as production-ready or automatically integrated.
+It originally contained 63 files. ClickSequenceAnalyzer.java, CombatAwareDetection.java, CombatPacketAnalyzer.java and CombatPatternAnalyzer.java have been expanded into standalone prototypes and removed from SourceIdeas; 58 Java source ideas remain, plus this README. Remaining files are retained as source ideas and are not described as production-ready or automatically integrated.
 
 ## Important distinctions
 
@@ -65,3 +65,7 @@ Expanded into `CombatAwareDetection/` with 11 Java files and a dedicated README.
 
 ## Expanded source idea: CombatPacketAnalyzer
 Expanded into `CombatPacketAnalyzer/` with 12 Java files and a dedicated README. Preserved the original event-recording API and nested event summary. Added input validation, time-window queries, optional event-type/target filters, descriptive statistics, an analysis service and report formatting. It processes caller-supplied summaries only; it does not intercept live packets or issue cheat verdicts. Compilation and runtime behavior remain unverified.
+
+ 
+## Expanded source idea: CombatPatternAnalyzer
+Expanded into `CombatPatternAnalyzer/` with 13 Java files and a dedicated README. Preserved the original event constructor and add/getEvents/clear collector API. Added caller-defined pattern steps, three matching modes, input validation, configurable limits, match evidence indexes, aggregate statistics and report formatting. It analyzes manually supplied labels and timestamps only; matches are not cheat verdicts. Compilation and runtime behavior remain unverified.

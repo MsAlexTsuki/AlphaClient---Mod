@@ -1,0 +1,4 @@
+package com.alpharip.staffmod.prototypes.anticheat.combatpattern; import java.util.*;
+public final class CombatPatternStatistics {private final int events,patterns,matched;private final long first,last;
+ public CombatPatternStatistics(List<CombatPatternAnalyzer.Event> es,List<CombatPatternMatch> ms){events=es==null?0:es.size();patterns=ms.size();int n=0;for(CombatPatternMatch m:ms)if(m.isMatched())n++;matched=n;long a=-1,b=-1;if(es!=null)for(CombatPatternAnalyzer.Event e:es)if(e!=null){long t=e.getTimestampMillis();if(a<0||t<a)a=t;if(t>b)b=t;}first=a;last=b;}
+ public int getEventCount(){return events;}public int getPatternCount(){return patterns;}public int getMatchedCount(){return matched;}public int getUnmatchedCount(){return patterns-matched;}public long getFirstTimestamp(){return first;}public long getLastTimestamp(){return last;}public long getObservedDurationMillis(){return first<0?0:Math.max(0,last-first);}}
