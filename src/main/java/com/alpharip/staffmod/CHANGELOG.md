@@ -3686,3 +3686,40 @@ Created `Prototypes/DailyBestKillStreak/` as a standalone local prototype and re
 
 ### Scope and verification
 The prototype consumes caller-supplied observations only. It adds no Minecraft/Forge event listeners, packet inspection, GUI, keybind, command, persistence across restarts, Supabase, networking, telemetry or production registration. It does not modify AlphaClient Core, the `development` branch, Alpha Launcher, rank rules or StaffMods permissions. The JVM local date is the default; server reset timezone/day boundary requires an explicit integration decision. Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
+
+
+## DailyMissions — expanded daily mission prototype
+
+Created `Prototypes/DailyMissions/` with 21 Java files and a dedicated README. The original source API is preserved in a compatibility copy, and the original idea file is removed from `staffops/ideas` after the migration.
+
+### Java files created
+- **DailyMissions.java** — Preserves the original class name/package and its enabled flag, options, record storage, case-insensitive record search, progress getters/setters and `resetForDay` behavior.
+- **DailyMissionsPrototype.java** — Composition root that wires settings, repository, bounded history, event log, day provider and service; dependencies can be injected for controlled use.
+- **MissionSettings.java** — Validates and stores maximum definition count, maximum per-mission progress and history retention.
+- **MissionDayProvider.java** — Defines the source of the current daily reset key.
+- **SystemMissionDayProvider.java** — Supplies the JVM-local `LocalDate` as the default day key.
+- **MissionDefinition.java** — Immutable mission identity, title, description, positive target and enabled state.
+- **MissionProgress.java** — Immutable mission/day progress snapshot, clamps progress to the target and derives completion state.
+- **MissionProgressKey.java** — Implements value-based identity for a mission ID and day key.
+- **MissionRecord.java** — Stores each accepted progress change with amount, resulting progress and timestamp.
+- **MissionResultCode.java** — Defines accepted, invalid, missing, disabled, limit, completed and cleared outcomes.
+- **MissionResult.java** — Returns a typed outcome, explanatory message and optional progress snapshot.
+- **MissionRepository.java** — Defines definition and daily progress storage operations.
+- **InMemoryMissionRepository.java** — Implements synchronized definition/progress storage and day-scoped clearing in memory.
+- **MissionHistory.java** — Defines append, snapshot and clear operations for progress history.
+- **InMemoryMissionHistory.java** — Maintains a bounded, newest-first history without exposing its mutable collection.
+- **MissionEvent.java** — Represents timestamped diagnostic events such as registration, progress updates and completion.
+- **MissionEventLog.java** — Maintains a bounded synchronized diagnostic event list.
+- **MissionStatistics.java** — Exposes total, completed and incomplete mission counts plus completion ratio.
+- **MissionAnalytics.java** — Calculates completion statistics from supplied progress snapshots.
+- **MissionFormatter.java** — Formats individual progress and aggregate completion summaries.
+- **DailyMissionService.java** — Coordinates definition registration, input checks, day-key resolution, progress increments, target capping, completion events, history, daily queries, statistics and explicit current-day reset.
+
+### Documentation and source cleanup
+- **Prototypes/DailyMissions/README.md** — Documents purpose, all Java file responsibilities, basic usage, reset semantics and limitations.
+- **staffmod/README.md** — Adds the Daily Missions architecture and file responsibility index.
+- **staffmod/CHANGELOG.md** — Adds this detailed per-file implementation record.
+- **staffops/ideas/DailyMissions.java** — Deleted after preserving its original API in the prototype compatibility class.
+
+### Scope and verification
+Mission definitions and progress increments are caller-supplied. The default day boundary is the JVM-local date; a server-specific reset schedule requires an injected provider. Previous-day records remain stored separately until explicitly removed by a storage-level operation; the service's reset clears only current-day progress. No live Minecraft/Forge event hooks, reward granting, GUI, keybind, command, disk persistence, Supabase, network, telemetry, production registration, AlphaClient Core, `development` branch, Alpha Launcher, rank rules or StaffMods permissions were changed. Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
