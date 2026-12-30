@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** Stores supplied inventory interaction records; no inventory state is read or modified. */
+/** Stores caller-supplied inventory interaction records; it never reads or changes a Minecraft inventory. */
 public final class InventoryInteractionAnalyzer {
     public static final class Action {
         private final long timestampMillis;
@@ -30,4 +30,14 @@ public final class InventoryInteractionAnalyzer {
         return Collections.unmodifiableList(new ArrayList<Action>(actions));
     }
     public synchronized void clear() { actions.clear(); }
+
+    /** Returns an immutable point-in-time copy without changing the collector. */
+    public synchronized InventoryInteractionSnapshot snapshot() {
+        return new InventoryInteractionSnapshot(actions);
+    }
+
+    /** Runs descriptive analysis over the current snapshot. */
+    public synchronized InventoryInteractionAnalysisResult analyze() {
+        return new InventoryInteractionAnalysisService().analyze(snapshot());
+    }
 }

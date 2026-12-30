@@ -43,7 +43,7 @@ The original `staffops/ideas/anticheat Client-Side/` folder was moved intact to:
 
 `SourceIdeas/anticheat Client-Side/`
 
-It originally contained 63 files. ClickSequenceAnalyzer.java, CombatAwareDetection.java, CombatPacketAnalyzer.java, CombatPatternAnalyzer.java, ContainerInteractionAnalyzer.java and ContainerTimingAnalyzer.java have been expanded into standalone prototypes and removed from SourceIdeas; 34 Java source ideas remain, plus this README. Remaining files are retained as source ideas and are not described as production-ready or automatically integrated.
+It originally contained 63 files. ClickSequenceAnalyzer.java, CombatAwareDetection.java, CombatPacketAnalyzer.java, CombatPatternAnalyzer.java, ContainerInteractionAnalyzer.java and ContainerTimingAnalyzer.java have been expanded into standalone prototypes and removed from SourceIdeas; 33 Java source ideas remain, plus this README. Remaining files are retained as source ideas and are not described as production-ready or automatically integrated.
 
 ## Important distinctions
 
@@ -197,3 +197,7 @@ Expanded `InteractionAnalyzer/` into a 10-Java-file standalone prototype with a 
 ## Expanded source idea: InteractionTimingAnalyzer
 
 Expanded `InteractionTimingAnalyzer/` into a 10-Java-file standalone prototype with a dedicated README. Preserves the original public class and five methods, non-negative sample filtering, insertion-order storage, unmodifiable defensive-copy retrieval, empty-average result, and insertion-order double summation. Adds immutable snapshots, configurable analysis-only limits, structural validation, descriptive distribution statistics (minimum, maximum, average, median, nearest-rank P90/P95, population standard deviation), histogram buckets, adjacent-order comparisons, a service layer, and report formatting. Values remain unit-agnostic caller input; no live interaction capture, timing baseline, suspicious threshold, or cheat verdict is implemented. Compilation and runtime behavior are unverified.
+
+
+## Expanded source idea: InventoryInteractionAnalyzer
+Expanded the original caller-supplied inventory action collector into a 12-Java-file standalone prototype under `InventoryInteractionAnalyzer/`. Preserved the original final class, nested Action constructor/getters, `add`, `getActions` and `clear` behavior, including null-to-empty string normalization, trimming, ignored null actions, retained negative timestamp/slot values, insertion order and unmodifiable defensive list copies. Added immutable snapshots, analysis-only limits, validation, descriptive action-type/slot counts, timestamp-order observations, adjacent duplicate counts, exact filters, a service facade and report formatting. The source remains caller-driven: no inventory reading, GUI hooks, packet interception or cheat verdicts. Compilation and runtime behavior are unverified.

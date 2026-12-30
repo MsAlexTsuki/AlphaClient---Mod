@@ -3400,3 +3400,25 @@ The prototype preserves the original `com.alpharip.staffmod.staffops.ideas.Inter
 Location: `Prototypes/anticheat-clientside/InteractionTimingAnalyzer/` (10 Java files plus README).
 
 Preserves the original `com.alpharip.staffmod.staffops.ideas.InteractionTimingAnalyzer` public non-final class and five methods: `record(long)`, `getCount()`, `getSamples()`, `getAverage()`, and `clear()`. Retains non-negative-only recording, insertion order, unmodifiable defensive-copy retrieval, zero for an empty average, and insertion-order double summation for non-empty averages. Adds immutable snapshots, configurable analysis-only bounds, validation, min/max/mean/median, nearest-rank P90/P95, population standard deviation, histogram distribution, adjacent sample comparison, a result/service layer, and readable reports. Samples are still caller-supplied and unit-agnostic. No live event capture, timing baseline, or cheat classification is included. Compilation and runtime behavior are unverified.
+
+
+## InventoryInteractionAnalyzer — client-side anti-cheat analysis prototype
+
+Folder: `Prototypes/anticheat-clientside/InventoryInteractionAnalyzer/`
+
+- **InventoryInteractionAnalyzer.java** — Preserves the original final class, nested `Action` constructor/getters, `add`, `getActions` and `clear` methods, including string trimming/null normalization, ignored null records, acceptance of all timestamp/slot integers, insertion order and unmodifiable defensive list copies. Adds snapshot and default analysis entry points.
+- **InventoryInteractionSnapshot.java** — Creates an immutable defensive copy of caller-supplied action records.
+- **InventoryInteractionSettings.java** — Configures the analysis-only maximum record count (default 10,000); recording remains unrestricted by this setting.
+- **InventoryInteractionValidation.java** — Stores immutable validation messages and validity state.
+- **InventoryInteractionValidator.java** — Checks missing inputs, invalid analysis limits, excessive snapshots and null records without changing the source collector's accepted timestamp/slot behavior.
+- **InventoryInteractionStatistics.java** — Stores action totals, distinct type/slot counts, blank fields, out-of-order timestamp transitions, adjacent exact duplicates, first/last/minimum/maximum timestamps and immutable frequency maps.
+- **InventoryInteractionAnalysisResult.java** — Combines validation with optional statistics.
+- **InventoryInteractionAnalysisEngine.java** — Calculates descriptive counts in insertion order without mutating or sorting source records.
+- **InventoryInteractionAnalysisService.java** — Coordinates validation and descriptive analysis using default or injected components.
+- **InventoryInteractionQuery.java** — Defines optional exact action-type, slot and inclusive timestamp filters.
+- **InventoryInteractionFilter.java** — Selects matching records and returns an immutable list without modifying the snapshot.
+- **InventoryInteractionReportFormatter.java** — Formats validation errors or descriptive statistics and explicitly avoids cheat verdicts.
+- Added a dedicated README documenting preserved API/behavior, each Java file, usage, interpretation boundaries and verification status.
+- Updated the central StaffMod README and client-side anti-cheat category README; remaining source ideas in this category now total 33 Java files.
+- Removed the original `SourceIdeas/anticheat Client-Side/InventoryInteractionAnalyzer.java` after preserving its public API and behavior in the prototype facade.
+- No live inventory reading, GUI/event hooks, packet interception, player identity, persistence, networking, Supabase, staff alerts, punishments, AlphaClient Core, `development`, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
