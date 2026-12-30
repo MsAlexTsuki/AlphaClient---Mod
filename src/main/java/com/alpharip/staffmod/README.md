@@ -3386,3 +3386,10 @@ Folder: `Prototypes/anticheat-clientside/IceMovementAnalyzer/`
 - `IceMovementReportFormatter.java` — Formats valid/invalid summaries and explicitly avoids assigning units, ice contact, movement physics, or cheat meaning to the unlabelled values.
 
 The source stores finite caller-supplied doubles only. It does not define units, coordinate meaning, ice-contact state, or an event source. No movement physics or cheat-detection rule is inferred. Compilation and runtime behavior are unverified.
+
+
+## InteractionAnalyzer — client-side anti-cheat prototype
+
+Location: `Prototypes/anticheat-clientside/InteractionAnalyzer/` (10 Java files plus README).
+
+The prototype preserves the original `com.alpharip.staffmod.staffops.ideas.InteractionAnalyzer` class, nested `Interaction` constructor/getters, and `add`, `getInteractions`, and `clear` methods. It retains null-event rejection, null-to-empty trimmed actor/target/kind values, insertion order, and unmodifiable defensive-copy retrieval. The expanded workflow adds immutable snapshots, analysis-only limits, structural validation, exact-label frequency maps for actors/targets/kinds, timestamp extrema, adjacent timestamp-regression counts, a result/service layer, and a readable report formatter. All events remain caller-supplied; this is not live interaction capture or a cheat verdict. Compilation and runtime behavior are unverified.

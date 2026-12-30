@@ -43,7 +43,7 @@ The original `staffops/ideas/anticheat Client-Side/` folder was moved intact to:
 
 `SourceIdeas/anticheat Client-Side/`
 
-It originally contained 63 files. ClickSequenceAnalyzer.java, CombatAwareDetection.java, CombatPacketAnalyzer.java, CombatPatternAnalyzer.java, ContainerInteractionAnalyzer.java and ContainerTimingAnalyzer.java have been expanded into standalone prototypes and removed from SourceIdeas; 56 Java source ideas remain, plus this README. Remaining files are retained as source ideas and are not described as production-ready or automatically integrated.
+It originally contained 63 files. ClickSequenceAnalyzer.java, CombatAwareDetection.java, CombatPacketAnalyzer.java, CombatPatternAnalyzer.java, ContainerInteractionAnalyzer.java and ContainerTimingAnalyzer.java have been expanded into standalone prototypes and removed from SourceIdeas; 36 Java source ideas remain, plus this README. Remaining files are retained as source ideas and are not described as production-ready or automatically integrated.
 
 ## Important distinctions
 
@@ -187,3 +187,8 @@ Expanded the original last-hit timestamp/interval holder into immutable snapshot
 Folder: `IceMovementAnalyzer/` — 10 Java files plus this prototype README.
 
 Expanded the original finite-double observation list into immutable snapshots, configurable analysis limits, structural validation, descriptive numeric statistics, a result model, analysis engine/service, and report formatter. Preserves the original five public methods and their finite-value, insertion-order, defensive-copy, mean, and reset behavior. The values remain semantically unlabelled; no ice-contact detection or movement classification is implemented. Compilation and runtime behavior are unverified.
+
+
+## Expanded source idea: InteractionAnalyzer
+
+Expanded `InteractionAnalyzer/` into a 10-Java-file standalone prototype with a dedicated README. Preserves the original nested `Interaction` model, constructor/getters, and `add`, `getInteractions`, and `clear` collector API, including null-event rejection, null-to-empty trimmed text fields, insertion-order retention, and unmodifiable defensive copies. Adds immutable snapshots, configurable analysis-only limits, structural validation, actor/target/kind frequency summaries, timestamp range and adjacent-order regression counts, a service layer, and report formatting. It analyzes caller-supplied records only; no live input capture, event interpretation, or cheat verdict is implemented. Compilation and runtime behavior are unverified.
