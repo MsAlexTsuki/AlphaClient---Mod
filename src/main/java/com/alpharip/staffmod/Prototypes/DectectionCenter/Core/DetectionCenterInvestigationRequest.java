@@ -46,7 +46,7 @@ public final class DetectionCenterInvestigationRequest {
         this.checklistSteps = immutableList(checklistSteps);
         this.completedSteps = Collections.unmodifiableSet(new LinkedHashSet<String>(
                 completedSteps == null ? Collections.<String>emptySet() : completedSteps));
-        this.replaySamples = immutableList(replaySamples);
+        this.replaySamples = immutableFiniteSamples(replaySamples);
         this.replayPosition = replayPosition;
         this.reviewMode = reviewMode;
         this.reviewerConfirmed = reviewerConfirmed;
@@ -56,6 +56,17 @@ public final class DetectionCenterInvestigationRequest {
     private static <T> List<T> immutableList(List<T> values) {
         return Collections.unmodifiableList(new ArrayList<T>(
                 values == null ? Collections.<T>emptyList() : values));
+    }
+
+
+    private static List<Double> immutableFiniteSamples(List<Double> values) {
+        List<Double> copy = new ArrayList<Double>();
+        if (values != null) for (Double value : values) {
+            if (value == null || Double.isNaN(value) || Double.isInfinite(value))
+                throw new IllegalArgumentException("Replay samples must be finite numbers.");
+            copy.add(value);
+        }
+        return Collections.unmodifiableList(copy);
     }
 
     public String getCaseId() { return caseId; }

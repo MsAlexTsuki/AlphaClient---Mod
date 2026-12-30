@@ -63,7 +63,7 @@ public final class DetectionCenterInvestigationWorkflow {
 
         for (String reference : request.getEvidenceReferences()) {
             if (reference != null && !reference.trim().isEmpty())
-                publish("DetectionEvidenceAutoLinker", caseId, reference.trim(), request.getNowMillis());
+                publish("DetectionEvidenceAutoLinker", "EVIDENCE", "case=" + caseId + ";reference=" + reference.trim(), request.getNowMillis());
         }
         if (request.getReplayReference() != null && !request.getReplayReference().trim().isEmpty())
             publish("DetectionReplayLinker", caseId, request.getReplayReference().trim(), request.getNowMillis());
