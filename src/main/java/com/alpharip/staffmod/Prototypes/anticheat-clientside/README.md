@@ -318,3 +318,28 @@ Folder: `Prototypes/anticheat-clientside/KnockbackTracking/` — 14 Java files p
 - Removed the original `SourceIdeas/anticheat Client-Side/KnockbackTracking.java` after preserving its public API and behavior.
 
 The original description mentions measured horizontal and vertical knockback values, but the original API stores only opaque strings. It defines no structured record schema, units, coordinate system, timestamps, capture source, measurement method, expected physics, player/environment context, or legitimate thresholds. No parsing assumptions, measurement calculations, or cheat classifications were introduced. No Minecraft/Forge hooks, packet capture, persistence, networking, Supabase, GUI/HUD, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. The original collector is not synchronized; its threading contract was not changed. Compilation, automated tests, Java 8/Forge compatibility, concurrent access, and in-game behavior have not been verified.
+
+
+## Knockback Tracking
+
+Folder: `Prototypes/anticheat-clientside/KnockbackTracking/` — 14 Java files plus a dedicated README.
+
+- **KnockbackTracking.java** — Preserves the original final public class, constants, enabled-state and option APIs, record/search/clear APIs, null handling, insertion order, duplicate and blank-record acceptance, defensive-copy retrieval, and case-insensitive `Locale.ROOT` search. Clearing records leaves options and enabled state unchanged. Adds snapshot and analysis entry points.
+- **KnockbackTrackingSnapshot.java** — Immutable defensive copy of enabled state, options, and records, with size and distinct-record accessors.
+- **KnockbackTrackingSettings.java** — Analysis-only maximum record count, default 10,000; does not limit recording.
+- **KnockbackTrackingValidation.java** — Immutable validation status and diagnostics.
+- **KnockbackTrackingValidator.java** — Checks missing inputs, invalid limits, excessive snapshots, and null records in externally constructed snapshots.
+- **KnockbackTrackingStatistics.java** — Total, distinct, duplicate, blank, and exact-string frequency statistics.
+- **KnockbackTrackingAnalysisResult.java** — Combines validation and optional statistics.
+- **KnockbackTrackingAnalysisEngine.java** — Computes exact-string frequencies without interpreting opaque record contents.
+- **KnockbackTrackingAnalysisService.java** — Coordinates validation and analysis with injectable dependencies.
+- **KnockbackTrackingQuery.java** — Optional case-sensitive or case-insensitive substring criteria.
+- **KnockbackTrackingFilter.java** — Filters snapshots without mutation.
+- **KnockbackTrackingReportFormatter.java** — Formats validation and statistics with explicit interpretation limits.
+- **KnockbackTrackingOption.java** — Immutable key/value option representation.
+- **KnockbackTrackingRecordSearch.java** — Reusable case-insensitive search over snapshots.
+- Added a dedicated README documenting preserved behavior, every Java file, example usage, boundaries, and verification status.
+- Updated the central StaffMod README and this anti-cheat category README. Remaining SourceIdeas Java files: 27.
+- Removed the original `SourceIdeas/anticheat Client-Side/KnockbackTracking.java` after preserving its API and behavior.
+
+The original description mentions horizontal and vertical knockback values, but the original API stores opaque strings only. It defines no structured record schema, units, coordinate system, timestamps, capture source, measurement method, physics model, environmental context, or thresholds. No parsing assumptions or cheat classifications were introduced. No Minecraft/Forge hooks, packet capture, persistence, networking, Supabase, GUI/HUD, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. The original collector is unsynchronized; that threading contract was not changed. Compilation, automated tests, Java 8/Forge compatibility, concurrent access, and in-game behavior have not been verified.
