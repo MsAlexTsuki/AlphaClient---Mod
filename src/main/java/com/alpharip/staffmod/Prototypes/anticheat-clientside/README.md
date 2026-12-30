@@ -43,7 +43,7 @@ The original `staffops/ideas/anticheat Client-Side/` folder was moved intact to:
 
 `SourceIdeas/anticheat Client-Side/`
 
-It originally contained 63 files. ClickSequenceAnalyzer.java, CombatAwareDetection.java, CombatPacketAnalyzer.java, CombatPatternAnalyzer.java, ContainerInteractionAnalyzer.java and ContainerTimingAnalyzer.java have been expanded into standalone prototypes and removed from SourceIdeas; 23 Java source ideas remain, plus this README. Remaining files are retained as source ideas and are not described as production-ready or automatically integrated.
+It originally contained 63 files. ClickSequenceAnalyzer.java, CombatAwareDetection.java, CombatPacketAnalyzer.java, CombatPatternAnalyzer.java, ContainerInteractionAnalyzer.java and ContainerTimingAnalyzer.java have been expanded into standalone prototypes and removed from SourceIdeas; 8 Java source ideas remain, plus this README. Remaining files are retained as source ideas and are not described as production-ready or automatically integrated.
 
 ## Important distinctions
 
@@ -449,9 +449,14 @@ Expanded `PingAwareDetection` into a standalone prototype containing seventeen J
 
 ## Expanded source idea: ReachAnalyzer
 
-Expanded `ReachAnalyzer` into a standalone folder with nineteen Java files and a dedicated README. Preserves the original class, nested `Measurement` API, Euclidean coordinate-distance calculation, synchronized add/getMeasurements methods, null filtering, insertion order and unmodifiable defensive-copy retrieval. Adds immutable snapshots, explicit caller-configured distance/tolerance settings, validation, indexed timestamped samples, descriptive statistics, per-sample configured-limit assessments, summary counts, timestamp-window selection, distribution comparison, an analysis service and reporting. No universal reach threshold is assumed. The source does not inspect attack packets or game hitboxes; an above-limit result is not a cheat verdict. Compilation and runtime behavior are unverified. Remaining SourceIdeas Java files: 8.
+Expanded `ReachAnalyzer` into a standalone folder with nineteen Java files and a dedicated README. Preserves the original class, nested `Measurement` API, Euclidean coordinate-distance calculation, synchronized add/getMeasurements methods, null filtering, insertion order and unmodifiable defensive-copy retrieval. Adds immutable snapshots, explicit caller-configured distance/tolerance settings, validation, indexed timestamped samples, descriptive statistics, per-sample configured-limit assessments, summary counts, timestamp-window selection, distribution comparison, an analysis service and reporting. No universal reach threshold is assumed. The source does not inspect attack packets or game hitboxes; an above-limit result is not a cheat verdict. Compilation and runtime behavior are unverified. Remaining SourceIdeas Java files: 7.
 
 
 ## RotationAnalyzer
 
 Expanded `RotationAnalyzer` into a standalone folder with seventeen Java files and a dedicated README. Preserves the original nested `Delta` model and public API: synchronized `add`, `getDeltas` and `clear`, null filtering, insertion order and unmodifiable defensive-copy retrieval. Adds immutable snapshots, explicit analysis settings, validation diagnostics, indexed yaw/pitch samples, combined-delta magnitude statistics (minimum, maximum, mean, median and P95), per-sample configured-limit comparisons, aggregate counts, inclusive timestamp-window selection, before/after comparison, an analysis service and report formatting. The source does not define angle units, sampling cadence, input provenance or legitimate rotation thresholds; the prototype does not infer aimbot behavior or issue cheat verdicts. No live Minecraft/Forge integration was added. Compilation and runtime behavior are unverified. Remaining SourceIdeas Java files: 8.
+
+
+## Expanded source idea: RotationConsistencyScore
+
+Expanded into `RotationConsistencyScore/` with eighteen Java files and a dedicated README. Preserves the original public class and all five methods: `record`, `size`, `snapshot`, `mean` and `reset`, including finite-value filtering, insertion order, immutable defensive-copy snapshots, empty-mean result of zero and the original sum-then-divide mean calculation. Adds immutable snapshots, bounded analysis settings, validation diagnostics, indexed numeric samples, min/max/mean/median/P25/P75/population variance/standard deviation/range statistics, adjacent-value change analysis, index-window selection, before/after comparison, immutable results, a service layer and report formatting. The source does not define a score scale or consistency formula; values remain opaque numeric observations and no cheat verdict or consistency threshold is invented. No live Minecraft/Forge integration was added. Compilation and runtime behavior are unverified. Remaining SourceIdeas Java files: 7.

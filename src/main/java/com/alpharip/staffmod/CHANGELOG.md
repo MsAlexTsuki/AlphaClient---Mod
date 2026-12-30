@@ -5218,3 +5218,34 @@ Created `Prototypes/anticheat-clientside/RotationAnalyzer/` with seventeen Java 
 - Removed the original `SourceIdeas/anticheat Client-Side/RotationAnalyzer.java` after preserving its public API and behavior.
 
 The original source stores caller-provided timestamped yaw/pitch deltas only. It does not define angle units, sampling cadence, sensitivity, camera interpolation, packet provenance or legitimate rotation limits. The prototype does not capture input or packets, normalize yaw wraparound, infer angular velocity, detect aim snapping/aimbots, or issue cheat verdicts. No live Minecraft/Forge hooks, GUI/HUD, persistence, Supabase, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java/Forge compatibility, numerical edge cases, concurrency beyond the preserved synchronized collector and in-game behavior have not been verified.
+
+
+## RotationConsistencyScore — Expanded numeric observation and consistency-review prototype
+
+Created `Prototypes/anticheat-clientside/RotationConsistencyScore/` with eighteen Java files and a dedicated README.
+
+- **RotationConsistencyScore.java** — Preserves the original public class and all five public methods: `record(double)`, `size()`, `snapshot()`, `mean()` and `reset()`. Preserves rejection of NaN/infinite values, insertion order, unmodifiable defensive-copy snapshots, zero for an empty mean, and the original sum-then-divide arithmetic. Adds snapshot creation and an analysis entry point.
+- **RotationConsistencySnapshot.java** — Adds an immutable defensive copy of recorded values so analysis does not read the collector's mutable list.
+- **RotationConsistencySettings.java** — Adds an explicit maximum sample count for bounded analysis. No score range, target value or cheat threshold is assumed.
+- **RotationConsistencyIssue.java** — Represents a validation code, explanatory message and optional source index.
+- **RotationConsistencyValidation.java** — Stores immutable validation diagnostics and exposes an overall validity flag.
+- **RotationConsistencyValidator.java** — Checks required inputs, positive analysis sample cap, sample-count bounds and finite values in externally supplied snapshots. The original collector's behavior remains unchanged.
+- **RotationConsistencySample.java** — Associates each numeric observation with its original insertion-order index.
+- **RotationConsistencyStatistics.java** — Stores count, minimum, maximum, mean, median, P25, P75, population variance, population standard deviation and range.
+- **RotationConsistencyStatisticsCalculator.java** — Calculates descriptive statistics from a sorted copy, interpolates percentiles and computes population variance without reordering source observations.
+- **RotationConsistencyChange.java** — Stores the before/after values and indexes for one adjacent pair, plus their arithmetic difference.
+- **RotationConsistencySequenceAnalyzer.java** — Calculates adjacent-value changes in insertion order. It does not interpret those differences as yaw, pitch, angular velocity or physical movement.
+- **RotationConsistencyWindow.java** — Defines a validated half-open range of sample indexes.
+- **RotationConsistencyWindowSelector.java** — Selects samples inside an index range while preserving the original sample objects and order.
+- **RotationConsistencyComparison.java** — Compares sample counts and means between two statistics results and exposes the mean difference.
+- **RotationConsistencyResult.java** — Combines validation, indexed observations, statistics and adjacent changes in immutable result collections.
+- **RotationConsistencyAnalysisEngine.java** — Creates indexed samples, descriptive statistics and sequence changes only when validation succeeds.
+- **RotationConsistencyAnalysisService.java** — Coordinates validation and analysis, with injectable validator and engine collaborators.
+- **RotationConsistencyReportFormatter.java** — Produces a readable report with validation issues, distribution statistics and adjacent-change count, while stating that the output is descriptive only.
+
+- Added a dedicated README documenting the preserved API, every Java file, example usage, configuration, interpretation boundaries and verification status.
+- Updated the central StaffMod README and the client-side anti-cheat category README.
+- Updated the remaining SourceIdeas Java-file count from 8 to 7.
+- Removed the original `SourceIdeas/anticheat Client-Side/RotationConsistencyScore.java` after preserving its public API and behavior.
+
+The original source stores finite caller-provided doubles and calculates their arithmetic mean. It does not define a score scale, formula, unit, expected range or whether higher/lower values indicate better consistency. The prototype therefore treats values as opaque numeric observations. It does not invent a rotation-consistency algorithm, score threshold, anomaly verdict or cheating classification. No live mouse/input capture, yaw/pitch collection, packet interception, Minecraft/Forge hooks, GUI/HUD, persistence, Supabase, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java/Forge compatibility, numerical edge cases, concurrency and in-game behavior have not been verified.
