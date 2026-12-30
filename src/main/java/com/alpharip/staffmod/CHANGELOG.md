@@ -4027,3 +4027,23 @@ Files relocated:
 - Updated the central StaffMod README and anti-cheat category README.
 - Deleted the original `SourceIdeas/anticheat Client-Side/CombatPatternAnalyzer.java` after preserving its event constructor and public collector API.
 - No live Minecraft event capture, packet interception, predefined cheat signatures, cheat verdicts, punishments, staff alerts, persistent storage, Supabase, Core, development, Alpha Launcher or rank/permission changes. Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
+
+
+#### ContainerInteractionAnalyzer — container interaction analysis prototype
+
+- Expanded the original synchronized action collector into an 11-Java-file standalone prototype under `Prototypes/anticheat-clientside/ContainerInteractionAnalyzer/`.
+- **ContainerInteractionAnalyzer.java** — Preserves the original Action model, constructor, getters and synchronized add/getActions/clear collector API; adds an optional analysis entry point.
+- **ContainerInteractionFilter.java** — Adds optional case-insensitive container/action filters, an optional slot filter and an inclusive timestamp range.
+- **ContainerInteractionSettings.java** — Defines maximum input size, rapid-interval threshold and burst-window configuration with defaults.
+- **ContainerInteractionValidationResult.java** — Stores immutable validation diagnostics and an explicit validity state.
+- **ContainerInteractionValidator.java** — Checks missing settings or action lists, action-count limits, null records, negative timestamps, empty container/action labels and timestamp ordering.
+- **ContainerInteractionStatistics.java** — Calculates recorded and selected action counts, unique container/action/slot counts, slot transitions, repeated-slot transitions, rapid intervals, bursts, largest burst, average interval and observed duration.
+- **ContainerInteractionTimeline.java** — Provides an immutable list of actions selected by the filter.
+- **ContainerInteractionAnalysis.java** — Combines validation, the filtered timeline and aggregate statistics.
+- **ContainerInteractionAnalyzerEngine.java** — Validates the supplied records and builds a filtered timeline and statistics only for valid input.
+- **ContainerInteractionService.java** — Provides the service entry point and coordinates the analysis engine.
+- **ContainerInteractionReportFormatter.java** — Formats validation findings and interaction statistics into a readable text report.
+- Added a dedicated README with source interpretation, analysis capabilities, example usage, file inventory, interpretation limits, integration boundaries and verification status.
+- Updated the central StaffMod README and anti-cheat category README.
+- Deleted the original `SourceIdeas/anticheat Client-Side/ContainerInteractionAnalyzer.java` after preserving its Action model and public collector API.
+- No live Minecraft container/GUI event capture, inventory reading or modification, packet interception, simulated clicks, item movement, cheat verdicts, punishments, staff alerts, persistent storage, Supabase, Core, development, Alpha Launcher or rank/permission changes. Compilation, automated tests, Java 8/Forge compatibility, detection accuracy and in-game behavior have not been verified.
