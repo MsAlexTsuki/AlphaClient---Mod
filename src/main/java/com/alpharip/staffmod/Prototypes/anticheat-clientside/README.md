@@ -159,3 +159,10 @@ Expanded the original first-hit timer into immutable observation snapshots, stru
 Folder: `FlyAnalyzer/` — 10 Java files plus this prototype README.
 
 Expanded the original synchronized observation list into immutable snapshots, optional bounded analysis, structural validation, descriptive vertical-delta/ground-state statistics, a result model, service facade, and report formatter. Preserves the original nested `Observation` API and collection behavior. No live movement collection, flight heuristics, or cheat verdict is implemented. Compilation and runtime behavior are unverified.
+
+
+## GroundMovementAnalyzer
+
+Folder: `GroundMovementAnalyzer/` — 10 Java files plus this prototype README.
+
+Expanded the original finite-double observation list into immutable snapshots, optional bounded analysis, structural validation, descriptive numeric statistics, a result model, service facade, and report formatter. Preserves the original non-final class and five public methods, including the empty-average and insertion-order arithmetic behavior. The source does not define the observations' units or meaning; no ground-contact inference or flight heuristic is added. Compilation and runtime behavior are unverified.

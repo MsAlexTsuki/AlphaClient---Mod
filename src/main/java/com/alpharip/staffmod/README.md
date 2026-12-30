@@ -3316,3 +3316,21 @@ Folder: `Prototypes/anticheat-clientside/FlyAnalyzer/`
 - `FlyReportFormatter.java` formats review output without declaring flight cheating.
 
 This is a caller-data review prototype, not a live detector. No Minecraft movement hooks, physics thresholds, or enforcement behavior are implemented. Compilation and runtime behavior are unverified.
+
+
+## GroundMovementAnalyzer — numeric observation review prototype
+
+Folder: `Prototypes/anticheat-clientside/GroundMovementAnalyzer/`
+
+- `GroundMovementAnalyzer.java` preserves the original non-final class, package, and five public methods. It retains finite-value filtering, insertion order, defensive-copy getter, empty average of `0.0D`, and insertion-order double summation. Adds synchronized access, snapshots, and optional analysis.
+- `GroundMovementSnapshot.java` provides an immutable ordered copy.
+- `GroundMovementAnalysisSettings.java` sets an analysis-only default limit of 10,000 observations.
+- `GroundMovementValidation.java` stores immutable structural diagnostics.
+- `GroundMovementValidator.java` checks missing inputs, invalid limits, over-limit snapshots, nulls, and non-finite values in externally created snapshots.
+- `GroundMovementStatistics.java` stores sample counts, negative/zero/positive counts, minimum, maximum, average, and median.
+- `GroundMovementAnalysisResult.java` combines validation and statistics.
+- `GroundMovementAnalysisEngine.java` calculates descriptive statistics while retaining original-order average arithmetic and sorting only a copy for median.
+- `GroundMovementAnalysisService.java` provides default and configurable analysis entry points.
+- `GroundMovementReportFormatter.java` formats review output without inferring ground contact or cheating.
+
+The source does not define the meaning or units of its doubles. This prototype does not interpret them as coordinates, velocity, displacement, or ground-state evidence. No live movement hooks or detection rules are implemented. Compilation and runtime behavior are unverified.

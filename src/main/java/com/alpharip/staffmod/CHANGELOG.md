@@ -4412,3 +4412,24 @@ The original source stores one caller-defined observation start and at most one 
 - Removed the original `SourceIdeas/anticheat Client-Side/FlyAnalyzer.java` after preserving its package, nested public type, public API, and behavior.
 
 The original source defines only a synchronized list of caller-supplied timestamp, vertical-delta, and on-ground observations. It does not define a Minecraft event source, player/world context, physics model, flight thresholds, effect handling, knockback handling, ping compensation, or enforcement policy. No such behavior was invented. No Minecraft/Forge hooks, persistence, networking, Supabase, GUI, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrency stress testing, and in-game behavior have not been verified.
+
+
+#### GroundMovementAnalyzer — numeric observation review prototype
+
+- Expanded the original finite-double observation list into a 10-Java-file standalone prototype under `Prototypes/anticheat-clientside/GroundMovementAnalyzer/`.
+- **GroundMovementAnalyzer.java** — Preserved the original fully qualified package `com.alpharip.staffmod.staffops.ideas`, non-final class declaration, and all five public methods: `addObservation(double value)`, `getObservations()`, `getObservationCount()`, `getAverage()`, and `clear()`. Preserved filtering of NaN and positive/negative infinity, insertion-order storage of finite values, the unmodifiable defensive-copy getter, observation count, `0.0D` for an empty average, and insertion-order Java double summation/division for non-empty averages. Added synchronized access, immutable snapshot creation, and an optional analysis entry point.
+- **GroundMovementSnapshot.java** — Added an immutable defensive copy of numeric observations that retains their original insertion order.
+- **GroundMovementAnalysisSettings.java** — Added an analysis-only maximum observation count, defaulting to 10,000. The original recording API remains uncapped.
+- **GroundMovementValidation.java** — Added immutable structural diagnostics and an explicit validity state.
+- **GroundMovementValidator.java** — Added checks for missing snapshots/settings, non-positive analysis limits, snapshots above the configured limit, null values, and non-finite values in externally constructed snapshots. The original recorder continues to filter non-finite values before storage.
+- **GroundMovementStatistics.java** — Added sample count, negative/zero/positive value counts, minimum, maximum, arithmetic average, and median fields.
+- **GroundMovementAnalysisResult.java** — Added an immutable result combining validation diagnostics and optional descriptive statistics.
+- **GroundMovementAnalysisEngine.java** — Added descriptive sample calculations. Average summation follows snapshot insertion order to retain the original method's arithmetic behavior. Median is calculated from a separately sorted copy, leaving recorded order unchanged. Empty samples report zero average and unavailable min/max/median values. No ground-contact or movement classification is inferred.
+- **GroundMovementAnalysisService.java** — Added a facade supporting default settings and caller-configured analysis settings.
+- **GroundMovementReportFormatter.java** — Added readable valid/invalid reports showing available counts and numeric statistics, with an explicit note that numeric observations alone do not establish ground contact or prove cheating.
+- Added a dedicated README documenting the preserved class/API, exact finite-value and average behavior, all ten Java files, example usage, scope boundaries, and verification status.
+- Updated the central StaffMod README and anti-cheat category README.
+- Updated the StaffMod CHANGELOG with a detailed responsibility description for every Java file.
+- Removed the original `SourceIdeas/anticheat Client-Side/GroundMovementAnalyzer.java` after preserving its package, class shape, public API, and behavior.
+
+The original source defines only a list of finite caller-supplied doubles. It does not define their meaning, units, coordinate system, relationship to ground contact, or whether they represent position, velocity, displacement, or another measurement. No such interpretation was invented. No Minecraft/Forge hooks, persistence, networking, Supabase, GUI, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrency stress testing, and in-game behavior have not been verified.
