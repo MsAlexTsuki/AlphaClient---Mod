@@ -138,3 +138,10 @@ Expanded the original single-marker holder into an immutable snapshot, structura
 Folder: `FastBreakAnalyzer/` — 11 Java files plus this prototype README.
 
 Expanded the original duration list into immutable snapshots, configurable analysis limits, validation diagnostics, a sorted duration distribution, descriptive statistics, an analysis result, service facade, and report formatter. Preserves the original four public methods and their behavior. No block-event collection, vanilla break-time model, fast-break threshold, or cheat verdict is included. Compilation and runtime behavior are unverified.
+
+
+## FastPlaceAnalyzer
+
+Folder: `FastPlaceAnalyzer/` — 11 Java files plus this prototype README.
+
+Expanded the original timestamp holder into an immutable snapshot, validation, adjacent-interval distribution, descriptive statistics, analysis result, service facade, and report formatter. The original package and four public methods are preserved, including acceptance of negative/out-of-order timestamps and Java long subtraction semantics. No event collection or fast-place verdict is implemented. Compilation and runtime behavior are unverified.

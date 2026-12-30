@@ -4349,3 +4349,25 @@ The original source defines only one mutable marker containing detector text, de
 - Removed the original `SourceIdeas/anticheat Client-Side/FastBreakAnalyzer.java` after preserving its public API and behavior.
 
 The original source defines only a list of non-negative caller-supplied duration values. It does not define a block event source, block type, tool, material, hardness, vanilla break-time model, server tick assumptions, latency compensation, thresholds, or enforcement policy. No such behavior was invented. No Minecraft/Forge hooks, packet inspection, persistence, Supabase, GUI, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrency stress testing, and in-game behavior have not been verified.
+
+
+#### FastPlaceAnalyzer — block-placement interval analysis prototype
+
+- Expanded the original placement timestamp holder into an 11-Java-file standalone prototype under `Prototypes/anticheat-clientside/FastPlaceAnalyzer/`.
+- **FastPlaceAnalyzer.java** — Preserved the original fully qualified package `com.alpharip.staffmod.staffops.ideas` and all four public methods: `recordPlacement(long timestampMillis)`, `getPlacementTimestamps()`, `getLastPlacementIntervalMillis()`, and `clear()`. Every supplied timestamp is still appended verbatim, including negative and out-of-order values. The getter remains an unmodifiable defensive copy. Fewer than two timestamps still produce `-1L`; otherwise the newest timestamp minus the preceding timestamp is calculated using Java long subtraction, retaining the original overflow behavior. Added synchronized access, immutable snapshots, and an optional analysis entry point.
+- **FastPlaceSnapshot.java** — Added an immutable defensive copy of timestamps that retains insertion order.
+- **FastPlaceAnalysisSettings.java** — Added a configurable maximum timestamp count for optional analysis, defaulting to 10,000. This review limit does not restrict the original recording API.
+- **FastPlaceValidation.java** — Added immutable structural validation diagnostics and an explicit validity state.
+- **FastPlaceValidator.java** — Added checks for missing snapshots/settings, non-positive analysis limits, excessive snapshot size, and null values in externally constructed snapshots. Negative and out-of-order timestamps are intentionally accepted because the original implementation accepted them verbatim.
+- **FastPlaceIntervalDistribution.java** — Added a sorted immutable view of adjacent timestamp intervals, median calculation, and nearest-rank percentile lookup.
+- **FastPlaceStatistics.java** — Added timestamp and interval counts, negative and zero interval counts, shortest and longest interval, arithmetic mean, median, nearest-rank 95th percentile, and population standard deviation, expressed in milliseconds.
+- **FastPlaceResult.java** — Added an immutable result combining validation diagnostics and optional interval statistics.
+- **FastPlaceAnalyzerEngine.java** — Added adjacent-interval derivation in original insertion order and descriptive statistical analysis. Interval subtraction deliberately uses Java long arithmetic to match the original last-interval calculation. No detection threshold or cheat verdict is applied.
+- **FastPlaceAnalysisService.java** — Added a service facade for reviewing immutable timestamp snapshots.
+- **FastPlaceReportFormatter.java** — Added readable reports for valid and invalid review results, including an explicit statement that supplied timestamps and derived intervals are not proof of fast-place cheating.
+- Added a dedicated README documenting the preserved package and API, timestamp acceptance and ordering behavior, interval semantics, all eleven Java files, example usage, scope boundaries, and verification status.
+- Updated the central StaffMod README and anti-cheat category README.
+- Updated the StaffMod CHANGELOG with a detailed responsibility description for every Java file.
+- Removed the original `SourceIdeas/anticheat Client-Side/FastPlaceAnalyzer.java` after preserving its package, public API, and behavior.
+
+The original source defines only caller-supplied timestamps and the difference between the two most recently recorded values. It does not define a block-placement event source, block/item context, placement legality, server tick assumptions, packet timing, latency compensation, rate thresholds, or enforcement policy. No such behavior was invented. No Minecraft/Forge hooks, persistence, networking, Supabase, GUI, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrency stress testing, and in-game behavior have not been verified.

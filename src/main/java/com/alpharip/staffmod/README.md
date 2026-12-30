@@ -3262,3 +3262,22 @@ Folder: `Prototypes/anticheat-clientside/FastBreakAnalyzer/`
 - `FastBreakReportFormatter.java` formats results and distinguishes duration statistics from cheat evidence.
 
 The prototype only reviews durations supplied by a caller. It does not collect block events, know block/tool/material context, model vanilla break speed, or classify a player. Compilation and runtime behavior are unverified.
+
+
+## FastPlaceAnalyzer — block-placement interval analysis prototype
+
+Folder: `Prototypes/anticheat-clientside/FastPlaceAnalyzer/`
+
+- `FastPlaceAnalyzer.java` preserves the original fully qualified package and public methods: `recordPlacement(long)`, `getPlacementTimestamps()`, `getLastPlacementIntervalMillis()`, and `clear()`. It retains every supplied timestamp verbatim and in insertion order, returns an unmodifiable defensive copy, returns `-1L` when fewer than two timestamps exist, and uses the original newest-minus-previous Java long subtraction for the last interval. Adds synchronized access, immutable snapshots, and optional analysis.
+- `FastPlaceSnapshot.java` provides an immutable ordered timestamp copy.
+- `FastPlaceAnalysisSettings.java` defines a review-only timestamp limit, default 10,000.
+- `FastPlaceValidation.java` stores immutable structural diagnostics.
+- `FastPlaceValidator.java` checks missing inputs, invalid limits, excessive sample counts, and nulls in externally constructed snapshots. Negative and out-of-order timestamps remain accepted.
+- `FastPlaceIntervalDistribution.java` supplies sorted adjacent intervals, median, and nearest-rank percentiles.
+- `FastPlaceStatistics.java` stores timestamp/interval counts, negative/zero counts, minimum, maximum, mean, median, 95th percentile, and population standard deviation.
+- `FastPlaceResult.java` combines validation and statistics.
+- `FastPlaceAnalyzerEngine.java` derives adjacent intervals in insertion order and calculates descriptive statistics without detection thresholds.
+- `FastPlaceAnalysisService.java` provides the analysis facade.
+- `FastPlaceReportFormatter.java` formats review output without declaring cheating.
+
+The prototype only analyzes caller-supplied timestamps. It does not collect Minecraft block-placement events or define legitimate placement rates. Compilation and runtime behavior are unverified.
