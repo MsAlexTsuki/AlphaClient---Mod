@@ -5271,3 +5271,26 @@ Created `Prototypes/anticheat-clientside/RotationPacketAnalyzer/` with nine Java
 - Removed the original `SourceIdeas/anticheat Client-Side/RotationPacketAnalyzer.java` after preserving its public API and behavior in the prototype.
 
 The source only stores caller-supplied timestamped yaw/pitch values. It does not specify angle units, coordinate convention, sampling cadence, packet provenance, legitimate rotation limits or whether timestamps must be monotonic. The prototype therefore reports raw descriptive differences and does not normalize yaw wraparound, infer angular velocity, identify aimbot behavior or classify cheating. No live packet interception, Minecraft/Forge hooks, mouse/input capture, GUI/HUD, persistence, Supabase, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency and in-game behavior have not been verified.
+
+
+## SlimeMovementAnalyzer — Expanded numeric observation and movement-analysis prototype
+
+Created `Prototypes/anticheat-clientside/SlimeMovementAnalyzer/` with ten Java files and a dedicated README.
+
+- **SlimeMovementAnalyzer.java** — Preserves the original public class and all five methods (`record`, `size`, `snapshot`, `mean`, `reset`). It continues to ignore NaN and infinite input, append finite values in insertion order, return an unmodifiable defensive copy, return 0.0 for an empty mean, use the original sum-then-divide mean calculation, and clear all observations on reset. Adds snapshot and analysis entry points without changing the existing collector contract.
+- **SlimeMovementSnapshot.java** — Creates an immutable defensive copy of recorded values so analysis is isolated from later collector changes.
+- **SlimeMovementSettings.java** — Adds a caller-configured maximum sample count for bounded analysis. It deliberately defines no slime movement range or detection threshold.
+- **SlimeMovementValidation.java** — Stores immutable validation diagnostics and an overall validity flag. Each issue includes a stable code, explanatory message and sample index.
+- **SlimeMovementValidator.java** — Checks required analysis inputs, a positive sample limit, sample-count overflow, null values in externally created snapshots and finite numeric values. It does not change the original collector's input filtering.
+- **SlimeMovementSample.java** — Represents one observation with its zero-based insertion index and original numeric value.
+- **SlimeMovementStatistics.java** — Calculates count, minimum, maximum, arithmetic mean, median, population variance, population standard deviation and range from the indexed observations.
+- **SlimeMovementDelta.java** — Stores the raw arithmetic difference between consecutive observations, including the indexes and before/after values. It does not interpret the difference as physical velocity or acceleration.
+- **SlimeMovementResult.java** — Combines validation, indexed observations, adjacent differences and descriptive statistics in immutable result collections.
+- **SlimeMovementAnalysisService.java** — Coordinates validation-gated analysis and formats a readable report containing sample totals, descriptive statistics and validation issues, with an explicit warning about interpretation.
+
+- Added a dedicated README documenting the preserved API, every Java file, example usage, data semantics, limitations and verification status.
+- Updated the central StaffMod README and the client-side anti-cheat category README.
+- Updated the remaining SourceIdeas Java-file count from 6 to 5.
+- Removed the original `SourceIdeas/anticheat Client-Side/SlimeMovementAnalyzer.java` after preserving its public API and behavior in the prototype.
+
+The original source stores generic finite doubles and does not specify their physical meaning. The prototype therefore does not collect slime-block contacts, player positions, velocity, acceleration, friction, bounce, collision, tick timing or world state. It does not invent a slime movement formula, expected range, cheat threshold or cheating classification. No live Minecraft/Forge hooks, packet interception, GUI/HUD, persistence, Supabase, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency and in-game behavior have not been verified.
