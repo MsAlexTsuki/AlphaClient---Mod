@@ -3143,3 +3143,19 @@ Folder: `Prototypes/anticheat-clientside/DetectionCorrelationEngine/`
 - **DetectionCorrelationReportFormatter.java** — Formats diagnostics and statistics with an explicit interpretation boundary.
 
 The correlation key is supplied by the caller. The prototype groups labels but does not establish causal or statistical correlation, collect live Minecraft/Forge events, generate signals, learn thresholds, issue cheat verdicts, or trigger alerts/punishments. No persistence, Supabase, GUI, runtime/Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrency stress testing and in-game behavior have not been verified.
+
+
+## DetectionEventCorrelator
+Folder: `Prototypes/anticheat-clientside/DetectionEventCorrelator/`
+
+- **DetectionEventCorrelator.java** — Preserves `add`, `snapshot`, and `clear`; rejects only null, retains empty strings unchanged and returns immutable insertion-ordered defensive snapshots. Adds synchronized access and optional analysis.
+- **DetectionEventCorrelationSettings.java** — Configures the maximum entry count for optional analysis.
+- **DetectionEventCorrelationValidation.java** — Stores immutable validation messages and validity.
+- **DetectionEventCorrelationValidator.java** — Checks missing inputs, invalid limits, excessive entry counts and null elements in supplied snapshots.
+- **DetectionEventCorrelationStatistics.java** — Stores total entries, distinct exact strings, duplicate occurrences and empty-string count.
+- **DetectionEventCorrelationResult.java** — Combines validation and aggregate statistics.
+- **DetectionEventCorrelationAnalyzer.java** — Calculates descriptive exact-string counts without interpreting event content.
+- **DetectionEventCorrelationService.java** — Provides a service facade for collector snapshot analysis.
+- **DetectionEventCorrelationReportFormatter.java** — Formats validation and count output with an explicit interpretation boundary.
+
+The source defines only an ordered list of opaque strings. It does not define event identity, timestamps, event types, correlation keys or a correlation algorithm. The prototype therefore does not correlate events, collect Minecraft/Forge events, inspect packets, infer causation, issue cheat verdicts, or trigger alerts/punishments. No persistence, Supabase, GUI, runtime/Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrency stress testing and in-game behavior have not been verified.

@@ -4201,3 +4201,24 @@ The original source defines no score range, unit, detector meaning, labelled out
 - Removed the original `SourceIdeas/anticheat Client-Side/DetectionCorrelationEngine.java` after preserving its three-method public API and input behavior in the prototype facade.
 
 The source defines only caller-supplied key-to-label grouping. It does not define event timestamps, causal relationships, a correlation coefficient, detector semantics, or a cheat threshold. The prototype therefore does not calculate statistical/temporal correlation, collect Minecraft/Forge events, generate signals, issue cheat verdicts, or trigger alerts or punishments. No persistence, Supabase, GUI, runtime/Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrency stress testing, and in-game behavior have not been verified.
+
+
+
+#### DetectionEventCorrelator — opaque event-reference collection prototype
+
+- Expanded the original three-method string collector into a 9-Java-file standalone prototype under `Prototypes/anticheat-clientside/DetectionEventCorrelator/`.
+- **DetectionEventCorrelator.java** — Preserves the original `add(String)`, `snapshot()`, and `clear()` public API. Preserves exact input behavior: null is rejected, while empty and non-empty strings are accepted unchanged; insertion order and duplicate entries are retained; snapshots are unmodifiable defensive copies. Adds synchronized collection access and an optional analysis entry point.
+- **DetectionEventCorrelationSettings.java** — Adds a configurable maximum entry count for optional snapshot analysis, with a default configuration.
+- **DetectionEventCorrelationValidation.java** — Adds immutable validation diagnostics and an explicit validity state.
+- **DetectionEventCorrelationValidator.java** — Checks missing snapshots/settings, invalid maximum-entry configuration, excessive snapshot size and null values in externally supplied snapshots.
+- **DetectionEventCorrelationStatistics.java** — Adds descriptive counts for total entries, distinct exact string values, duplicate occurrences and empty-string entries.
+- **DetectionEventCorrelationResult.java** — Bundles validation diagnostics and aggregate statistics in an immutable result.
+- **DetectionEventCorrelationAnalyzer.java** — Calculates exact-string counts over the supplied snapshot without trimming, normalizing, deduplicating the collector, or changing insertion order.
+- **DetectionEventCorrelationService.java** — Adds a service facade that obtains a defensive snapshot from the collector and delegates analysis.
+- **DetectionEventCorrelationReportFormatter.java** — Adds readable validation and count output and explicitly warns that string counts do not prove event identity, timing, causation, statistical correlation or cheating.
+- Added a dedicated README documenting the original API, exact input behavior, all nine Java files, example usage, scope boundaries and verification status.
+- Updated the central StaffMod README and anti-cheat category README.
+- Updated the StaffMod CHANGELOG with a detailed responsibility summary for every Java file.
+- Removed the original `SourceIdeas/anticheat Client-Side/DetectionEventCorrelator.java` after preserving its three-method collector API and behavior in the prototype facade.
+
+The original source defines only opaque strings in an ordered list. It provides no event schema, timestamps, IDs, categories, correlation keys, or correlation algorithm. The prototype therefore does not correlate event meaning or timing, collect live Minecraft/Forge events, inspect packets, infer causation, issue cheat verdicts, or trigger alerts/punishments. No persistence, Supabase, GUI, runtime/Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrency stress testing, and in-game behavior have not been verified.
