@@ -3,7 +3,7 @@
 This document is the implementation checklist for **every Java file currently located beside `staffops/`** under this package on branch `mod-ideas`.
 
 - Scope inspected: `src/main/java/com/alpharip/staffmod/` outside `staffops/`.
-- Current verified repository Java inventory after this addition: **2683 Java files** across **233 Java-containing folders**. See the complete file manifest near the end of this README.
+- Current verified repository Java inventory after this addition: **2715 Java files** across **234 Java-containing folders**. See the complete file manifest near the end of this README.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -5721,3 +5721,47 @@ Created a 31-file Java prototype expanding the original finite-double collector 
 - **ClickIntervalService.java** — Coordinates validation, analysis, optional repository storage, duplicate checks, history, local events, filtering, removal and report formatting.
 
 **Integration required:** an approved input adapter must supply ordered click timestamps before this can analyze live gameplay. The prototype does not collect mouse input, subscribe to Minecraft/Forge events, inspect packets, identify players, issue automated cheat verdicts or apply punishments. Tukey outliers and trend labels are descriptive statistical outputs, not proof of automation or misconduct. Repository, history and diagnostics are process-local only. No GUI, disk/database persistence, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher or rank/permission changes are included. Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
+
+
+## ClickRhythmAnalyzer Prototype
+
+Folder: `Prototypes/ClickRhythmAnalyzer/`
+
+Created a 32-file Java prototype expanding the original non-negative `long` sample collector into a separate, caller-driven timestamp rhythm-analysis pipeline. The original sample API and its behavior are retained. Because the original source did not define the meaning or unit of a sample, existing samples remain opaque values and are never treated as timestamps.
+
+### Java files created
+
+- **ClickRhythmAnalyzer.java** — Preserves record/getCount/getSamples/getAverage/clear and non-negative sample acceptance; adds a separate explicit millisecond-timestamp analysis entry point without reinterpreting legacy samples.
+- **RhythmSettings.java** — Defines bounded timestamp, histogram, history and window limits plus configurable CV bands and relative pattern tolerance.
+- **RhythmSession.java** — Stores an immutable defensive copy of caller-supplied timestamps, session ID and capture timestamp.
+- **RhythmValidationIssue.java** — Represents one validation finding with field, optional timestamp index and readable explanation.
+- **RhythmValidationResult.java** — Exposes immutable validation findings and an overall validity check.
+- **RhythmValidator.java** — Validates session identity, capture time, timestamp count, null/negative values and strict chronological ordering.
+- **RhythmInterval.java** — Represents elapsed milliseconds between adjacent timestamp samples and retains the source interval index.
+- **RhythmStatistics.java** — Stores count, minimum, maximum, mean, median, population standard deviation, coefficient of variation, median absolute deviation and descriptive rate.
+- **RhythmQuantiles.java** — Stores interpolated minimum, first quartile, median, third quartile, maximum and IQR.
+- **RhythmBucket.java** — Represents one histogram range, count and upper-edge inclusion.
+- **RhythmHistogram.java** — Wraps ordered histogram buckets in an immutable collection.
+- **RhythmWindow.java** — Stores one consecutive interval window's start index, count, mean and population standard deviation.
+- **RhythmTrend.java** — Describes early-versus-late window behavior as insufficient, stable, slowing or speeding.
+- **RhythmPatternClass.java** — Defines SHORT, ON_BEAT and LONG relative interval categories; descriptive labels only.
+- **RhythmPatternPoint.java** — Associates an interval with its relative deviation from the session median and its pattern category.
+- **RhythmPatternSummary.java** — Aggregates the immutable interval classification sequence, category totals and adjacent repeated-category count.
+- **RhythmAnalysis.java** — Combines session totals, interval samples, statistics, quantiles, histogram, pattern summary, windows and trend.
+- **RhythmAnalyzerEngine.java** — Derives adjacent intervals and calculates population spread, CV, MAD, interpolated quantiles, histogram, relative pattern labels, window summaries and coarse trend.
+- **RhythmResultCode.java** — Defines accepted, invalid, duplicate, not-found, removed and cleared operation statuses.
+- **RhythmResult.java** — Carries a typed operation status, readable message, optional analysis and validation result.
+- **RhythmRepository.java** — Defines a replaceable save/find/list/remove/clear contract for analyzed sessions.
+- **InMemoryRhythmRepository.java** — Implements synchronized insertion-ordered process-local storage with immutable list snapshots and duplicate-ID rejection.
+- **RhythmHistoryEntry.java** — Associates an immutable analysis with the caller-supplied history timestamp.
+- **RhythmHistory.java** — Defines add/list-newest-first/clear operations for replaceable analysis history.
+- **InMemoryRhythmHistory.java** — Maintains synchronized newest-first in-memory history with bounded retention.
+- **RhythmEventType.java** — Defines local accepted, rejected, removed and history-cleared diagnostic categories.
+- **RhythmEvent.java** — Stores one immutable local diagnostic event with type, optional session ID, message and timestamp.
+- **RhythmEventLog.java** — Maintains a synchronized bounded newest-first process-local event log with defensive snapshots.
+- **RhythmQuery.java** — Normalizes an optional session-ID substring filter using Locale.ROOT.
+- **RhythmFilter.java** — Filters analysis snapshots by case-insensitive session ID without mutating repository contents.
+- **RhythmReportFormatter.java** — Formats validation findings and analysis metrics into readable plain text and explicitly disclaims cheat verdicts.
+- **RhythmService.java** — Coordinates validation, analysis, duplicate checks, optional repository/history storage, local events, filtering, removal and report formatting.
+
+**Integration required:** an approved caller must provide ordered click timestamps in milliseconds. The prototype calculates descriptive interval statistics, variability, median-relative rhythm classes, histogram buckets, window summaries and an early-versus-late trend. It does not collect mouse input, subscribe to Minecraft/Forge events, inspect packets, identify players, issue cheat verdicts or apply punishments. Rhythm classes and regularity are not proof of automation. Repository, history and diagnostics are in-memory only. No GUI, persistence, Supabase, network activity, telemetry, production registration, Core/development, Alpha Launcher or rank/permission changes are included. Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
