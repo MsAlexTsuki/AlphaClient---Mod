@@ -3885,3 +3885,35 @@ Files relocated:
 - `autosave/AutoSaveSettings.java` → `backup/autosave/AutoSaveSettings.java`
 - `autosave/AutoSaveState.java` → `backup/autosave/AutoSaveState.java`
 - `autosave/AutoSaveStorage.java` → `backup/autosave/AutoSaveStorage.java`
+
+
+#### BackupRestoreTest — archive validation and isolated restore-test prototype
+- Expanded the original `staffops/ideas/BackupRestoreTest.java` foundation into a 22-file prototype under `Prototypes/backup/BackupRestoreTest/`.
+- **BackupRestoreTest.java** — Added the public prototype facade. The original `inspect(String)` entry point remains available in the prototype package and now delegates to the archive validator; added detailed inspection and restore-test entry points.
+- **BackupTestSettings.java** — Added immutable configurable limits for total payload characters, number of entries, path length and individual entry content length.
+- **BackupTestStatus.java** — Added explicit PASSED, FAILED, REJECTED and NOT_RUN states so invalid input is distinguishable from a failed integrity check.
+- **BackupTestIssue.java** — Added stable issue codes and readable messages for validation findings.
+- **BackupTestReport.java** — Added immutable reports with status, issue list, checked-entry count and a concise summary.
+- **BackupArchiveEntry.java** — Added immutable logical path, text content and expected checksum data for each archive entry.
+- **BackupArchive.java** — Added an immutable parsed archive model containing format version, archive ID, entries and archive-level checksum.
+- **BackupArchiveChecksum.java** — Added UTF-8 SHA-256 generation and digest comparison for entry and archive integrity checks.
+- **BackupArchiveCodec.java** — Added a version 1 text codec using the `ALPHA_BACKUP_ARCHIVE` magic header and Base64-encoded IDs, paths and content. The codec parses and serializes strings only; it does not access the filesystem.
+- **BackupArchivePathPolicy.java** — Added checks against absolute paths, drive-prefixed paths, backslashes, empty segments, current-directory segments and parent-directory traversal.
+- **BackupArchiveValidator.java** — Added validation for empty and oversized payloads, malformed headers/records, unsupported versions, missing IDs, entry-count limits, unsafe or duplicate paths, oversized entries, per-entry SHA-256 digests and the archive-level digest.
+- **BackupRestoreTarget.java** — Added an adapter contract for taking a target snapshot and replacing its logical key/value contents.
+- **InMemoryBackupRestoreTarget.java** — Added a synchronized in-memory implementation of the target contract for isolated tests.
+- **BackupRestoreExecutor.java** — Added a restore-test flow that validates first, applies decoded entries to the injected target, compares the resulting map with the expected content and restores the target's previous in-memory snapshot.
+- **BackupRestoreTestCase.java** — Added a named payload fixture for repeatable test inputs.
+- **BackupRestoreTestSuite.java** — Added batch execution for multiple validation cases, returning immutable reports and handling null test cases as rejected inputs.
+- **BackupTestHistory.java** — Added bounded, synchronized in-memory report history with snapshot and clear operations.
+- **BackupTestEvent.java** — Added immutable diagnostic events containing an event type, summary and timestamp.
+- **BackupTestEventLog.java** — Added bounded, synchronized diagnostic event storage.
+- **BackupTestFormatter.java** — Added readable formatting for report summaries and individual issue messages.
+- **BackupRestoreTestService.java** — Added a coordination layer for inspection, restore tests, report history and diagnostic event recording.
+- **BackupRestoreTestPrototype.java** — Added a composition root that wires the validator, in-memory restore target, service, history and event log with default limits.
+- **Prototypes/backup/BackupRestoreTest/README.md** — Added the prototype overview, supported archive format, file-by-file responsibilities, usage example and security/integration boundaries.
+- **staffmod/README.md** — Added the prototype location, all 22 Java file responsibilities and explicit implementation boundaries.
+- **staffmod/CHANGELOG.md** — Added this detailed implementation record.
+- **staffops/ideas/BackupRestoreTest.java** — Deleted the original idea file after moving its inspect behavior into the prototype facade.
+
+**Scope and verification:** This is a string-based archive validation and in-memory restore simulation. It does not extract archives or write to the filesystem, and it does not connect to Minecraft/Forge. Checksums are integrity checks, not signatures or proof of origin; Base64 is not encryption. No Alpha Launcher, Supabase, rank, permission, Miro or `development` branch changes were made. Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.

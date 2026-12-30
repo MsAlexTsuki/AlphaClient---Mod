@@ -1,0 +1,1 @@
+package com.alpharip.staffmod.Prototypes.backup.BackupRestoreTest;public final class BackupTestFormatter {public String format(BackupTestReport r){if(r==null)return "No report.";StringBuilder b=new StringBuilder(r.toSummary());for(BackupTestIssue i:r.getIssues())b.append("\n- ").append(i.toString());return b.toString();}}

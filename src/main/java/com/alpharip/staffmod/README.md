@@ -2843,3 +2843,35 @@ Backup-related prototypes are grouped under `Prototypes/backup/` to keep them se
 - `backup/README.md` — Folder index for both grouped prototypes.
 
 The relocation does not connect either prototype to live Minecraft runtime behavior or change its implementation status.
+
+
+## BackupRestoreTest — archive validation and isolated restore-test prototype
+
+Folder: `Prototypes/backup/BackupRestoreTest/`
+
+This prototype expands the original Security idea, which only checked whether a string was present, into a versioned text-archive validator and an isolated in-memory restore test. It is separate from the Back Up Minecraft Options prototype: it focuses on validating backup payload structure and exercising a restore path without touching real files.
+
+- **BackupRestoreTest.java** — Main facade; retains the original `inspect(String)` call shape and exposes detailed archive inspection and restore testing.
+- **BackupTestSettings.java** — Configurable payload, entry-count, path-length and per-entry content limits.
+- **BackupTestStatus.java** — Distinguishes PASSED, FAILED, REJECTED and NOT_RUN outcomes.
+- **BackupTestIssue.java** — Stable diagnostic code/message pair for each finding.
+- **BackupTestReport.java** — Immutable result containing status, issues and inspected-entry count.
+- **BackupArchiveEntry.java** — Immutable archive entry with logical path, text content and expected SHA-256 digest.
+- **BackupArchive.java** — Immutable parsed archive version, identifier, entries and archive digest.
+- **BackupArchiveChecksum.java** — UTF-8 SHA-256 generation and checksum comparison.
+- **BackupArchiveCodec.java** — Encodes and decodes the version 1 `ALPHA_BACKUP_ARCHIVE` text format using Base64 fields; it performs no file I/O.
+- **BackupArchivePathPolicy.java** — Rejects absolute paths, drive prefixes, backslashes, empty path segments and dot/traversal segments.
+- **BackupArchiveValidator.java** — Validates payload size, header, supported version, archive ID, entry count, path safety, duplicate paths, entry size, per-entry checksums and archive checksum.
+- **BackupRestoreTarget.java** — Adapter interface separating restore-test logic from its target implementation.
+- **InMemoryBackupRestoreTarget.java** — Synchronized map-backed target used to isolate restore tests from user data.
+- **BackupRestoreExecutor.java** — Validates an archive, applies its entries to the injected target, compares the resulting state and restores the target's previous in-memory snapshot.
+- **BackupRestoreTestCase.java** — Named payload fixture for repeatable validation scenarios.
+- **BackupRestoreTestSuite.java** — Runs multiple validation fixtures and returns immutable reports.
+- **BackupTestHistory.java** — Bounded in-memory history of reports.
+- **BackupTestEvent.java** — Immutable diagnostic event with type, message and timestamp.
+- **BackupTestEventLog.java** — Bounded synchronized event history.
+- **BackupTestFormatter.java** — Converts reports and issue details into readable text.
+- **BackupRestoreTestService.java** — Coordinates archive inspection, restore tests, report history and diagnostic events.
+- **BackupRestoreTestPrototype.java** — Composition root providing safe in-memory defaults.
+
+**Boundaries:** The prototype accepts text supplied by its caller. It does not open, extract, create, overwrite or delete files. Restore tests use an in-memory adapter and do not modify Minecraft options, worlds or other user data. SHA-256 checksums detect content changes but do not authenticate the archive's origin; Base64 is encoding, not encryption. No live Minecraft/Forge adapter, filesystem sandbox, GUI, command, keybind, automatic scheduling, persistent history, Supabase or network integration is included. Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified. See the prototype README for the format and detailed limitations.
