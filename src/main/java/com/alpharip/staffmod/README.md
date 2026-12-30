@@ -3368,3 +3368,21 @@ Folder: `Prototypes/anticheat-clientside/HitDelayIndicator/`
 - `HitDelayReportFormatter.java` — Formats valid/invalid reports and clearly labels unavailable timing data.
 
 The source accepts caller-supplied timestamps and retains only the latest timestamp, latest calculated interval, and number of calls. No combat event source, timing threshold, human baseline, latency compensation, or cheat verdict is defined. Compilation and runtime behavior are unverified.
+
+
+## IceMovementAnalyzer — numeric observation review prototype
+
+Folder: `Prototypes/anticheat-clientside/IceMovementAnalyzer/`
+
+- `IceMovementAnalyzer.java` — Preserves the original non-final class, package, and five public methods: `record(double)`, `size()`, `snapshot()`, `mean()`, and `reset()`. Retains finite-value filtering, insertion-order storage, the unmodifiable defensive-copy snapshot, zero for an empty mean, insertion-order double summation, and clearing behavior. Adds synchronized access, immutable analysis snapshots, and an optional analysis entry point.
+- `IceMovementSnapshot.java` — Holds an immutable defensive copy of observations in their original order.
+- `IceMovementAnalysisSettings.java` — Defines a configurable analysis-only maximum sample count (default 10,000); it does not cap recording.
+- `IceMovementValidation.java` — Stores immutable structural diagnostics and validity.
+- `IceMovementValidator.java` — Checks missing inputs, invalid analysis limits, sample-limit overflow, null values, and non-finite values in externally constructed snapshots.
+- `IceMovementStatistics.java` — Stores count, negative/zero/positive counts, mean, minimum, maximum, and median.
+- `IceMovementAnalysisResult.java` — Combines validation and optional descriptive statistics.
+- `IceMovementAnalysisEngine.java` — Calculates descriptive statistics, retaining insertion-order summation for the mean and sorting only a separate copy for the median.
+- `IceMovementAnalysisService.java` — Exposes default and caller-configurable snapshot analysis.
+- `IceMovementReportFormatter.java` — Formats valid/invalid summaries and explicitly avoids assigning units, ice contact, movement physics, or cheat meaning to the unlabelled values.
+
+The source stores finite caller-supplied doubles only. It does not define units, coordinate meaning, ice-contact state, or an event source. No movement physics or cheat-detection rule is inferred. Compilation and runtime behavior are unverified.

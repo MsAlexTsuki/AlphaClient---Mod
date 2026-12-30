@@ -180,3 +180,10 @@ Expanded the original two-counter tracker into immutable snapshots, counter vali
 Folder: `HitDelayIndicator/` — 9 Java files plus this prototype README.
 
 Expanded the original last-hit timestamp/interval holder into immutable snapshots, structural validation, a descriptive timing summary, result model, analysis engine/service, and report formatter. Preserves the original three public methods and interval calculation semantics. No Minecraft combat event collection or suspicious-delay threshold is implemented. Compilation and runtime behavior are unverified.
+
+
+## IceMovementAnalyzer
+
+Folder: `IceMovementAnalyzer/` — 10 Java files plus this prototype README.
+
+Expanded the original finite-double observation list into immutable snapshots, configurable analysis limits, structural validation, descriptive numeric statistics, a result model, analysis engine/service, and report formatter. Preserves the original five public methods and their finite-value, insertion-order, defensive-copy, mean, and reset behavior. The values remain semantically unlabelled; no ice-contact detection or movement classification is implemented. Compilation and runtime behavior are unverified.

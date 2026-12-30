@@ -4473,3 +4473,24 @@ The original source defines only caller-reported attempt/success booleans and tw
 - Removed the original `SourceIdeas/anticheat Client-Side/HitDelayIndicator.java` after preserving its package, class shape, public API, and behavior.
 
 The original source defines only caller-supplied timestamps, a latest-hit timestamp, a latest interval, and a count of recorded calls. It does not define a Minecraft attack/hit event source, packet timing, target/weapon context, a human reaction baseline, latency compensation, suspicious-delay thresholds, or enforcement policy. No such behavior was invented. No Minecraft/Forge hooks, persistence, networking, Supabase, GUI, HUD, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrency stress testing, and in-game behavior have not been verified.
+
+
+#### IceMovementAnalyzer — numeric observation review prototype
+
+- Expanded the original finite-double observation store into a 10-Java-file standalone prototype under `Prototypes/anticheat-clientside/IceMovementAnalyzer/`.
+- **IceMovementAnalyzer.java** — Preserved the original fully qualified package `com.alpharip.staffmod.staffops.ideas`, non-final class declaration, and all five public methods: `record(double value)`, `size()`, `snapshot()`, `mean()`, and `reset()`. Preserved rejection of NaN and positive/negative infinity, insertion-order storage of accepted finite values, the unmodifiable defensive-copy snapshot, the exact retained-value count, `0.0D` for an empty mean, insertion-order Java double summation/division for non-empty means, and clearing all observations on reset. Added synchronized access, immutable analysis snapshot creation, and an optional analysis entry point.
+- **IceMovementSnapshot.java** — Added an immutable defensive copy of numeric observations that retains original insertion order.
+- **IceMovementAnalysisSettings.java** — Added a configurable analysis-only maximum observation count, defaulting to 10,000. The original recording API remains uncapped.
+- **IceMovementValidation.java** — Added immutable structural diagnostics and an explicit validity state.
+- **IceMovementValidator.java** — Added checks for missing snapshots/settings, non-positive analysis limits, snapshots above the configured limit, null values, and non-finite values in externally constructed snapshots. The original recorder continues to filter non-finite values before storage.
+- **IceMovementStatistics.java** — Added sample count, negative/zero/positive counts, arithmetic mean, minimum, maximum, and median.
+- **IceMovementAnalysisResult.java** — Added an immutable result combining validation diagnostics and optional descriptive statistics.
+- **IceMovementAnalysisEngine.java** — Added descriptive calculations over the snapshot. Mean summation follows insertion order to retain the original method's arithmetic behavior. Median is calculated from a separately sorted copy, leaving recorded order unchanged. Empty samples report zero mean and unavailable minimum, maximum, and median. No ice-contact or movement classification is inferred.
+- **IceMovementAnalysisService.java** — Added a facade supporting default settings and caller-configured analysis settings.
+- **IceMovementReportFormatter.java** — Added readable valid/invalid reports showing available counts and numeric statistics, with an explicit note that unlabelled finite observations do not establish units, ice contact, movement physics, or cheating.
+- Added a dedicated README documenting the preserved class/API, exact finite-value filtering and mean behavior, all ten Java files, example usage, scope boundaries, and verification status.
+- Updated the central StaffMod README and anti-cheat category README.
+- Updated the StaffMod CHANGELOG with a detailed responsibility description for every Java file.
+- Removed the original `SourceIdeas/anticheat Client-Side/IceMovementAnalyzer.java` after preserving its package, class shape, public API, and behavior.
+
+The original source defines only a list of finite caller-supplied doubles. It does not define their units, coordinate system, relationship to ice contact, whether they represent position/velocity/displacement, or how the values are collected. No such interpretation was invented. No Minecraft/Forge hooks, block/material detection, player movement physics, persistence, networking, Supabase, GUI, HUD, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrency stress testing, and in-game behavior have not been verified.
