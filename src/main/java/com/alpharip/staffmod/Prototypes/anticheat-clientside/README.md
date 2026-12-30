@@ -113,3 +113,7 @@ Expanded the original insertion-ordered evidence-note builder into a 10-Java-fil
 
 ## Expanded source idea: DetectionSensitivity
 Expanded the normalized scalar setting into an 9-Java-file standalone prototype under `DetectionSensitivity/`. Preserves the default value (0.5), both constructors, `getValue()`, finite-value rejection and clamping to [0,1]. Adds immutable snapshots, raw-input validation, finite numeric ranges, explicit linear mapping, named caller-configured profiles, an in-memory profile set and report formatting. No built-in detector semantics or presets are invented. Compilation/runtime behavior unverified.
+
+
+## Expanded source idea: DetectionThresholdProfiles
+Expanded the named finite-number threshold map into a 9-Java-file standalone prototype under `DetectionThresholdProfiles/`. Preserves `set`, `get`, and unmodifiable defensive `snapshot` semantics, including trimmed names, duplicate-name replacement, null/blank rejection and finite-value acceptance without an invented numeric range. Adds immutable profile/snapshot models, validation, aggregate statistics, review service and report formatting. Threshold meaning remains detector-specific and undefined. Compilation/runtime behavior unverified.

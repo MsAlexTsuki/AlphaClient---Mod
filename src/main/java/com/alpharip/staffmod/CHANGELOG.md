@@ -4265,3 +4265,24 @@ The original source defines only caller-provided timestamps, categories and desc
 - Removed the original `SourceIdeas/anticheat Client-Side/DetectionSensitivity.java` after preserving its constructors, getter, setter and normalization behavior.
 
 The original source defines only a normalized scalar value. It does not define sensitivity presets, detector-specific thresholds, threshold direction, probability semantics or anticheat policy. The prototype does not invent those semantics or connect the setting to live detection. No persistence, Supabase, GUI, Minecraft/Forge hooks, production Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrency stress testing and in-game behavior have not been verified.
+
+
+
+#### DetectionThresholdProfiles — named threshold registry prototype
+
+- Expanded the original named threshold map into a 9-Java-file standalone prototype under `Prototypes/anticheat-clientside/DetectionThresholdProfiles/`.
+- **DetectionThresholdProfiles.java** — Preserved `set(String, double)`, `get(String)`, and `snapshot()`. Null/blank names and non-finite values are still rejected by `set`; accepted names are trimmed; duplicate names replace existing values; `get` retains null/unknown-name behavior; snapshots remain unmodifiable defensive copies. Added synchronized access, `clear()`, detailed snapshots and an optional review entry point.
+- **DetectionThresholdProfile.java** — Added an immutable single-profile model with a trimmed non-blank name and finite numeric threshold.
+- **DetectionThresholdProfileSnapshot.java** — Added an immutable defensive copy of the complete named threshold map.
+- **DetectionThresholdProfileValidation.java** — Added immutable validation diagnostics and an explicit validity state.
+- **DetectionThresholdProfileValidator.java** — Added checks for missing snapshots, blank profile keys, null values and non-finite values. It deliberately does not impose a universal numeric threshold range.
+- **DetectionThresholdProfileStatistics.java** — Added profile count, minimum, maximum and average values, with an explicit empty-state indicator.
+- **DetectionThresholdProfileResult.java** — Added an immutable result combining validation diagnostics and aggregate statistics.
+- **DetectionThresholdProfileService.java** — Added a review service that analyzes a defensive snapshot and calculates descriptive aggregates only when validation succeeds.
+- **DetectionThresholdProfileReportFormatter.java** — Added readable registry and review reports, including a warning that threshold meaning and safe ranges are detector-specific.
+- Added a dedicated README documenting the original API, validation and storage behavior, all nine Java files, example usage, and limitations.
+- Updated the central StaffMod README and anti-cheat category README.
+- Updated the StaffMod CHANGELOG with detailed descriptions of all nine Java files.
+- Removed the original `SourceIdeas/anticheat Client-Side/DetectionThresholdProfiles.java` after preserving its public API and behavior.
+
+The original source defines only a map of trimmed names to finite doubles. It defines no units, detector mapping, default profiles, numeric bounds, threshold direction, probability semantics or enforcement policy. The prototype does not invent these semantics, evaluate player behavior, connect values to detectors, or trigger alerts/punishments. No persistence, Supabase, GUI, live Minecraft/Forge hooks, production Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrency stress testing and in-game behavior have not been verified.

@@ -3192,3 +3192,19 @@ Folder: `Prototypes/anticheat-clientside/DetectionSensitivity/`
 - **DetectionSensitivityReportFormatter.java** — Formats value/profile reports and warns that sensitivity is not a probability or cheat score.
 
 The source defines only a normalized scalar setting; no detector presets or gameplay semantics were present. No persistence, Supabase, GUI, live Minecraft/Forge hooks, production Core, Alpha Launcher, rank or permission integration. Compilation, tests, Java 8/Forge compatibility, concurrency and in-game behavior remain unverified.
+
+
+## DetectionThresholdProfiles
+Folder: `Prototypes/anticheat-clientside/DetectionThresholdProfiles/`
+
+- **DetectionThresholdProfiles.java** — Preserves original `set`, `get`, and defensive unmodifiable `snapshot` behavior; adds synchronized access, clear, detailed snapshot and review methods.
+- **DetectionThresholdProfile.java** — Represents one immutable named finite threshold.
+- **DetectionThresholdProfileSnapshot.java** — Holds an immutable defensive map copy.
+- **DetectionThresholdProfileValidation.java** — Stores immutable validation diagnostics.
+- **DetectionThresholdProfileValidator.java** — Checks missing snapshots, blank keys, null values and non-finite values without inventing allowed ranges.
+- **DetectionThresholdProfileStatistics.java** — Stores profile count, minimum, maximum and average.
+- **DetectionThresholdProfileResult.java** — Combines validation and statistics.
+- **DetectionThresholdProfileService.java** — Reviews snapshots and computes descriptive aggregates.
+- **DetectionThresholdProfileReportFormatter.java** — Formats stored values and review output with detector-specific interpretation warnings.
+
+The source defines a generic finite numeric registry only; it defines no units, detector mapping, safe ranges or enforcement policy. No persistence, Supabase, GUI, live Minecraft/Forge hooks, production Core, Alpha Launcher, rank or permission integration. Compilation, tests, Java 8/Forge compatibility, concurrency and in-game behavior remain unverified.
