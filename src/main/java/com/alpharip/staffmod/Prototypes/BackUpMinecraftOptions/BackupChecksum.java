@@ -1,0 +1,5 @@
+package com.alpharip.staffmod.Prototypes.BackUpMinecraftOptions;
+import java.nio.charset.StandardCharsets;import java.security.*;import java.util.Map;
+public final class BackupChecksum {public String calculate(OptionSnapshot s){if(s==null)throw new IllegalArgumentException("Snapshot required");try{MessageDigest d=MessageDigest.getInstance("SHA-256");for(Map.Entry<String,String>e:s.getValues().entrySet()){update(d,e.getKey());update(d,e.getValue());}StringBuilder b=new StringBuilder();for(byte x:d.digest())b.append(String.format("%02x",x&255));return b.toString();}catch(NoSuchAlgorithmException e){throw new IllegalStateException(e);}}
+ private void update(MessageDigest d,String v){byte[]a=v.getBytes(StandardCharsets.UTF_8);int n=a.length;d.update((byte)(n>>>24));d.update((byte)(n>>>16));d.update((byte)(n>>>8));d.update((byte)n);d.update(a);}
+}
