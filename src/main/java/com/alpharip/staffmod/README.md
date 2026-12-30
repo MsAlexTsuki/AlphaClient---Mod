@@ -2702,3 +2702,33 @@ Folder: `Prototypes/AlphaDetectionLaboratory/`
 The prototype preserves the original string-record API and adds caller-defined experiments, timestamped numeric observations, an explicit evaluator boundary, structured run history, filters, statistics, immutable snapshots, and bounded diagnostics. It does not collect live Minecraft data or implement cheat detection. See the prototype README for the usage example and boundaries.
 
 Updated branch inventory after this transfer: **4,275 Java files** across **283 Java-containing folders**.
+
+
+## Daily Best Kill Streak
+
+Prototype folder: `Prototypes/DailyBestKillStreak/`
+
+Expanded the original daily streak counter into a standalone service-oriented prototype. The original `startDay(LocalDate)`, `recordKill()`, `recordDeath()` and getter API is preserved in a compatibility copy. The service tracks records by caller-supplied subject ID and calendar date, retaining previous days.
+
+### Java files
+- **DailyBestKillStreakPrototype.java** — Composition root wiring settings, repository, history, diagnostics, date provider and service.
+- **DailyBestKillStreak.java** — Compatibility copy of the original public API and behavior.
+- **KillStreakSettings.java** — Immutable subject, history and diagnostic retention limits.
+- **KillStreakDateProvider.java** and **SystemKillStreakDateProvider.java** — Injectable date boundary and JVM-local default.
+- **DailyKillStreak.java** — Immutable per-subject/per-date state with current/best streak and kill/death totals.
+- **KillStreakSession.java** — Internal mutable event accumulator converted to immutable daily state.
+- **KillStreakRecord.java** — Immutable individual kill/death history record.
+- **KillStreakValidationIssue.java**, **KillStreakValidationResult.java** and **KillStreakValidator.java** — Field-specific findings, immutable validation result and shared input checks.
+- **KillStreakResultCode.java** and **KillStreakResult.java** — Typed operation outcomes and optional daily snapshot.
+- **KillStreakRepository.java** and **InMemoryKillStreakRepository.java** — Replaceable storage contract and synchronized process-local implementation.
+- **KillStreakHistory.java**, **KillStreakHistoryEntry.java** and **InMemoryKillStreakHistory.java** — Bounded newest-first event history with local sequence numbers.
+- **KillStreakStatistics.java** and **KillStreakAnalytics.java** — Aggregate model and calculation of kills/deaths, highest daily best/current streak and average daily best.
+- **KillStreakSnapshot.java** — Immutable subject-level view of daily records and statistics.
+- **KillStreakQuery.java** and **KillStreakFilter.java** — Case-insensitive subject filter and bounded result selection.
+- **KillStreakEventType.java**, **KillStreakEvent.java** and **KillStreakEventLog.java** — Typed diagnostic categories, immutable events and bounded local log.
+- **KillStreakFormatter.java** — Human-readable daily and aggregate summaries.
+- **KillStreakCsvExporter.java** — In-memory CSV text generation; no file is written.
+- **DailyKillStreakService.java** — Coordinates validation, per-day state updates, kill/death counting, best-streak preservation, storage, history, diagnostics, snapshots and explicit daily removal.
+
+### Behavior and boundaries
+A kill increments current streak and daily kills and updates the daily best when exceeded. A death resets current streak, increments daily deaths and leaves best unchanged. Records are separate per subject/date. All observations are caller-supplied; no Minecraft/Forge collection, packet inspection, server-side inference or punishments are added. Storage is in memory; no GUI, keybind, command, Supabase, network, production registration, Core/`development`, Alpha Launcher or rank/permission changes. Compilation, tests, Java 8/Forge compatibility and in-game behavior have not been verified.
