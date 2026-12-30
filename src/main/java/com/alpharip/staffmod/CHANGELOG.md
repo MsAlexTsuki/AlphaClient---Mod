@@ -3502,9 +3502,15 @@ Expanded the 54 feature prototypes beyond the original class + adapter + validat
 - Updated all **54 feature module adapters** and all **54 feature validators**.
 - Added **2 shared Core Java files** and updated the Core composition root.
 - Updated all **54 feature READMEs**, the parent Detection Center README and the Core README.
-- Updated the central root README inventory from **2,887 Java files across 289 Java-containing folders** to **3,157 Java files across 289 Java-containing folders**. The inventory scope remains `src/main/java/com/alpharip/staffmod/` excluding `staffops/`.
+- Updated the central root README inventory from **2,887 Java files across 289 Java-containing folders** to **3,159 Java files across 289 Java-containing folders**. The inventory scope remains `src/main/java/com/alpharip/staffmod/` excluding `staffops/`.
 
 ### Functional and verification boundaries
 Each module now has a feature-local bounded record repository, timestamped records, filters, analytics and a named service operation. Publishing through a registered module stores a feature-local record and emits the same accepted event to the common bus. The workspace indexes those shared events, making cross-feature search and aggregate counts available. The feature service record stream is an additional expanded workflow; it does not silently alter the original component's existing storage behavior.
 
 The work remains a prototype framework. No live Minecraft/Forge hooks, packet inspection, player tracking, automatic cheat verdicts, punishments, screenshot capture implementation, filesystem import/export, persistence, network transport, Supabase, GUI or production registration were added. Permission decisions remain caller-supplied and Alpha rank/permission rules are unchanged. The privacy filter is basic. Compilation, automated tests, Java 8 compatibility and in-game behavior have **not** been verified.
+
+
+### Detection Center hardening and inventory correction
+- Updated all 54 feature record constructors to apply the shared basic privacy filter before retaining payload text in their feature repositories. This reduces accidental retention of obvious token/password/secret/authorization key-value values; it is not comprehensive redaction.
+- Bounded the cross-feature workspace index to the latest 5,000 events, matching the shared bus history capacity and preventing an unbounded in-memory event index.
+- Corrected the verified Java inventory to **3,159 Java files across 289 Java-containing folders**. The count includes the two additional Core workspace Java files.
