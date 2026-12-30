@@ -3673,3 +3673,8 @@ Expanded `RotationPacketAnalyzer` into `Prototypes/anticheat-clientside/Rotation
 ## SlimeMovementAnalyzer — Client-side Anti-Cheat Prototype
 
 Expanded `SlimeMovementAnalyzer` into `Prototypes/anticheat-clientside/SlimeMovementAnalyzer/` with ten Java files and a dedicated README. Preserves the original five-method finite-double collector API, including NaN/infinity filtering, insertion order, unmodifiable defensive-copy snapshots, empty mean of zero and reset behavior. Adds immutable snapshots, bounded analysis settings, validation, indexed observations, descriptive statistics, adjacent-value differences, immutable results, a service layer and report formatting. The source does not define the meaning or units of its numeric values; no slime-block physics, movement threshold or cheat verdict is assumed. Compilation and runtime behavior are unverified.
+
+
+## SpeedAnalyzer — Client-side Anti-Cheat Prototype
+
+Expanded `SpeedAnalyzer` into `Prototypes/anticheat-clientside/SpeedAnalyzer/` with ten Java files and a dedicated README. Preserves the original public final class and exact scalar `blocksPerSecond` behavior, including returning zero for non-positive elapsed milliseconds and otherwise using 3D Euclidean distance converted to blocks per second. Adds timestamped position samples, immutable snapshots, bounded analysis settings, input validation, per-interval speed measurements, descriptive statistics, immutable result aggregation, an analysis service and readable reports. The source does not collect player coordinates or define legitimate movement limits; no game-context adjustments, thresholds or cheat verdicts are assumed. Compilation and runtime behavior are unverified.

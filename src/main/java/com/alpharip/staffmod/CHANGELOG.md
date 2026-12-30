@@ -5294,3 +5294,26 @@ Created `Prototypes/anticheat-clientside/SlimeMovementAnalyzer/` with ten Java f
 - Removed the original `SourceIdeas/anticheat Client-Side/SlimeMovementAnalyzer.java` after preserving its public API and behavior in the prototype.
 
 The original source stores generic finite doubles and does not specify their physical meaning. The prototype therefore does not collect slime-block contacts, player positions, velocity, acceleration, friction, bounce, collision, tick timing or world state. It does not invent a slime movement formula, expected range, cheat threshold or cheating classification. No live Minecraft/Forge hooks, packet interception, GUI/HUD, persistence, Supabase, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency and in-game behavior have not been verified.
+
+
+## SpeedAnalyzer — Expanded position-derived speed analysis prototype
+
+Created `Prototypes/anticheat-clientside/SpeedAnalyzer/` with ten Java files and a dedicated README.
+
+- **SpeedAnalyzer.java** — Preserves the original public final class and exact `blocksPerSecond` method signature and calculation. A non-positive elapsed duration still returns `0.0D`; otherwise the method calculates three-dimensional Euclidean displacement from the supplied coordinates and converts it to blocks per second. Adds a separate sequence-analysis entry point without changing the scalar method.
+- **SpeedPositionSample.java** — Introduces an immutable timestamped X/Y/Z position observation and a finite-coordinate check used by the new sequence-analysis validation path.
+- **SpeedPositionSnapshot.java** — Creates an immutable defensive copy of caller-supplied position samples while preserving their original order.
+- **SpeedAnalysisSettings.java** — Adds a caller-configured maximum sample count to bound sequence analysis. It does not define a legitimate speed cap.
+- **SpeedValidation.java** — Stores immutable validation diagnostics with stable issue codes, messages and affected sample indexes.
+- **SpeedPositionValidator.java** — Validates required inputs, positive sample limits, sample-count bounds, null entries and finite position coordinates before the new analysis path proceeds.
+- **SpeedMeasurement.java** — Represents one interval between adjacent samples, including source indexes, elapsed milliseconds, 3D displacement in blocks and calculated blocks per second.
+- **SpeedStatistics.java** — Calculates interval count, minimum, maximum, arithmetic mean, median and range from the calculated speed measurements.
+- **SpeedAnalysisResult.java** — Bundles the validation outcome, immutable interval measurements and descriptive speed statistics.
+- **SpeedAnalysisService.java** — Coordinates validation and consecutive-sample calculations, then formats a readable report with measurement totals, descriptive statistics and validation diagnostics.
+
+- Added a dedicated README describing the original API, every Java file, a usage example, calculation semantics and limitations.
+- Updated the central StaffMod README and the client-side anti-cheat category README.
+- Updated the remaining SourceIdeas Java-file count from 5 to 4.
+- Removed the original `SourceIdeas/anticheat Client-Side/SpeedAnalyzer.java` after preserving its public API and behavior in the prototype facade.
+
+The prototype only processes positions and elapsed times supplied by its caller. It does not read live player coordinates, capture packets or account for game mode, potion effects, sprinting, knockback, collisions, liquids, ladders, vehicles, teleports or server-side movement rules. No legitimate speed threshold, anomaly verdict or cheating classification was invented. No live Minecraft/Forge hooks, GUI/HUD, persistence, Supabase, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, timestamp overflow, concurrency and in-game behavior have not been verified.
