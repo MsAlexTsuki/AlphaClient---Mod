@@ -236,7 +236,7 @@ Call `DetectionCenter.getWorkflow().processSignal(...)` with a caller-supplied s
 
 1. **DetectionEventCapture** — applies the caller's include/exclude event-type policy.
 2. **DetectionBlacklist**, **DetectionWhitelist** and **DetectionIgnoreList** — evaluate the supplied identifier sets. Whitelist enforcement is opt-in through `whitelistRequired`.
-3. **DetectionEventDeduplicator** — fingerprints the normalized event and checks previously recorded fingerprints.
+3. **DetectionEventDeduplicator** — creates a SHA-256 fingerprint from the normalized event and checks previously recorded fingerprints.
 4. **DetectionCooldown** — checks the last accepted timestamp for the same identifier and records allowed/blocked decisions.
 5. **DetectionAlertLevels** and **DetectionAlertEscalation** — combine score-derived severity with repeat-alert thresholds.
 6. **DetectionAlertSuppression** — checks the caller-supplied suppression window.

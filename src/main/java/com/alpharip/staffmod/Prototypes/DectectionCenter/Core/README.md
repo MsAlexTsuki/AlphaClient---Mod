@@ -19,8 +19,8 @@ The Core is the shared infrastructure for all 54 feature prototypes.
 - **DetectionCenterWorkspaceSnapshot.java** — immutable cross-feature totals, first/last timestamps and counts by module and event type.
 
 ## Coordinated signal-to-alert workflow
-- **DetectionCenterWorkflow.java** — composes 16 typed feature modules and coordinates capture policy, blacklist/whitelist/ignore checks, fingerprint deduplication, per-identifier cooldown, score severity, repeat-count escalation, suppression, routing, alert creation and downstream audit records. Every accepted module publication is indexed by the shared workspace.
-- **DetectionCenterWorkflowPolicy.java** — immutable caller-supplied include/exclude lists, identifier policies, cooldown/suppression windows, escalation thresholds and severity destinations. The default policy is permissive and does not invent player lists or routing destinations.
+- **DetectionCenterWorkflow.java** — composes 16 typed feature modules and coordinates capture policy, blacklist/whitelist/ignore checks, SHA-256 fingerprint deduplication, per-identifier cooldown, score severity, repeat-count escalation, suppression, routing, alert creation and downstream audit records. Every accepted module publication is indexed by the shared workspace.
+- **DetectionCenterWorkflowPolicy.java** — immutable caller-supplied include/exclude lists, identifier policies, cooldown/suppression windows, escalation thresholds and severity destinations. The default policy is permissive, does not invent player lists or routing destinations, and leaves repeat-count escalation inactive until the caller supplies thresholds.
 - **DetectionCenterWorkflowResult.java** — immutable outcome with status, reason, fingerprint, severity, destination, occurrence count and completed workflow stages.
 
 `DetectionCenter.getWorkflow()` exposes the coordinator. Call `processSignal(...)` to run a signal through the complete prototype workflow. The policy's whitelist requirement is opt-in; identifier lists and suppression windows are supplied by the caller. Cooldown state is derived from previously accepted workflow records in the local repository.

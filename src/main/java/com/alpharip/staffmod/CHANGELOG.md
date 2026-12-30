@@ -3635,3 +3635,9 @@ Added a second coordinated workflow for staff investigation preparation.
 - Review-mode checks report whether the supplied mode/confirmation permits editing or finalization; no external review is finalized.
 - No Minecraft/Forge hooks, network access, Supabase, GUI, production registration, automatic cheat verdicts or punishments are added.
 - Compilation, automated tests, Java 8 compatibility and in-game behavior have not been verified.
+
+
+### Workflow correctness refinements
+- **DetectionEventDeduplicator/EventDeduplicatorEngine.java** — replaced the 32-bit `String.hashCode()` fingerprint with a normalized SHA-256 fingerprint, reducing collision risk in the signal deduplication workflow.
+- **Core/DetectionCenterWorkflowPolicy.java** — changed default repeat-escalation thresholds to an effectively inactive configuration. Callers must explicitly provide escalation thresholds instead of inheriting invented defaults; score-derived severity remains available through DetectionAlertLevels.
+- **README.md**, **DectectionCenter/README.md** and **Core/README.md** — corrected the Detection Center architecture summary to nine Java files per feature, eighteen Core files and both coordinated workflows.

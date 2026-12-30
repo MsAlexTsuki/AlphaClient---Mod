@@ -28,7 +28,7 @@ public final class DetectionCenterWorkflowPolicy {
         this(Collections.<String>emptySet(), Collections.<String>emptySet(),
              Collections.<String>emptySet(), Collections.<String>emptySet(),
              Collections.<String>emptySet(), false, 0L, -1L, 0L,
-             1, 3, 5, 10, Collections.<String, String>emptyMap(), "UNROUTED");
+             Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE, Collections.<String, String>emptyMap(), "UNROUTED");
     }
 
     public DetectionCenterWorkflowPolicy(Set<String> includedEventTypes,
