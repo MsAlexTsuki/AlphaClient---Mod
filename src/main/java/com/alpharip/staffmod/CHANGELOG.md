@@ -5317,3 +5317,26 @@ Created `Prototypes/anticheat-clientside/SpeedAnalyzer/` with ten Java files and
 - Removed the original `SourceIdeas/anticheat Client-Side/SpeedAnalyzer.java` after preserving its public API and behavior in the prototype facade.
 
 The prototype only processes positions and elapsed times supplied by its caller. It does not read live player coordinates, capture packets or account for game mode, potion effects, sprinting, knockback, collisions, liquids, ladders, vehicles, teleports or server-side movement rules. No legitimate speed threshold, anomaly verdict or cheating classification was invented. No live Minecraft/Forge hooks, GUI/HUD, persistence, Supabase, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, timestamp overflow, concurrency and in-game behavior have not been verified.
+
+
+## StrafePatternAnalyzer — Expanded scalar-sequence analysis prototype
+
+Created `Prototypes/anticheat-clientside/StrafePatternAnalyzer/` with ten Java files and a dedicated README.
+
+- **StrafePatternAnalyzer.java** — Preserves the original public class and all five methods. `addObservation` continues accepting finite doubles and silently ignoring NaN and infinities. `getObservations` continues returning an unmodifiable defensive copy in insertion order. `getObservationCount`, `getAverage` (including 0.0 for an empty collection) and `clear` retain their original behavior. Adds an optional sequence-analysis entry point.
+- **StrafePatternSnapshot.java** — Stores an immutable defensive copy of the supplied scalar observations and preserves their order.
+- **StrafePatternSettings.java** — Provides a configurable maximum observation count to bound one analysis run. It does not define a strafe speed, angle or movement threshold.
+- **StrafePatternValidation.java** — Represents validation outcome and immutable diagnostics with issue codes, descriptions and observation indexes.
+- **StrafePatternValidator.java** — Checks required snapshot/settings inputs, a positive observation limit, the configured maximum count, null entries and non-finite values in externally constructed snapshots. This validation is additive; it does not change the legacy collector's input filtering.
+- **StrafePatternSample.java** — Represents each accepted numeric value together with its original sequence index.
+- **StrafePatternDelta.java** — Stores the raw difference between adjacent values and their indexes. No physical unit or strafe interpretation is assigned.
+- **StrafePatternStatistics.java** — Calculates count, minimum, maximum, arithmetic mean, median, population variance, population standard deviation and range.
+- **StrafePatternResult.java** — Bundles the validation result, immutable indexed samples, immutable adjacent-difference records and descriptive statistics.
+- **StrafePatternService.java** — Runs validation-gated analysis, calculates adjacent differences and formats a readable report with diagnostics and an explicit non-verdict boundary.
+
+- Added a dedicated README documenting the preserved API, every Java file, example usage, scalar-sequence semantics and limitations.
+- Updated the central StaffMod README and the client-side anti-cheat category README.
+- Updated the remaining SourceIdeas Java-file count from 4 to 3.
+- Removed the original `SourceIdeas/anticheat Client-Side/StrafePatternAnalyzer.java` after preserving its public API and behavior in the expanded prototype facade.
+
+The original source contains only opaque numeric observations; it provides no timestamps, units, axes, yaw, velocity, acceleration, friction model, strafe formula or detection threshold. Accordingly, the prototype reports descriptive numeric properties only. It does not capture live Minecraft movement, intercept packets, label patterns as suspicious or issue cheat verdicts. No GUI/HUD, persistence, Supabase, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency and in-game behavior have not been verified.

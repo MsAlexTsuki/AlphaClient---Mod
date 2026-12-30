@@ -43,7 +43,7 @@ The original `staffops/ideas/anticheat Client-Side/` folder was moved intact to:
 
 `SourceIdeas/anticheat Client-Side/`
 
-It originally contained 63 files. ClickSequenceAnalyzer.java, CombatAwareDetection.java, CombatPacketAnalyzer.java, CombatPatternAnalyzer.java, ContainerInteractionAnalyzer.java and ContainerTimingAnalyzer.java have been expanded into standalone prototypes and removed from SourceIdeas; 6 Java source ideas remain, plus this README. Remaining files are retained as source ideas and are not described as production-ready or automatically integrated.
+It originally contained 63 files. ClickSequenceAnalyzer.java, CombatAwareDetection.java, CombatPacketAnalyzer.java, CombatPatternAnalyzer.java, ContainerInteractionAnalyzer.java and ContainerTimingAnalyzer.java have been expanded into standalone prototypes and removed from SourceIdeas; 3 Java source ideas remain, plus this README. Remaining files are retained as source ideas and are not described as production-ready or automatically integrated.
 
 ## Important distinctions
 
@@ -464,7 +464,7 @@ Expanded into `RotationConsistencyScore/` with eighteen Java files and a dedicat
 
 ## Expanded source idea: RotationPacketAnalyzer
 
-Expanded into `RotationPacketAnalyzer/` with nine Java files and a dedicated README. Preserves the original collector class, nested `RotationSample` model, public fields/constructor and `recordRotation`, `getSamples`, `clear` behavior: samples are accepted unchanged, kept in insertion order, returned through an unmodifiable defensive copy, and the collector remains unsynchronized. Adds immutable snapshots, analysis-only sample limits, validation diagnostics, indexed observations, raw adjacent yaw/pitch and timestamp differences, descriptive yaw/pitch/magnitude distributions, index-window selection, before/after comparison, immutable results, a service layer and report formatting. Yaw wraparound is not normalized and no angle units, packet source, cadence or cheat threshold are invented. No live packet interception or cheat verdict is implemented. Compilation and runtime behavior are unverified. Remaining SourceIdeas Java files: 4.
+Expanded into `RotationPacketAnalyzer/` with nine Java files and a dedicated README. Preserves the original collector class, nested `RotationSample` model, public fields/constructor and `recordRotation`, `getSamples`, `clear` behavior: samples are accepted unchanged, kept in insertion order, returned through an unmodifiable defensive copy, and the collector remains unsynchronized. Adds immutable snapshots, analysis-only sample limits, validation diagnostics, indexed observations, raw adjacent yaw/pitch and timestamp differences, descriptive yaw/pitch/magnitude distributions, index-window selection, before/after comparison, immutable results, a service layer and report formatting. Yaw wraparound is not normalized and no angle units, packet source, cadence or cheat threshold are invented. No live packet interception or cheat verdict is implemented. Compilation and runtime behavior are unverified. Remaining SourceIdeas Java files: 3.
 
 
 ## Expanded source idea: SlimeMovementAnalyzer
@@ -475,3 +475,8 @@ Expanded into `SlimeMovementAnalyzer/` with ten Java files and a dedicated READM
 ## Expanded source idea: SpeedAnalyzer
 
 Expanded into `SpeedAnalyzer/` with ten Java files and a dedicated README. Preserves the original public final class and exact `blocksPerSecond(x1, y1, z1, x2, y2, z2, elapsedMillis)` behavior: non-positive elapsed time returns 0.0; otherwise it calculates 3D Euclidean displacement and converts it to blocks per second. Adds immutable timestamped position samples and snapshots, bounded sequence-analysis settings, validation diagnostics, interval measurements, descriptive speed statistics, immutable results, a service layer and report formatting. The sequence analysis preserves sample order and does not invent game context, legal speed thresholds or cheat verdicts. No live player data collection is added. Compilation and runtime behavior are unverified.
+
+
+## Expanded source idea: StrafePatternAnalyzer
+
+Expanded the original finite-double observation collector into `StrafePatternAnalyzer/` with ten Java files and a dedicated README. Preserves the original five-method public API: finite values are accepted, NaN and infinities are ignored, observations remain in insertion order, retrieval returns an unmodifiable defensive copy, an empty average is 0.0, and clear removes all observations. Adds immutable snapshots, bounded analysis settings, validation diagnostics, indexed scalar samples, adjacent raw differences, descriptive statistics (minimum, maximum, mean, median, population variance, standard deviation and range), immutable results and report formatting. The source defines no units, timestamps, strafe physics or cheat thresholds, so observations remain opaque numeric values. No live game collection or cheat verdicts are included. Compilation and runtime behavior are unverified.
