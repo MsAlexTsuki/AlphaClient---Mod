@@ -2388,3 +2388,53 @@ Created `Prototypes/ClickBurstAnalyzer/` with 29 Java files and a dedicated READ
 The new analyzer works only with timestamp lists explicitly supplied by a caller. It validates input, calculates session and interval statistics, creates a timeline distribution, identifies windows meeting configured count/CPS thresholds, and formats descriptive reports. A qualifying window is not a cheat verdict or proof of misconduct. There are no live mouse/Forge hooks, packet inspection, player identification, automated alerts, punishments, GUI, disk/database persistence, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher or rank/permission changes.
 
 Repository structure and documentation are prepared for verification. Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
+
+
+## ClickConsistencyAnalyzer Prototype
+
+Created `Prototypes/ClickConsistencyAnalyzer/` with 32 Java files and a dedicated README. The original source was a generic non-negative sample collector with five public methods. It did not define the sample unit or include a timing-consistency calculation. The compatibility facade preserves the original behavior; timestamp analysis is implemented separately and requires an explicit `ClickConsistencySession` supplied by a caller.
+
+### Java files created — detailed change record
+
+- **ClickConsistencyAnalyzer.java** — Preserves the original generic non-negative sample collector and all five public methods; the original sample unit remains unspecified.
+- **ClickConsistencySettings.java** — Defines immutable session-size, history-retention, rolling-window and change-threshold settings with bounded values.
+- **ClickConsistencySession.java** — Carries an immutable session identifier, caller-supplied millisecond timestamps and capture timestamp.
+- **ClickConsistencyValidationIssue.java** — Identifies one invalid session field or timestamp index with an explanatory message.
+- **ClickConsistencyValidationResult.java** — Exposes immutable validation issues and a validity check.
+- **ClickConsistencyValidator.java** — Validates required IDs, configured sample limits, non-negative non-null timestamps, non-decreasing timestamp order and capture time.
+- **ClickIntervalSample.java** — Represents the elapsed duration and source indexes of one adjacent-click interval.
+- **ClickConsistencyBand.java** — Defines neutral variability bands, including an insufficient-data state; these do not classify player intent.
+- **ClickConsistencyStatistics.java** — Stores session click count, interval count, elapsed time and whole-session average CPS.
+- **ClickIntervalStatistics.java** — Stores interval minimum, maximum, mean, median, standard deviation, coefficient of variation, median absolute deviation and interval-derived CPS.
+- **ClickConsistencyScore.java** — Provides a bounded descriptive regularity index derived from interval variability and its neutral variability band.
+- **ClickConsistencyWindow.java** — Stores interval count, time boundaries, mean interval and coefficient of variation for one rolling window.
+- **ClickConsistencyChange.java** — Describes the absolute variability change between adjacent rolling windows.
+- **ClickConsistencyChangeDetector.java** — Finds adjacent rolling windows whose coefficient-of-variation difference meets the configured threshold.
+- **ClickIntervalDistributionBucket.java** — Represents the number of intervals in one duration range.
+- **ClickIntervalDistribution.java** — Exposes an immutable interval histogram.
+- **ClickConsistencyAnalysis.java** — Combines session totals, interval statistics, descriptive score, rolling windows, change markers and histogram.
+- **ClickConsistencyAnalyzerEngine.java** — Builds adjacent intervals and calculates aggregate metrics, median absolute deviation, variability, rolling windows, change markers and interval distribution.
+- **ClickConsistencyResultCode.java** — Defines typed accepted and rejected analysis/session operation outcomes.
+- **ClickConsistencyResult.java** — Returns a typed operation code, explanation and optional analysis payload.
+- **ClickConsistencyRepository.java** — Defines the replaceable save/find/list/remove/clear session-storage contract.
+- **InMemoryClickConsistencyRepository.java** — Implements synchronized insertion-ordered process-local session storage and defensive list snapshots.
+- **ClickConsistencyQuery.java** — Carries an optional normalized session-ID substring.
+- **ClickConsistencyFilter.java** — Filters session snapshots case-insensitively without mutating repository contents.
+- **ClickConsistencyHistoryEntry.java** — Associates an analysis with the caller-supplied analysis timestamp.
+- **ClickConsistencyHistory.java** — Defines add/list/clear operations for analysis history.
+- **InMemoryClickConsistencyHistory.java** — Maintains synchronized newest-first analysis history with a configured retention limit.
+- **ClickConsistencyEventType.java** — Defines local accepted, rejected and history-cleared diagnostic event categories.
+- **ClickConsistencyEvent.java** — Stores one immutable local diagnostic event with session ID, message and timestamp.
+- **ClickConsistencyEventLog.java** — Maintains a synchronized bounded process-local diagnostic log.
+- **ClickConsistencyReportFormatter.java** — Formats session totals, interval variability, score, rolling windows and detected changes into readable text.
+- **ClickConsistencyService.java** — Coordinates validation, analysis, optional repository storage, filtering, bounded history, diagnostics and report formatting.
+
+### Other repository changes
+- Added `src/main/java/com/alpharip/staffmod/Prototypes/ClickConsistencyAnalyzer/README.md` with preserved API details, processing flow, metric definitions, usage example, every Java-file responsibility and integration boundaries.
+- Updated the root `README.md` with the prototype overview and recalculated repository inventory: 2620 Java files across 231 Java-containing folders (scope: `com/alpharip/staffmod/` excluding `staffops/`).
+- Removed the original source `src/main/java/com/alpharip/staffmod/staffops/ideas/anticheat Client-Side/ClickConsistencyAnalyzer.java` after preserving its five public methods and generic sample behavior in the compatibility facade.
+
+### Scope and verification
+The new pipeline validates caller-supplied timestamps, calculates interval distribution and robust variability metrics, creates rolling windows, compares adjacent windows and produces a text report. The descriptive consistency index is derived from coefficient of variation; it is not a probability, confidence value or cheat verdict. Variability labels are not calibrated against players and cannot establish automation. There are no live mouse/Forge hooks, packet inspection, player identification, automated alerts, punishments, GUI, disk/database persistence, Supabase, network activity, telemetry, production registration, AlphaClient Core, `development`, Alpha Launcher or rank/permission changes.
+
+Repository structure and documentation are prepared for verification. Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
