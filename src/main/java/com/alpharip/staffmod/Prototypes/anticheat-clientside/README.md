@@ -420,3 +420,8 @@ Expanded `PacketCounter` into a standalone folder with sixteen Java files and a 
 ## PacketGapAnalyzer
 
 Expanded `PacketGapAnalyzer` into a standalone folder with sixteen Java files and a dedicated README. Preserves `add(String)`, `snapshot()`, `size()` and `clear()`, including ignored null/blank input, trimming, insertion order, unmodifiable defensive-copy snapshots and original unsynchronized/unbounded collection behavior. Adds immutable snapshots, indexed observations, validation, analysis-only limits, duplicate detection, descriptive string-length statistics, substring filtering, index-window selection, an analysis service and report formatting. The source does not define timestamps, units or numeric gap semantics; no packet rate or cheat verdict is inferred. Compilation and runtime behavior are unverified. Remaining SourceIdeas Java files: 15.
+
+
+## PacketOrderAnalyzer
+
+Expanded `PacketOrderAnalyzer` into a standalone folder with seventeen Java files and a dedicated README. Preserves `recordSequence(long)`, `getSequenceNumbers()`, `isNonDecreasing()` and `clear()`, including all-long acceptance, insertion order, unmodifiable defensive-copy retrieval, strict decrease detection and original unsynchronized/unbounded behavior. Adds immutable snapshots, validation, analysis-only limits, indexed adjacent transitions with overflow-safe deltas, increasing/equal/decreasing statistics, index-window selection, transition filtering, snapshot comparison, an analysis service and reporting. No packet protocol, capture, wraparound rule or cheat verdict is invented. Compilation and runtime behavior are unverified. Remaining SourceIdeas Java files: 14.

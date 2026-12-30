@@ -5008,3 +5008,32 @@ Created `Prototypes/anticheat-clientside/PacketGapAnalyzer/` with sixteen Java f
 - Removed the original `SourceIdeas/anticheat Client-Side/PacketGapAnalyzer.java` after preserving its public API and behavior.
 
 The original source stores textual observations only. It ignores null/blank input, trims accepted values and returns an unmodifiable defensive copy in insertion order. It does not parse numeric values, record timestamps, specify time units or calculate packet gaps/rates. No network timing semantics or cheat verdict were invented. No live Minecraft/Forge integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrent access behavior and in-game behavior have not been verified.
+
+
+## PacketOrderAnalyzer — Expanded sequence-order analysis prototype
+
+Created `Prototypes/anticheat-clientside/PacketOrderAnalyzer/` with seventeen Java files and a dedicated README.
+
+- **PacketOrderAnalyzer.java** — Preserves the original public class and all four methods: recordSequence(long), getSequenceNumbers(), isNonDecreasing(), and clear(). Preserves acceptance of all long values, insertion order, unmodifiable defensive-copy retrieval, strict decrease detection and unsynchronized collection behavior. Adds snapshot and analysis entry points.
+- **PacketOrderSnapshot.java** — Adds an immutable defensive copy of caller-supplied sequence identifiers.
+- **PacketOrderSettings.java** — Adds an analysis-only maximum sequence count (default 10,000) and optional adjacent-transition details; it does not cap the original collector.
+- **PacketOrderValidation.java** — Represents immutable validation status and diagnostics.
+- **PacketOrderValidator.java** — Checks missing inputs, invalid analysis limits, oversized snapshots and null entries in externally constructed snapshots.
+- **PacketOrderTransition.java** — Represents an adjacent pair with original indices and an exact BigInteger delta, avoiding overflow when subtracting extreme long values.
+- **PacketOrderStatistics.java** — Stores sequence count, increasing/equal/decreasing transition counts, minimum and maximum identifiers, and exact total adjacent delta.
+- **PacketOrderAnalysisResult.java** — Combines validation, optional statistics, immutable transition details and the non-decreasing result.
+- **PacketOrderAnalysisEngine.java** — Evaluates adjacent identifiers in original order, preserving the original rule that only a strictly smaller next value breaks non-decreasing order.
+- **PacketOrderAnalysisService.java** — Coordinates validation and analysis with default or injected collaborators.
+- **PacketOrderWindow.java** — Defines a validated half-open index range.
+- **PacketOrderWindowSelector.java** — Selects an immutable sub-sequence without modifying the source snapshot.
+- **PacketOrderQuery.java** — Defines an increasing/equal/decreasing transition selector.
+- **PacketOrderFilter.java** — Filters transition details by direction while preserving their order.
+- **PacketOrderReportFormatter.java** — Formats ordering and transition statistics and explicitly states that disorder is not a cheat verdict.
+- **PacketOrderComparison.java** — Stores a before/after comparison of sequence counts and non-decreasing status.
+- **PacketOrderComparator.java** — Compares two snapshots without mutating either input.
+- Added a dedicated README documenting the preserved API and behavior, every Java file, example usage, interpretation boundaries, integration exclusions and verification status.
+- Updated the central StaffMod README and client-side anti-cheat category README.
+- Updated the remaining SourceIdeas Java-file count from 15 to 14.
+- Removed the original `SourceIdeas/anticheat Client-Side/PacketOrderAnalyzer.java` after preserving its public API and behavior.
+
+The original source analyzes only caller-supplied long sequence identifiers. It accepts negative values and duplicates, preserves insertion order, and treats equal adjacent values as non-decreasing; only a strict decrease makes `isNonDecreasing()` return false. It does not capture packets, establish identifier authenticity, or define protocol wraparound/reset semantics. Ordering observations are not proof of cheating. No live Minecraft/Forge integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrent access behavior and in-game behavior have not been verified.
