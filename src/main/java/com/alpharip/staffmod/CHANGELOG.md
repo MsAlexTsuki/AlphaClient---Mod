@@ -4093,3 +4093,24 @@ Files relocated:
 - Removed the original `SourceIdeas/anticheat Client-Side/ContextAwareDetection.java` after preserving its context storage API in the prototype facade.
 
 The prototype evaluates caller-supplied context attributes and caller-defined rules only. It does not collect live Minecraft/Forge events, inspect player/world/packet state, calibrate cheat thresholds, issue cheat verdicts, or trigger alerts or punishments. No persistence, Supabase, GUI, Core, development, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrency behavior, numeric edge cases, and in-game behavior have not been verified.
+
+
+#### DamageMovementAnalyzer — generic numeric observation analysis prototype
+
+- Expanded the original numeric observation collector into an 11-Java-file standalone prototype under `Prototypes/anticheat-clientside/DamageMovementAnalyzer/`.
+- **DamageMovementAnalyzer.java** — Preserves `record`, `size`, `snapshot`, `mean`, and `reset`; synchronizes collector access and adds an analysis entry point.
+- **DamageMovementSettings.java** — Adds a maximum sample count and configurable significant consecutive-delta threshold.
+- **DamageMovementValidation.java** — Adds immutable validation diagnostics and an explicit validity state.
+- **DamageMovementValidator.java** — Validates missing inputs, invalid settings, sample limits, null observations, and NaN/infinite values.
+- **DamageMovementStatistics.java** — Adds count, minimum, maximum, arithmetic mean, median, population standard deviation, positive/negative/unchanged delta counts, total change, mean absolute change, and significant-change count.
+- **DamageMovementTrend.java** — Adds increasing, decreasing, mixed, flat, and insufficient-data classifications.
+- **DamageMovementResult.java** — Adds an indexed per-observation result with the original value, delta from the previous observation, and significant-delta flag.
+- **DamageMovementAnalysis.java** — Bundles validation, per-observation results, aggregate statistics, and trend classification.
+- **DamageMovementEngine.java** — Implements validation and descriptive numeric calculations while retaining insertion order for consecutive-delta analysis.
+- **DamageMovementService.java** — Adds the service layer for invoking the analysis engine.
+- **DamageMovementReportFormatter.java** — Produces readable reports containing validation status, trend, distribution metrics, and change counts, with an explicit interpretation boundary.
+- Added a dedicated README describing the original source behavior, all Java files, calculations, example usage, limitations, and verification status.
+- Updated the central StaffMod README and anti-cheat category README.
+- Removed the original `SourceIdeas/anticheat Client-Side/DamageMovementAnalyzer.java` after preserving its collector API in the prototype facade.
+
+The original source does not define whether its doubles represent damage, movement, or another measurement. The prototype therefore treats them as generic numeric observations and does not infer physical units or event meaning. It does not collect live Minecraft/Forge events, inspect entities or packets, model knockback, calibrate cheat thresholds, issue cheat verdicts, or trigger alerts or punishments. No persistence, Supabase, GUI, or runtime/Core integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, and in-game behavior have not been verified.

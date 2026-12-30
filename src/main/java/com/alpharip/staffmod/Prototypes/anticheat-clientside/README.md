@@ -81,3 +81,7 @@ Expanded into `ContainerTimingAnalyzer/` with 16 Java files and a dedicated READ
 
 ## Expanded source idea: ContextAwareDetection
 Expanded into `ContextAwareDetection/` with 11 Java files and a dedicated README. Preserved the original `put`, `get`, `snapshot`, and `clear` API; synchronized access and added immutable snapshots, caller-defined context rules, string/numeric operators, validation, per-rule results, aggregate evaluation, and report formatting. It evaluates caller-supplied key/value data only; rule matches are not cheat verdicts. Compilation and runtime behavior remain unverified.
+
+
+## DamageMovementAnalyzer
+Expanded the original finite-double observation collector into an 11-Java-file standalone prototype in `DamageMovementAnalyzer/`. Preserves `record`, `size`, `snapshot`, `mean`, and `reset`; adds configurable sample limits, validation, per-sample deltas, descriptive statistics, trend classification, significant-delta flags, aggregate results, and report formatting. The source does not identify the values' physical meaning, so the prototype treats them as generic numeric observations. No live game collection or cheat verdicts are included; compilation and runtime behavior are unverified.

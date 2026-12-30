@@ -3051,3 +3051,22 @@ Prototype folder: `Prototypes/anticheat-clientside/ContextAwareDetection/`
 - **ContextReportFormatter.java** — Formats validation findings, rule outcomes, and aggregate counts while explicitly distinguishing rule matches from cheat verdicts.
 
 The prototype evaluates caller-supplied context attributes only. It does not collect Minecraft/Forge events, inspect live player/world/packet state, calibrate thresholds, issue cheat verdicts, or trigger alerts or punishments. No persistence, Supabase, GUI, Core, development, Alpha Launcher, rank, or permission integration is included. Compilation, automated tests, Java 8/Forge compatibility, concurrency behavior, numeric edge cases, and in-game behavior have not been verified.
+
+
+## DamageMovementAnalyzer — generic numeric observation analysis
+
+Prototype folder: `Prototypes/anticheat-clientside/DamageMovementAnalyzer/`
+
+- **DamageMovementAnalyzer.java** — Preserves the original `record`, `size`, `snapshot`, `mean`, and `reset` API; synchronizes collector access and adds an analysis entry point.
+- **DamageMovementSettings.java** — Configures the maximum sample count and optional significant consecutive-delta threshold.
+- **DamageMovementValidation.java** — Stores immutable validation diagnostics and validity state.
+- **DamageMovementValidator.java** — Checks missing inputs, invalid limits, excessive sample counts, null values, and non-finite numeric values.
+- **DamageMovementStatistics.java** — Stores sample count, minimum, maximum, mean, median, population standard deviation, positive/negative/unchanged change counts, total change, mean absolute change, and significant-change count.
+- **DamageMovementTrend.java** — Defines increasing, decreasing, mixed, flat, and insufficient-data sequence classifications.
+- **DamageMovementResult.java** — Stores each sample's insertion index, value, delta from the previous sample, and significant-delta flag.
+- **DamageMovementAnalysis.java** — Bundles validation, per-sample results, statistics, and trend classification.
+- **DamageMovementEngine.java** — Validates input and calculates descriptive statistics while preserving sample insertion order for sequential comparisons.
+- **DamageMovementService.java** — Provides the analysis service entry point.
+- **DamageMovementReportFormatter.java** — Formats validation, statistics, trend, and change counts while documenting that no damage/movement semantics or cheat verdicts are inferred.
+
+The original source stores generic finite doubles and does not define their physical meaning. The prototype therefore analyzes generic numeric sequences only. It does not collect Minecraft/Forge events, inspect entities or packets, model knockback, calibrate cheat thresholds, issue verdicts, or trigger alerts or punishments. No persistence, Supabase, GUI, or runtime/Core integration is included. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, and in-game behavior have not been verified.
