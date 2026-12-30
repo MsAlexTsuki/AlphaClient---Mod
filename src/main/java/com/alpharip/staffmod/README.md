@@ -3208,3 +3208,21 @@ Folder: `Prototypes/anticheat-clientside/DetectionThresholdProfiles/`
 - **DetectionThresholdProfileReportFormatter.java** — Formats stored values and review output with detector-specific interpretation warnings.
 
 The source defines a generic finite numeric registry only; it defines no units, detector mapping, safe ranges or enforcement policy. No persistence, Supabase, GUI, live Minecraft/Forge hooks, production Core, Alpha Launcher, rank or permission integration. Compilation, tests, Java 8/Forge compatibility, concurrency and in-game behavior remain unverified.
+
+
+## EnvironmentAwareDetection — caller-supplied environment context prototype
+
+Folder: `Prototypes/anticheat-clientside/EnvironmentAwareDetection/`
+
+- `EnvironmentAwareDetection.java` preserves the original `put`, `get`, `snapshot`, and `clear` API and its null/blank handling, key trimming, unchanged values, replacement, and defensive snapshot behavior. It adds synchronized access, a detailed immutable snapshot, and optional structural review.
+- `EnvironmentAwareDetectionSnapshot.java` provides an immutable defensive map copy.
+- `EnvironmentAwareDetectionSettings.java` defines a review-only maximum attribute count (default 256); collection itself remains uncapped.
+- `EnvironmentAwareDetectionValidation.java` stores immutable validation diagnostics.
+- `EnvironmentAwareDetectionValidator.java` checks missing inputs, invalid limits, excessive entry counts, and null keys/values in supplied snapshots.
+- `EnvironmentAwareDetectionStatistics.java` stores attribute, empty-value, and key/value character-length statistics.
+- `EnvironmentAwareDetectionResult.java` combines validation and optional statistics.
+- `EnvironmentAwareDetectionAnalyzer.java` calculates structural statistics only after validation.
+- `EnvironmentAwareDetectionService.java` exposes the analysis facade.
+- `EnvironmentAwareDetectionReportFormatter.java` formats review output and warns that structural counts are not environment verification or cheat evidence.
+
+The prototype accepts caller-supplied strings only. It does not collect Minecraft/Forge environment state, define trusted environment fields, infer risk, or issue cheat verdicts. No Core, GUI, persistence, Supabase, Alpha Launcher, rank, or permission integration is included. Compilation and runtime behavior are unverified.

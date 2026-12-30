@@ -117,3 +117,10 @@ Expanded the normalized scalar setting into an 9-Java-file standalone prototype 
 
 ## Expanded source idea: DetectionThresholdProfiles
 Expanded the named finite-number threshold map into a 9-Java-file standalone prototype under `DetectionThresholdProfiles/`. Preserves `set`, `get`, and unmodifiable defensive `snapshot` semantics, including trimmed names, duplicate-name replacement, null/blank rejection and finite-value acceptance without an invented numeric range. Adds immutable profile/snapshot models, validation, aggregate statistics, review service and report formatting. Threshold meaning remains detector-specific and undefined. Compilation/runtime behavior unverified.
+
+
+## EnvironmentAwareDetection
+
+Folder: `EnvironmentAwareDetection/` — 10 Java files plus this prototype README.
+
+Expanded the original caller-fed string map into an immutable snapshot, configurable review limit, validation diagnostics, structural statistics, result model, analyzer, service facade, and report formatter. The original `put`, `get`, `snapshot`, and `clear` behavior is preserved. No Minecraft/Forge environment collection or cheat classification is included. Compilation and runtime behavior are unverified.

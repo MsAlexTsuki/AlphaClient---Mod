@@ -4286,3 +4286,24 @@ The original source defines only a normalized scalar value. It does not define s
 - Removed the original `SourceIdeas/anticheat Client-Side/DetectionThresholdProfiles.java` after preserving its public API and behavior.
 
 The original source defines only a map of trimmed names to finite doubles. It defines no units, detector mapping, default profiles, numeric bounds, threshold direction, probability semantics or enforcement policy. The prototype does not invent these semantics, evaluate player behavior, connect values to detectors, or trigger alerts/punishments. No persistence, Supabase, GUI, live Minecraft/Forge hooks, production Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrency stress testing and in-game behavior have not been verified.
+
+
+#### EnvironmentAwareDetection — caller-supplied environment context prototype
+
+- Expanded the original environment attribute map into a 10-Java-file standalone prototype under `Prototypes/anticheat-clientside/EnvironmentAwareDetection/`.
+- **EnvironmentAwareDetection.java** — Preserves the original public `put(String,String)`, `get(String)`, `snapshot()`, and `clear()` API. Preserves input behavior: null keys, blank keys, and null values passed to `put` are ignored; accepted keys are trimmed; values are retained unchanged, including empty strings and surrounding whitespace; an existing key is replaced; `get(null)` returns null; other lookup keys are trimmed; and `snapshot()` remains an unmodifiable defensive copy. Adds synchronized access, `detailedSnapshot()`, and an optional `analyze(settings)` entry point.
+- **EnvironmentAwareDetectionSnapshot.java** — Adds an immutable defensive copy of the supplied map and exposes its attribute map and count without interpreting keys or values.
+- **EnvironmentAwareDetectionSettings.java** — Adds a review-only maximum attribute count with a default of 256. The original collection API remains uncapped; the limit applies only to optional analysis.
+- **EnvironmentAwareDetectionValidation.java** — Adds an immutable validation outcome containing an immutable list of diagnostic issues and an explicit validity check.
+- **EnvironmentAwareDetectionValidator.java** — Validates missing snapshots/settings, non-positive maximum counts, snapshots exceeding the configured count, and null keys or values in externally supplied snapshots. It does not reject empty strings or invent key/value naming rules.
+- **EnvironmentAwareDetectionStatistics.java** — Adds structural statistics for attribute count, empty-value count, total key characters, total value characters, longest key length, and longest value length.
+- **EnvironmentAwareDetectionResult.java** — Adds an immutable result that combines validation diagnostics with optional statistics and exposes an overall validity check.
+- **EnvironmentAwareDetectionAnalyzer.java** — Runs validation and calculates structural statistics only for valid snapshots. It does not classify environment state or interpret attribute meaning.
+- **EnvironmentAwareDetectionService.java** — Adds a small service facade that delegates snapshot review to the analyzer.
+- **EnvironmentAwareDetectionReportFormatter.java** — Adds readable valid/invalid review output and explicitly states that structural counts are not environment verification or cheat evidence.
+- Added a dedicated README documenting the preserved source API, exact input behavior, all ten Java files, example usage, scope boundaries, and verification status.
+- Updated the central StaffMod README and anti-cheat category README.
+- Updated the StaffMod CHANGELOG with a detailed responsibility description for every Java file.
+- Removed the original `SourceIdeas/anticheat Client-Side/EnvironmentAwareDetection.java` after preserving its API and behavior.
+
+The original source defines only a caller-managed string-to-string context map. It does not define environment fields, data sources, trust levels, environmental classifications, detector thresholds, risk scores, or cheat semantics. The prototype therefore does not collect Minecraft/Forge state, inspect packets, infer environment conditions, authenticate supplied values, or issue alerts/punishments. No persistence, Supabase, GUI, runtime/Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrency stress testing, and in-game behavior have not been verified.
