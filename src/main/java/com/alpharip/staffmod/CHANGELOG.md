@@ -5095,3 +5095,34 @@ Created `Prototypes/anticheat-clientside/PacketTimingAnalyzer/` with seventeen J
 - Removed the original `SourceIdeas/anticheat Client-Side/PacketTimingAnalyzer.java` after preserving its public API and behavior.
 
 The original source records caller-supplied timestamp values only. It does not define the clock source, capture point, packet type/direction, protocol, tick rate, sampling policy, or legitimate timing ranges. Negative or zero adjacent differences are descriptive observations and are not proof of cheating. No packet capture, latency/jitter inference, packet-loss model, live Minecraft/Forge integration, GUI/HUD, persistence, Supabase, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, overflow edge cases, concurrent access behavior, and in-game behavior have not been verified.
+
+
+## PacketTimingDistribution — Expanded packet timing distribution prototype
+
+Created `Prototypes/anticheat-clientside/PacketTimingDistribution/` with eighteen Java files and a dedicated README.
+
+- **PacketTimingDistribution.java** — Preserves add(String), snapshot(), size() and clear() exactly; adds snapshot/analysis entry points.
+- **PacketTimingSnapshot.java** — Immutable defensive copy of raw observation strings in original order.
+- **PacketTimingSettings.java** — Analysis-only maximum sample count, decimal scale and rounding policy.
+- **PacketTimingValidationIssue.java** — Immutable indexed validation diagnostic with stable code and message.
+- **PacketTimingValidationResult.java** — Immutable validation issues and overall validity state.
+- **PacketTimingValidator.java** — Validates inputs, analysis limits, decimal precision policy and externally supplied null/blank observations.
+- **PacketTimingNumericSample.java** — Associates a parsed BigDecimal with its original string and source index.
+- **PacketTimingParseResult.java** — Separates parsed numeric samples from unparseable source indices.
+- **PacketTimingValueParser.java** — Parses decimal strings with BigDecimal without altering or reordering raw observations.
+- **PacketTimingDistributionStatistics.java** — Stores numeric count, minimum, maximum, sum, mean, median, quartiles and range.
+- **PacketTimingStatisticsCalculator.java** — Calculates descriptive statistics using BigDecimal, sorted copies and interpolated quartiles.
+- **PacketTimingFrequency.java** — Immutable raw-string frequency entry.
+- **PacketTimingFrequencyAnalyzer.java** — Counts repeated trimmed raw strings and orders by descending frequency then value.
+- **PacketTimingOutlier.java** — Stores an outlier's source index, numeric value and calculated bounds.
+- **PacketTimingOutlierDetector.java** — Detects IQR outliers using a non-negative multiplier; the service uses 1.5 as a descriptive convention.
+- **PacketTimingAnalysisResult.java** — Combines validation, parse diagnostics, numeric statistics, raw frequencies and outliers.
+- **PacketTimingAnalysisService.java** — Coordinates validation, parsing, statistics, frequency analysis and descriptive outlier detection.
+- **PacketTimingReportFormatter.java** — Formats counts, numeric statistics, parse failures and outlier totals with interpretation caveats.
+
+- Added a dedicated README documenting the exact original collector behavior, every Java file, example usage, analysis assumptions, interpretation boundaries and verification status.
+- Updated the central StaffMod README and client-side anti-cheat category README.
+- Updated the remaining SourceIdeas Java-file count from 12 to 11.
+- Removed the original `SourceIdeas/anticheat Client-Side/PacketTimingDistribution.java` after preserving its public API and behavior.
+
+The original source stores arbitrary trimmed strings; it does not define units or identify the observations as milliseconds, ticks, packet intervals, ping or arrival timestamps. Numeric parsing is an optional analysis interpretation. Parse failures remain visible, while numeric statistics operate only on parseable values. IQR outliers are descriptive statistical observations, not proof of cheating. No packet interception, clock source, Minecraft/Forge hooks, protocol integration, latency/jitter inference, GUI/HUD, persistence, Supabase, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases and in-game behavior have not been verified.

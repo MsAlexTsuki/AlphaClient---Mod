@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.Prototypes.anticheat_clientside.PacketTimingDistribution;
+import java.util.*;public final class PacketTimingSnapshot {private final List<String> values;public PacketTimingSnapshot(List<String> v){if(v==null)throw new IllegalArgumentException("Values required");values=Collections.unmodifiableList(new ArrayList<String>(v));}public List<String> getObservations(){return values;}public int size(){return values.size();}}

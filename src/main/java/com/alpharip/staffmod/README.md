@@ -3638,3 +3638,8 @@ Added `Prototypes/anticheat-clientside/PacketSequenceAnalyzer/` with sixteen Jav
 ## PacketTimingAnalyzer — Client-side Anti-Cheat Prototype
 
 Added `Prototypes/anticheat-clientside/PacketTimingAnalyzer/` with seventeen Java files and a dedicated README. Preserves the original four-method timestamp collector, including acceptance of all long values, insertion order, unmodifiable defensive-copy retrieval, the `-1L` result for fewer than two timestamps, original long-subtraction behavior, and unsynchronized/unbounded storage. Adds immutable snapshots, analysis-only validation and limits, exact BigInteger adjacent deltas, positive/zero/negative interval statistics, index-window selection, direction filtering, before/after comparison, an analysis service and report formatting. The source does not define a clock source, packet capture point, protocol, latency model or cheat verdict. Compilation and runtime behavior are unverified.
+
+
+## PacketTimingDistribution — Client-side Anti-Cheat Prototype
+
+Added `Prototypes/anticheat-clientside/PacketTimingDistribution/` with eighteen Java files and a dedicated README. The original source is a string collector, not an implemented numeric distribution analyzer. Preserved `add(String)`, `snapshot()`, `size()`, and `clear()`, including null/blank filtering, trimming, duplicate and insertion-order retention, immutable defensive-copy snapshots, and unsynchronized/unbounded collection. Added an optional analysis pipeline with BigDecimal parsing, indexed parse diagnostics, descriptive min/max/sum/mean/median/quartile/range statistics, raw-string frequencies and IQR outlier observations. No units, packet capture semantics or cheat verdict are inferred. Compilation and runtime behavior are unverified.

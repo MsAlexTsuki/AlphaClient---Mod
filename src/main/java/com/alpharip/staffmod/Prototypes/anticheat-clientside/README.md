@@ -435,3 +435,8 @@ Expanded `PacketSequenceAnalyzer` into a standalone folder with sixteen Java fil
 ## PacketTimingAnalyzer
 
 Expanded `PacketTimingAnalyzer` into a standalone folder with seventeen Java files and a dedicated README. Preserves `recordPacket(long)`, `getPacketTimestampsMillis()`, `getLastInterArrivalMillis()` and `clear()`, including acceptance of all long timestamps, insertion order, unmodifiable defensive-copy retrieval, unsynchronized/unbounded storage, and the original `-1L` result for fewer than two timestamps. The legacy last-interval method retains Java long subtraction semantics. Adds immutable snapshots, validation, analysis-only limits, exact BigInteger adjacent deltas, positive/zero/negative interval statistics, index-window selection, direction filtering, before/after comparison, an analysis service and reporting. No clock source, packet capture, protocol, latency model or cheat verdict is inferred. Compilation and runtime behavior are unverified. Remaining SourceIdeas Java files: 12.
+
+
+## PacketTimingDistribution
+
+Expanded the original string collector into a standalone prototype containing eighteen Java files and a dedicated README. Preserves `add(String)`, `snapshot()`, `size()`, and `clear()`: null/blank values remain ignored, accepted strings are trimmed, duplicates and insertion order are retained, snapshots remain unmodifiable defensive copies, and collection remains unsynchronized/unbounded. Added optional BigDecimal parsing, parse diagnostics, min/max/sum/mean/median/quartile/range statistics, raw-string frequency counts and IQR outlier reporting. Units and capture semantics are not inferred; statistical outliers are not cheat verdicts. Compilation and runtime behavior are unverified. Remaining SourceIdeas Java files: 11.
