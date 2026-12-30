@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.staffops.ideas;
+import java.util.*;public final class KnockbackTrackingRecordSearch {public List<String> search(KnockbackTrackingSnapshot s,String q){if(s==null)return Collections.emptyList();if(q==null||q.trim().isEmpty())return s.getRecords();List<String> a=new ArrayList<String>();String n=q.toLowerCase(Locale.ROOT);for(String r:s.getRecords())if(r.toLowerCase(Locale.ROOT).contains(n))a.add(r);return Collections.unmodifiableList(a);}}
