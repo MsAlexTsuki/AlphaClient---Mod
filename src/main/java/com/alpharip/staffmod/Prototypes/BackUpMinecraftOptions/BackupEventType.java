@@ -1,0 +1,1 @@
+package com.alpharip.staffmod.Prototypes.BackUpMinecraftOptions;public enum BackupEventType { CREATED,REMOVED,RESTORE_PLANNED,RESTORE_APPLIED,IMPORTED,VALIDATION_FAILED,CAPACITY_REACHED,RESTORE_REJECTED }
