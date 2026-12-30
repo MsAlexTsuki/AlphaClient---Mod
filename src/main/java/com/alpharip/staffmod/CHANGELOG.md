@@ -4713,3 +4713,27 @@ Created `Prototypes/anticheat-clientside/KnockbackTracking/` with fourteen Java 
 - Deleted the original `SourceIdeas/anticheat Client-Side/KnockbackTracking.java` after preserving its public API and behavior.
 
 The original class stores opaque caller-provided strings. Although its description mentions horizontal and vertical knockback values, it defines no structured event format, units, coordinate system, timestamps, capture source, measurement method, physics model, environmental context, or thresholds. No semantic assumptions or cheat classifications were introduced. No Minecraft/Forge hooks, packet capture, persistence, networking, Supabase, GUI/HUD, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrency behavior, and in-game behavior have not been verified.
+
+
+## LadderMovementAnalyzer — Expanded Scalar Movement Analysis Prototype
+
+Created `Prototypes/anticheat-clientside/LadderMovementAnalyzer/` as a standalone prototype containing twelve Java files and a dedicated README.
+
+- **LadderMovementAnalyzer.java** — Preserved the original non-final public class and all five public methods: `record(double value)`, `size()`, `snapshot()`, `mean()`, and `reset()`. Preserved finite-value acceptance and ignored NaN and positive/negative infinity. Preserved insertion-order storage, unmodifiable defensive-copy snapshot retrieval, a 0.0 mean for an empty collection, insertion-order double summation for non-empty means, and reset behavior. The original class is not synchronized, and its threading contract was not silently changed. Added `createSnapshot()` and `analyze()` without removing the original API.
+- **LadderMovementSnapshot.java** — Added an immutable defensive copy of scalar observations, retaining insertion order and exposing an unmodifiable list, count, and empty-state accessor.
+- **LadderMovementSettings.java** — Added a configurable analysis-only maximum sample count, defaulting to 10,000. It does not restrict original recording.
+- **LadderMovementValidation.java** — Added an immutable validation outcome with explicit validity state and an unmodifiable diagnostic list.
+- **LadderMovementValidator.java** — Added checks for missing snapshots/settings, non-positive analysis limits, snapshots above the configured limit, and null/non-finite values in externally constructed snapshots.
+- **LadderMovementStatistics.java** — Added immutable descriptive statistics for sample count, negative/zero/positive values, adjacent rising/falling/equal transitions, minimum, maximum, mean, median, nearest-rank P90/P95, population standard deviation, and average absolute adjacent change.
+- **LadderMovementAnalysisResult.java** — Added an immutable result combining structural validation with optional calculated statistics.
+- **LadderMovementAnalysisEngine.java** — Added distribution and sequence aggregation. Uses insertion order for mean and adjacent comparisons, a separate sorted copy for distribution metrics, nearest-rank percentile calculation, and population standard deviation. Does not reorder or mutate the source snapshot.
+- **LadderMovementAnalysisService.java** — Added a facade coordinating validation and analysis, with default settings and support for injected validator, engine, and settings.
+- **LadderMovementQuery.java** — Added optional inclusive minimum/maximum value criteria and negative/zero/positive sign selection.
+- **LadderMovementFilter.java** — Added filtering over immutable snapshots using caller-provided bounds and sign criteria. Returns an unmodifiable selected list without modifying the source snapshot.
+- **LadderMovementReportFormatter.java** — Added readable reports for validation diagnostics, sample distribution, sign counts, adjacent transitions, and statistical metrics, with explicit interpretation boundaries.
+- Added a dedicated README documenting the preserved API, original recording behavior, all twelve Java files, example usage, scope limitations, and verification status.
+- Updated the central StaffMod README and client-side anti-cheat category README.
+- Updated the remaining SourceIdeas count from 27 to 26 Java files.
+- Removed the original `SourceIdeas/anticheat Client-Side/LadderMovementAnalyzer.java` after preserving its public API and collection behavior.
+
+The original source stores only caller-supplied finite scalar doubles. It does not define whether a value is vertical velocity, displacement, distance, a normalized score, or another measurement. It does not define units, coordinate system, sample interval, ladder-contact state, capture point, player/environment state, potion/effect modifiers, server correction behavior, or legitimate thresholds. No semantic assumptions, ladder physics, or cheat classifications were introduced. No Minecraft/Forge hooks, live movement capture, packet interception, persistence, networking, Supabase, GUI/HUD, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency behavior, and in-game behavior have not been verified.
