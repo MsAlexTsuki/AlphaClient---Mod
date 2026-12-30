@@ -4371,3 +4371,23 @@ The original source defines only a list of non-negative caller-supplied duration
 - Removed the original `SourceIdeas/anticheat Client-Side/FastPlaceAnalyzer.java` after preserving its package, public API, and behavior.
 
 The original source defines only caller-supplied timestamps and the difference between the two most recently recorded values. It does not define a block-placement event source, block/item context, placement legality, server tick assumptions, packet timing, latency compensation, rate thresholds, or enforcement policy. No such behavior was invented. No Minecraft/Forge hooks, persistence, networking, Supabase, GUI, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrency stress testing, and in-game behavior have not been verified.
+
+
+#### FirstHitReactionTime — first-hit reaction-time prototype
+
+- Expanded the original first-hit reaction-time state holder into a 9-Java-file standalone prototype under `Prototypes/anticheat-clientside/FirstHitReactionTime/`.
+- **FirstHitReactionTime.java** — Preserved the original fully qualified package `com.alpharip.staffmod.staffops.ideas`, class name, and all five public methods: `startObservation(long timestampMillis)`, `recordFirstHit(long timestampMillis)`, `getFirstHitReactionMillis()`, `hasFirstHit()`, and `reset()`. Preserved both initial/reset `-1L` sentinel values, resetting the previous hit whenever a new observation starts, rejecting hits when the observation start is negative, rejecting a second hit, rejecting hit timestamps earlier than the observation start, and storing the timestamp difference for the first accepted hit. Added synchronized access, immutable snapshot creation, and an optional analysis entry point.
+- **FirstHitReactionTimeSnapshot.java** — Added an immutable point-in-time representation of the observation start and first-hit duration, with helpers identifying idle, pending, and completed states.
+- **FirstHitReactionTimeValidation.java** — Added immutable structural diagnostics and an explicit validity check.
+- **FirstHitReactionTimeValidator.java** — Added checks for missing snapshots and invalid negative sentinel/state combinations. It does not impose a human reaction-time threshold or reject any timing value the original API can legitimately produce.
+- **FirstHitReactionTimeStatistics.java** — Added a descriptive summary containing observation availability, first-hit availability, the observation start timestamp, and the measured reaction duration. No unsupported population baseline or aggregate statistic is fabricated for this single observation.
+- **FirstHitReactionTimeResult.java** — Added an immutable result combining validation and optional summary data, including a helper identifying a valid observation that is still waiting for its first hit.
+- **FirstHitReactionTimeAnalyzer.java** — Added conversion of a validated snapshot into an idle, pending, or completed descriptive result. It does not classify the duration as legitimate or suspicious.
+- **FirstHitReactionTimeAnalysisService.java** — Added a service facade for reviewing immutable observation snapshots.
+- **FirstHitReactionTimeReportFormatter.java** — Added readable reports for invalid, idle, pending, and completed states, with an explicit note that one supplied reaction-time measurement is not proof of cheating.
+- Added a dedicated README documenting the preserved package and API, exact timestamp rules, all nine Java files, example usage, scope boundaries, and verification status.
+- Updated the central StaffMod README and anti-cheat category README.
+- Updated the StaffMod CHANGELOG with a detailed responsibility description for every Java file.
+- Removed the original `SourceIdeas/anticheat Client-Side/FirstHitReactionTime.java` after preserving its package, public API, and behavior.
+
+The original source stores one caller-defined observation start and at most one caller-reported first-hit duration. It does not define a combat event source, target selection, hit confirmation, input capture, human reaction baseline, ping compensation, latency correction, thresholds, or enforcement policy. No such behavior was invented. No Minecraft/Forge hooks, persistence, networking, Supabase, GUI, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, concurrency stress testing, and in-game behavior have not been verified.

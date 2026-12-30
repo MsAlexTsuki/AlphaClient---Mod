@@ -3281,3 +3281,20 @@ Folder: `Prototypes/anticheat-clientside/FastPlaceAnalyzer/`
 - `FastPlaceReportFormatter.java` formats review output without declaring cheating.
 
 The prototype only analyzes caller-supplied timestamps. It does not collect Minecraft block-placement events or define legitimate placement rates. Compilation and runtime behavior are unverified.
+
+
+## FirstHitReactionTime — first-hit reaction-time prototype
+
+Folder: `Prototypes/anticheat-clientside/FirstHitReactionTime/`
+
+- `FirstHitReactionTime.java` preserves the original package, class, and five public methods: `startObservation(long)`, `recordFirstHit(long)`, `getFirstHitReactionMillis()`, `hasFirstHit()`, and `reset()`. It preserves the `-1L` sentinels, timestamp acceptance/rejection rules, first-hit-only behavior, and elapsed-time calculation. Adds synchronized access, immutable snapshots, and optional analysis.
+- `FirstHitReactionTimeSnapshot.java` provides an immutable observation state and idle/pending/completed helpers.
+- `FirstHitReactionTimeValidation.java` stores immutable structural diagnostics.
+- `FirstHitReactionTimeValidator.java` checks missing snapshots and invalid sentinel/state combinations without imposing human reaction-time thresholds.
+- `FirstHitReactionTimeStatistics.java` stores observation availability, first-hit availability, start timestamp, and measured duration.
+- `FirstHitReactionTimeResult.java` combines validation and summary data and identifies pending observations.
+- `FirstHitReactionTimeAnalyzer.java` converts validated snapshots into descriptive idle, pending, or completed results.
+- `FirstHitReactionTimeAnalysisService.java` provides a snapshot-analysis facade.
+- `FirstHitReactionTimeReportFormatter.java` formats review output without declaring cheating.
+
+The prototype only stores and reviews caller-reported observation and hit timestamps. It does not collect combat events or define human reaction baselines. Compilation and runtime behavior are unverified.

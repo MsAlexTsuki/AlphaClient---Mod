@@ -145,3 +145,10 @@ Expanded the original duration list into immutable snapshots, configurable analy
 Folder: `FastPlaceAnalyzer/` — 11 Java files plus this prototype README.
 
 Expanded the original timestamp holder into an immutable snapshot, validation, adjacent-interval distribution, descriptive statistics, analysis result, service facade, and report formatter. The original package and four public methods are preserved, including acceptance of negative/out-of-order timestamps and Java long subtraction semantics. No event collection or fast-place verdict is implemented. Compilation and runtime behavior are unverified.
+
+
+## FirstHitReactionTime
+
+Folder: `FirstHitReactionTime/` — 9 Java files plus this prototype README.
+
+Expanded the original first-hit timer into immutable observation snapshots, structural validation, a descriptive result model, analysis service, and report formatter. Preserves the original package, five public methods, sentinel values, timestamp acceptance/rejection rules, and first-hit-only behavior. No combat event collection, reaction-time threshold, or cheat verdict is implemented. Compilation and runtime behavior are unverified.
