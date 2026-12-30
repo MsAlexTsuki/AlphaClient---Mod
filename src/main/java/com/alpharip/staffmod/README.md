@@ -3393,3 +3393,10 @@ The source stores finite caller-supplied doubles only. It does not define units,
 Location: `Prototypes/anticheat-clientside/InteractionAnalyzer/` (10 Java files plus README).
 
 The prototype preserves the original `com.alpharip.staffmod.staffops.ideas.InteractionAnalyzer` class, nested `Interaction` constructor/getters, and `add`, `getInteractions`, and `clear` methods. It retains null-event rejection, null-to-empty trimmed actor/target/kind values, insertion order, and unmodifiable defensive-copy retrieval. The expanded workflow adds immutable snapshots, analysis-only limits, structural validation, exact-label frequency maps for actors/targets/kinds, timestamp extrema, adjacent timestamp-regression counts, a result/service layer, and a readable report formatter. All events remain caller-supplied; this is not live interaction capture or a cheat verdict. Compilation and runtime behavior are unverified.
+
+
+## InteractionTimingAnalyzer — client-side anti-cheat prototype
+
+Location: `Prototypes/anticheat-clientside/InteractionTimingAnalyzer/` (10 Java files plus README).
+
+Preserves the original `com.alpharip.staffmod.staffops.ideas.InteractionTimingAnalyzer` public non-final class and five methods: `record(long)`, `getCount()`, `getSamples()`, `getAverage()`, and `clear()`. Retains non-negative-only recording, insertion order, unmodifiable defensive-copy retrieval, zero for an empty average, and insertion-order double summation for non-empty averages. Adds immutable snapshots, configurable analysis-only bounds, validation, min/max/mean/median, nearest-rank P90/P95, population standard deviation, histogram distribution, adjacent sample comparison, a result/service layer, and readable reports. Samples are still caller-supplied and unit-agnostic. No live event capture, timing baseline, or cheat classification is included. Compilation and runtime behavior are unverified.
