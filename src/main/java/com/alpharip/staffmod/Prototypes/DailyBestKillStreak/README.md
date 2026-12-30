@@ -12,7 +12,7 @@ Tracks a caller-identified subject's current kill streak and best streak for eac
 
 ### Entry point and compatibility
 - **DailyBestKillStreakPrototype.java** — Composition root for settings, in-memory repository, bounded history, diagnostics, date provider and service.
-- **DailyBestKillStreak.java** — Compatibility copy of the original public API and behavior: `startDay`, `recordKill`, `recordDeath`, and the four getters. Kept in the original package namespace; not wired into production.
+- **DailyBestKillStreak.java** — Compatibility copy of the original public API and behavior: `startDay`, `recordKill`, `recordDeath`, and its three getters. Kept in the original package namespace; not wired into production.
 
 ### Domain, dates and validation
 - **DailyKillStreak.java** — Immutable per-subject/per-date state with current/best streak, kills, deaths and update timestamp; rejects inconsistent counters.
