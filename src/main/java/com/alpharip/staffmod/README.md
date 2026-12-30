@@ -3643,3 +3643,8 @@ Added `Prototypes/anticheat-clientside/PacketTimingAnalyzer/` with seventeen Jav
 ## PacketTimingDistribution — Client-side Anti-Cheat Prototype
 
 Added `Prototypes/anticheat-clientside/PacketTimingDistribution/` with eighteen Java files and a dedicated README. The original source is a string collector, not an implemented numeric distribution analyzer. Preserved `add(String)`, `snapshot()`, `size()`, and `clear()`, including null/blank filtering, trimming, duplicate and insertion-order retention, immutable defensive-copy snapshots, and unsynchronized/unbounded collection. Added an optional analysis pipeline with BigDecimal parsing, indexed parse diagnostics, descriptive min/max/sum/mean/median/quartile/range statistics, raw-string frequencies and IQR outlier observations. No units, packet capture semantics or cheat verdict are inferred. Compilation and runtime behavior are unverified.
+
+
+## PingAwareDetection — Client-side Anti-Cheat Prototype
+
+Added `Prototypes/anticheat-clientside/PingAwareDetection/` with seventeen Java files and a dedicated README. Preserves the original ping collector API and behavior: finite non-negative values only, insertion-order storage, unmodifiable defensive-copy snapshots, zero average for an empty collector, original double summation and unsynchronized/unbounded storage. Adds indexed analysis snapshots, validation and analysis-only limits, descriptive mean/median/P95/P99/standard-deviation statistics, configurable high-side statistical flags, index-window selection, before/after mean comparison and report formatting. The source does not define units or measurement endpoints. No latency compensation or cheat verdict is inferred. Compilation and runtime behavior are unverified.

@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.Prototypes.anticheat_clientside.PingAwareDetection;
+import java.util.*;public final class PingValidationResult {private final List<PingValidationIssue> issues;public PingValidationResult(List<PingValidationIssue> v){issues=Collections.unmodifiableList(new ArrayList<PingValidationIssue>(v));}public boolean isValid(){return issues.isEmpty();}public List<PingValidationIssue> getIssues(){return issues;}}

@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.Prototypes.anticheat_clientside.PingAwareDetection;
+public final class PingAnalysisSettings {public static final int DEFAULT_MAX_SAMPLES=10000;private final int max;private final double multiplier;public PingAnalysisSettings(int m,double k){max=m;multiplier=k;}public static PingAnalysisSettings defaults(){return new PingAnalysisSettings(DEFAULT_MAX_SAMPLES,1.5D);}public int getMaximumSamples(){return max;}public double getOutlierMultiplier(){return multiplier;}}

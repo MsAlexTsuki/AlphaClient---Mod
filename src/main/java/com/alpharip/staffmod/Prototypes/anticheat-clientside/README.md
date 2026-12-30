@@ -440,3 +440,8 @@ Expanded `PacketTimingAnalyzer` into a standalone folder with seventeen Java fil
 ## PacketTimingDistribution
 
 Expanded the original string collector into a standalone prototype containing eighteen Java files and a dedicated README. Preserves `add(String)`, `snapshot()`, `size()`, and `clear()`: null/blank values remain ignored, accepted strings are trimmed, duplicates and insertion order are retained, snapshots remain unmodifiable defensive copies, and collection remains unsynchronized/unbounded. Added optional BigDecimal parsing, parse diagnostics, min/max/sum/mean/median/quartile/range statistics, raw-string frequency counts and IQR outlier reporting. Units and capture semantics are not inferred; statistical outliers are not cheat verdicts. Compilation and runtime behavior are unverified. Remaining SourceIdeas Java files: 11.
+
+
+## PingAwareDetection
+
+Expanded `PingAwareDetection` into a standalone prototype containing seventeen Java files and a dedicated README. Preserves `record(double)`, `snapshot()`, `average()` and `clear()`, including finite/non-negative filtering, insertion order, unmodifiable defensive-copy snapshots, zero for empty average, original double summation and unsynchronized/unbounded collection. Adds indexed snapshots, validation, analysis-only limits, mean/median/percentile/spread statistics, high-side statistical flags, window selection, before/after mean comparison and reporting. Ping units and measurement semantics are not defined by the source; flags are not cheat verdicts. Compilation and runtime behavior are unverified. Remaining SourceIdeas Java files: 10.

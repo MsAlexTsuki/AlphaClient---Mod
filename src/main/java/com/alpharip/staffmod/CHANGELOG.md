@@ -5126,3 +5126,33 @@ Created `Prototypes/anticheat-clientside/PacketTimingDistribution/` with eightee
 - Removed the original `SourceIdeas/anticheat Client-Side/PacketTimingDistribution.java` after preserving its public API and behavior.
 
 The original source stores arbitrary trimmed strings; it does not define units or identify the observations as milliseconds, ticks, packet intervals, ping or arrival timestamps. Numeric parsing is an optional analysis interpretation. Parse failures remain visible, while numeric statistics operate only on parseable values. IQR outliers are descriptive statistical observations, not proof of cheating. No packet interception, clock source, Minecraft/Forge hooks, protocol integration, latency/jitter inference, GUI/HUD, persistence, Supabase, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases and in-game behavior have not been verified.
+
+
+## PingAwareDetection — Expanded ping-aware measurement analysis prototype
+
+Created `Prototypes/anticheat-clientside/PingAwareDetection/` with seventeen Java files and a dedicated README.
+
+- **PingAwareDetection.java** — Preserves record(double), snapshot(), average() and clear() exactly, including finite/non-negative acceptance, insertion order, unmodifiable defensive-copy snapshots, zero for an empty average, original double summation and unsynchronized/unbounded storage. Adds snapshot and analysis entry points.
+- **PingMeasurementSnapshot.java** — Adds an immutable defensive copy of ping samples preserving their original order.
+- **PingAnalysisSettings.java** — Adds an analysis-only maximum sample count and configurable high-side outlier multiplier.
+- **PingValidationIssue.java** — Adds an immutable indexed validation issue with a stable code and explanation.
+- **PingValidationResult.java** — Adds an immutable collection of validation issues and overall validity state.
+- **PingValidator.java** — Checks required inputs, positive analysis limit, finite non-negative multiplier, snapshot size and finite non-negative sample values.
+- **PingSample.java** — Adds an immutable indexed ping measurement used by the analysis layer.
+- **PingDistributionStatistics.java** — Stores count, minimum, maximum, mean, median, P95, P99, population standard deviation and range.
+- **PingStatisticsCalculator.java** — Calculates descriptive statistics and interpolated percentiles from a sorted copy without changing source order.
+- **PingOutlier.java** — Stores an indexed high-side observation and the statistical threshold used.
+- **PingOutlierDetector.java** — Flags values above mean plus a configurable standard-deviation multiplier; flags are descriptive, not cheat verdicts.
+- **PingAnalysisResult.java** — Combines validation, indexed samples, distribution statistics and outlier flags.
+- **PingAnalysisService.java** — Coordinates validation, indexed sample creation, statistics and high-side statistical flags.
+- **PingWindow.java** — Defines a validated half-open sample-index range.
+- **PingWindowSelector.java** — Selects an immutable sample window without changing the source analysis.
+- **PingComparison.java** — Compares before/after sample counts and means and exposes the mean delta.
+- **PingReportFormatter.java** — Formats sample counts, central tendency, percentiles, spread and high-side flags with interpretation caveats.
+
+- Added a dedicated README documenting the preserved original API and behavior, all Java files, example usage, analysis assumptions, interpretation boundaries and verification status.
+- Updated the central StaffMod README and client-side anti-cheat category README.
+- Updated the remaining SourceIdeas Java-file count from 11 to 10.
+- Removed the original `SourceIdeas/anticheat Client-Side/PingAwareDetection.java` after preserving its public API and behavior.
+
+The original source accepts finite, non-negative double values but does not specify a unit, measurement endpoint, clock, sampling interval, transport, smoothing method or round-trip-time semantics. Statistical flags may reflect ordinary network variation and are not proof of cheating. No live network sampling, Minecraft/Forge hooks, packet interception, movement compensation, GUI/HUD, persistence, Supabase, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency and in-game behavior have not been verified.
