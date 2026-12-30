@@ -43,7 +43,7 @@ The original `staffops/ideas/anticheat Client-Side/` folder was moved intact to:
 
 `SourceIdeas/anticheat Client-Side/`
 
-It originally contained 63 files. ClickSequenceAnalyzer.java, CombatAwareDetection.java, CombatPacketAnalyzer.java, CombatPatternAnalyzer.java, ContainerInteractionAnalyzer.java and ContainerTimingAnalyzer.java have been expanded into standalone prototypes and removed from SourceIdeas; 32 Java source ideas remain, plus this README. Remaining files are retained as source ideas and are not described as production-ready or automatically integrated.
+It originally contained 63 files. ClickSequenceAnalyzer.java, CombatAwareDetection.java, CombatPacketAnalyzer.java, CombatPatternAnalyzer.java, ContainerInteractionAnalyzer.java and ContainerTimingAnalyzer.java have been expanded into standalone prototypes and removed from SourceIdeas; 30 Java source ideas remain, plus this README. Remaining files are retained as source ideas and are not described as production-ready or automatically integrated.
 
 ## Important distinctions
 
@@ -227,3 +227,25 @@ Folder: `InvestigationDetectionRules/` — 12 Java files plus a dedicated README
 - Removed the original `SourceIdeas/anticheat Client-Side/InvestigationDetectionRules.java` after preserving its public API and behavior.
 
 The original source defines only a trimmed name, signal label, and response description. It does not define a rule language, operators, thresholds, event source, evaluation semantics, confidence model, or enforcement behavior. No such meaning was invented. No Minecraft/Forge hooks, packet interception, persistence, networking, Supabase, GUI/HUD, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, and in-game behavior have not been verified.
+
+
+## Expanded source idea: JumpAnalyzer
+Folder: `JumpAnalyzer/` — 12 Java files plus a dedicated README.
+
+- **JumpAnalyzer.java** — Preserves the original public final class, nested public final `Jump` class, three-argument constructor, four getters, and synchronized `add`, `getJumps`, and `clear` methods. Preserves null-record rejection, insertion order, defensive unmodifiable list copies, and the exact `Math.max(0L, endMillis - startMillis)` duration expression. Adds snapshot and analysis entry points.
+- **JumpSnapshot.java** — Adds an immutable defensive copy of jump records in insertion order.
+- **JumpAnalysisSettings.java** — Adds an analysis-only maximum record count, defaulting to 10,000; it does not cap collection.
+- **JumpValidation.java** — Adds immutable validation state and diagnostic messages.
+- **JumpValidator.java** — Checks missing inputs, invalid analysis limits, oversized snapshots, and null records in externally constructed snapshots without inventing gameplay thresholds.
+- **JumpStatistics.java** — Adds descriptive counts for records, reversed timestamp pairs, zero and positive durations, finite and non-finite heights, and negative finite heights. Also stores duration minimum/maximum/average and finite-height minimum/maximum/average.
+- **JumpAnalysisResult.java** — Combines validation with optional descriptive statistics.
+- **JumpAnalysisEngine.java** — Calculates duration metrics using the original duration getter and height metrics using finite values only. Non-finite heights are counted separately and excluded from height arithmetic. Source order is retained.
+- **JumpAnalysisService.java** — Coordinates validation and analysis with default or injected dependencies.
+- **JumpQuery.java** — Defines optional inclusive minimum/maximum duration and height criteria.
+- **JumpFilter.java** — Filters immutable snapshots using the supplied ranges and returns an unmodifiable list without changing source records.
+- **JumpReportFormatter.java** — Formats validation, duration and height summaries, and explicitly states interpretation limits.
+- Added a dedicated README documenting the preserved API and behavior, all twelve Java files, example usage, interpretation boundaries, and verification status.
+- Updated the central StaffMod README and this anti-cheat category README. Remaining SourceIdeas Java files: 30.
+- Removed the original `SourceIdeas/anticheat Client-Side/JumpAnalyzer.java` after preserving its public API and collection behavior.
+
+The original source identifies start/end fields as milliseconds but does not define the unit, coordinate system, measurement method, or expected range for height. It does not define jump initiation/landing events, player state, movement physics, potion/effect context, server corrections, or cheat thresholds. No such semantics were invented. No Minecraft/Forge hooks, live movement capture, packet interception, persistence, networking, Supabase, GUI/HUD, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, and in-game behavior have not been verified.
