@@ -249,3 +249,25 @@ Folder: `JumpAnalyzer/` — 12 Java files plus a dedicated README.
 - Removed the original `SourceIdeas/anticheat Client-Side/JumpAnalyzer.java` after preserving its public API and collection behavior.
 
 The original source identifies start/end fields as milliseconds but does not define the unit, coordinate system, measurement method, or expected range for height. It does not define jump initiation/landing events, player state, movement physics, potion/effect context, server corrections, or cheat thresholds. No such semantics were invented. No Minecraft/Forge hooks, live movement capture, packet interception, persistence, networking, Supabase, GUI/HUD, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, and in-game behavior have not been verified.
+
+
+## Expanded source idea: KnockbackAnalyzer
+Folder: `KnockbackAnalyzer/` — 12 Java files plus a dedicated README.
+
+- **KnockbackAnalyzer.java** — Preserves the original public final class, nested public static final `Response` class, three-argument constructor, four getters, and exact `observedDistance - expectedDistance` difference calculation. Preserves synchronized `add`, `getResponses`, and `clear`, ignored null additions, insertion order, and unmodifiable defensive-copy retrieval. Adds snapshot and analysis entry points.
+- **KnockbackSnapshot.java** — Adds an immutable defensive copy of response measurements in insertion order.
+- **KnockbackAnalysisSettings.java** — Adds an analysis-only maximum response count, defaulting to 10,000; it does not restrict collection.
+- **KnockbackValidation.java** — Adds immutable validation state and diagnostic messages.
+- **KnockbackValidator.java** — Checks missing inputs, invalid analysis limits, oversized snapshots, and null records in externally constructed snapshots.
+- **KnockbackStatistics.java** — Adds record totals, finite/non-finite expected-observed pairs, negative expected/observed counts, signed difference direction counts, out-of-order timestamp transitions, expected/observed averages, signed and absolute difference averages, and difference minimum/maximum.
+- **KnockbackAnalysisResult.java** — Combines validation with optional descriptive statistics.
+- **KnockbackAnalysisEngine.java** — Calculates metrics from finite expected/observed pairs, uses the original difference getter, and retains input order for timestamp-order observations. Non-finite pairs are counted separately and excluded from arithmetic.
+- **KnockbackAnalysisService.java** — Coordinates validation and analysis with default or injected dependencies.
+- **KnockbackQuery.java** — Defines optional inclusive timestamp, expected-distance, and observed-distance ranges.
+- **KnockbackFilter.java** — Filters snapshots using supplied ranges and returns an unmodifiable list without changing source records.
+- **KnockbackReportFormatter.java** — Produces readable reports and explicitly states that no distance units, knockback model, context, acceptable thresholds, or cheat verdict are defined.
+- Added a dedicated README documenting the preserved API and behavior, all twelve Java files, example usage, interpretation boundaries, and verification status.
+- Updated the central StaffMod README and this anti-cheat category README. Remaining SourceIdeas Java files: 29.
+- Removed the original `SourceIdeas/anticheat Client-Side/KnockbackAnalyzer.java` after preserving its public API and collection behavior.
+
+The source identifies timestamps in milliseconds but does not define distance units, coordinate system, how expected distance is calculated, how observed distance is measured, applied impulse, player state, collision/environment context, potion/effect modifiers, server corrections, latency handling, or acceptable deviation thresholds. No assumptions or cheat classifications were added. No Minecraft/Forge hooks, live combat or movement capture, packet interception, persistence, networking, Supabase, GUI/HUD, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, and in-game behavior have not been verified.
