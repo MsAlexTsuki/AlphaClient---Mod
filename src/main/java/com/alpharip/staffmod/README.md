@@ -3108,3 +3108,21 @@ Prototype folder: `Prototypes/anticheat-clientside/DetectionCalibration/`
 - **DetectionCalibrationReportFormatter.java** — Produces readable reports containing status, validation findings, sample counts, and descriptive statistics, with explicit interpretation boundaries.
 
 The prototype evaluates only caller-supplied finite numeric observations. It does not know what the samples represent, collect Minecraft/Forge events, learn player-specific cheat thresholds, optimize detection sensitivity, measure false-positive rates, validate detectors against labelled datasets, or issue cheat verdicts. The optional deviation limit is caller-supplied and is not automatically learned. No persistence, Supabase, GUI, runtime/Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency stress testing, and in-game behavior have not been verified.
+
+
+## DetectionConfidenceCalibration — confidence-observation analysis prototype
+
+Prototype folder: `Prototypes/anticheat-clientside/DetectionConfidenceCalibration/`
+
+- **DetectionConfidenceCalibration.java** — Preserves the original `record(double)`, `snapshot()`, `size()`, `average()`, and `clear()` API, including silently ignoring NaN and infinite values. Adds synchronized access, online mean tracking, and an optional analysis entry point.
+- **DetectionConfidenceCalibrationSettings.java** — Configures minimum/maximum sample counts and an optional maximum sample-standard-deviation limit.
+- **DetectionConfidenceCalibrationValidation.java** — Stores immutable validation diagnostics and an explicit validity state.
+- **DetectionConfidenceCalibrationValidator.java** — Checks missing inputs, invalid sample-count settings, invalid deviation limits, excessive sample counts, null entries, and non-finite values.
+- **DetectionConfidenceCalibrationStatistics.java** — Stores count, minimum, maximum, arithmetic mean, median, range, sample variance, and sample standard deviation.
+- **DetectionConfidenceCalibrationStatus.java** — Defines invalid-input, insufficient-sample, calibrated, stable, and variable states.
+- **DetectionConfidenceCalibrationResult.java** — Combines validation, descriptive statistics, required sample count, and calibration status.
+- **DetectionConfidenceCalibrationEngine.java** — Computes distribution statistics and evaluates sample sufficiency and optional caller-defined dispersion limits.
+- **DetectionConfidenceCalibrationService.java** — Provides the service-level analysis entry point.
+- **DetectionConfidenceCalibrationReportFormatter.java** — Produces readable reports and explicitly limits what the numeric statistics establish.
+
+The original source defines no score range, unit, detector meaning, labelled outcome, probability semantics, or expected distribution. The prototype therefore does not perform probability calibration, learn detection thresholds, compare predictions with ground-truth labels, measure false-positive/false-negative rates, collect Minecraft/Forge events, or issue cheat verdicts. No persistence, Supabase, GUI, runtime/Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency stress testing, and in-game behavior have not been verified.

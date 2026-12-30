@@ -4158,3 +4158,24 @@ The original source supplies only finite numeric observations and contains no ti
 - Removed the original `SourceIdeas/anticheat Client-Side/DetectionCalibration.java` after preserving its public collector API in the prototype facade.
 
 The prototype evaluates only caller-supplied finite numeric observations. It does not identify what the samples represent, collect Minecraft/Forge events, learn player-specific cheat thresholds, optimize detection sensitivity, measure false-positive rates, validate detectors against labelled datasets, or issue cheat verdicts. The optional deviation limit is supplied by the caller and is not automatically learned. No persistence, Supabase, GUI, runtime/Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency stress testing, and in-game behavior have not been verified.
+
+
+#### DetectionConfidenceCalibration — confidence-observation analysis prototype
+
+- Expanded the original finite-number collector into a 10-Java-file standalone prototype under `Prototypes/anticheat-clientside/DetectionConfidenceCalibration/`.
+- **DetectionConfidenceCalibration.java** — Preserved the original `record(double)`, `snapshot()`, `size()`, `average()`, and `clear()` public API. Preserved the original input rule: NaN and infinite values are silently ignored rather than throwing an exception. Added synchronized collector operations, online mean tracking, and an optional extended analysis entry point.
+- **DetectionConfidenceCalibrationSettings.java** — Added configurable minimum and maximum sample counts and an optional maximum sample-standard-deviation limit. A limit of -1 disables the optional stability check.
+- **DetectionConfidenceCalibrationValidation.java** — Added an immutable validation result with diagnostic messages and an explicit validity state.
+- **DetectionConfidenceCalibrationValidator.java** — Added checks for missing inputs, invalid minimum/maximum sample counts, invalid deviation limits, excessive sample counts, null entries, and non-finite values.
+- **DetectionConfidenceCalibrationStatistics.java** — Added count, minimum, maximum, arithmetic mean, median, range, sample variance, and sample standard deviation.
+- **DetectionConfidenceCalibrationStatus.java** — Added distinct states for invalid input, insufficient samples, sample-count calibration, stable calibration, and variable observations.
+- **DetectionConfidenceCalibrationResult.java** — Added an immutable result combining validation, descriptive statistics, required sample count, and calibration status.
+- **DetectionConfidenceCalibrationEngine.java** — Implemented sample validation, distribution-statistic calculations, minimum sample sufficiency evaluation, and optional stability classification using a caller-supplied standard-deviation limit.
+- **DetectionConfidenceCalibrationService.java** — Added a service facade for invoking the analysis engine.
+- **DetectionConfidenceCalibrationReportFormatter.java** — Added readable output for status, validation diagnostics, sample requirements, and descriptive statistics, including explicit limits on interpretation.
+- Added a dedicated README documenting the preserved API and input behavior, analysis model, every Java file, example usage, limitations, and verification status.
+- Updated the central StaffMod README and anti-cheat category README.
+- Updated the StaffMod CHANGELOG with a detailed description of all 10 Java files.
+- Removed the original `SourceIdeas/anticheat Client-Side/DetectionConfidenceCalibration.java` after preserving its collector API and input behavior in the prototype facade.
+
+The original source defines no score range, unit, detector meaning, labelled outcome, probability semantics, or expected distribution. The prototype therefore does not perform probability calibration, learn detection thresholds, compare predictions against ground-truth labels, measure false-positive/false-negative rates, collect Minecraft/Forge events, or issue cheat verdicts. No persistence, Supabase, GUI, runtime/Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency stress testing, and in-game behavior have not been verified.

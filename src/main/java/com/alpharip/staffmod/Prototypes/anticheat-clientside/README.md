@@ -93,3 +93,7 @@ Expanded the original finite-double observation collector into a 12-Java-file st
 
 ## Expanded source idea: DetectionCalibration
 Expanded the original running-mean calibration collector into a 10-Java-file standalone prototype under `DetectionCalibration/`. Preserves `addSample`, `getSampleCount`, `getMean`, `isCalibrated`, and `reset`; adds synchronized collection, defensive snapshots, online mean/variance tracking, input validation, configurable sample-count bounds, optional caller-defined standard-deviation stability checks, immutable statistics/results, a service layer and report formatting. Calibration describes only supplied numeric samples; it does not tune or validate cheat detection. Compilation and runtime behavior are unverified.
+
+
+## Expanded source idea: DetectionConfidenceCalibration
+Expanded the original finite-number collector into a 10-Java-file standalone prototype under `DetectionConfidenceCalibration/`. Preserves `record`, `snapshot`, `size`, `average`, and `clear`, including silently ignoring NaN and infinite input. Adds synchronized collection, online mean tracking, settings/input validation, descriptive distribution statistics, optional caller-defined dispersion checks, immutable results, a service layer and report formatting. The source defines no score scale or probability semantics, so the prototype does not claim probability calibration. Compilation and runtime behavior are unverified.
