@@ -43,7 +43,7 @@ The original `staffops/ideas/anticheat Client-Side/` folder was moved intact to:
 
 `SourceIdeas/anticheat Client-Side/`
 
-It originally contained 63 files. ClickSequenceAnalyzer.java, CombatAwareDetection.java, CombatPacketAnalyzer.java, CombatPatternAnalyzer.java, ContainerInteractionAnalyzer.java and ContainerTimingAnalyzer.java have been expanded into standalone prototypes and removed from SourceIdeas; 25 Java source ideas remain, plus this README. Remaining files are retained as source ideas and are not described as production-ready or automatically integrated.
+It originally contained 63 files. ClickSequenceAnalyzer.java, CombatAwareDetection.java, CombatPacketAnalyzer.java, CombatPatternAnalyzer.java, ContainerInteractionAnalyzer.java and ContainerTimingAnalyzer.java have been expanded into standalone prototypes and removed from SourceIdeas; 24 Java source ideas remain, plus this README. Remaining files are retained as source ideas and are not described as production-ready or automatically integrated.
 
 ## Important distinctions
 
@@ -371,3 +371,7 @@ The original source stores finite scalar doubles but does not define whether a v
 ## LiquidMovementAnalyzer
 
 Expanded into `LiquidMovementAnalyzer/` with twelve Java files and a dedicated README. Preserved the original finite-double collector API and unsynchronized behavior. Added immutable snapshots, bounded analysis validation, descriptive scalar/sequence statistics, filtering, a service facade and report formatting. The source does not define liquid state, units, sampling, or physics; no liquid-specific inference or cheat verdict is added. Compilation and runtime behavior remain unverified.
+
+
+## Expanded source idea: MovementAnalyzer
+Expanded into `MovementAnalyzer/` with fifteen Java files and a dedicated README. Preserved the original synchronized collector and nested Sample API. Added immutable snapshots, validation, displacement/transition models, descriptive distance and speed statistics, timestamp-window selection, filtering, service orchestration and report formatting. Only caller-supplied coordinates and timestamps are processed; no live capture or cheat verdict is included. Compilation and runtime behavior remain unverified.

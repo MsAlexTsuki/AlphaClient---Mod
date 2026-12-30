@@ -4761,3 +4761,30 @@ Created `Prototypes/anticheat-clientside/LiquidMovementAnalyzer/` as a standalon
 - Removed the original `SourceIdeas/anticheat Client-Side/LiquidMovementAnalyzer.java` after preserving its public API and collection behavior.
 
 The original source stores finite scalar doubles only. It does not define whether values represent liquid movement speed, vertical velocity, displacement, distance, or another measurement. It defines no units, coordinate system, sample interval, water/lava state, player/environment context, capture point, modifiers, server correction behavior, or thresholds. No liquid physics or cheat classifications were invented. No Minecraft/Forge hooks, live movement capture, packet interception, persistence, networking, Supabase, GUI/HUD, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency behavior and in-game behavior have not been verified.
+
+
+## MovementAnalyzer — Expanded Movement Sequence Analysis Prototype
+
+Created `Prototypes/anticheat-clientside/MovementAnalyzer/` as a standalone prototype containing fifteen Java files and a dedicated README.
+
+- **MovementAnalyzer.java** — Preserved the original final public class, nested `Sample` class, constructor, getters, and synchronized `addSample`, `getSamples`, and `clear` methods. Preserved null-sample rejection, insertion order, and unmodifiable defensive-copy retrieval. Added snapshot and analysis entry points without changing original collection behavior.
+- **MovementSnapshot.java** — Added an immutable defensive copy of sample references, preserving sequence order.
+- **MovementSettings.java** — Added an analysis-only maximum sample limit and optional monotonic timestamp validation; neither changes original sample insertion.
+- **MovementValidation.java** — Added immutable validation state and diagnostics.
+- **MovementValidator.java** — Added checks for missing inputs, invalid limits, excessive sample counts, null samples, non-finite coordinates, and optionally decreasing timestamps.
+- **MovementVector.java** — Added an immutable displacement vector with horizontal and three-dimensional magnitude calculations.
+- **MovementTransition.java** — Added an immutable adjacent-sample transition containing indexes, elapsed milliseconds, displacement, 3D distance, horizontal distance, vertical delta, and calculated speed per second.
+- **MovementStatistics.java** — Added sample and transition counts, non-positive interval count, ascending/descending/level transition counts, total 3D and horizontal distance, net vertical displacement, and minimum/maximum/mean/median transition speed.
+- **MovementAnalysisResult.java** — Added a result combining validation, statistics, and an unmodifiable transition list.
+- **MovementAnalysisEngine.java** — Added pairwise movement calculations in original sample order. Non-positive elapsed intervals are counted and skipped for speed calculations. Computes descriptive speed statistics without changing the source snapshot.
+- **MovementAnalysisService.java** — Added a facade coordinating validation and analysis with injectable dependencies.
+- **MovementQuery.java** — Added optional minimum and maximum speed criteria.
+- **MovementTransitionFilter.java** — Added immutable filtering of calculated transitions by speed bounds.
+- **MovementReportFormatter.java** — Added readable validation and movement-statistics output with explicit interpretation boundaries.
+- **MovementSampleWindow.java** — Added inclusive timestamp-window selection over an immutable snapshot.
+- Added a dedicated README documenting the preserved API, every Java file, example usage, interpretation boundaries, and verification status.
+- Updated the central StaffMod README and client-side anti-cheat category README.
+- Updated the remaining SourceIdeas Java-file count from 25 to 24.
+- Removed the original `SourceIdeas/anticheat Client-Side/MovementAnalyzer.java` after preserving its public API and collection behavior.
+
+The original source provides only timestamps and X/Y/Z coordinates. It does not specify coordinate units, timestamp origin or clock, sampling guarantees, world/dimension, collision state, ground/liquid/ladder state, movement mode, velocity modifiers, teleport/correction semantics, or legitimate movement limits. Calculated distances and speeds therefore use caller-provided coordinate units and per-second time conversion; they are not asserted to represent Minecraft blocks or authoritative server movement. No cheat score or classification is produced. No Minecraft/Forge hooks, live movement capture, packet interception, persistence, networking, Supabase, GUI/HUD, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, and in-game behavior have not been verified.

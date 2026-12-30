@@ -3559,3 +3559,22 @@ Created `Prototypes/anticheat-clientside/LiquidMovementAnalyzer/` as a standalon
 - Removed the original `SourceIdeas/anticheat Client-Side/LiquidMovementAnalyzer.java` after preserving its public API and collection behavior.
 
 The original source stores finite scalar doubles only. It does not define whether values represent liquid movement speed, vertical velocity, displacement, distance, or another measurement. It defines no units, coordinate system, sample interval, water/lava state, player/environment context, capture point, modifiers, server correction behavior, or thresholds. No liquid physics or cheat classifications were invented. No Minecraft/Forge hooks, live movement capture, packet interception, persistence, networking, Supabase, GUI/HUD, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency behavior and in-game behavior have not been verified.
+
+
+## MovementAnalyzer
+
+Folder: `Prototypes/anticheat-clientside/MovementAnalyzer/` — 15 Java files plus a dedicated README.
+
+- **MovementAnalyzer.java** — Preserves the original synchronized collector and nested Sample API, null rejection, insertion order and defensive-copy retrieval. Adds snapshot and analysis entry points.
+- **MovementSnapshot.java** — Immutable ordered sample copy.
+- **MovementSettings.java** — Analysis-only sample limit and optional monotonic timestamp validation.
+- **MovementValidation.java** and **MovementValidator.java** — Immutable diagnostics and checks for missing inputs, limits, null samples, non-finite coordinates and optional timestamp ordering.
+- **MovementVector.java** and **MovementTransition.java** — Immutable displacement and adjacent-sample transition models, including elapsed time, distances and speed.
+- **MovementStatistics.java** — Sample/transition counts, invalid intervals, vertical direction counts, distance totals and speed distribution.
+- **MovementAnalysisResult.java**, **MovementAnalysisEngine.java** and **MovementAnalysisService.java** — Validation-aware pairwise analysis, statistics and service orchestration.
+- **MovementQuery.java** and **MovementTransitionFilter.java** — Optional speed-bound query and immutable transition filtering.
+- **MovementReportFormatter.java** — Readable analysis report with interpretation boundaries.
+- **MovementSampleWindow.java** — Inclusive timestamp-window selection.
+- Added a dedicated README and updated the anti-cheat category README and changelog. Remaining SourceIdeas Java files: 24.
+
+Only caller-supplied timestamps and coordinates are available. Units, timestamp origin, sampling guarantees, game state and movement physics are unspecified; no cheat verdict or live capture is implemented. Compilation and runtime behavior have not been verified.
