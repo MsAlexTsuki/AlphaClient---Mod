@@ -4573,3 +4573,25 @@ The original source defines only a list of caller-supplied non-negative long val
 - Removed the original `SourceIdeas/anticheat Client-Side/InventoryTimingAnalyzer.java` after preserving its public API and behavior.
 
 The source only stores caller-supplied non-negative long values. It does not define whether they represent milliseconds, ticks, frames, elapsed durations, click intervals, inventory-open durations or another quantity. No unit, event source, expected baseline, suspicious threshold or cheat classification was invented. No Minecraft/Forge hooks, live input capture, inventory GUI hooks, packet interception, persistence, networking, Supabase, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency behavior and in-game behavior have not been verified.
+
+
+#### InvestigationDetectionRules — investigation rule-definition review prototype
+
+- Expanded the original local rule-definition collector into a 12-Java-file standalone prototype under `Prototypes/anticheat-clientside/InvestigationDetectionRules/`.
+- **InvestigationDetectionRules.java** — Preserved the original fully qualified package, public final class, nested public final `Rule` class, three-string constructor, and `getName()`, `getSignal()`, and `getResponse()` getters. Preserved trimming of non-null fields, null-to-empty conversion, synchronized `add`, `removeAt`, `getRules`, and `clear`, ignored null additions, duplicate retention, false return for invalid removal indexes, and unmodifiable defensive-copy retrieval in insertion order. Added `snapshot()` and `analyze()` without removing the original API.
+- **InvestigationRuleSnapshot.java** — Added an immutable defensive copy of the ordered rule list with count and empty-state accessors.
+- **InvestigationRuleSettings.java** — Added a configurable analysis-only maximum rule count, defaulting to 10,000. It does not restrict the original collector.
+- **InvestigationRuleValidation.java** — Added an immutable validation outcome containing an explicit validity flag and defensive, unmodifiable diagnostic list.
+- **InvestigationRuleValidator.java** — Added checks for missing snapshots/settings, non-positive analysis limits, snapshots above the configured limit, and null entries in externally constructed snapshots. Blank rule fields remain allowed because the original source accepts them.
+- **InvestigationRuleStatistics.java** — Added immutable totals for rule count, blank name/signal/response fields, repeated exact rule triples, and insertion-ordered frequency maps for each of the three stored fields.
+- **InvestigationRuleAnalysisResult.java** — Added an immutable result combining structural validation with optional descriptive statistics.
+- **InvestigationRuleAnalysisEngine.java** — Added descriptive aggregation of exact name, signal, and response frequencies, plus repeated complete rule-definition counts. It does not execute the text or reorder the source list.
+- **InvestigationRuleAnalysisService.java** — Added a facade coordinating validation and analysis, with default settings and injectable validator, engine, and settings.
+- **InvestigationRuleQuery.java** — Added an immutable query object supporting optional exact-match name, signal, and response criteria.
+- **InvestigationRuleFilter.java** — Added exact-match filtering over an immutable snapshot. Returns an unmodifiable selected list and does not mutate the original rules.
+- **InvestigationRuleReportFormatter.java** — Added readable validation and statistics reports, including blank-field totals, exact duplicate totals, and field frequency maps. The output explicitly states that stored labels are not executed conditions or detection results.
+- Added a dedicated README documenting the preserved API and behavior, all twelve Java files, example usage, semantic limitations, and verification status.
+- Updated the central StaffMod README and client-side anti-cheat category README. Updated the remaining SourceIdeas count from 32 to 31 Java files.
+- Removed the original `SourceIdeas/anticheat Client-Side/InvestigationDetectionRules.java` after preserving its public API and collection behavior.
+
+The source defines only three caller-provided text fields per rule. It does not define a rule language, operators, thresholds, event sources, player identity, evaluation semantics, confidence, or enforcement. No such behavior was invented. No Minecraft/Forge hooks, packet interception, persistence, networking, Supabase, GUI/HUD, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, and in-game behavior have not been verified.

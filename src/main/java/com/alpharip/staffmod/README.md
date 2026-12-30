@@ -3439,6 +3439,10 @@ Folder: `Prototypes/anticheat-clientside/InventoryTimingAnalyzer/` (10 Java file
 - **InventoryTimingAnalysisService.java** — Coordinates validation and analysis with default or injected dependencies.
 - **InventoryTimingReportFormatter.java** — Formats validation diagnostics or descriptive statistics and explicitly states that no units, baselines, thresholds or cheat verdicts are defined.
 - Added a dedicated README documenting preserved API/behavior, all ten Java files, example usage, interpretation boundaries and verification status.
-- Updated the central StaffMod README and anti-cheat category README. Remaining source ideas in this category: 32 Java files.
+- Updated the central StaffMod README and anti-cheat category README. Remaining source ideas in this category: 31 Java files.
 - Removed the original `SourceIdeas/anticheat Client-Side/InventoryTimingAnalyzer.java` after preserving its public API and behavior.
 - No live inventory hooks, packet interception, input capture, persistence, networking, Supabase, staff alerts, punishments, AlphaClient Core, production `development`, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
+
+
+## Expanded source idea: InvestigationDetectionRules
+Expanded the original local investigation-rule definition collector into a 12-Java-file standalone prototype under `Prototypes/anticheat-clientside/InvestigationDetectionRules/`. Preserves the original public final class, nested `Rule` constructor/getters, and `add`, `removeAt`, `getRules`, and `clear` methods. Retains null-to-empty trimmed text fields, ignored null additions, duplicate retention, synchronized collection access, invalid-index removal behavior, and unmodifiable defensive-copy retrieval. Adds immutable snapshots, analysis-only limits, structural validation, descriptive field-frequency and duplicate statistics, exact-match filtering, a service layer, and report formatting. The definitions remain caller-provided text; no rule execution, live Minecraft collection, or cheat verdict is implemented. Compilation and runtime behavior are unverified.

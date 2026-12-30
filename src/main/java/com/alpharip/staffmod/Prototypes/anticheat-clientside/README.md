@@ -205,3 +205,25 @@ Expanded the original caller-supplied inventory action collector into a 12-Java-
 
 ## Expanded source idea: InventoryTimingAnalyzer
 Expanded the original non-negative timing sample collector into a 10-Java-file standalone prototype under `InventoryTimingAnalyzer/`. Preserved its public non-final class and five original methods, including negative-sample rejection, insertion order, unmodifiable defensive-copy retrieval, zero for an empty average, and insertion-order double summation. Added immutable snapshots, analysis-only bounds, validation, descriptive distribution and adjacent-sequence statistics, a service layer and readable reports. Values remain caller-supplied and semantically unspecified; no live inventory events or cheat verdicts are implemented. Compilation and runtime behavior are unverified.
+
+
+## Expanded source idea: InvestigationDetectionRules
+Folder: `InvestigationDetectionRules/` — 12 Java files plus a dedicated README.
+
+- **InvestigationDetectionRules.java** — Preserves the original public final class, nested `Rule` constructor and getters, and `add`, `removeAt`, `getRules`, and `clear` methods. Retains trimming/null normalization, ignored null additions, duplicate retention, synchronized access, invalid-index behavior, and unmodifiable defensive-copy retrieval. Adds snapshot and default analysis entry points.
+- **InvestigationRuleSnapshot.java** — Adds an immutable defensive copy of the rule list in insertion order.
+- **InvestigationRuleSettings.java** — Adds an analysis-only maximum rule count, defaulting to 10,000; it does not cap recording.
+- **InvestigationRuleValidation.java** — Stores immutable validity and diagnostic messages.
+- **InvestigationRuleValidator.java** — Checks missing inputs, invalid limits, excessive snapshots, and null entries in externally constructed snapshots. Empty fields remain permitted as in the original source.
+- **InvestigationRuleStatistics.java** — Stores total rules, blank name/signal/response counts, exact duplicate definitions, and insertion-ordered frequency maps.
+- **InvestigationRuleAnalysisResult.java** — Combines validation with optional statistics.
+- **InvestigationRuleAnalysisEngine.java** — Calculates descriptive field frequencies and repeated exact triples without executing rule text or changing source order.
+- **InvestigationRuleAnalysisService.java** — Coordinates validation and analysis with default or injected dependencies.
+- **InvestigationRuleQuery.java** — Defines optional exact-match filters for name, signal, and response.
+- **InvestigationRuleFilter.java** — Applies the query and returns an unmodifiable selected list without mutating the snapshot.
+- **InvestigationRuleReportFormatter.java** — Formats validation and statistics and explicitly distinguishes stored definitions from executed detection rules.
+- Added a dedicated README documenting the preserved API, exact collector behavior, every Java file, example usage, scope boundaries, and verification status.
+- Updated the central StaffMod README and this anti-cheat category README. Remaining SourceIdeas in this category: 31 Java files.
+- Removed the original `SourceIdeas/anticheat Client-Side/InvestigationDetectionRules.java` after preserving its public API and behavior.
+
+The original source defines only a trimmed name, signal label, and response description. It does not define a rule language, operators, thresholds, event source, evaluation semantics, confidence model, or enforcement behavior. No such meaning was invented. No Minecraft/Forge hooks, packet interception, persistence, networking, Supabase, GUI/HUD, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank, or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, and in-game behavior have not been verified.
