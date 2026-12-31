@@ -171,6 +171,15 @@ The supporting Java files in the ten client-side anticheat prototypes below were
 - No live Forge/Minecraft event registration, item-use interception, GUI, durable storage, Supabase, AlphaClient Core, or AlphaLauncher integration was added. Compilation and automated tests remain unverified.
 
 
+#### CoreGuard and HUD prototype source audit
+- **ContainerAccessDefaults.java**, **ContainerAccessRuleMatcher.java**, **ContainerAccessPersistenceService.java**, **ContainerAccessProfileManager.java**, **ContainerAccessHistoryQuery.java**, and **ContainerAccessStatistics.java** — Expanded compact implementations into readable classes, made rule matching criteria explicit, validated persistence inputs, protected profile IDs against duplicates, and made history/statistics handling null-safe.
+- **BlockCounterDefaults.java**, **BlockCounterFilter.java**, **BlockCounterSorter.java**, **BlockCounterHistory.java**, **BlockCounterVisibilityPolicy.java**, **BlockCounterRefreshController.java**, **BlockCounterEventHandler.java**, **BlockCounterAlertService.java**, and **BlockCounterHudRenderer.java** — Expanded compressed helper implementations, normalized filter sets, made sorting deterministic, validated history limits, separated visibility checks, and made event/render callbacks explicit.
+- **AttackRestrictionDefaults.java**, **AttackRestrictionDiagnostics.java**, **AttackRuleValidator.java**, and **AttackCooldownTracker.java** — Expanded the rule templates and validation logic, added safe diagnostics for a missing service, and rejected invalid or backwards cooldown timestamps.
+- **BlockBreakDefaults.java**, **BlockBreakDiagnostics.java**, **BlockBreakRateLimiter.java**, **BlockBreakRuleBuilder.java**, **BlockBreakRegionRegistry.java**, and **BlockBreakProfileManager.java** — Expanded compressed implementations, normalized optional builder scope values, and added explicit validation and synchronized registry operations.
+- **InteractionDefaults.java**, **InteractionDiagnostics.java**, **InteractionOwnershipPolicy.java**, **InteractionController.java**, **InteractionProfileValidator.java**, **InteractionRuleFactory.java**, **InteractionRuleImportService.java**, **InteractionAuditRetention.java**, **InteractionStatusService.java**, and **InteractionManagementFacade.java** — Expanded compact helpers, added dependency checks, made imports use validated registry replacement, and made retention/status handling safe for absent inputs.
+- The associated prototype READMEs were updated. These changes remain within standalone prototype folders and do not connect live Minecraft/Forge events, AlphaClient Core, Supabase, or AlphaLauncher. Compilation and automated tests remain unverified.
+
+
 
 #### BlockItemDrop — prototype readability and policy validation remediation
 - Reformatted the 64 supporting Java files in `Prototypes/BlockItemDrop/` into readable, multi-line Java source. The original `BlockItemDrop.java` facade was left byte-for-byte unchanged to preserve its original package and public API.
