@@ -19,7 +19,28 @@ public final class AttackRestrictionService {
     }
 
     public synchronized AttackRestrictionResult evaluate(AttackContext context) {
-        AttackRestrictionResult raw = evaluator.evaluate(context, settings, registry.ordered());
+        return evaluate(context, null);
+    }
+
+    public synchronized AttackRestrictionResult evaluate(
+            AttackContext context,
+            AttackPermission permissions) {
+        AttackRestrictionResult raw;
+
+        if (context != null
+                && context.isValid()
+                && permissions != null
+                && permissions.mayBypassRestrictions(context.attackerId)) {
+            raw = new AttackRestrictionResult(
+                    AttackDecision.ALLOW,
+                    AttackBlockReason.PERMISSION_BYPASS,
+                    "",
+                    "Attack restriction bypass permission granted.",
+                    null);
+        } else {
+            raw = evaluator.evaluate(context, settings, registry.ordered());
+        }
+
         boolean shouldRecord = raw.isBlocked()
                 ? settings.isRecordBlocked()
                 : settings.isRecordAllowed();
@@ -59,6 +80,36 @@ public final class AttackRestrictionService {
     public synchronized void clearHistory() {
         history.clear();
         sequence = 0L;
+    }
+
+    public synchronized AttackRuleValidation replaceRules(List<AttackRestrictionRule> rules) {
+        return registry.replaceAll(rules);
+    }
+
+    public synchronized boolean restore(AttackRestrictionSnapshot snapshot) {
+        if (snapshot == null || snapshot.sequence < 0L) {
+            return false;
+        }
+
+        AttackRuleValidation validation = registry.replaceAll(snapshot.rules);
+        if (!validation.isValid()) {
+            return false;
+        }
+
+        for (AttackRestrictionRecord record : snapshot.records) {
+            if (record == null || record.sequence < 1L || record.sequence > snapshot.sequence) {
+                return false;
+            }
+        }
+
+        settings.setEnabled(snapshot.enabled);
+        settings.setDefaultAllow(snapshot.defaultAllow);
+        history.clear();
+        for (AttackRestrictionRecord record : snapshot.records) {
+            history.add(record, settings.getMaxRecords());
+        }
+        sequence = snapshot.sequence;
+        return true;
     }
 
     public synchronized AttackRestrictionSnapshot snapshot() {
