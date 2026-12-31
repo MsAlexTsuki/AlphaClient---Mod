@@ -1,3 +1,46 @@
 package com.alpharip.staffmod.prototypes.blockcontaineraccess;
 
-import java.util.*;public final class ContainerAccessRuleValidator {public ContainerAccessRuleValidation validate(ContainerAccessRule r){List<String>e=new ArrayList<String>();if(r==null){e.add("Rule is required.");return new ContainerAccessRuleValidation(e);}if(r.getId().isEmpty())e.add("Rule ID is required.");if(r.getDecision()==null||r.getDecision()==ContainerAccessDecision.ABSTAIN)e.add("Decision must be ALLOW or DENY.");if(r.getActions().isEmpty())e.add("At least one action is required.");if(r.getMessage().length()>240)e.add("Message exceeds 240 characters.");if(r.getPlayers().isEmpty()&&r.getGroups().isEmpty()&&r.getRoles().isEmpty()&&r.getTypes().isEmpty()&&r.getWorlds().isEmpty()&&r.getDimensions().isEmpty()&&r.getRegions().isEmpty()&&!r.isOwnerOnly())e.add("At least one scope condition is required.");return new ContainerAccessRuleValidation(e);}}
+import java.util.ArrayList;
+import java.util.List;
+
+/** Validates the full rule contract before a rule enters the registry. */
+public final class ContainerAccessRuleValidator {
+    public ContainerAccessRuleValidation validate(ContainerAccessRule rule) {
+        List<String> errors = new ArrayList<String>();
+        if (rule == null) {
+            errors.add("Rule is required.");
+            return new ContainerAccessRuleValidation(errors);
+        }
+        if (!hasText(rule.getId())) {
+            errors.add("Rule ID is required.");
+        }
+        if (rule.getPriority() < -100000 || rule.getPriority() > 100000) {
+            errors.add("Priority is outside the supported range.");
+        }
+        if (rule.getDecision() == null || rule.getDecision() == ContainerAccessDecision.ABSTAIN) {
+            errors.add("Decision must be ALLOW or DENY.");
+        }
+        if (rule.getActions().isEmpty()) {
+            errors.add("At least one action is required.");
+        }
+        if (rule.getMessage() == null || rule.getMessage().length() > 240) {
+            errors.add("Message must be present and no longer than 240 characters.");
+        }
+        boolean scoped = !rule.getPlayers().isEmpty()
+                || !rule.getGroups().isEmpty()
+                || !rule.getRoles().isEmpty()
+                || !rule.getTypes().isEmpty()
+                || !rule.getWorlds().isEmpty()
+                || !rule.getDimensions().isEmpty()
+                || !rule.getRegions().isEmpty()
+                || rule.isOwnerOnly();
+        if (!scoped) {
+            errors.add("At least one scope condition is required.");
+        }
+        return new ContainerAccessRuleValidation(errors);
+    }
+
+    private boolean hasText(String value) {
+        return value != null && !value.trim().isEmpty();
+    }
+}
