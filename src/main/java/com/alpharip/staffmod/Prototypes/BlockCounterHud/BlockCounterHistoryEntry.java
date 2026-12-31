@@ -17,8 +17,8 @@ public final class BlockCounterHistoryEntry {
         this.timestamp = timestamp;
         this.total = total;
         this.types = types;
-        this.player = player == null ? "" : player.trim();
-        this.world = world == null ? "" : world.trim();
+        this.player = player;
+        this.world = world;
     }
 
     public long getTimestamp() {
