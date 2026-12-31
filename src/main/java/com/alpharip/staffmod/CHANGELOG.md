@@ -8,6 +8,71 @@ This changelog records concrete code, modules, prototypes, UI, commands, support
 
 ### 2026-12-31
 
+#### Client-side anticheat prototype expansion and source readability remediation
+
+The supporting Java files in the ten client-side anticheat prototypes below were reformatted into readable multi-line source. The original compatibility classes were retained byte-for-byte. The following new Java files add caller-driven analysis services; none captures live Minecraft gameplay or automatically labels a player as cheating.
+
+**BehaviorPatternLibrary**
+- `BehaviorPatternDefinition.java` — Validates and stores a named ordered sequence of non-empty behavior labels.
+- `BehaviorPatternMatch.java` — Represents a match by pattern ID, name, starting observation index, and matched length.
+- `BehaviorPatternMatcher.java` — Searches caller-supplied observations for exact contiguous pattern occurrences.
+- `BehaviorPatternLibraryService.java` — Coordinates unique pattern registration/removal, bounded observations, and match queries. Rebuilds the original compatibility facade when the observation window is trimmed.
+
+**BehaviorSequenceEngine**
+- `BehaviorSequenceEvent.java` — Validates player ID, behavior label, and non-negative timestamp for one observation.
+- `BehaviorSequenceMatch.java` — Represents a player's repeated ordered label sequence and occurrence count.
+- `BehaviorSequenceAnalyzer.java` — Counts repeated contiguous subsequences across a bounded player event stream.
+- `BehaviorSequenceEngineService.java` — Maintains bounded per-player streams, rejects timestamp rollback, exposes sequence queries, and rebuilds the compatibility facade after retention changes.
+
+**BehaviorSimilarityEngine**
+- `BehaviorSimilarityProfile.java` — Stores a normalized immutable set of behavior features for a player.
+- `BehaviorSimilarityResult.java` — Reports the two player IDs, Jaccard score, and shared features.
+- `BehaviorSimilarityCalculator.java` — Calculates pairwise similarity and the intersection of feature sets using the original similarity engine.
+- `BehaviorSimilarityEngineService.java` — Registers/replaces profiles, compares player pairs, and ranks candidates that meet a caller-supplied threshold.
+
+**CombatAnomalyDashboard**
+- `CombatAnomalyEvent.java` — Validates player ID, anomaly type, timestamp, and optional detail.
+- `CombatAnomalyQuery.java` — Filters events by player, type, inclusive timestamp window, and result limit.
+- `CombatAnomalyStatistics.java` — Exposes total bounded-history events, distinct players, and counts by anomaly type.
+- `CombatAnomalyDashboardService.java` — Coordinates the original counter facade with bounded event history, reverse-chronological query results, and summary statistics.
+
+**MovementAnomalyDashboard**
+- `MovementAnomalyEvent.java` — Validates observed movement metric, baseline, player ID, and timestamp; exposes absolute deviation.
+- `MovementAnomalyQuery.java` — Filters movement observations by player, metric, inclusive timestamp window, and limit.
+- `MovementAnomalyStatistics.java` — Reports event count, distinct players, metric counts, and mean absolute deviation.
+- `MovementAnomalyDashboardService.java` — Maintains bounded movement observations, query results, and descriptive statistics.
+
+**PacketAnomalyDashboard**
+- `PacketAnomalyEvent.java` — Validates packet type, observed/expected non-negative values, player ID, and timestamp.
+- `PacketAnomalyQuery.java` — Filters packet observations by player, packet type, inclusive timestamp window, and limit.
+- `PacketAnomalyStatistics.java` — Reports event count, distinct players, packet-type counts, and total absolute deviation.
+- `PacketAnomalyDashboardService.java` — Maintains bounded packet observations, query results, and descriptive statistics without implementing packet interception.
+
+**PlayerBehaviorClustering**
+- `PlayerBehaviorProfile.java` — Stores an immutable normalized set of behavior features for a player.
+- `PlayerClusterAssignment.java` — Reports the player's selected cluster and similarity to its representative.
+- `PlayerBehaviorCluster.java` — Exposes immutable cluster membership.
+- `PlayerBehaviorClusteringService.java` — Performs deterministic greedy Jaccard clustering, rebuilds assignments when profiles change, and exposes cluster membership without making enforcement decisions.
+
+**ScaffoldPatternDetector**
+- `ScaffoldPatternAnalysis.java` — Exposes sample count, mean/median placement interval, same-column ratio, and average player-to-block distance.
+- `ScaffoldPatternDetectorService.java` — Validates finite coordinates and non-negative monotonic timestamps, bounds retained samples, and calculates descriptive placement metrics. It deliberately produces no automatic cheat verdict.
+
+**TargetAcquisitionAnalyzer**
+- `TargetAcquisitionStatistics.java` — Exposes sample count, minimum, maximum, mean, median, and standard deviation.
+- `TargetAcquisitionAnalyzerService.java` — Rejects negative or non-finite reaction-time samples, maintains bounded history, and calculates descriptive distribution statistics through the original analyzer.
+
+**TimerPatternAnalyzer**
+- `TimerPatternStatistics.java` — Exposes sample count, minimum, maximum, mean, median, standard deviation, and coefficient of variation.
+- `TimerPatternAnalyzerService.java` — Maintains bounded non-negative interval samples and calculates descriptive timing-consistency metrics. Low variance is a statistic, not a cheat determination.
+
+**Verification and boundaries**
+- The original compatibility classes remain unchanged; new services are separate opt-in APIs.
+- The data supplied to these services must come from a caller. No Forge/Mixin event registration, movement/packet interception, live target tracking, automated punishment, HUD/GUI rendering, durable persistence, Supabase, AlphaClient Core, or AlphaLauncher integration was added.
+- No compilation or automated test execution was performed. Java 8/Forge compatibility and runtime behavior remain unverified.
+
+### 2026-12-31
+
 #### BlockInteractions — readable source and policy consistency remediation
 - Reformatted the supporting Java classes into readable, multi-line source while leaving the original `BlockInteractions.java` compatibility class unchanged.
 - **InteractionSettings.java** — Adds a backward-compatible cooldown setting with zero cooldown as the default.
