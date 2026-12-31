@@ -1,28 +1,53 @@
 package com.alpharip.staffmod.prototypes.blockcounterhud;
-import java.util.*;
+
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/** Immutable totals grouped by item ID and category. */
 public final class BlockCounterAggregate {
-    private final int totalItems, uniqueTypes, fullStacks;
-    private final Map<String, Integer>byCategory, byItem;
-    public BlockCounterAggregate(int total, int types, int stacks, Map<String, Integer>cat, Map<String, Integer>items) {
-        totalItems=total;
-        uniqueTypes=types;
-        fullStacks=stacks;
-        byCategory=Collections.unmodifiableMap(new LinkedHashMap<String, Integer>(cat));
-        byItem=Collections.unmodifiableMap(new LinkedHashMap<String, Integer>(items));
+    private final int totalItems;
+    private final int uniqueTypes;
+    private final int fullStacks;
+    private final Map<String, Integer> byCategory;
+    private final Map<String, Integer> byItem;
+
+    public BlockCounterAggregate(
+            int total,
+            int types,
+            int stacks,
+            Map<String, Integer> categories,
+            Map<String, Integer> items) {
+        if (total < 0 || types < 0 || stacks < 0
+                || categories == null || items == null) {
+            throw new IllegalArgumentException("Aggregate counts and maps must be valid.");
+        }
+        this.totalItems = total;
+        this.uniqueTypes = types;
+        this.fullStacks = stacks;
+        this.byCategory = Collections.unmodifiableMap(
+                new LinkedHashMap<String, Integer>(categories));
+        this.byItem = Collections.unmodifiableMap(
+                new LinkedHashMap<String, Integer>(items));
     }
+
     public int getTotalItems() {
         return totalItems;
     }
+
     public int getUniqueTypes() {
         return uniqueTypes;
     }
+
     public int getFullStacks() {
         return fullStacks;
     }
-    public Map<String, Integer>getByCategory() {
+
+    public Map<String, Integer> getByCategory() {
         return byCategory;
     }
-    public Map<String, Integer>getByItem() {
+
+    public Map<String, Integer> getByItem() {
         return byItem;
     }
 }
