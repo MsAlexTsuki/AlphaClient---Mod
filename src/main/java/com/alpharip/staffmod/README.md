@@ -4315,3 +4315,88 @@ Expanded the original item-drop record foundation into a standalone policy proto
 The runtime-neutral pipeline normalizes drop event data, checks module state and external bypass permission, applies configurable cooldowns, evaluates amount-aware prioritized rules, applies the no-match fallback, and records configured outcomes in bounded audit history. Profiles, import validation, staff requests, snapshots, configuration contracts, reports, exports, and diagnostics are included.
 
 The module is distinct from `BlockBreaking`, `BlockInteractions`, and anticheat interaction analyzers. No live Forge/Minecraft hooks, Mixin, concrete inventory adapter, trusted identity/group/game-mode/region provider, durable persistence, Supabase, AlphaClient Core, `development`, AlphaLauncher, or rank/permission integration is included. Default no-match behavior is ALLOW. Compilation and runtime tests have not been performed.
+
+
+## BlockItemUse — CoreGuard Item Use Policy Prototype
+
+Folder: `Prototypes/BlockItemUse/`
+
+Expanded the original item-use record foundation into a standalone policy prototype containing 73 Java files.
+
+- `BlockItemUse.java` — Original source preserved byte-for-byte, including its original package and enable/record API.
+- `DenyByDefaultUsePermission.java` — Denies management and bypass unless an external provider is supplied.
+- `InMemoryUseAuditLog.java` — Provides bounded synchronized in-memory audit history.
+- `InMemoryUseConfigStore.java` — Provides process-local configuration storage.
+- `InMemoryUseStore.java` — Provides process-local snapshot storage.
+- `UseAction.java` — Defines item-use and interaction actions.
+- `UseActionClassifier.java` — Maps basic runtime observations to normalized actions.
+- `UseActor.java` — Stores actor identity, external groups, display name, and game mode.
+- `UseAdminService.java` — Permission-gates rule creation and removal.
+- `UseAuditEntry.java` — Captures an item-use decision and event context for audit.
+- `UseAuditExport.java` — Exports audit entries as CSV-style records.
+- `UseAuditLog.java` — Defines audit history storage operations.
+- `UseAuditQueryService.java` — Exposes history queries and aggregate statistics.
+- `UseAuditRetention.java` — Filters audit records by retention cutoff.
+- `UseConfig.java` — Holds the current validated settings reference.
+- `UseConfigStore.java` — Defines a settings persistence contract.
+- `UseContext.java` — Combines event details into a validated policy context.
+- `UseContextValidator.java` — Provides detailed context validation errors.
+- `UseController.java` — Provides a narrow entry point for normalized contexts.
+- `UseCooldownKey.java` — Creates stable actor/item/action/hand cooldown keys.
+- `UseCooldownRegistry.java` — Tracks cooldown timestamps independently.
+- `UseDecision.java` — Defines policy outcomes.
+- `UseDefaults.java` — Provides default settings with ALLOW fallback and bounded audit history.
+- `UseDiagnostics.java` — Reports missing dependencies and fallback risks.
+- `UseEvaluator.java` — Evaluates rules in deterministic priority order.
+- `UseEventAdapter.java` — Converts event data into normalized policy context.
+- `UseEventBridge.java` — Bridges normalized event data to policy evaluation.
+- `UseEventData.java` — Defines runtime-neutral input data for item-use event adapters.
+- `UseEventOutcome.java` — Exposes the policy result and future vanilla cancellation recommendation.
+- `UseGameMode.java` — Defines game-mode criteria.
+- `UseHand.java` — Distinguishes main-hand and off-hand use.
+- `UseHistoryQuery.java` — Filters audit history by actor, item, decision, and action.
+- `UseItem.java` — Captures item ID, category, stack count, metadata, durability, and state.
+- `UseItemCategory.java` — Defines reusable item categories.
+- `UseItemStatePolicy.java` — Validates reusable item-state conditions.
+- `UseManagementFacade.java` — Combines permission-gated administration and audit queries.
+- `UseModule.java` — Composition root wiring settings, rules, evaluator, audit, service, and event bridge.
+- `UseModuleDiagnostics.java` — Provides diagnostics for the assembled module.
+- `UsePermission.java` — Defines management and runtime bypass permission checks.
+- `UsePersistenceService.java` — Coordinates snapshots and rule restoration.
+- `UsePhase.java` — Models phases of multi-stage item use.
+- `UseProfile.java` — Stores a named immutable rule collection.
+- `UseProfileApplier.java` — Replaces active rules with a selected profile.
+- `UseProfileManager.java` — Manages named policy profiles.
+- `UseProfileService.java` — Validates profiles before activation.
+- `UseProfileValidator.java` — Validates profile identity, nested rules, and duplicate IDs.
+- `UseRateLimiter.java` — Limits repeated item-use attempts per actor, item, action, and hand.
+- `UseReason.java` — Defines machine-readable decision reasons.
+- `UseReportFormatter.java` — Formats staff-readable reports and audit entries.
+- `UseRequest.java` — Represents a pending item-use policy request.
+- `UseRequestService.java` — Tracks requests and permission-gates staff removal.
+- `UseResult.java` — Carries policy decision, reason, matched rule, and explanation.
+- `UseRule.java` — Immutable rule model covering actor, item, target, action, hand, phase, location, and amount.
+- `UseRuleBuilder.java` — Fluent builder for immutable item-use rules.
+- `UseRuleConflictResolver.java` — Resolves conflicts using priority and rule ID ordering.
+- `UseRuleExplanation.java` — Creates readable explanations of configured rules.
+- `UseRuleFactory.java` — Creates common deny-item, deny-action, and allow-item rules.
+- `UseRuleImportService.java` — Applies a rule set only after full validation.
+- `UseRuleMatcher.java` — Matches every configured criterion conjunctively.
+- `UseRuleRegistry.java` — Validates, stores, replaces, and priority-sorts rules.
+- `UseRuleSet.java` — Groups rules for import and export.
+- `UseRuleSetValidator.java` — Validates complete rule sets before import.
+- `UseRuleValidation.java` — Immutable rule validation result.
+- `UseRuleValidator.java` — Validates rule identity, decision, amount bounds, and match criteria.
+- `UseService.java` — Coordinates module state, bypass, rate limiting, evaluation, and auditing.
+- `UseSettings.java` — Stores enablement, audit, fallback, history, and cooldown settings.
+- `UseSnapshot.java` — Captures immutable settings, rules, and audit history.
+- `UseStatistics.java` — Aggregates allow/deny totals and counts by item and action.
+- `UseStatusService.java` — Provides a compact operational status summary.
+- `UseStore.java` — Defines snapshot persistence boundary.
+- `UseTarget.java` — Captures target and location context.
+- `UseTargetPolicy.java` — Provides target type and identifier matching.
+- `UseTargetType.java` — Classifies the item-use target.
+
+The runtime-neutral pipeline normalizes item-use event data, checks module state and external bypass permission, applies configurable rate limits, evaluates prioritized rules against item, actor, target, action, hand, phase, location, and amount criteria, applies the no-match fallback, and records configured outcomes in bounded audit history. Profiles, rule-set import validation, staff requests, snapshots, configuration contracts, reports, exports, cooldown helpers, and diagnostics are included.
+
+The module is distinct from item-drop restrictions, block-breaking rules, and anticheat interaction analysis. No live Forge/Minecraft hooks, Mixin, concrete item/player/target adapter, trusted identity/group/game-mode/region provider, durable persistence, Supabase, AlphaClient Core, `development`, AlphaLauncher, or rank/permission integration is included. Default no-match behavior is ALLOW. Compilation and runtime tests have not been performed.

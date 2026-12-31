@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.prototypes.blockitemuse;
+public final class UseProfileService {private final UseProfileManager profiles;private final UseRuleRegistry rules;public UseProfileService(UseProfileManager p,UseRuleRegistry r){profiles=p;rules=r;}public boolean activate(String id){UseProfile p=profiles.get(id);if(p==null||!new UseProfileValidator().validate(p).isEmpty())return false;new UseProfileApplier().apply(p,rules);return true;}}

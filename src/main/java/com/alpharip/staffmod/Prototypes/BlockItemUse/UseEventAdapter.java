@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.prototypes.blockitemuse;
+public final class UseEventAdapter {public UseContext adapt(UseEventData d){if(d==null)return null;return new UseContext(d.id,d.time,new UseActor(d.actor,d.name,d.groups,d.mode),new UseItem(d.item,d.itemName,d.category,d.amount,d.metadata,d.durability,d.damaged,d.effect),new UseTarget(d.targetType,d.target,d.world,d.dimension,d.region,d.x,d.y,d.z),d.action,d.hand,d.phase);}}

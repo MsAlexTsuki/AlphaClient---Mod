@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.prototypes.blockitemuse;
+public final class UsePersistenceService {private final UseStore store;public UsePersistenceService(UseStore s){store=s;}public void save(UseModule m){store.save(m.snapshot());}public void restoreRules(UseSnapshot s,UseRuleRegistry r){if(s!=null&&r!=null)r.replaceAll(s.getRules());}}

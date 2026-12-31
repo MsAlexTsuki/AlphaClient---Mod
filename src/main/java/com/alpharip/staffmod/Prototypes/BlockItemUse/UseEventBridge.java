@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.prototypes.blockitemuse;
+public final class UseEventBridge {private final UseEventAdapter adapter;private final UseService service;public UseEventBridge(UseEventAdapter a,UseService s){adapter=a;service=s;}public UseResult onItemUse(UseEventData d){if(d==null)return null;UseContext c=adapter.adapt(d);return c==null?null:service.evaluate(c);}}

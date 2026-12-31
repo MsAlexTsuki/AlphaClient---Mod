@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.prototypes.blockitemuse;
+public enum UseAction { RIGHT_CLICK_AIR, RIGHT_CLICK_BLOCK, LEFT_CLICK_AIR, LEFT_CLICK_BLOCK, BLOCK_ACTIVATE, ENTITY_INTERACT, ENTITY_ATTACK, EAT, DRINK, BOW_DRAW, RELEASE, UNKNOWN }

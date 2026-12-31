@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.prototypes.blockitemuse;
+public final class UseRequest {private final String id,actor,item,reason;private final long time;public UseRequest(String i,String a,String m,String r,long t){id=i;actor=a;item=m;reason=r;time=t;}public String getId(){return id;}public String getActor(){return actor;}public String getItem(){return item;}public String getReason(){return reason;}public long getTime(){return time;}}

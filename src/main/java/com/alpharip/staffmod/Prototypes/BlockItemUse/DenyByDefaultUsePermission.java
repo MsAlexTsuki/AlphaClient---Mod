@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.prototypes.blockitemuse;
+public final class DenyByDefaultUsePermission implements UsePermission {public boolean canManage(String id){return false;}public boolean canBypass(String id){return false;}}

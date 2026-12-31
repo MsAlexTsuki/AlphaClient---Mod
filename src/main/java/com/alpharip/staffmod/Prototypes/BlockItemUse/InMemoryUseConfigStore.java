@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.prototypes.blockitemuse;
+public final class InMemoryUseConfigStore implements UseConfigStore {private UseSettings value;public synchronized UseSettings load(){return value;}public synchronized void save(UseSettings s){value=s;}}

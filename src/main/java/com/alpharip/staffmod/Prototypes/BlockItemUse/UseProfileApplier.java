@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.prototypes.blockitemuse;
+public final class UseProfileApplier {public void apply(UseProfile p,UseRuleRegistry r){if(p==null||r==null)throw new IllegalArgumentException();r.replaceAll(p.getRules());}}
