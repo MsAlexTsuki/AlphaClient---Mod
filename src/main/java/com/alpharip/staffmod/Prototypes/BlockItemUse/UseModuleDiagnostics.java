@@ -1,12 +1,16 @@
 package com.alpharip.staffmod.prototypes.blockitemuse;
+
+import java.util.List;
+
+/** Inspects the actual configured module state and permission provider. */
 public final class UseModuleDiagnostics {
-    public java.util.List<String> inspect(UseModule m) {
-        java.util.List<String> e=new java.util.ArrayList<String>();
-        if(m==null) {
-            e.add("Module missing");
-            return e;
+    public List<String> inspect(UseModule module) {
+        if (module == null) {
+            return java.util.Collections.singletonList("Module missing");
         }
-        e.addAll(new UseDiagnostics().inspect(UseDefaults.settings(), m.getRules(), null));
-        return java.util.Collections.unmodifiableList(e);
+        return new UseDiagnostics().inspect(
+                module.getSettings(),
+                module.getRules(),
+                module.getPermission());
     }
 }
