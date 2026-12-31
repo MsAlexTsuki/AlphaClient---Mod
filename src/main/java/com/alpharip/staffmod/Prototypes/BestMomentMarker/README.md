@@ -11,14 +11,14 @@ A standalone, caller-driven foundation for recording, managing, reviewing, and e
 ## Java files
 - **BestMomentMarker.java** — Original compatibility class, unchanged.
 - **MomentMarkerEntry.java** — Immutable marker record with a prototype-local ID, timestamp, normalized label, and insertion sequence.
-- **MomentMarkerSnapshot.java** — Immutable collection snapshot with a revision number.
+- **MomentMarkerSnapshot.java** — Immutable collection snapshot with a validated non-negative revision number.
 - **MomentMarkerIssue.java** — Stable validation issue code and readable message.
 - **MomentMarkerValidation.java** — Immutable validation result and issue list.
 - **MomentMarkerValidator.java** — Validates required entry, positive ID/sequence, and non-empty normalized label without imposing timestamp/gameplay assumptions.
 - **MomentMarkerStore.java** — Storage interface for saving, loading the latest snapshot, and clearing storage.
 - **InMemoryMomentMarkerStore.java** — Synchronized process-local latest-snapshot implementation.
 - **MomentMarkerResult.java** — Consistent result object for successful and rejected operations.
-- **MomentMarkerService.java** — Restores and validates an existing stored snapshot at construction, maintains unique IDs/revisions, and persists candidate snapshots before publishing mark/remove/clear changes to live state. It also provides inclusive timestamp-range lookup.
+- **MomentMarkerService.java** — Restores and validates an existing stored snapshot at construction, maintains unique IDs/revisions, rejects revision overflow, and persists candidate snapshots before publishing mark/remove/clear changes to live state. It also provides inclusive timestamp-range lookup.
 - **MomentMarkerViewModel.java** — Renderer-neutral row containing marker ID, timestamp, label, and display text.
 - **MomentMarkerViewModelFactory.java** — Converts snapshots to immutable presentation rows.
 - **MomentMarkerExportFormatter.java** — Produces escaped tab-separated text for manual export; it does not write files or send data.
