@@ -1,18 +1,73 @@
 package com.alpharip.staffmod.prototypes.blockcounterhud;
-import java.util.*;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/** Builds positioned HUD rows from an aggregate and validated display settings. */
 public final class BlockCounterRenderModelFactory {
-    public BlockCounterRenderModel create(BlockCounterAggregate a, BlockCounterSettings s, int screenW, int screenH, int textW, int lineH, boolean debug) {
-        if(s==null||!s.isEnabled()||s.hideInDebug()&&debug||a==null||a.getTotalItems()==0&&!s.showZero())return new BlockCounterRenderModel(Collections.<BlockCounterRenderRow>emptyList(), 0, 0, 0, 0, false);
-        List<BlockCounterRenderRow>rows=new ArrayList<BlockCounterRenderRow>();
-        for(BlockCounterLine l:new BlockCounterFormatter().format(a, s)) {
-            if(rows.size()>=s.getMaxLines())break;
-            boolean warning=s.getWarningThreshold()>0&&l.getCount()<=s.getWarningThreshold();
-            rows.add(new BlockCounterRenderRow(l.getLabel()+": "+l.getCount(), warning?BlockCounterColor.warning().getArgb():s.getColor().getArgb(), warning));
+    public BlockCounterRenderModel create(
+            BlockCounterAggregate aggregate,
+            BlockCounterSettings settings,
+            int screenWidth,
+            int screenHeight,
+            int textWidth,
+            int lineHeight,
+            boolean debug) {
+        if (settings == null || !settings.isEnabled()
+                || (settings.hideInDebug() && debug)
+                || aggregate == null
+                || (aggregate.getTotalItems() == 0 && !settings.showZero())) {
+            return hiddenModel();
         }
-        int x=s.getX(), y=s.getY();
-        if(s.getPosition()==BlockCounterPosition.TOP_RIGHT||s.getPosition()==BlockCounterPosition.BOTTOM_RIGHT||s.getPosition()==BlockCounterPosition.CENTER_RIGHT)x=Math.max(0, screenW-textW-s.getX());
-        if(s.getPosition()==BlockCounterPosition.TOP_CENTER||s.getPosition()==BlockCounterPosition.BOTTOM_CENTER)x=Math.max(0, (screenW-textW)/2);
-        if(s.getPosition()==BlockCounterPosition.BOTTOM_LEFT||s.getPosition()==BlockCounterPosition.BOTTOM_CENTER||s.getPosition()==BlockCounterPosition.BOTTOM_RIGHT)y=Math.max(0, screenH-rows.size()*lineH-s.getY());
-        return new BlockCounterRenderModel(rows, x, y, textW, rows.size()*lineH, true);
+
+        List<BlockCounterRenderRow> rows = new ArrayList<BlockCounterRenderRow>();
+        for (BlockCounterLine line : new BlockCounterFormatter().format(aggregate, settings)) {
+            if (line == null || rows.size() >= settings.getMaxLines()) {
+                break;
+            }
+
+            boolean warning = settings.getWarningThreshold() > 0
+                    && line.getCount() <= settings.getWarningThreshold();
+            int color = warning
+                    ? BlockCounterColor.warning().getArgb()
+                    : settings.getColor().getArgb();
+            rows.add(new BlockCounterRenderRow(
+                    line.getLabel() + ": " + line.getCount(),
+                    color,
+                    warning));
+        }
+
+        int x = settings.getX();
+        int y = settings.getY();
+        BlockCounterPosition position = settings.getPosition();
+
+        if (position == BlockCounterPosition.TOP_RIGHT
+                || position == BlockCounterPosition.BOTTOM_RIGHT
+                || position == BlockCounterPosition.CENTER_RIGHT) {
+            x = Math.max(0, screenWidth - textWidth - settings.getX());
+        } else if (position == BlockCounterPosition.TOP_CENTER
+                || position == BlockCounterPosition.BOTTOM_CENTER) {
+            x = Math.max(0, (screenWidth - textWidth) / 2);
+        }
+
+        if (position == BlockCounterPosition.BOTTOM_LEFT
+                || position == BlockCounterPosition.BOTTOM_CENTER
+                || position == BlockCounterPosition.BOTTOM_RIGHT) {
+            y = Math.max(0, screenHeight - rows.size() * lineHeight - settings.getY());
+        }
+
+        return new BlockCounterRenderModel(
+                rows, x, y, textWidth, rows.size() * lineHeight, true);
+    }
+
+    private BlockCounterRenderModel hiddenModel() {
+        return new BlockCounterRenderModel(
+                Collections.<BlockCounterRenderRow>emptyList(),
+                0,
+                0,
+                0,
+                0,
+                false);
     }
 }
