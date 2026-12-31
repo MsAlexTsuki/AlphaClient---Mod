@@ -30,7 +30,7 @@ This is a policy prototype, not a production Forge event hook. It does not inspe
 - `ContainerAccessReason.java` — Stable decision reason codes for invalid input, disabled policy, bypass, rule, and fallback.
 - `ContainerAccessRegion.java` — World- and dimension-bound cuboid containment model.
 - `ContainerAccessRegionRegistry.java` — Registers, removes, lists, and resolves named cuboid regions.
-- `ContainerAccessReportFormatter.java` — Readable policy, rule, and audit-count report.
+`ContainerAccessReportFormatter.java` — Formats policy and rule information into a readable report and safely skips null rule entries.
 - `ContainerAccessRequest.java` — Manual request for a specific container action.
 - `ContainerAccessRequestService.java` — Unique request tracking and one-way pending-to-final state transitions.
 - `ContainerAccessRequestStatus.java` — Pending, approved, and rejected request states.
