@@ -1,9 +1,28 @@
 package com.alpharip.staffmod.prototypes.blockinteractions;
+
+/** Formats interaction statistics and individual audit entries. */
 public final class InteractionReportFormatter {
-    public String format(InteractionStatistics s) {
-        return "Block interaction report\nAllowed: "+s.getAllowed()+"\nDenied: "+s.getDenied()+"\nBy action: "+s.getByAction();
+    public String format(InteractionStatistics statistics) {
+        if (statistics == null) {
+            return "Block interaction report\nStatistics: unavailable";
+        }
+
+        StringBuilder report = new StringBuilder("Block interaction report\n");
+        report.append("Allowed: ").append(statistics.getAllowed()).append('\n');
+        report.append("Denied: ").append(statistics.getDenied()).append('\n');
+        report.append("By action: ").append(statistics.getByAction());
+        return report.toString();
     }
-    public String format(InteractionAuditEntry e) {
-        return e.getTimestamp()+" | "+e.getActorId()+" | "+e.getAction()+" | "+e.getBlockId()+" | "+e.getDecision()+" | "+e.getReason();
+
+    public String format(InteractionAuditEntry entry) {
+        if (entry == null) {
+            return "Interaction audit entry: unavailable";
+        }
+        return entry.getTimestamp()
+                + " | " + entry.getActorId()
+                + " | " + entry.getAction()
+                + " | " + entry.getBlockId()
+                + " | " + entry.getDecision()
+                + " | " + entry.getReason();
     }
 }
