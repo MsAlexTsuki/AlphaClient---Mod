@@ -2,8 +2,8 @@
 
 ### Recent prototype maintenance
 - Reformatted AttackRestrictionSettings and InteractionConfig for readable, explicit settings access.
-- Reformatted BlockCounterHud settings, inventory, aggregate, history, alert, formatter, render, and diagnostic models without changing the existing data-model semantics.
-- Corrected the duplicate package declaration in the BlockCounterHud compatibility copy and verified it is byte-for-byte identical to its original source; replaced all 43 `undefined` README entries with file-specific descriptions.
+- Expanded BlockCounterHud inventory models with section-aware filtering, retained threshold alerts, and snapshots that include bounded history and alerts; the original Forge HUD class was left unchanged.
+- Replaced the BlockCounterHud README inventory with file-specific descriptions for all 44 Java files.
 - Hardened BestMomentMarker snapshot validation and guarded revision overflow in mark, remove, and clear operations.
 - Hardened BedwarsOverlay stored-state restoration and guarded revision overflow; reformatted its snapshot, validation, result, and in-memory store classes.
 - Hardened anticheat prototype threshold validation so similarity and clustering reject `NaN` and infinite values instead of silently returning misleading results or creating arbitrary clusters.
