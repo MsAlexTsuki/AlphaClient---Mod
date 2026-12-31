@@ -1,5 +1,4 @@
 package com.alpharip.staffmod.Prototypes.BehaviorClusterer;
-
 /** Produces readable diagnostics without assigning meaning to behavior labels. */
 public final class BehaviorClusterReportFormatter {
     public String format(BehaviorClusterSnapshot snapshot) {
@@ -12,7 +11,7 @@ public final class BehaviorClusterReportFormatter {
         for (BehaviorCluster cluster : snapshot.getClusters()) {
             out.append("- ").append(cluster.getName()).append(" (").append(cluster.size()).append(" labels)\n");
             for (BehaviorClusterEntry entry : cluster.getEntries())
-                out.append("  #").append(entry.getSequence()).append(": ").append(entry.getLabel()).append('\n');
+            out.append("  #").append(entry.getSequence()).append(": ").append(entry.getLabel()).append('\n');
         }
         return out.toString();
     }
