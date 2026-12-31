@@ -4444,3 +4444,53 @@ Contains 34 Java files: the original idea source plus 33 supporting files.
 - The default unmatched-placement behavior is ALLOW; no restrictions are active until rules are configured.
 - Audit history is process-local. No durable storage, Supabase, AlphaClient Core, `development`, AlphaLauncher or rank/staff permission integration was changed.
 - Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
+
+## BlockStateViewer — Block State Inspection Prototype
+
+Folder: `Prototypes/BlockStateViewer/`
+
+Contains 22 Java files: the original idea source plus 21 supporting files.
+
+### Java file-by-file implementation
+
+- **BlockStateViewer.java** — Exact copy of the original idea class, retaining its original package, public fields and defaults.
+- **BlockStateProperty.java** — Immutable name/value pair with validation, equality, hashing and readable output.
+- **BlockStateSnapshot.java** — Immutable capture of registry ID, display name, world/dimension, coordinates, metadata, hardness, light, timestamp and sorted properties.
+- **BlockStateSelection.java** — Represents the selected block ID and world coordinates.
+- **BlockStateQuery.java** — Performs case-insensitive free-text matching against block IDs, display names and property names/values.
+- **BlockStateFilter.java** — Applies optional exact registry-ID, world and dimension filters.
+- **BlockStateComparison.java** — Compares two snapshots and reports changed block IDs, metadata and property values, including added or removed properties.
+- **BlockStateHistoryEntry.java** — Associates a monotonically increasing sequence with a captured snapshot.
+- **BlockStateHistoryStore.java** — Defines the history storage contract.
+- **InMemoryBlockStateHistoryStore.java** — Provides bounded, synchronized, newest-first process-local history.
+- **BlockStateSettings.java** — Holds viewer enablement, display toggles, history recording and property/history limits; includes explicit defaults.
+- **BlockStateValidation.java** — Returns immutable validation errors.
+- **BlockStateValidator.java** — Validates required inputs and maximum property count before inspection.
+- **BlockStateSearchService.java** — Searches a caller-provided snapshot collection with text and exact filters.
+- **BlockStateFormatter.java** — Formats a snapshot as readable multi-line output according to display settings.
+- **BlockStateDiffFormatter.java** — Formats comparison results for staff-facing inspection.
+- **BlockStateExporter.java** — Exports snapshot data and properties to CSV with quoted/escaped text cells.
+- **BlockStateViewerService.java** — Coordinates validation, enabled-state checks, current snapshot, history and comparisons.
+- **BlockStateViewerModule.java** — Composition root wiring the default settings, in-memory history and formatter/search/export services.
+- **BlockStateCapture.java** — Runtime-neutral data-transfer object for primitive block capture information.
+- **BlockStatePropertyReader.java** — Adapter contract for extracting properties from a runtime-specific block-state object.
+- **BlockStateAdapter.java** — Combines capture data with a property reader to create a domain snapshot.
+
+### Architecture and behavior
+
+- Added an immutable snapshot model for block registry identity, display name, world and dimension, coordinates, metadata, hardness, light level, capture timestamp and normalized state properties.
+- Added a runtime-neutral adapter boundary. A future Minecraft/Forge adapter must supply the primitive capture DTO and a property reader; domain classes do not import Minecraft types.
+- Added text search across registry IDs, display names, property names and property values, plus optional exact registry/world/dimension filters.
+- Added property-level comparison, including changes to registry ID, metadata and added, removed or changed properties.
+- Added configurable presentation of position, metadata, hardness, light and state properties.
+- Added validation, bounded in-memory history, readable formatting and CSV export.
+- Added a composition root and a dedicated README describing the full file inventory, processing flow, sample use and integration limits.
+- Preserved the original `BlockStateViewer.java` source byte-for-byte and removed the original idea file after preserving it.
+
+### Explicit limits
+
+- No live crosshair targeting, Forge event listener, Minecraft block-state/property extraction implementation, GUI, HUD or keybind is registered.
+- `BlockStateSelection` models a selection; it does not read or control the Minecraft crosshair.
+- Property reading requires a future implementation of `BlockStatePropertyReader`; no assumptions are made about block-specific properties.
+- History is in-memory only. No disk persistence, Supabase, AlphaClient Core, `development`, AlphaLauncher or rank/staff permission integration was changed.
+- Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
