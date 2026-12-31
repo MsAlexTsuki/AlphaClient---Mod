@@ -5364,3 +5364,27 @@ Created `Prototypes/anticheat-clientside/TeleportMovementAnalyzer/` with eleven 
 - Removed the original `SourceIdeas/anticheat Client-Side/TeleportMovementAnalyzer.java` after preserving its public API and behavior in the expanded prototype.
 
 The original source stores generic finite doubles only. It does not provide player coordinates, timestamps, world/dimension identifiers, event provenance, teleport causes, movement distances or a detection algorithm. The prototype therefore does not infer teleport events from scalar values, distinguish legitimate teleports from suspicious movement, or create a threshold, anomaly verdict or cheating classification. No live Minecraft/Forge hooks, packet interception, player tracking, GUI/HUD, persistence, Supabase, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency and in-game behavior have not been verified.
+
+
+## VehicleMovementAnalyzer — Expanded numeric observation and movement-analysis prototype
+
+Created `Prototypes/anticheat-clientside/VehicleMovementAnalyzer/` with eleven Java files and a dedicated README.
+
+- **VehicleMovementAnalyzer.java** — Preserves the original public class and all five methods: `record(double)`, `size()`, `snapshot()`, `mean()` and `reset()`. It continues to accept finite values only, ignore NaN and positive/negative infinity, preserve insertion order, return an unmodifiable defensive copy, return `0.0D` for an empty mean, use the original sum-then-divide calculation and clear all observations on reset. Adds `createSnapshot()` and `analyze(settings)` as additive entry points without changing the legacy collector behavior.
+- **VehicleMovementSnapshot.java** — Creates an immutable defensive copy of the observation list. The analysis pipeline receives a stable view that cannot be changed through the returned list or by later collector updates.
+- **VehicleMovementSettings.java** — Adds a configurable maximum sample count for each analysis run. The setting bounds input size without inventing a vehicle movement threshold or expected speed.
+- **VehicleMovementIssue.java** — Defines a structured validation diagnostic with a stable issue code, readable message and optional sample index. Request-level issues use index -1.
+- **VehicleMovementValidation.java** — Stores validation issues in an immutable collection and exposes the overall validity state.
+- **VehicleMovementValidator.java** — Validates required snapshot and settings objects, a positive sample limit, configured sample bounds, null entries and non-finite values in externally constructed snapshots. This validation is separate from the original collector's finite-value filtering.
+- **VehicleMovementSample.java** — Represents each scalar observation with its original zero-based insertion index, preserving sequence traceability.
+- **VehicleMovementDelta.java** — Stores the raw arithmetic difference between adjacent observations together with both indexes and both source values. It deliberately does not interpret the result as vehicle speed, displacement or acceleration.
+- **VehicleMovementStatistics.java** — Calculates and stores sample count, minimum, maximum, arithmetic mean, median, population variance, population standard deviation and range.
+- **VehicleMovementResult.java** — Bundles validation, indexed samples, adjacent differences and descriptive statistics. Sample and delta collections are immutable defensive copies; invalid input returns no analysis payload.
+- **VehicleMovementAnalysisService.java** — Coordinates validation-gated analysis, creates indexed observations, calculates adjacent raw differences and descriptive statistics without changing source order, and formats a readable report containing diagnostics and an explicit statement that no vehicle or cheat verdict is produced.
+
+- Added a dedicated README describing the preserved API, every Java file, example usage, numeric semantics, interpretation boundaries and verification status.
+- Updated the central StaffMod README and the client-side anti-cheat category README.
+- Updated the remaining SourceIdeas Java-file count from two to one.
+- Removed the original `SourceIdeas/anticheat Client-Side/VehicleMovementAnalyzer.java` after preserving its public API and behavior in the expanded prototype.
+
+The original source stores generic finite doubles only. It does not supply vehicle identity, vehicle type, player or vehicle coordinates, timestamps, motion vectors, mount state, packet events, movement units or a detection algorithm. The prototype therefore does not infer vehicle movement, model legitimate vehicle behavior, define speed thresholds, identify anomalies or classify cheating. No live Minecraft/Forge hooks, packet interception, GUI/HUD, persistence, Supabase, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency and in-game behavior have not been verified.

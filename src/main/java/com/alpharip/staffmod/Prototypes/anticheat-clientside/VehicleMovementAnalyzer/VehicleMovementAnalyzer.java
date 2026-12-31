@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** Foundational observation store for VehicleMovementAnalyzer; no automatic game-event collection is included. */
+/** Finite scalar observation store; it does not collect vehicle events from Minecraft. */
 public class VehicleMovementAnalyzer {
     private final List<Double> values = new ArrayList<Double>();
 
@@ -28,4 +28,14 @@ public class VehicleMovementAnalyzer {
     }
 
     public void reset() { values.clear(); }
+
+    /** Creates an immutable snapshot for the extended analysis pipeline. */
+    public VehicleMovementSnapshot createSnapshot() {
+        return new VehicleMovementSnapshot(snapshot());
+    }
+
+    /** Runs descriptive analysis without changing the legacy collector behavior. */
+    public VehicleMovementResult analyze(VehicleMovementSettings settings) {
+        return new VehicleMovementAnalysisService().analyze(createSnapshot(), settings);
+    }
 }
