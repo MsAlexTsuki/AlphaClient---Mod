@@ -4250,7 +4250,7 @@ Expanded the original item-drop record foundation into a standalone policy proto
 - `DenyByDefaultDropPermission.java` — Denies management and bypass unless a trusted permission provider replaces it.
 - `DropAction.java` — Defines manual drop, throw, Q-drop, command, death, and plugin-originated drop actions.
 - `DropActor.java` — Stores validated actor identity, display name, immutable external group membership, and game mode.
-- `DropAdminService.java` — Requires management permission before adding or removing drop rules.
+- `DropAdminService.java` — Validates dependencies and requires management permission before registering, replacing, or removing drop rules.
 - `DropAmountPolicy.java` — Provides reusable positive-stack and inclusive amount-range validation.
 - `DropAuditEntry.java` — Captures event identity, actor, item and amount, world/region/coordinates, action/cause, decision, reason, and rule ID.
 - `DropAuditExport.java` — Exports audit entries as CSV-style rows with basic comma sanitization.
@@ -4276,15 +4276,15 @@ Expanded the original item-drop record foundation into a standalone policy proto
 - `DropItemClassifier.java` — Offers a simple registry-ID heuristic for categorization; production classification must come from the Minecraft item adapter.
 - `DropLocation.java` — Stores world, dimension, coordinates, and externally resolved region ID for the drop location.
 - `DropManagementFacade.java` — Combines permission-gated rule administration with audit history and statistics.
-- `DropModule.java` — Composition root wiring settings, registry, evaluator, audit log, service, event bridge, and snapshot creation.
+- `DropModule.java` — Composes policy evaluation, management, audit queries, requests, profiles, event bridge, persistence, and validated snapshot restoration.
 - `DropPermission.java` — Defines separate management and runtime bypass permission checks.
-- `DropPersistenceService.java` — Saves module snapshots and restores validated rule collections through storage abstractions.
+- `DropPersistenceService.java` — Saves and restores complete validated module snapshots through a storage abstraction.
 - `DropProfile.java` — Stores a named immutable collection of item-drop rules.
 - `DropProfileApplier.java` — Replaces active rules with the selected profile's rule set.
-- `DropProfileManager.java` — Registers, retrieves, removes, and lists named policy profiles.
+- `DropProfileManager.java` — Registers unique profiles and provides synchronized retrieval, removal, and immutable listing.
 - `DropProfileService.java` — Validates and activates a stored profile without partially applying invalid profiles.
 - `DropProfileValidator.java` — Validates profile identity, contained rules, and duplicate rule IDs.
-- `DropRateLimiter.java` — Applies a configurable per-actor/item/action minimum interval using event timestamps.
+- `DropRateLimiter.java` — Applies a configurable per-actor/item/action interval, rejects timestamp rollback, and resets when its interval changes.
 - `DropReason.java` — Implements the DropReason component of the item-drop policy system.
 - `DropReportFormatter.java` — Formats summary statistics and individual drop audit entries for staff-readable reports.
 - `DropRequest.java` — Represents a pending staff review request for an item-drop restriction.
