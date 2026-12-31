@@ -10,5 +10,11 @@ Stores externally supplied movement anomaly entries and an enabled flag. Detecti
 - **MovementAnomalyDashboardStore.java** — Storage adapter boundary; no external storage is implemented.
 - **MovementAnomalyDashboardReportFormatter.java** — Readable monitoring summary.
 
+## Expanded service workflow
+- **MovementAnomalyEvent.java** — Validated observed movement metric and baseline value.
+- **MovementAnomalyQuery.java** — Player, metric, time-window, and result-limit filters.
+- **MovementAnomalyStatistics.java** — Event counts, distinct players, metric distribution, and mean absolute deviation.
+- **MovementAnomalyDashboardService.java** — Maintains bounded movement observations and descriptive statistics; it does not classify players as cheaters.
+
 ## Boundaries
 No live Minecraft/Forge hooks, Mixin, packet or movement event acquisition, GUI, persistence, Supabase, AlphaClient Core, alerts, punishments or AlphaLauncher integration. Existing entries remain caller-supplied. Compilation and automated tests have not been performed.
