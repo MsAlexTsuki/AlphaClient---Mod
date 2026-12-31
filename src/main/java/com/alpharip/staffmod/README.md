@@ -1,5 +1,10 @@
 # Alpha StaffMod Prototype Implementation Guide
 
+### Recent prototype maintenance
+- Hardened anticheat prototype threshold validation so similarity and clustering reject `NaN` and infinite values instead of silently returning misleading results or creating arbitrary clusters.
+- Standardized Combat, Movement and Packet anomaly history queries to return newest-first results whether or not a filter is supplied.
+- Kept Movement and Packet dashboard entry lists aligned with their configured bounded event histories, preventing the dashboard view from growing after old events are evicted.
+
 ## Prototype location — required folder
 
 **All standalone prototypes belong in `src/main/java/com/alpharip/staffmod/Prototypes/`.**
