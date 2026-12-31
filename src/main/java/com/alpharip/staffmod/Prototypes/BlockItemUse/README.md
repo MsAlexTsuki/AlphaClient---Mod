@@ -76,7 +76,7 @@ Actions distinguish clicks, block activation, entity interaction/attack, eating,
 - `UseRuleRegistry.java` — Validates, stores, replaces, and priority-sorts rules.
 - `UseRuleSet.java` — Stores an immutable named rule collection and validates its required constructor inputs.
 - `UseRuleSetValidator.java` — Validates complete rule sets before import.
-- `UseRuleValidation.java` — Immutable rule validation result.
+- `UseRuleValidation.java` — Immutable rule validation result that rejects a null error collection.
 - `UseRuleValidator.java` — Validates rule identity, decision, amount bounds, and match criteria.
 - `UseService.java` — Coordinates module state, bypass, rate limiting, evaluation, and auditing.
 - `UseSettings.java` — Stores validated enablement, audit, fallback, history, and cooldown settings.
