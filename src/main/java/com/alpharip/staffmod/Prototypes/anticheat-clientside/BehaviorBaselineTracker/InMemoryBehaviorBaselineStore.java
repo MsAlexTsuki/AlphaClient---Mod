@@ -1,9 +1,7 @@
 package com.alpharip.staffmod.Prototypes.BehaviorBaselineTracker;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-
 /** Synchronized process-local store; data is lost when the process ends. */
 public final class InMemoryBehaviorBaselineStore implements BehaviorBaselineStore {
     private final List<BehaviorObservation> observations = new ArrayList<BehaviorObservation>();
@@ -13,5 +11,7 @@ public final class InMemoryBehaviorBaselineStore implements BehaviorBaselineStor
     public synchronized List<BehaviorObservation> getAll() {
         return Collections.unmodifiableList(new ArrayList<BehaviorObservation>(observations));
     }
-    public synchronized void clear() { observations.clear(); }
+    public synchronized void clear() {
+        observations.clear();
+    }
 }
