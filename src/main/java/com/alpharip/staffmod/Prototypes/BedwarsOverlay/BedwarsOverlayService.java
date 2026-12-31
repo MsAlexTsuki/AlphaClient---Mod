@@ -23,6 +23,11 @@ public final class BedwarsOverlayService {
             throw new IllegalArgumentException("store required");
         }
         this.store = store;
+
+        BedwarsOverlaySnapshot stored = store.loadLatest();
+        if (stored != null && !restore(stored)) {
+            throw new IllegalStateException("Stored BedWars overlay snapshot is invalid.");
+        }
     }
 
     public synchronized BedwarsOverlayResult setEnabled(boolean value, long now) {
@@ -122,6 +127,30 @@ public final class BedwarsOverlayService {
         return store.loadLatest();
     }
 
+    /** Restores a validated snapshot without writing it back to the store. */
+    public synchronized boolean restore(BedwarsOverlaySnapshot snapshot) {
+        BedwarsOverlayValidation validation = validator.validate(snapshot);
+        if (!validation.isValid()) {
+            return false;
+        }
+
+        enabled = snapshot.isEnabled();
+        status = snapshot.getStatus();
+        ownBeds = snapshot.getOwnBeds();
+        enemyBeds = snapshot.getEnemyBeds();
+        kills = snapshot.getKills();
+        finalKills = snapshot.getFinalKills();
+        team = snapshot.getTeamStatus();
+        startedAt = snapshot.getStartedAt();
+        revision = snapshot.getRevision();
+        return true;
+    }
+
+    /** Reloads the latest stored state into the live service. */
+    public synchronized boolean restoreLatest() {
+        return restore(store.loadLatest());
+    }
+
     private BedwarsOverlayResult commit(
             boolean nextEnabled,
             BedwarsOverlayMatchStatus nextStatus,
@@ -134,6 +163,9 @@ public final class BedwarsOverlayService {
             long now) {
         if (now < 0L) {
             return fail("INVALID_TIMESTAMP", now);
+        }
+        if (revision == Long.MAX_VALUE) {
+            return fail("REVISION_EXHAUSTED", now);
         }
 
         BedwarsOverlaySnapshot candidate = new BedwarsOverlaySnapshot(
@@ -150,7 +182,11 @@ public final class BedwarsOverlayService {
 
         BedwarsOverlayValidation validation = validator.validate(candidate);
         if (!validation.isValid()) {
-            return new BedwarsOverlayResult(false, "VALIDATION_FAILED", validation, createSnapshot(now, revision));
+            return new BedwarsOverlayResult(
+                    false,
+                    "VALIDATION_FAILED",
+                    validation,
+                    createSnapshot(now, revision));
         }
 
         // Persist before changing in-memory state so a failed store write does
@@ -172,7 +208,11 @@ public final class BedwarsOverlayService {
 
     private BedwarsOverlayResult fail(String code, long now) {
         BedwarsOverlaySnapshot current = createSnapshot(Math.max(0L, now), revision);
-        return new BedwarsOverlayResult(false, code, validator.validate(current), current);
+        return new BedwarsOverlayResult(
+                false,
+                code,
+                validator.validate(current),
+                current);
     }
 
     private BedwarsOverlaySnapshot createSnapshot(long now, long currentRevision) {
