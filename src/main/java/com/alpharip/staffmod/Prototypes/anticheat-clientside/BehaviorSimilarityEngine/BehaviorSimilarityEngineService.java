@@ -38,9 +38,13 @@ public final class BehaviorSimilarityEngineService {
     public synchronized List<BehaviorSimilarityResult> findSimilar(
             String playerId,
             double minimumScore) {
-        if (minimumScore < 0.0D || minimumScore > 1.0D) {
-            throw new IllegalArgumentException("Similarity threshold must be between 0 and 1.");
+        if (Double.isNaN(minimumScore)
+                || Double.isInfinite(minimumScore)
+                || minimumScore < 0.0D
+                || minimumScore > 1.0D) {
+            throw new IllegalArgumentException("Similarity threshold must be finite and between 0 and 1.");
         }
+
         BehaviorSimilarityProfile source = profiles.get(playerId);
         if (source == null) {
             return Collections.emptyList();
@@ -51,6 +55,7 @@ public final class BehaviorSimilarityEngineService {
             if (candidate.getPlayerId().equals(playerId)) {
                 continue;
             }
+
             BehaviorSimilarityResult result = calculator.compare(source, candidate);
             if (result.getScore() >= minimumScore) {
                 results.add(result);
