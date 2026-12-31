@@ -1,0 +1,5 @@
+package com.alpharip.staffmod.staffops.ideas;
+import java.util.*;
+public final class KnockbackTrackingSnapshot {private final boolean enabled;private final Map<String,String> options;private final List<String> records;
+ public KnockbackTrackingSnapshot(boolean e,Map<String,String> o,List<String> r){enabled=e;options=Collections.unmodifiableMap(new LinkedHashMap<String,String>(o==null?Collections.<String,String>emptyMap():o));records=Collections.unmodifiableList(new ArrayList<String>(r==null?Collections.<String>emptyList():r));}
+ public boolean isEnabled(){return enabled;}public Map<String,String> getOptions(){return options;}public List<String> getRecords(){return records;}public int size(){return records.size();}public boolean isEmpty(){return records.isEmpty();}public Set<String> getDistinctRecords(){return Collections.unmodifiableSet(new LinkedHashSet<String>(records));}}

@@ -1,0 +1,7 @@
+package com.alpharip.staffmod.prototypes.rootcausereview;
+
+public final class IncidentPostMortemFormatter {
+    private IncidentPostMortemFormatter() { }
+    public static String format(IncidentRecord r){if(r==null)throw new IllegalArgumentException("record required");StringBuilder b=new StringBuilder();b.append("INCIDENT REVIEW: ").append(r.getTitle()).append('\n');b.append("ID: ").append(r.getId()).append('\n');b.append("Severity: ").append(r.getSeverity().getLabel()).append(" | Status: ").append(r.getStatus().getLabel()).append('\n\n');b.append("Description\n").append(value(r.getDescription())).append("\n\nDirect cause\n").append(value(r.getDirectCause())).append("\n\nRoot-cause category\n").append(r.getRootCause().getLabel()).append("\n\nImpact\n").append(value(r.getImpact())).append("\n\nCorrective action\n").append(value(r.getCorrectiveAction())).append("\n\nPrevention plan\n").append(value(r.getPreventionPlan())).append("\n\nAction items\n");for(IncidentActionItem a:r.getActions())b.append("- [").append(a.getStatus()).append("] ").append(a.getDescription()).append(" (Owner: ").append(a.getOwner()).append(")\n");b.append("\nTimeline\n");for(IncidentTimelineEntry e:r.getTimeline())b.append("- ").append(e.getTimestamp()).append(" | ").append(e.getAuthor()).append(": ").append(e.getEvent()).append('\n');return b.toString();}
+    private static String value(String s){return s==null||s.trim().isEmpty()?"Not recorded":s;}
+}

@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.clickanalyzer;
+public final class ClickBurst {private final int startIndex,endIndex,count;private final long start,end;private final double cps;public ClickBurst(int si,int ei,int c,long s,long e,double cps){startIndex=si;endIndex=ei;count=c;start=s;end=e;this.cps=cps;}public int getStartIndex(){return startIndex;}public int getEndIndex(){return endIndex;}public int getCount(){return count;}public long getStart(){return start;}public long getEnd(){return end;}public double getCps(){return cps;}}

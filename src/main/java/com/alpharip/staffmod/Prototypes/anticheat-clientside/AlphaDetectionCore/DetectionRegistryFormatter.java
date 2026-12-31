@@ -1,0 +1,3 @@
+package com.alpharip.staffmod.alphadetectioncore;
+
+public final class DetectionRegistryFormatter { public String format(DetectionRegistrySnapshot s){StringBuilder b=new StringBuilder("Alpha Detection Component Registry\n");if(s==null)return b.toString();b.append("Components: ").append(s.getComponents().size()).append(" | Enabled: ").append(s.getEnabledCount()).append('\n');for(DetectionComponentRecord r:s.getComponents()){DetectionComponentDescriptor d=r.getDescriptor();b.append(d.getId()).append(" | ").append(d.getDisplayName()).append(" | ").append(d.getCategory()).append(" | ").append(r.getState()).append(" | v").append(d.getVersion()).append('\n');}return b.toString();} }

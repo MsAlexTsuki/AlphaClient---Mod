@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.staffops.ideas;
+public final class KnockbackTrackingQuery {private final String contains;private final boolean caseSensitive;public KnockbackTrackingQuery(String c,boolean s){contains=c;caseSensitive=s;}public String getContains(){return contains;}public boolean isCaseSensitive(){return caseSensitive;}}

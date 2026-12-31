@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.arrowtostartingpoint;
+public final class ArrowTarget { private final String id,label; private final double x,z; public ArrowTarget(String id,String label,double x,double z){this.id=id;this.label=label;this.x=x;this.z=z;} public String getId(){return id;} public String getLabel(){return label;} public double getX(){return x;} public double getZ(){return z;} }

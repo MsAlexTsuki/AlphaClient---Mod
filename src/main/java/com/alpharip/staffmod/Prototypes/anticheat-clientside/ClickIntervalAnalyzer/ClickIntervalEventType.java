@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.clickintervalanalyzer;
+public enum ClickIntervalEventType {ANALYSIS_ACCEPTED,ANALYSIS_REJECTED,SESSION_REMOVED,HISTORY_CLEARED}

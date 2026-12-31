@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.Prototypes.anticheat_clientside.PacketTimingAnalyzer;
+import java.util.*; public final class PacketTimingValidation {private final List<String> messages; public PacketTimingValidation(List<String> m){messages=Collections.unmodifiableList(new ArrayList<String>(m));} public boolean isValid(){return messages.isEmpty();} public List<String> getMessages(){return messages;}}

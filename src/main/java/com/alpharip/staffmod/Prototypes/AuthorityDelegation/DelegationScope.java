@@ -1,0 +1,1 @@
+package com.alpharip.staffmod.authoritydelegation; /** Example labels only; not Alpha permission definitions. */ public final class DelegationScope{public static final String CASE_REVIEW="case.review",STAFF_SUPPORT="staff.support",MODERATION_REVIEW="moderation.review";private DelegationScope(){}}

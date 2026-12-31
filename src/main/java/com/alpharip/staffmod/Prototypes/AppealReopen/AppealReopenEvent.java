@@ -1,0 +1,4 @@
+package com.alpharip.staffmod.Prototypes.AppealReopen;
+public final class AppealReopenEvent {private final String id,requestId,actor,detail;private final AppealReopenEventType type;private final long time;
+ public AppealReopenEvent(String i,String r,String a,AppealReopenEventType t,String d,long time){if(blank(i)||blank(r)||blank(a)||t==null||time<=0)throw new IllegalArgumentException("Invalid event");id=i;requestId=r;actor=a;type=t;detail=d==null?"":d.trim();this.time=time;}
+ private static boolean blank(String s){return s==null||s.trim().isEmpty();}public String getId(){return id;}public String getRequestId(){return requestId;}public String getActor(){return actor;}public AppealReopenEventType getType(){return type;}public String getDetail(){return detail;}public long getTime(){return time;}}

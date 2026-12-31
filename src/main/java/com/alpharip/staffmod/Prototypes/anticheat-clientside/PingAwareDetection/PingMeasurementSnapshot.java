@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.Prototypes.anticheat_clientside.PingAwareDetection;
+import java.util.*;public final class PingMeasurementSnapshot {private final List<Double> samples;public PingMeasurementSnapshot(List<Double> v){if(v==null)throw new IllegalArgumentException("Samples required");samples=Collections.unmodifiableList(new ArrayList<Double>(v));}public List<Double> getSamples(){return samples;}public int size(){return samples.size();}}

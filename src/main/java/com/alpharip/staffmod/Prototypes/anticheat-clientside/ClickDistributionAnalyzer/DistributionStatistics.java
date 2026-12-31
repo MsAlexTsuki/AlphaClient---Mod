@@ -1,0 +1,4 @@
+package com.alpharip.staffmod.clickdistributionanalyzer;
+
+/** Aggregate statistics for one finite numeric dataset. */
+public final class DistributionStatistics {private final int count,unique;private final double sum,mean,variance,sd,min,max,skew,kurt;public DistributionStatistics(int c,int u,double s,double m,double v,double d,double a,double b,double sk,double k){count=c;unique=u;sum=s;mean=m;variance=v;sd=d;min=a;max=b;skew=sk;kurt=k;}public int getCount(){return count;}public int getUniqueCount(){return unique;}public double getSum(){return sum;}public double getMean(){return mean;}public double getPopulationVariance(){return variance;}public double getPopulationStandardDeviation(){return sd;}public double getMinimum(){return min;}public double getMaximum(){return max;}public double getRange(){return max-min;}public double getSkewness(){return skew;}public double getExcessKurtosis(){return kurt;}}

@@ -1,0 +1,1 @@
+package com.alpharip.staffmod.blockbreakanalyzer;/** Unique and repeated coordinate counts. */public final class BlockBreakPositionSummary{private final int unique,repeated;public BlockBreakPositionSummary(int u,int r){unique=u;repeated=r;}public int getUniquePositionCount(){return unique;}public int getRepeatedPositionCount(){return repeated;}}

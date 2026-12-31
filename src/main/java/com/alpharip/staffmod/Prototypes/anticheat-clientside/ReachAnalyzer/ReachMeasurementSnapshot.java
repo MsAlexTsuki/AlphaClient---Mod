@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.Prototypes.anticheat_clientside.ReachAnalyzer;
+import java.util.*;public final class ReachMeasurementSnapshot {private final List<ReachAnalyzer.Measurement> values;public ReachMeasurementSnapshot(List<ReachAnalyzer.Measurement> v){if(v==null)throw new IllegalArgumentException("Measurements required");values=Collections.unmodifiableList(new ArrayList<ReachAnalyzer.Measurement>(v));}public List<ReachAnalyzer.Measurement> getMeasurements(){return values;}public int size(){return values.size();}}

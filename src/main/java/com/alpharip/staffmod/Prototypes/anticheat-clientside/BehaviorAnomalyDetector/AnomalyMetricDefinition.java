@@ -1,0 +1,3 @@
+package com.alpharip.staffmod.behavioranomalydetector;
+/** Caller-authored metric definition, expected range, severity and enabled state. */
+public final class AnomalyMetricDefinition{private final String key,label;private final AnomalyRange range;private final AnomalySeverity severity;private final boolean enabled;public AnomalyMetricDefinition(String k,String l,AnomalyRange r,AnomalySeverity s,boolean e){key=k;label=l;range=r;severity=s;enabled=e;}public String getKey(){return key;}public String getLabel(){return label;}public AnomalyRange getExpectedRange(){return range;}public AnomalySeverity getSeverity(){return severity;}public boolean isEnabled(){return enabled;}}

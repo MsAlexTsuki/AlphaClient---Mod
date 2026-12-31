@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.clickintervalanalyzer;
+public final class ClickIntervalHistoryEntry {private final ClickIntervalAnalysis analysis;public ClickIntervalHistoryEntry(ClickIntervalAnalysis analysis){this.analysis=analysis;}public ClickIntervalAnalysis getAnalysis(){return analysis;}}

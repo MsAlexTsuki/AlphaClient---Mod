@@ -1,0 +1,5 @@
+package com.alpharip.staffmod.StaffCommandPalette;import java.util.*;
+public final class PaletteFavoriteStore {private final Set<String> ids=new LinkedHashSet<String>();
+ public synchronized boolean toggle(String id){String k=req(id);if(ids.remove(k))return false;ids.add(k);return true;}public synchronized boolean add(String id){return ids.add(req(id));}public synchronized boolean remove(String id){return ids.remove(req(id));}public synchronized boolean contains(String id){return ids.contains(req(id));}
+ public synchronized Set<String> getAll(){return Collections.unmodifiableSet(new LinkedHashSet<String>(ids));}public synchronized void replace(Set<String> values){ids.clear();if(values!=null)for(String v:values)if(v!=null&&!v.trim().isEmpty())ids.add(v.trim());}
+ private static String req(String s){if(s==null||s.trim().isEmpty())throw new IllegalArgumentException("id required");return s.trim();}}

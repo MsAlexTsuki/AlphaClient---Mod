@@ -1,0 +1,1 @@
+package com.alpharip.staffmod.authoritydelegation;public interface DelegationClock{long now();}

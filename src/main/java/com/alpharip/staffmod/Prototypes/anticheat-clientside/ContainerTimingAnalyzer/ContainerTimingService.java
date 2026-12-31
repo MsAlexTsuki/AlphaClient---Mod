@@ -1,0 +1,1 @@
+package com.alpharip.staffmod.prototypes.anticheat.containertiming.; import java.util.*; public final class ContainerTimingService {public ContainerTimingAnalysis analyze(List<Long> samples,ContainerTimingSettings settings){return new ContainerTimingAnalyzerEngine().analyze(samples,settings);}}

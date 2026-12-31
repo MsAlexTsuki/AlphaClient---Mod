@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.blockplacementanalyzer;
+public final class BlockTypeStatistics {private final String type;private final int count;private final long first,last;public BlockTypeStatistics(String t,int c,long f,long l){type=t;count=c;first=f;last=l;}public String getType(){return type;}public int getCount(){return count;}public long getFirst(){return first;}public long getLast(){return last;}}

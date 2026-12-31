@@ -1,0 +1,3 @@
+package com.alpharip.staffmod.prototypes.anticheat.combatpattern; public final class CombatPatternStep {private final String type,detail;
+ public CombatPatternStep(String t,String d){type=t==null?"":t.trim();detail=d==null?"":d.trim();}public String getEventType(){return type;}public String getDetailContains(){return detail;}
+ boolean matches(CombatPatternAnalyzer.Event e){return e!=null&&type.equalsIgnoreCase(e.getType())&&(detail.isEmpty()||e.getDetail().toLowerCase(java.util.Locale.ROOT).contains(detail.toLowerCase(java.util.Locale.ROOT)));}}

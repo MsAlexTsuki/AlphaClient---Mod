@@ -1,0 +1,3 @@
+package com.alpharip.staffmod.StaffCommandPalette;public final class PaletteHistoryEntry {private final String commandId;private final long executedAt;
+ public PaletteHistoryEntry(String id,long time){if(id==null||id.trim().isEmpty())throw new IllegalArgumentException("commandId required");commandId=id.trim();executedAt=time;}
+ public String getCommandId(){return commandId;}public long getExecutedAt(){return executedAt;}}

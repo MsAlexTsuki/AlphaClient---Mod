@@ -1,0 +1,3 @@
+package com.alpharip.staffmod.behavioranomalydetector;
+/** Immutable inclusive interval with normalized endpoints. */
+public final class AnomalyRange{private final double min,max;public AnomalyRange(double a,double b){min=Math.min(a,b);max=Math.max(a,b);}public double getMinimum(){return min;}public double getMaximum(){return max;}public boolean contains(double v){return v>=min&&v<=max;}public boolean isOutside(double v){return !contains(v);}public double width(){return max-min;}}

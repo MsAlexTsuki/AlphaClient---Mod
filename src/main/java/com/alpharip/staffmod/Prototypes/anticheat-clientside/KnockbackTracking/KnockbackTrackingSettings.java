@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.staffops.ideas;
+public final class KnockbackTrackingSettings {private final int maximumRecords;public KnockbackTrackingSettings(){this(10000);}public KnockbackTrackingSettings(int n){maximumRecords=n;}public int getMaximumRecords(){return maximumRecords;}}

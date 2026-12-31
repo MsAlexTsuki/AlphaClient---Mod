@@ -1,0 +1,1 @@
+package com.alpharip.staffmod.authoritydelegation;public final class DelegationFormatter{public String format(DelegationRecord r){return r==null?"No delegation record.":r.getId()+" | "+r.getDelegatorId()+" -> "+r.getDelegateId()+" | "+r.getStatus()+" | scopes="+r.getScopes().size();}}

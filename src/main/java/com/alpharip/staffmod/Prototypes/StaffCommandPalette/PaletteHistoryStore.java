@@ -1,0 +1,5 @@
+package com.alpharip.staffmod.StaffCommandPalette;import java.util.*;
+public final class PaletteHistoryStore {private final List<PaletteHistoryEntry> entries=new ArrayList<PaletteHistoryEntry>();private int limit;
+ public PaletteHistoryStore(int limit){setLimit(limit);}public synchronized void setLimit(int v){if(v<1||v>200)throw new IllegalArgumentException("limit must be 1..200");limit=v;trim();}
+ public synchronized void record(String id,long time){entries.add(0,new PaletteHistoryEntry(id,time));trim();}public synchronized List<PaletteHistoryEntry> getAll(){return Collections.unmodifiableList(new ArrayList<PaletteHistoryEntry>(entries));}
+ public synchronized void replace(List<PaletteHistoryEntry> v){entries.clear();if(v!=null)entries.addAll(v);trim();}public synchronized void clear(){entries.clear();}private void trim(){while(entries.size()>limit)entries.remove(entries.size()-1);}}

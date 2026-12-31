@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.staffops.ideas;
+public final class KnockbackTrackingAnalysisResult {private final KnockbackTrackingValidation validation;private final KnockbackTrackingStatistics statistics;public KnockbackTrackingAnalysisResult(KnockbackTrackingValidation v,KnockbackTrackingStatistics s){validation=v;statistics=s;}public KnockbackTrackingValidation getValidation(){return validation;}public KnockbackTrackingStatistics getStatistics(){return statistics;}public boolean hasStatistics(){return statistics!=null;}}

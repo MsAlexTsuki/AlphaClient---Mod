@@ -1,0 +1,4 @@
+package com.alpharip.staffmod.behavioranomalydetector;
+import java.util.ArrayList;import java.util.Collection;import java.util.Collections;import java.util.LinkedHashMap;import java.util.Map;
+/** Ordered synchronized in-memory registry of caller-authored metric definitions. */
+public final class AnomalyDefinitionRegistry{private final Map<String,AnomalyMetricDefinition> map=new LinkedHashMap<String,AnomalyMetricDefinition>();public synchronized boolean register(AnomalyMetricDefinition d){if(d==null||d.getKey()==null||d.getKey().trim().isEmpty()||d.getExpectedRange()==null)return false;map.put(d.getKey(),d);return true;}public synchronized AnomalyMetricDefinition get(String k){return map.get(k);}public synchronized Collection<AnomalyMetricDefinition> all(){return Collections.unmodifiableList(new ArrayList<AnomalyMetricDefinition>(map.values()));}public synchronized void remove(String k){map.remove(k);}public synchronized void clear(){map.clear();}}

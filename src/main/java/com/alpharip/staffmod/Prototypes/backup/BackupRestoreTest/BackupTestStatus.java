@@ -1,0 +1,1 @@
+package com.alpharip.staffmod.Prototypes.backup.BackupRestoreTest; public enum BackupTestStatus { PASSED, FAILED, REJECTED, NOT_RUN }

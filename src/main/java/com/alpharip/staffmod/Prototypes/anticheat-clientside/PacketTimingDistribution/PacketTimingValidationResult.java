@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.Prototypes.anticheat_clientside.PacketTimingDistribution;
+import java.util.*;public final class PacketTimingValidationResult {private final List<PacketTimingValidationIssue> issues;public PacketTimingValidationResult(List<PacketTimingValidationIssue> i){issues=Collections.unmodifiableList(new ArrayList<PacketTimingValidationIssue>(i));}public boolean isValid(){return issues.isEmpty();}public List<PacketTimingValidationIssue> getIssues(){return issues;}}

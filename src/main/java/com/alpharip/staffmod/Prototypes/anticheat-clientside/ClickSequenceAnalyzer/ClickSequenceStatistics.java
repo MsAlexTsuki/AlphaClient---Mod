@@ -1,0 +1,3 @@
+package com.alpharip.staffmod.prototypes.anticheat.clicksequence;
+public final class ClickSequenceStatistics {public final int clicks,intervals;public final double mean,median,deviation,variation;public final long minimum,maximum,duration;
+ public ClickSequenceStatistics(int c,int i,double a,double m,double d,double v,long lo,long hi,long total){clicks=c;intervals=i;mean=a;median=m;deviation=d;variation=v;minimum=lo;maximum=hi;duration=total;}}

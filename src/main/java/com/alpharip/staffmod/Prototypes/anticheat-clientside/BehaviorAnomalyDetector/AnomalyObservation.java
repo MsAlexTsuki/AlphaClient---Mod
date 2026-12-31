@@ -1,0 +1,3 @@
+package com.alpharip.staffmod.behavioranomalydetector;
+/** One numeric measurement supplied by an external caller. */
+public final class AnomalyObservation{private final String key,source;private final double value;private final long timestamp;public AnomalyObservation(String k,double v,long t,String s){key=k;value=v;timestamp=t;source=s;}public String getMetricKey(){return key;}public double getValue(){return value;}public long getTimestampMillis(){return timestamp;}public String getSource(){return source;}}

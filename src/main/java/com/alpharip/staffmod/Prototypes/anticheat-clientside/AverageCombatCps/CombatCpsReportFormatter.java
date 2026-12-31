@@ -1,0 +1,5 @@
+package com.alpharip.staffmod.averagecombatcps;
+/** Formats factual CPS calculations and makes caller-supplied data provenance explicit. */
+public final class CombatCpsReportFormatter{
+ public String format(CombatCpsResult r){if(r==null)return "No combat CPS result supplied.";if(!r.isValid())return "Analysis rejected: "+r.getMessage();CombatCpsStatistics s=r.getStatistics();if(s==null)return "No statistics available.";return "Combat CPS summary\nData status: "+r.getClassification()+"\nSessions: "+s.getSessionCount()+"\nCombat clicks: "+s.getTotalClicks()+"\nCombat duration: "+s.getTotalDurationMillis()+" ms\nOverall CPS (total clicks / total duration): "+s.getOverallCps()+"\nMean session CPS: "+s.getMeanSessionCps()+"\nMedian session CPS: "+s.getMedianSessionCps()+"\nSession CPS range: "+s.getMinimumSessionCps()+" - "+s.getMaximumSessionCps()+"\nValues are descriptive calculations from caller-supplied data, not a cheating determination.";}
+}

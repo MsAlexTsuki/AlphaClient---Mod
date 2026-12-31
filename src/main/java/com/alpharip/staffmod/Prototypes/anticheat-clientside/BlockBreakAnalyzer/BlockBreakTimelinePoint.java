@@ -1,0 +1,1 @@
+package com.alpharip.staffmod.blockbreakanalyzer;/** Count of events in one time bucket. */public final class BlockBreakTimelinePoint{private final long start;private final int count;public BlockBreakTimelinePoint(long s,int c){start=s;count=c;}public long getBucketStartMillis(){return start;}public int getCount(){return count;}}

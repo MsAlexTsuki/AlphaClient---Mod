@@ -1,0 +1,4 @@
+package com.alpharip.staffmod.prototypes.anticheat.combataware;
+public final class CombatContextReportFormatter {public String format(CombatContextResult r){if(r==null)return "No context evaluation.";
+ StringBuilder b=new StringBuilder("Combat Context Rule Evaluation\n");for(CombatContextMatch m:r.getMatches())b.append(m.ruleId).append(": ").append(m.matched?"MATCH":"NO MATCH").append(" [").append(m.key).append("] ").append(m.diagnostic).append('\n');
+ b.append("Matched rules: ").append(r.getMatchedCount()).append('/').append(r.getMatches().size()).append("\nContext matches are descriptive, not a cheat verdict.");return b.toString();}}

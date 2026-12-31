@@ -1,0 +1,4 @@
+package com.alpharip.staffmod.behavioranomalydetector;
+import java.util.ArrayList;import java.util.Collections;import java.util.List;
+/** Synchronized newest-first process-local bounded history. */
+public final class InMemoryAnomalyAnalysisHistory implements AnomalyAnalysisHistory{private final List<AnomalyHistoryEntry> entries=new ArrayList<AnomalyHistoryEntry>();public synchronized void add(AnomalyHistoryEntry e,int limit){if(e==null||limit<=0)return;entries.add(0,e);while(entries.size()>limit)entries.remove(entries.size()-1);}public synchronized List<AnomalyHistoryEntry> snapshot(){return Collections.unmodifiableList(new ArrayList<AnomalyHistoryEntry>(entries));}public synchronized void clear(){entries.clear();}}

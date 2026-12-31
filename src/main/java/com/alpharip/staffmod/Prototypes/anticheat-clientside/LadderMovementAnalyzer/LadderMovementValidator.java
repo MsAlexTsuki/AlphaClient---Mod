@@ -1,0 +1,3 @@
+package com.alpharip.staffmod.staffops.ideas;
+import java.util.*;
+public final class LadderMovementValidator {public LadderMovementValidation validate(LadderMovementSnapshot s,LadderMovementSettings c){List<String> m=new ArrayList<String>();if(s==null)m.add("Snapshot is missing.");if(c==null)m.add("Settings are missing.");if(c!=null&&c.getMaximumSamples()<=0)m.add("Maximum sample count must be positive.");if(s!=null){if(c!=null&&c.getMaximumSamples()>0&&s.size()>c.getMaximumSamples())m.add("Snapshot exceeds the analysis limit.");for(int i=0;i<s.size();i++){Double v=s.getValues().get(i);if(v==null)m.add("Null sample at index "+i+".");else if(Double.isNaN(v)||Double.isInfinite(v))m.add("Non-finite sample at index "+i+".");}}return new LadderMovementValidation(m);}}

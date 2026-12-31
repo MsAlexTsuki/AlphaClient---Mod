@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.blockplacementanalyzer;
+public final class PlacementRecord {private final long timestamp;private final int x,y,z;private final String type;public PlacementRecord(long t,int x,int y,int z,String b){timestamp=t;this.x=x;this.y=y;this.z=z;type=b==null?"":b.trim();}public long getTimestamp(){return timestamp;}public int getX(){return x;}public int getY(){return y;}public int getZ(){return z;}public String getType(){return type;}public PlacementCoordinate coordinate(){return new PlacementCoordinate(x,y,z);}}

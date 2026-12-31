@@ -1,0 +1,686 @@
+package com.alpharip.staffmod.RecordingStudio.core;
+
+import com.alpharip.staffmod.RecordingStudio.audio.RecordingAudioCaptureService;
+import com.alpharip.staffmod.RecordingStudio.capture.RecordingCaptureService;
+import com.alpharip.staffmod.RecordingStudio.export.RecordingStudioExportService;
+import com.alpharip.staffmod.RecordingStudio.timeline.Timeline;
+import com.alpharip.staffmod.RecordingStudio.timeline.TimelineTrack;
+import com.alpharip.staffmod.RecordingStudio.timeline.TimelineClip;
+import com.alpharip.staffmod.RecordingStudio.scene.RecordingStudioScene;
+import com.alpharip.staffmod.RecordingStudio.scene.RecordingStudioSource;
+import java.io.File;
+import java.io.IOException;
+
+/** Owns a general-purpose recording session independently of any feature module. */
+public final class RecordingStudioController {
+    private final RecordingProject project;
+    private final RecordingCaptureService capture;
+    private final Timeline timeline;
+    private final RecordingStudioProjectStore projectStore;
+    private final RecordingStudioStorageUsage storageUsage;
+    private final RecordingAudioCaptureService audioCapture;
+    private final File audioDirectory;
+    private final RecordingStudioExportService exportService;
+    private final com.alpharip.staffmod.RecordingStudio.export.RecordingStudioExportSettings exportSettings =
+            new com.alpharip.staffmod.RecordingStudio.export.RecordingStudioExportSettings();
+    private boolean closed;
+    private boolean sessionStartedInThisRuntime;
+    private boolean resumeMicrophoneAfterPause;
+    private long lastRecoveryCheckpointAt;
+    private String microphoneSelectionName = "System Default";
+    private String status = "Ready";
+
+    public RecordingStudioController(RecordingProject project, RecordingCaptureService capture, File projectDirectory) {
+        this(project, capture, projectDirectory, defaultTimeline());
+    }
+
+    public RecordingStudioController(RecordingProject project, RecordingCaptureService capture,
+                                     File projectDirectory, Timeline timeline) {
+        if (project == null || capture == null || projectDirectory == null || timeline == null) {
+            throw new IllegalArgumentException("Project, capture service, project directory and timeline are required");
+        }
+        this.project = project;
+        this.microphoneSelectionName = resolveMicrophoneName(project.getMicrophoneDeviceKey());
+        this.capture = capture;
+        this.capture.setIntervalMillis(project.getCaptureIntervalMillis());
+        this.timeline = timeline;
+        this.projectStore = new RecordingStudioProjectStore(projectDirectory);
+        File recordingRoot = projectDirectory.getParentFile() == null ? projectDirectory : projectDirectory.getParentFile();
+        this.storageUsage = new RecordingStudioStorageUsage(recordingRoot);
+        this.audioDirectory = new File(new File(recordingRoot, "recordings"), project.getId() + "/audio");
+        File framesDirectory = new File(new File(recordingRoot, "recordings"), project.getId() + "/frames");
+        File exportDirectory = new File(new File(recordingRoot, "exports"), project.getId());
+        this.exportService = new RecordingStudioExportService(framesDirectory, exportDirectory, timeline);
+        this.audioCapture = new RecordingAudioCaptureService(new RecordingAudioCaptureService.Listener() {
+            public void onAudioSaved(File file, long startMillis, long durationMillis) {
+                synchronized (RecordingStudioController.this) {
+                    try {
+                        TimelineTrack audioTrack = null;
+                        for (TimelineTrack track : timeline.getTracks()) {
+                            if ("audio".equals(track.getId())) { audioTrack = track; break; }
+                        }
+                        if (audioTrack == null) {
+                            audioTrack = new TimelineTrack("audio", "Audio");
+                            timeline.addTrack(audioTrack);
+                        }
+                        if (durationMillis > 0L) {
+                            audioTrack.add(new TimelineClip("audio-" + java.util.UUID.randomUUID().toString(),
+                                    file.getAbsolutePath(), startMillis, durationMillis));
+                        }
+                        if (project.isRecording()) {
+                            long checkpointAt = System.currentTimeMillis();
+                            project.checkpoint(checkpointAt);
+                            lastRecoveryCheckpointAt = checkpointAt;
+                        }
+                        projectStore.save(project, timeline);
+                        finishRecoveryMarkerIfIdle();
+                        status = "Audio saved to timeline";
+                    } catch (IOException | RuntimeException failure) {
+                        status = "Audio saved; timeline update failed: " + failure.getMessage();
+                    }
+                }
+            }
+            public void onAudioFailed(String message) {
+                synchronized (RecordingStudioController.this) {
+                    status = "Audio capture failed: " + message;
+                    try { finishRecoveryMarkerIfIdle(); }
+                    catch (IOException failure) { status += " — Recovery marker retained: " + failure.getMessage(); }
+                }
+            }
+        });
+        try {
+            boolean recoveryMarker = this.projectStore.hasRecoveryMarker(project.getId());
+            if (recoveryMarker || project.isRecording()) {
+                project.recoverInterruptedSession(System.currentTimeMillis());
+                this.projectStore.save(project, timeline);
+                if (recoveryMarker) this.projectStore.clearRecordingActive(project.getId());
+                status = "Interrupted session recovered; existing frames are available";
+            }
+        } catch (IOException failure) {
+            status = "Recovery check failed: " + failure.getMessage();
+        }
+    }
+
+    private static Timeline defaultTimeline() {
+        Timeline value = new Timeline();
+        value.addTrack(new TimelineTrack("video", "Video"));
+        value.addTrack(new TimelineTrack("audio", "Audio"));
+        return value;
+    }
+
+    public synchronized void start() {
+        ensureOpen();
+        if (capture.isRecording()) {
+            status = "Recording";
+            return;
+        }
+        if (capture.isPaused()) {
+            resume();
+            return;
+        }
+        try {
+            long now = System.currentTimeMillis();
+            capture.start(now);
+            project.start(now);
+            projectStore.save(project, timeline);
+            projectStore.markRecordingActive(project);
+            sessionStartedInThisRuntime = true;
+            lastRecoveryCheckpointAt = now;
+            status = "Recording";
+        } catch (IOException failure) {
+            capture.stop();
+            project.stop(System.currentTimeMillis());
+            status = "Cannot start: " + failure.getMessage();
+        }
+    }
+
+    public synchronized void pause() {
+        ensureOpen();
+        if (!capture.isRecording()) return;
+        resumeMicrophoneAfterPause = audioCapture.isRecording();
+        audioCapture.stop();
+        long now = System.currentTimeMillis();
+        capture.pause();
+        project.pause(now);
+        try {
+            projectStore.save(project, timeline);
+            // Keep the active marker while paused: queued frame/audio writes may still be finalizing.
+            // A crash during this period must remain detectable on the next project open.
+            status = "Paused — recovery checkpoint saved";
+        } catch (IOException failure) {
+            status = "Pause checkpoint failed: " + failure.getMessage();
+        }
+    }
+
+    public synchronized void resume() {
+        ensureOpen();
+        if (!capture.isPaused()) return;
+        long now = System.currentTimeMillis();
+        capture.resume(now);
+        project.resume(now);
+        try {
+            projectStore.save(project, timeline);
+            projectStore.markRecordingActive(project);
+            sessionStartedInThisRuntime = true;
+            lastRecoveryCheckpointAt = now;
+            status = "Recording";
+        } catch (IOException failure) {
+            capture.pause();
+            project.pause(System.currentTimeMillis());
+            status = "Resume checkpoint failed: " + failure.getMessage();
+        }
+    }
+
+    public synchronized void stop() {
+        if (closed || (!capture.isRecording() && !capture.isPaused())) return;
+        resumeMicrophoneAfterPause = false;
+        audioCapture.stop();
+        long now = System.currentTimeMillis();
+        capture.stop();
+        project.stop(now);
+        updateCapturedVideoClip(project.getElapsedMillis(now));
+        try {
+            projectStore.save(project, timeline);
+            if (capture.getPendingFrameCount() == 0 && !audioCapture.isFinalizing()) {
+                projectStore.clearRecordingActive(project.getId());
+                sessionStartedInThisRuntime = false;
+                status = "Stopped — project checkpoint saved";
+            } else {
+                status = "Stopped — waiting for pending media writes";
+            }
+        } catch (IOException failure) {
+            status = "Stopped; recovery marker retained: " + failure.getMessage();
+        }
+    }
+
+    /** Keeps the captured frame sequence editable as the default Video-track clip. */
+    private void updateCapturedVideoClip(long durationMillis) {
+        if (capture.getFrameCount() + capture.getPendingFrameCount() <= 0L) return;
+        TimelineTrack videoTrack = null;
+        for (TimelineTrack track : timeline.getTracks()) {
+            if ("video".equals(track.getId())) { videoTrack = track; break; }
+        }
+        if (videoTrack == null) {
+            videoTrack = new TimelineTrack("video", "Video");
+            timeline.addTrack(videoTrack);
+        }
+        TimelineClip captured = null;
+        for (TimelineClip clip : videoTrack.getClips()) {
+            if ("@capture".equals(clip.getSource())) { captured = clip; break; }
+        }
+        long safeDuration = Math.max(1L, durationMillis);
+        if (captured == null) {
+            videoTrack.add(new TimelineClip("captured-footage", "@capture", 0L, safeDuration));
+        } else {
+            captured.setDuration(safeDuration);
+        }
+    }
+
+    public synchronized void startAudioCapture() {
+        ensureOpen();
+        resumeMicrophoneAfterPause = false;
+        if (!capture.isRecording()) {
+            status = "Start video recording before capturing audio";
+            return;
+        }
+        RecordingStudioScene activeScene = timeline.getActiveScene();
+        RecordingStudioSource microphoneSource = activeScene == null ? null
+                : activeScene.findSource(RecordingStudioSource.Type.MICROPHONE);
+        if (microphoneSource == null || !microphoneSource.isEnabled()) {
+            status = "Enable the Microphone source in the active scene first";
+            return;
+        }
+        try {
+            long timelineStart = project.getElapsedMillis(System.currentTimeMillis());
+            audioCapture.start(audioDirectory, "audio-" + java.util.UUID.randomUUID().toString() + ".wav",
+                    timelineStart, project.getMicrophoneDeviceKey());
+            status = "Microphone recording";
+        } catch (Exception failure) {
+            status = "Cannot start microphone: " + failure.getMessage();
+        }
+    }
+
+    public synchronized void stopAudioCapture() {
+        resumeMicrophoneAfterPause = false;
+        audioCapture.stop();
+        if (audioCapture.isFinalizing()) status = "Finalizing microphone audio";
+    }
+
+    /** Cycles between the operating-system default and detected microphone inputs. */
+    public synchronized void selectNextMicrophone() {
+        ensureOpen();
+        if (audioCapture.isRecording() || audioCapture.isFinalizing()) {
+            status = "Stop microphone capture before changing the input device";
+            return;
+        }
+        java.util.List<RecordingAudioCaptureService.MicrophoneDevice> devices =
+                RecordingAudioCaptureService.getAvailableMicrophones();
+        String current = project.getMicrophoneDeviceKey();
+        int currentIndex = -1;
+        for (int i = 0; i < devices.size(); i++) {
+            if (devices.get(i).getKey().equals(current)) { currentIndex = i; break; }
+        }
+        String next;
+        if (devices.isEmpty()) {
+            next = "";
+            microphoneSelectionName = "System Default";
+            status = "No selectable microphone inputs detected; using system default";
+        } else if (currentIndex < 0) {
+            next = devices.get(0).getKey();
+            microphoneSelectionName = devices.get(0).getName();
+            status = "Microphone selected: " + microphoneSelectionName;
+        } else if (currentIndex + 1 >= devices.size()) {
+            next = "";
+            microphoneSelectionName = "System Default";
+            status = "Microphone selected: System Default";
+        } else {
+            next = devices.get(currentIndex + 1).getKey();
+            microphoneSelectionName = devices.get(currentIndex + 1).getName();
+            status = "Microphone selected: " + microphoneSelectionName;
+        }
+        project.setMicrophoneDeviceKey(next);
+        try {
+            projectStore.save(project, timeline);
+        } catch (IOException failure) {
+            status = "Microphone changed but project settings could not be saved: " + failure.getMessage();
+        }
+    }
+
+    /** Refreshes the detected input list and falls back safely if the selected device was unplugged. */
+    public synchronized void refreshMicrophones() {
+        ensureOpen();
+        if (audioCapture.isRecording() || audioCapture.isFinalizing()) {
+            status = "Stop microphone capture before refreshing input devices";
+            return;
+        }
+
+        java.util.List<RecordingAudioCaptureService.MicrophoneDevice> devices =
+                RecordingAudioCaptureService.getAvailableMicrophones();
+        String selected = project.getMicrophoneDeviceKey();
+        if (selected == null || selected.isEmpty()) {
+            microphoneSelectionName = "System Default";
+            status = "Microphone list refreshed: " + devices.size() + " input device(s) detected";
+            return;
+        }
+
+        for (RecordingAudioCaptureService.MicrophoneDevice device : devices) {
+            if (device.getKey().equals(selected)) {
+                microphoneSelectionName = device.getName();
+                status = "Microphone list refreshed: " + microphoneSelectionName;
+                return;
+            }
+        }
+
+        project.setMicrophoneDeviceKey("");
+        microphoneSelectionName = "System Default";
+        try {
+            projectStore.save(project, timeline);
+            status = "Selected microphone is unavailable; switched to System Default";
+        } catch (IOException failure) {
+            status = "Selected microphone is unavailable; fallback could not be saved: " + failure.getMessage();
+        }
+    }
+
+    public synchronized String getMicrophoneSelectionName() {
+        return microphoneSelectionName;
+    }
+
+    private static String resolveMicrophoneName(String selected) {
+        if (selected == null || selected.isEmpty()) return "System Default";
+        for (RecordingAudioCaptureService.MicrophoneDevice device
+                : RecordingAudioCaptureService.getAvailableMicrophones()) {
+            if (device.getKey().equals(selected)) return device.getName();
+        }
+        return "Unavailable";
+    }
+
+    public synchronized String getAudioStatus() {
+        if (audioCapture.isRecording()) return "Microphone: Recording";
+        if (audioCapture.isFinalizing()) return "Microphone: Finalizing";
+        RecordingStudioScene scene = timeline.getActiveScene();
+        RecordingStudioSource microphone = scene == null ? null
+                : scene.findSource(RecordingStudioSource.Type.MICROPHONE);
+        return microphone == null || !microphone.isEnabled()
+                ? "Microphone: Disabled" : "Microphone: Idle";
+    }
+
+    public synchronized void startExport(RecordingStudioExportService.Format format) {
+        ensureOpen();
+        if (capture.isRecording() || capture.isPaused()) {
+            status = "Stop recording before exporting";
+            return;
+        }
+        if (capture.getPendingFrameCount() > 0 || audioCapture.isFinalizing()) {
+            status = "Wait for pending frame and audio writes before exporting";
+            return;
+        }
+        try {
+            double exportFps = 1000.0 / capture.getIntervalMillis();
+            exportService.start(format, exportFps, "ffmpeg", exportSettings);
+            status = format.name() + " export started";
+        } catch (IOException | RuntimeException failure) {
+            status = "Cannot start export: " + failure.getMessage();
+        }
+    }
+
+    public synchronized void cancelExport() {
+        if (!exportService.isRunning()) {
+            status = "No export is running";
+            return;
+        }
+        exportService.cancel();
+        status = "Export cancellation requested";
+    }
+
+    public synchronized String getExportStatus() { return exportService.getStatus(); }
+    public synchronized com.alpharip.staffmod.RecordingStudio.export.RecordingStudioExportSettings getExportSettings() { return exportSettings; }
+
+    public synchronized void adjustCaptureInterval(long deltaMillis) {
+        ensureOpen();
+        long adjusted = Math.max(100L, Math.min(60000L, capture.getIntervalMillis() + deltaMillis));
+        capture.setIntervalMillis(adjusted);
+        project.setCaptureIntervalMillis(adjusted);
+        if (project.isRecording()) project.checkpoint(System.currentTimeMillis());
+        try {
+            projectStore.save(project, timeline);
+            status = "Capture interval saved: " + adjusted + " ms";
+        } catch (IOException failure) {
+            status = "Capture interval changed but could not be saved: " + failure.getMessage();
+        }
+    }
+
+    public synchronized void tick(long now) {
+        if (closed) return;
+        if (resumeMicrophoneAfterPause && capture.isRecording()
+                && !audioCapture.isRecording() && !audioCapture.isFinalizing()) {
+            resumeMicrophoneAfterPause = false;
+            startAudioCapture();
+        }
+        if (capture.isRecording() && now - lastRecoveryCheckpointAt >= 1000L) {
+            try {
+                project.checkpoint(now);
+                projectStore.saveProject(project);
+                projectStore.markRecordingActive(project);
+                lastRecoveryCheckpointAt = now;
+            } catch (IOException failure) {
+                status = "Recovery checkpoint failed: " + failure.getMessage();
+            }
+        }
+        if (sessionStartedInThisRuntime && !capture.isRecording() && !capture.isPaused()
+                && capture.getPendingFrameCount() == 0 && !audioCapture.isFinalizing()) {
+            try {
+                projectStore.clearRecordingActive(project.getId());
+                sessionStartedInThisRuntime = false;
+                status = "Stopped — project checkpoint saved";
+            } catch (IOException failure) {
+                status = "Stopped; recovery marker retained: " + failure.getMessage();
+            }
+        }
+    }
+
+    /** Must be invoked from the Minecraft render/HUD event on the client thread. */
+    public synchronized void captureFrameTick(long now) {
+        if (closed) return;
+        RecordingStudioScene scene = timeline.getActiveScene();
+        RecordingStudioSource gameCapture = scene == null ? null
+                : scene.findSource(RecordingStudioSource.Type.GAME_CAPTURE);
+        if (gameCapture != null && gameCapture.isEnabled()) capture.tick(now);
+    }
+
+    public synchronized RecordingStudioScene getActiveScene() {
+        return timeline.getActiveScene();
+    }
+
+    public synchronized void selectNextScene() {
+        ensureOpen();
+        if (capture.isRecording() || capture.isPaused()) {
+            status = "Stop recording before changing scenes";
+            return;
+        }
+        java.util.List<RecordingStudioScene> scenes = timeline.getScenes();
+        if (scenes.isEmpty()) {
+            status = "No scenes are available";
+            return;
+        }
+        int current = -1;
+        String activeId = timeline.getActiveSceneId();
+        for (int i = 0; i < scenes.size(); i++) {
+            if (scenes.get(i).getId().equals(activeId)) { current = i; break; }
+        }
+        RecordingStudioScene next = scenes.get((current + 1 + scenes.size()) % scenes.size());
+        timeline.setActiveScene(next.getId());
+        stopMicrophoneIfSceneDisablesIt();
+        persistSceneChange("Active scene: " + next.getName());
+    }
+
+    public synchronized void createScene() {
+        ensureOpen();
+        if (capture.isRecording() || capture.isPaused()) {
+            status = "Stop recording before creating a scene";
+            return;
+        }
+        String id = "scene-" + java.util.UUID.randomUUID().toString();
+        int sceneNumber = 1;
+        String sceneName;
+        do {
+            sceneName = "Scene " + sceneNumber++;
+        } while (isSceneNameUsed(sceneName, null));
+        RecordingStudioScene scene = RecordingStudioScene.createDefault(id, sceneName);
+        timeline.addScene(scene);
+        timeline.setActiveScene(scene.getId());
+        persistSceneChange("Created " + scene.getName());
+    }
+
+    public synchronized void renameActiveScene(String name) {
+        ensureOpen();
+        if (capture.isRecording() || capture.isPaused()) {
+            status = "Stop recording before renaming a scene";
+            return;
+        }
+        RecordingStudioScene scene = timeline.getActiveScene();
+        if (scene == null) {
+            status = "No active scene";
+            return;
+        }
+        String requestedName = name == null ? "" : name.trim();
+        if (isSceneNameUsed(requestedName, scene.getId())) {
+            status = "A scene with that name already exists";
+            return;
+        }
+        try {
+            scene.setName(requestedName);
+            persistSceneChange("Scene renamed to " + scene.getName());
+        } catch (IllegalArgumentException invalid) {
+            status = invalid.getMessage();
+        }
+    }
+
+    private boolean isSceneNameUsed(String name, String excludedSceneId) {
+        if (name == null || name.trim().isEmpty()) return false;
+        for (RecordingStudioScene scene : timeline.getScenes()) {
+            if (excludedSceneId != null && excludedSceneId.equals(scene.getId())) continue;
+            if (scene.getName().equalsIgnoreCase(name.trim())) return true;
+        }
+        return false;
+    }
+
+    public synchronized void removeActiveScene() {
+        ensureOpen();
+        if (capture.isRecording() || capture.isPaused()) {
+            status = "Stop recording before removing a scene";
+            return;
+        }
+        RecordingStudioScene scene = timeline.getActiveScene();
+        if (scene == null || !timeline.removeScene(scene.getId())) {
+            status = "The last remaining scene cannot be removed";
+            return;
+        }
+        stopMicrophoneIfSceneDisablesIt();
+        persistSceneChange("Scene removed");
+    }
+
+    /** Reorders a source in the active scene and persists the new source order. */
+    public synchronized void moveActiveSceneSource(String sourceId, int direction) {
+        ensureOpen();
+        if (capture.isRecording() || capture.isPaused()) {
+            status = "Stop recording before reordering scene sources";
+            return;
+        }
+        RecordingStudioScene scene = timeline.getActiveScene();
+        if (scene == null) {
+            status = "No active scene";
+            return;
+        }
+        if (!scene.moveSource(sourceId, direction)) {
+            status = "Source cannot be moved further in that direction";
+            return;
+        }
+        persistSceneChange("Source order updated");
+    }
+
+    public synchronized void removeSceneSource(RecordingStudioSource.Type type) {
+        ensureOpen();
+        if (type == RecordingStudioSource.Type.GAME_CAPTURE
+                && (capture.isRecording() || capture.isPaused())) {
+            status = "Stop recording before removing the Game Capture source";
+            return;
+        }
+        RecordingStudioScene scene = timeline.getActiveScene();
+        if (scene == null) {
+            status = "No active scene";
+            return;
+        }
+        RecordingStudioSource source = scene.findSource(type);
+        if (source == null || !scene.removeSource(source.getId())) {
+            status = "Source is not present in the active scene";
+            return;
+        }
+        if (type == RecordingStudioSource.Type.MICROPHONE) {
+            resumeMicrophoneAfterPause = false;
+            audioCapture.stop();
+        }
+        persistSceneChange(source.getName() + " removed from " + scene.getName());
+    }
+
+    public synchronized void toggleSceneSource(RecordingStudioSource.Type type) {
+        ensureOpen();
+        if (type == null) throw new IllegalArgumentException("Source type is required");
+        if (type == RecordingStudioSource.Type.GAME_CAPTURE
+                && (capture.isRecording() || capture.isPaused())) {
+            status = "Stop recording before changing the Game Capture source";
+            return;
+        }
+        RecordingStudioScene scene = timeline.getActiveScene();
+        if (scene == null) {
+            status = "No active scene";
+            return;
+        }
+        RecordingStudioSource source = scene.findSource(type);
+        if (source == null) {
+            String id = type == RecordingStudioSource.Type.GAME_CAPTURE ? "game-capture" : "microphone";
+            String name = type == RecordingStudioSource.Type.GAME_CAPTURE ? "Minecraft Capture" : "Microphone";
+            source = new RecordingStudioSource(id, name, type, true);
+            scene.addSource(source);
+        } else {
+            source.setEnabled(!source.isEnabled());
+        }
+        if (type == RecordingStudioSource.Type.MICROPHONE && !source.isEnabled()) {
+            resumeMicrophoneAfterPause = false;
+            audioCapture.stop();
+        }
+        persistSceneChange(source.getName() + (source.isEnabled() ? " enabled" : " disabled"));
+    }
+
+    private void stopMicrophoneIfSceneDisablesIt() {
+        RecordingStudioScene scene = timeline.getActiveScene();
+        RecordingStudioSource microphone = scene == null ? null
+                : scene.findSource(RecordingStudioSource.Type.MICROPHONE);
+        if ((microphone == null || !microphone.isEnabled()) && audioCapture.isRecording()) {
+            audioCapture.stop();
+            status = "Microphone stopped because it is disabled in the active scene";
+        }
+    }
+
+    private void persistSceneChange(String successStatus) {
+        try {
+            projectStore.save(project, timeline);
+            status = successStatus;
+        } catch (IOException failure) {
+            status = successStatus + "; could not save scene settings: " + failure.getMessage();
+        }
+    }
+
+    private void finishRecoveryMarkerIfIdle() throws IOException {
+        if (sessionStartedInThisRuntime && !capture.isRecording() && !capture.isPaused()
+                && capture.getPendingFrameCount() == 0 && !audioCapture.isFinalizing()) {
+            projectStore.clearRecordingActive(project.getId());
+            sessionStartedInThisRuntime = false;
+        }
+    }
+
+    public synchronized void save() throws IOException {
+        ensureOpen();
+        if (project.isRecording()) project.checkpoint(System.currentTimeMillis());
+        projectStore.save(project, timeline);
+        status = "Project and timeline saved";
+    }
+
+    public Timeline getTimeline() { return timeline; }
+    public RecordingProject getProject() { return project; }
+    public RecordingCaptureService getCapture() { return capture; }
+    public RecordingAudioCaptureService getAudioCapture() { return audioCapture; }
+    public RecordingStudioStorageUsage getStorageUsage() { return storageUsage; }
+
+    public synchronized String getStatus() {
+        String error = capture.getLastError();
+        return error == null ? status : status + " — Capture error: " + error;
+    }
+
+    public synchronized void shutdown() {
+        if (closed) return;
+        stop();
+        try {
+            projectStore.save(project, timeline);
+            if (sessionStartedInThisRuntime && capture.getPendingFrameCount() == 0
+                    && !audioCapture.isFinalizing()) {
+                projectStore.clearRecordingActive(project.getId());
+                sessionStartedInThisRuntime = false;
+            }
+            status = "Project and timeline saved";
+        } catch (IOException failure) {
+            status = "Shutdown save failed; recovery marker retained: " + failure.getMessage();
+        }
+        capture.shutdown();
+        if (sessionStartedInThisRuntime || audioCapture.isFinalizing()) {
+            final RecordingCaptureService pendingCapture = capture;
+            final RecordingStudioProjectStore pendingStore = projectStore;
+            final String projectId = project.getId();
+            final RecordingAudioCaptureService audioCapture = this.audioCapture;
+            Thread finalizer = new Thread(new Runnable() {
+                public void run() {
+                    try {
+                        audioCapture.awaitCompletion();
+                        while (!pendingCapture.awaitPendingWrites(1L, java.util.concurrent.TimeUnit.MINUTES)) {
+                            // Keep the recovery marker until all accepted frame writes have completed.
+                        }
+                        synchronized (RecordingStudioController.this) {
+                            projectStore.save(project, timeline);
+                        }
+                        pendingStore.clearRecordingActive(projectId);
+                    } catch (InterruptedException interrupted) {
+                        Thread.currentThread().interrupt();
+                    } catch (IOException ignored) {
+                        // Retain the marker when final cleanup cannot be confirmed.
+                    }
+                }
+            }, "Alpha-RecordingStudio-RecoveryFinalizer");
+            finalizer.setDaemon(true);
+            finalizer.start();
+        }
+        closed = true;
+    }
+
+    private void ensureOpen() {
+        if (closed) throw new IllegalStateException("Recording Studio is shut down");
+    }
+}

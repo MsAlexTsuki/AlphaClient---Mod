@@ -1,0 +1,4 @@
+package com.alpharip.staffmod.prototypes.anticheat.packet; public final class PacketEventQuery {private final long from,to;private final PacketEventFilter filter;
+ public PacketEventQuery(long f,long t,PacketEventFilter x){if(f<0||t<f)throw new IllegalArgumentException("Invalid time window.");from=f;to=t;filter=x;}
+ public long getFrom(){return from;}public long getTo(){return to;}public PacketEventFilter getFilter(){return filter;}
+ public boolean includes(CombatPacketAnalyzer.CombatPacketEvent e){return e!=null&&e.timestampMillis>=from&&e.timestampMillis<=to&&(filter==null||filter.matches(e));}}

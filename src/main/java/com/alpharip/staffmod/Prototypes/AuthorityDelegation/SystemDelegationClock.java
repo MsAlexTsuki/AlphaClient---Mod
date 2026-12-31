@@ -1,0 +1,1 @@
+package com.alpharip.staffmod.authoritydelegation;public final class SystemDelegationClock implements DelegationClock{public long now(){return System.currentTimeMillis();}}

@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.Prototypes.anticheat_clientside.ReachAnalyzer;
+public final class ReachAnalysisSettings {private final double limit,tolerance;private final int max;public ReachAnalysisSettings(double l,double t,int m){limit=l;tolerance=t;max=m;}public double getMaximumDistance(){return limit;}public double getTolerance(){return tolerance;}public int getMaximumMeasurements(){return max;}public double getEffectiveLimit(){return limit+tolerance;}}

@@ -1,0 +1,5 @@
+package com.alpharip.staffmod.alphacombatcore;
+
+import java.util.ArrayList; import java.util.Collections; import java.util.List; import java.util.UUID;
+
+public final class CombatSessionManager { private final List<CombatSession> sessions=new ArrayList<CombatSession>(); private CombatSession active; public synchronized CombatSession start(String label){if(active!=null)throw new IllegalStateException("A session is already active.");active=new CombatSession(UUID.randomUUID().toString(),label,System.currentTimeMillis(),null);sessions.add(active);return active;} public synchronized CombatSession stop(){if(active==null)return null;active=active.close(System.currentTimeMillis());sessions.set(sessions.size()-1,active);CombatSession ended=active;active=null;return ended;} public synchronized CombatSession getActive(){return active;} public synchronized List<CombatSession> list(){return Collections.unmodifiableList(new ArrayList<CombatSession>(sessions));} public synchronized void clear(){sessions.clear();active=null;} }

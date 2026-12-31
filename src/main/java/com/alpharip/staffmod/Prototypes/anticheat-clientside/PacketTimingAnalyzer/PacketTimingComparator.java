@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.Prototypes.anticheat_clientside.PacketTimingAnalyzer;
+public final class PacketTimingComparator {public PacketTimingComparison compare(PacketTimingAnalysisResult a,PacketTimingAnalysisResult b){if(a==null||b==null||!a.isValid()||!b.isValid()||a.getStatistics()==null||b.getStatistics()==null)throw new IllegalArgumentException("Two valid analyzed results required");return new PacketTimingComparison(a.getStatistics(),b.getStatistics());}}

@@ -1,0 +1,7 @@
+package com.alpharip.staffmod.StaffCommandPalette;import java.util.*;
+public final class PaletteSearchEngine {
+ public PaletteSearchResult search(PaletteSearchQuery q,List<PaletteCommand> source,PaletteFavoriteStore favorites,int max){if(q==null||source==null||favorites==null||max<1)throw new IllegalArgumentException("Invalid search inputs");List<PaletteCommand> found=new ArrayList<PaletteCommand>();
+ for(PaletteCommand c:source){if(c==null||!c.isEnabled()||(q.getCategory()!=null&&c.getCategory()!=q.getCategory())||(q.isFavoritesOnly()&&!favorites.contains(c.getId())))continue;if(matches(c,q.getText()))found.add(c);}
+ Collections.sort(found,new Comparator<PaletteCommand>(){public int compare(PaletteCommand a,PaletteCommand b){return a.getTitle().compareToIgnoreCase(b.getTitle());}});int total=found.size();if(found.size()>max)found=new ArrayList<PaletteCommand>(found.subList(0,max));return new PaletteSearchResult(found,total);}
+ private boolean matches(PaletteCommand c,String q){if(q.isEmpty())return true;if(has(c.getTitle(),q)||has(c.getDescription(),q)||has(c.getUsage(),q)||has(c.getId(),q))return true;for(String a:c.getAliases())if(has(a,q))return true;return false;}
+ private boolean has(String v,String q){return v!=null&&v.toLowerCase(Locale.ROOT).contains(q);}}

@@ -1,0 +1,3 @@
+package com.alpharip.staffmod.staffops.ideas;
+import java.util.*;
+public final class LadderMovementFilter {public List<Double> apply(LadderMovementSnapshot s,LadderMovementQuery q){if(s==null)return Collections.emptyList();if(q==null)return s.getValues();List<Double> out=new ArrayList<Double>();for(Double v:s.getValues()){if(v==null||Double.isNaN(v)||Double.isInfinite(v))continue;if(q.getMinimum()!=null&&v<q.getMinimum())continue;if(q.getMaximum()!=null&&v>q.getMaximum())continue;if(q.getSign()<0&&v>=0||q.getSign()==0&&v!=0||q.getSign()>0&&v<=0)continue;out.add(v);}return Collections.unmodifiableList(out);}}
