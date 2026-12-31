@@ -5614,3 +5614,32 @@ This remains a caller-driven label-grouping utility. It does not infer behavior,
 - Updated the central StaffMod README and the existing prototype location references in this changelog.
 - Preserved every Java source file byte-for-byte, including the original compatibility-facade packages and public APIs. No Java behavior or package declarations were changed.
 - This is a repository categorization change only. Neither prototype gains automatic gameplay observation or cheat detection from this move; their previously documented caller-supplied data boundaries and verification limitations remain unchanged.
+
+
+## Client-side anticheat prototype expansion — ten source ideas
+
+Expanded ten staffops/ideas source files into dedicated folders under Prototypes/anticheat-clientside/: BehaviorPatternLibrary, BehaviorSequenceEngine, BehaviorSimilarityEngine, ScaffoldPatternDetector, TimerPatternAnalyzer, PlayerBehaviorClustering, TargetAcquisitionAnalyzer, CombatAnomalyDashboard, MovementAnomalyDashboard, PacketAnomalyDashboard.
+
+Each folder includes the original Java class moved byte-for-byte, four additional Java support files, and a dedicated README.
+- **[Name]Snapshot.java** — Immutable diagnostic summary with record count (or enabled state where applicable) and capture timestamp.
+- **[Name]Validation.java** — Structured validation result for future ingestion and integration paths.
+- **[Name]Store.java** — Storage adapter boundary; no external or persistent implementation is supplied.
+- **[Name]ReportFormatter.java** — Plain-text diagnostic summary that does not issue a cheat verdict.
+- **README.md** — Purpose, original API preservation, file inventory, data flow, and implementation limitations.
+
+Original source behavior retained per prototype:
+- **BehaviorPatternLibrary/** — Retains trimmed nonblank label insertion, insertion order, defensive unmodifiable snapshots, size and clear.
+- **BehaviorSequenceEngine/** — Retains trimmed nonblank labels, ordered insertion, defensive unmodifiable snapshots, size and clear.
+- **BehaviorSimilarityEngine/** — Retains Jaccard similarity over supplied sets, including null-input 0.0 and empty-union 1.0.
+- **ScaffoldPatternDetector/** — Retains the nested PlacementSample data shape, synchronized sample insertion, defensive unmodifiable retrieval and clear.
+- **TimerPatternAnalyzer/** — Retains non-negative interval recording, defensive unmodifiable retrieval, arithmetic mean and clear.
+- **PlayerBehaviorClustering/** — Retains explicit cluster assignment, blank-input rejection, trimmed keys/IDs and defensive unmodifiable player-set retrieval.
+- **TargetAcquisitionAnalyzer/** — Retains finite-double filtering, count, defensive unmodifiable values, arithmetic mean and clear. No target-acquisition algorithm is invented.
+- **CombatAnomalyDashboard/** — Retains normalized anomaly keys, increment/addCount/getCount, defensive unmodifiable snapshot and clear.
+- **MovementAnomalyDashboard/** — Retains enabled state, nonblank entry collection, defensive unmodifiable retrieval and clear.
+- **PacketAnomalyDashboard/** — Retains enabled state, nonblank entry collection, defensive unmodifiable retrieval and clear.
+
+- Removed the ten original source files from staffops/ideas/ only after preserving them byte-for-byte in their new prototype folders.
+- Updated the central StaffMod README and anticheat-clientside category README.
+- No automatic gameplay observation, Minecraft/Forge hooks, Mixin, packet interception, production cheat classification, alerts, punishments, GUI, Supabase, AlphaClient Core, development, or AlphaLauncher integration was added.
+- Compilation and automated tests have not been performed; runtime behavior remains unverified.

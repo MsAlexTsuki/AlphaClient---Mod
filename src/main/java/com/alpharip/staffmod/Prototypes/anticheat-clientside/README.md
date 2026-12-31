@@ -495,3 +495,156 @@ Expanded the original finite-double observation store into `VehicleMovementAnaly
 ## Expanded source idea: VelocityAnalyzer
 
 Expanded the original timestamped 3D observation collector into `VelocityAnalyzer/` with eleven Java files and a dedicated README. Preserves the nested `Observation` class, its constructor/getters and original Euclidean `magnitude()` calculation, plus synchronized `add`, `getObservations` and `clear`. Collection still ignores only null observations and retains arbitrary timestamps and coordinates. Adds immutable snapshots, bounded analysis settings, structured validation, indexed vector samples, adjacent vector-change intervals, descriptive magnitude statistics, immutable results and readable reports. The analysis path separately checks finite vector components and strictly increasing timestamps. The source does not define coordinate units, vector provenance, tick rate or legitimate velocity limits. No live game capture or cheat verdict is included. Compilation and runtime behavior are unverified.
+
+
+## Additional client-side anticheat prototypes
+
+### BehaviorPatternLibrary
+
+Folder: `BehaviorPatternLibrary/`
+
+- **BehaviorPatternLibrary.java** — Original compatibility facade moved byte-for-byte from staffops/ideas; preserves original package, public API and behavior.
+- **BehaviorPatternLibrarySnapshot.java** — Immutable diagnostic snapshot with record count and capture timestamp (anomaly dashboards also include enabled state).
+- **BehaviorPatternLibraryValidation.java** — Structured validation outcome for future caller-side checks.
+- **BehaviorPatternLibraryStore.java** — Storage adapter boundary only; no persistent backend is implemented.
+- **BehaviorPatternLibraryReportFormatter.java** — Readable plain-text diagnostic summary; no automatic cheat verdict.
+- **README.md** — Documents purpose, original API preservation, all files and implementation boundaries.
+
+Retains trimmed nonblank label insertion, insertion order, defensive unmodifiable snapshots, size and clear.
+
+No live Minecraft/Forge hooks, Mixin, packet interception, GUI, persistent storage, Supabase, AlphaClient Core, alerts, punishments or AlphaLauncher integration. Compilation and automated tests have not been performed.
+
+### BehaviorSequenceEngine
+
+Folder: `BehaviorSequenceEngine/`
+
+- **BehaviorSequenceEngine.java** — Original compatibility facade moved byte-for-byte from staffops/ideas; preserves original package, public API and behavior.
+- **BehaviorSequenceEngineSnapshot.java** — Immutable diagnostic snapshot with record count and capture timestamp (anomaly dashboards also include enabled state).
+- **BehaviorSequenceEngineValidation.java** — Structured validation outcome for future caller-side checks.
+- **BehaviorSequenceEngineStore.java** — Storage adapter boundary only; no persistent backend is implemented.
+- **BehaviorSequenceEngineReportFormatter.java** — Readable plain-text diagnostic summary; no automatic cheat verdict.
+- **README.md** — Documents purpose, original API preservation, all files and implementation boundaries.
+
+Retains trimmed nonblank labels, ordered insertion, defensive unmodifiable snapshots, size and clear.
+
+No live Minecraft/Forge hooks, Mixin, packet interception, GUI, persistent storage, Supabase, AlphaClient Core, alerts, punishments or AlphaLauncher integration. Compilation and automated tests have not been performed.
+
+### BehaviorSimilarityEngine
+
+Folder: `BehaviorSimilarityEngine/`
+
+- **BehaviorSimilarityEngine.java** — Original compatibility facade moved byte-for-byte from staffops/ideas; preserves original package, public API and behavior.
+- **BehaviorSimilarityEngineSnapshot.java** — Immutable diagnostic snapshot with record count and capture timestamp (anomaly dashboards also include enabled state).
+- **BehaviorSimilarityEngineValidation.java** — Structured validation outcome for future caller-side checks.
+- **BehaviorSimilarityEngineStore.java** — Storage adapter boundary only; no persistent backend is implemented.
+- **BehaviorSimilarityEngineReportFormatter.java** — Readable plain-text diagnostic summary; no automatic cheat verdict.
+- **README.md** — Documents purpose, original API preservation, all files and implementation boundaries.
+
+Retains Jaccard similarity over supplied sets, including null-input 0.0 and empty-union 1.0.
+
+No live Minecraft/Forge hooks, Mixin, packet interception, GUI, persistent storage, Supabase, AlphaClient Core, alerts, punishments or AlphaLauncher integration. Compilation and automated tests have not been performed.
+
+### ScaffoldPatternDetector
+
+Folder: `ScaffoldPatternDetector/`
+
+- **ScaffoldPatternDetector.java** — Original compatibility facade moved byte-for-byte from staffops/ideas; preserves original package, public API and behavior.
+- **ScaffoldPatternDetectorSnapshot.java** — Immutable diagnostic snapshot with record count and capture timestamp (anomaly dashboards also include enabled state).
+- **ScaffoldPatternDetectorValidation.java** — Structured validation outcome for future caller-side checks.
+- **ScaffoldPatternDetectorStore.java** — Storage adapter boundary only; no persistent backend is implemented.
+- **ScaffoldPatternDetectorReportFormatter.java** — Readable plain-text diagnostic summary; no automatic cheat verdict.
+- **README.md** — Documents purpose, original API preservation, all files and implementation boundaries.
+
+Retains the nested PlacementSample data shape, synchronized sample insertion, defensive unmodifiable retrieval and clear.
+
+No live Minecraft/Forge hooks, Mixin, packet interception, GUI, persistent storage, Supabase, AlphaClient Core, alerts, punishments or AlphaLauncher integration. Compilation and automated tests have not been performed.
+
+### TimerPatternAnalyzer
+
+Folder: `TimerPatternAnalyzer/`
+
+- **TimerPatternAnalyzer.java** — Original compatibility facade moved byte-for-byte from staffops/ideas; preserves original package, public API and behavior.
+- **TimerPatternAnalyzerSnapshot.java** — Immutable diagnostic snapshot with record count and capture timestamp (anomaly dashboards also include enabled state).
+- **TimerPatternAnalyzerValidation.java** — Structured validation outcome for future caller-side checks.
+- **TimerPatternAnalyzerStore.java** — Storage adapter boundary only; no persistent backend is implemented.
+- **TimerPatternAnalyzerReportFormatter.java** — Readable plain-text diagnostic summary; no automatic cheat verdict.
+- **README.md** — Documents purpose, original API preservation, all files and implementation boundaries.
+
+Retains non-negative interval recording, defensive unmodifiable retrieval, arithmetic mean and clear.
+
+No live Minecraft/Forge hooks, Mixin, packet interception, GUI, persistent storage, Supabase, AlphaClient Core, alerts, punishments or AlphaLauncher integration. Compilation and automated tests have not been performed.
+
+### PlayerBehaviorClustering
+
+Folder: `PlayerBehaviorClustering/`
+
+- **PlayerBehaviorClustering.java** — Original compatibility facade moved byte-for-byte from staffops/ideas; preserves original package, public API and behavior.
+- **PlayerBehaviorClusteringSnapshot.java** — Immutable diagnostic snapshot with record count and capture timestamp (anomaly dashboards also include enabled state).
+- **PlayerBehaviorClusteringValidation.java** — Structured validation outcome for future caller-side checks.
+- **PlayerBehaviorClusteringStore.java** — Storage adapter boundary only; no persistent backend is implemented.
+- **PlayerBehaviorClusteringReportFormatter.java** — Readable plain-text diagnostic summary; no automatic cheat verdict.
+- **README.md** — Documents purpose, original API preservation, all files and implementation boundaries.
+
+Retains explicit cluster assignment, blank-input rejection, trimmed keys/IDs and defensive unmodifiable player-set retrieval.
+
+No live Minecraft/Forge hooks, Mixin, packet interception, GUI, persistent storage, Supabase, AlphaClient Core, alerts, punishments or AlphaLauncher integration. Compilation and automated tests have not been performed.
+
+### TargetAcquisitionAnalyzer
+
+Folder: `TargetAcquisitionAnalyzer/`
+
+- **TargetAcquisitionAnalyzer.java** — Original compatibility facade moved byte-for-byte from staffops/ideas; preserves original package, public API and behavior.
+- **TargetAcquisitionAnalyzerSnapshot.java** — Immutable diagnostic snapshot with record count and capture timestamp (anomaly dashboards also include enabled state).
+- **TargetAcquisitionAnalyzerValidation.java** — Structured validation outcome for future caller-side checks.
+- **TargetAcquisitionAnalyzerStore.java** — Storage adapter boundary only; no persistent backend is implemented.
+- **TargetAcquisitionAnalyzerReportFormatter.java** — Readable plain-text diagnostic summary; no automatic cheat verdict.
+- **README.md** — Documents purpose, original API preservation, all files and implementation boundaries.
+
+Retains finite-double filtering, count, defensive unmodifiable values, arithmetic mean and clear. No target-acquisition algorithm is invented.
+
+No live Minecraft/Forge hooks, Mixin, packet interception, GUI, persistent storage, Supabase, AlphaClient Core, alerts, punishments or AlphaLauncher integration. Compilation and automated tests have not been performed.
+
+### CombatAnomalyDashboard
+
+Folder: `CombatAnomalyDashboard/`
+
+- **CombatAnomalyDashboard.java** — Original compatibility facade moved byte-for-byte from staffops/ideas; preserves original package, public API and behavior.
+- **CombatAnomalyDashboardSnapshot.java** — Immutable diagnostic snapshot with record count and capture timestamp (anomaly dashboards also include enabled state).
+- **CombatAnomalyDashboardValidation.java** — Structured validation outcome for future caller-side checks.
+- **CombatAnomalyDashboardStore.java** — Storage adapter boundary only; no persistent backend is implemented.
+- **CombatAnomalyDashboardReportFormatter.java** — Readable plain-text diagnostic summary; no automatic cheat verdict.
+- **README.md** — Documents purpose, original API preservation, all files and implementation boundaries.
+
+Retains normalized anomaly keys, increment/addCount/getCount, defensive unmodifiable snapshot and clear.
+
+No live Minecraft/Forge hooks, Mixin, packet interception, GUI, persistent storage, Supabase, AlphaClient Core, alerts, punishments or AlphaLauncher integration. Compilation and automated tests have not been performed.
+
+### MovementAnomalyDashboard
+
+Folder: `MovementAnomalyDashboard/`
+
+- **MovementAnomalyDashboard.java** — Original compatibility facade moved byte-for-byte from staffops/ideas; preserves original package, public API and behavior.
+- **MovementAnomalyDashboardSnapshot.java** — Immutable diagnostic snapshot with record count and capture timestamp (anomaly dashboards also include enabled state).
+- **MovementAnomalyDashboardValidation.java** — Structured validation outcome for future caller-side checks.
+- **MovementAnomalyDashboardStore.java** — Storage adapter boundary only; no persistent backend is implemented.
+- **MovementAnomalyDashboardReportFormatter.java** — Readable plain-text diagnostic summary; no automatic cheat verdict.
+- **README.md** — Documents purpose, original API preservation, all files and implementation boundaries.
+
+Retains enabled state, nonblank entry collection, defensive unmodifiable retrieval and clear.
+
+No live Minecraft/Forge hooks, Mixin, packet interception, GUI, persistent storage, Supabase, AlphaClient Core, alerts, punishments or AlphaLauncher integration. Compilation and automated tests have not been performed.
+
+### PacketAnomalyDashboard
+
+Folder: `PacketAnomalyDashboard/`
+
+- **PacketAnomalyDashboard.java** — Original compatibility facade moved byte-for-byte from staffops/ideas; preserves original package, public API and behavior.
+- **PacketAnomalyDashboardSnapshot.java** — Immutable diagnostic snapshot with record count and capture timestamp (anomaly dashboards also include enabled state).
+- **PacketAnomalyDashboardValidation.java** — Structured validation outcome for future caller-side checks.
+- **PacketAnomalyDashboardStore.java** — Storage adapter boundary only; no persistent backend is implemented.
+- **PacketAnomalyDashboardReportFormatter.java** — Readable plain-text diagnostic summary; no automatic cheat verdict.
+- **README.md** — Documents purpose, original API preservation, all files and implementation boundaries.
+
+Retains enabled state, nonblank entry collection, defensive unmodifiable retrieval and clear.
+
+No live Minecraft/Forge hooks, Mixin, packet interception, GUI, persistent storage, Supabase, AlphaClient Core, alerts, punishments or AlphaLauncher integration. Compilation and automated tests have not been performed.

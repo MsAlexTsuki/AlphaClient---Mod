@@ -3820,3 +3820,23 @@ Expanded the original behavior-label grouping utility into an 11-Java-file struc
 - Removed the original `staffops/ideas/BehaviorClusterer.java` after preserving its public API and behavior in the compatibility facade.
 
 This remains a caller-driven label-grouping utility. It does not infer behavior, automatically collect gameplay data, implement a clustering or machine-learning algorithm, detect cheats, or issue alerts or punishments. Storage is process-local. No Minecraft/Forge hooks, Mixins, GUI, Supabase, AlphaClient Core, `development`, Alpha Launcher, or rank/permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, and runtime behavior have not been verified.
+
+
+## Additional client-side anticheat prototype folders
+
+The following ten source ideas were expanded under Prototypes/anticheat-clientside/.
+
+Each folder contains the original compatibility facade, four supporting Java types, and a dedicated README. Original public APIs and behavior are retained. The supporting types establish snapshot, validation, storage-boundary, and diagnostic-report structures; they do not imply live event integration.
+
+- **BehaviorPatternLibrary/** — Retains trimmed nonblank label insertion, insertion order, defensive unmodifiable snapshots, size and clear.
+- **BehaviorSequenceEngine/** — Retains trimmed nonblank labels, ordered insertion, defensive unmodifiable snapshots, size and clear.
+- **BehaviorSimilarityEngine/** — Retains Jaccard similarity over supplied sets, including null-input 0.0 and empty-union 1.0.
+- **ScaffoldPatternDetector/** — Retains the nested PlacementSample data shape, synchronized sample insertion, defensive unmodifiable retrieval and clear.
+- **TimerPatternAnalyzer/** — Retains non-negative interval recording, defensive unmodifiable retrieval, arithmetic mean and clear.
+- **PlayerBehaviorClustering/** — Retains explicit cluster assignment, blank-input rejection, trimmed keys/IDs and defensive unmodifiable player-set retrieval.
+- **TargetAcquisitionAnalyzer/** — Retains finite-double filtering, count, defensive unmodifiable values, arithmetic mean and clear. No target-acquisition algorithm is invented.
+- **CombatAnomalyDashboard/** — Retains normalized anomaly keys, increment/addCount/getCount, defensive unmodifiable snapshot and clear.
+- **MovementAnomalyDashboard/** — Retains enabled state, nonblank entry collection, defensive unmodifiable retrieval and clear.
+- **PacketAnomalyDashboard/** — Retains enabled state, nonblank entry collection, defensive unmodifiable retrieval and clear.
+
+All ten remain caller-driven prototype foundations. No automatic Minecraft event capture, production cheat verdict, punishment, Supabase, or AlphaClient Core integration was added. Compilation and automated tests have not been performed.
