@@ -192,6 +192,12 @@ The supporting Java files in the ten client-side anticheat prototypes below were
 - The associated prototype READMEs were updated. These changes remain within standalone prototype folders and do not connect live Minecraft/Forge events, AlphaClient Core, Supabase, or AlphaLauncher. Compilation and automated tests remain unverified.
 
 
+- **BlockCounterInventorySection.java** — Adds explicit HOTBAR, MAIN, ARMOR, OFFHAND, and OTHER source classification. **BlockCounterItem.java** retains its original constructor and adds a section-aware overload.
+- **BlockCounterFilter.java** — Now applies the existing include-hotbar/main/armor/offhand settings rather than leaving those fields unused.
+- **BlockCounterService.java**, **BlockCounterHistory.java**, and **BlockCounterSnapshot.java** — Retain generated alerts, expose them to callers, and include both bounded history and alerts in immutable snapshots and validated restore. The earlier snapshot constructor remains available for source compatibility.
+- Updated the BlockCounterHud inventory to 44 Java files and refreshed its dedicated and central README descriptions.
+
+
 
 #### BlockItemDrop — prototype readability and policy validation remediation
 - Reformatted the 64 supporting Java files in `Prototypes/BlockItemDrop/` into readable, multi-line Java source. The original `BlockItemDrop.java` facade was left byte-for-byte unchanged to preserve its original package and public API.
