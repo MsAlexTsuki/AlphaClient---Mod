@@ -14,7 +14,7 @@ Stores caller-supplied combat anomaly counters. It is a counter/summary foundati
 - **CombatAnomalyEvent.java** — Validated caller-supplied combat anomaly event.
 - **CombatAnomalyQuery.java** — Player, type, time-window, and result-limit filters.
 - **CombatAnomalyStatistics.java** — Immutable type counts and distinct-player summary.
-- **CombatAnomalyDashboardService.java** — Maintains bounded event history, query results, and summary statistics alongside the original counter facade.
+- **CombatAnomalyDashboardService.java** — Maintains bounded event history, newest-first query results, and summary statistics alongside the original counter facade.
 
 ## Boundaries
 No live Minecraft/Forge hooks, Mixin, packet or combat event capture, GUI, persistence, Supabase, AlphaClient Core, alerts, punishments or AlphaLauncher integration. No detection rules are inferred beyond the source. Compilation and automated tests have not been performed.
