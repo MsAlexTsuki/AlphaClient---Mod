@@ -30,25 +30,25 @@ public final class PacketAnomalyDashboardService {
         if (event == null) {
             return false;
         }
-        dashboard.addEntry(event.getPlayerId() + ":" + event.getPacketType()
-                + " observed=" + event.getObservedValue()
-                + " expected=" + event.getExpectedValue());
+
         events.add(event);
         while (events.size() > historyLimit) {
             events.remove(0);
         }
+        rebuildDashboard();
         return true;
     }
 
+    /** Returns newest-first results, including when no filter is supplied. */
     public synchronized List<PacketAnomalyEvent> query(PacketAnomalyQuery query) {
-        if (query == null) {
-            return Collections.unmodifiableList(new ArrayList<PacketAnomalyEvent>(events));
-        }
         List<PacketAnomalyEvent> result = new ArrayList<PacketAnomalyEvent>();
-        for (int index = events.size() - 1; index >= 0 && result.size() < query.getLimit(); index--) {
+        for (int index = events.size() - 1; index >= 0; index--) {
             PacketAnomalyEvent event = events.get(index);
-            if (query.matches(event)) {
+            if (query == null || query.matches(event)) {
                 result.add(event);
+                if (query != null && result.size() >= query.getLimit()) {
+                    break;
+                }
             }
         }
         return Collections.unmodifiableList(result);
@@ -58,13 +58,20 @@ public final class PacketAnomalyDashboardService {
         Map<String, Integer> byType = new HashMap<String, Integer>();
         Set<String> players = new HashSet<String>();
         long deviation = 0L;
+
         for (PacketAnomalyEvent event : events) {
             Integer count = byType.get(event.getPacketType());
-            byType.put(event.getPacketType(), Integer.valueOf(count == null ? 1 : count.intValue() + 1));
+            byType.put(
+                    event.getPacketType(),
+                    Integer.valueOf(count == null ? 1 : count.intValue() + 1));
             players.add(event.getPlayerId());
+
             long current = event.getAbsoluteDeviation();
-            deviation = Long.MAX_VALUE - deviation < current ? Long.MAX_VALUE : deviation + current;
+            deviation = Long.MAX_VALUE - deviation < current
+                    ? Long.MAX_VALUE
+                    : deviation + current;
         }
+
         return new PacketAnomalyStatistics(events.size(), players.size(), deviation, byType);
     }
 
@@ -75,5 +82,14 @@ public final class PacketAnomalyDashboardService {
 
     public PacketAnomalyDashboard getDashboard() {
         return dashboard;
+    }
+
+    private void rebuildDashboard() {
+        dashboard.clearEntries();
+        for (PacketAnomalyEvent event : events) {
+            dashboard.addEntry(event.getPlayerId() + ":" + event.getPacketType()
+                    + " observed=" + event.getObservedValue()
+                    + " expected=" + event.getExpectedValue());
+        }
     }
 }
