@@ -6561,3 +6561,61 @@ Created `Prototypes/BlockPlacementLog/` from `staffops/ideas/BlockPlacementLog.j
 - No durable persistence, Supabase, AlphaClient Core, `development`, AlphaLauncher, rank or staff-permission integration was changed.
 - The module records observations supplied by a caller; it does not capture live placements, prevent placement, roll back blocks or detect cheating.
 - Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
+
+
+## BlockPlacing — CoreGuard Block Placement Policy Prototype
+
+Folder: `Prototypes/BlockPlacing/`
+
+Contains 27 Java files: the original idea source plus 26 supporting files.
+
+### Java file-by-file inventory
+
+- **BlockPlacing.java** — Original source preserved byte-for-byte, including original package and enabled/record API.
+- **PlacementAction.java** — Defines normalized placement operations.
+- **PlacementDecision.java** — Defines ALLOW and DENY policy outcomes.
+- **PlacementActor.java** — Carries actor identity, display name, game mode and externally resolved groups.
+- **PlacementLocation.java** — Carries world, dimension, block coordinates and externally resolved region.
+- **PlacementItem.java** — Carries block/item registry ID, category, metadata and amount.
+- **PlacementContext.java** — Validates and combines actor, item, location, action, event ID and timestamp.
+- **PlacementRule.java** — Immutable rule with actor/group/world/region/item/category/game-mode/dimension/height/action criteria, decision and priority.
+- **PlacementRuleBuilder.java** — Fluent placement-rule construction.
+- **PlacementRuleMatcher.java** — Matches all configured criteria against a placement context.
+- **PlacementRuleRegistry.java** — Stores unique rules and orders them by descending priority and stable ID.
+- **PlacementPermission.java** — Defines external management and runtime-bypass authorization.
+- **DenyByDefaultPlacementPermission.java** — Denies management and bypass until an approved provider is connected.
+- **PlacementSettings.java** — Holds enablement, audit switches, fallback decision, capacity and cooldown.
+- **PlacementResult.java** — Carries final decision, matched rule ID and explanation.
+- **PlacementEvaluator.java** — Applies first-match rule evaluation and configured fallback.
+- **PlacementAuditEntry.java** — Pairs a normalized context with its policy result.
+- **PlacementAuditLog.java** — Defines audit append and snapshot operations.
+- **InMemoryPlacementAuditLog.java** — Implements bounded synchronized newest-first in-memory history.
+- **PlacementService.java** — Coordinates enablement, bypass, cooldown, evaluation and audit.
+- **PlacementEventData.java** — Runtime-neutral event DTO for a future game adapter.
+- **PlacementEventAdapter.java** — Converts event data into normalized policy context.
+- **PlacementEventOutcome.java** — Exposes the result and future event-cancellation recommendation.
+- **PlacementEventBridge.java** — Provides caller-driven event processing without registering Forge listeners.
+- **PlacementManagementService.java** — Permission-gates rule creation and removal.
+- **PlacementHistoryService.java** — Queries newest-first audit history by actor, item and decision.
+- **PlacementProfile.java** — Groups an immutable set of placement rules under a profile ID.
+
+### Architecture and behavior
+
+- Added a rule-driven block-placement policy engine with explicit ALLOW/DENY outcomes and configurable fallback behavior.
+- Added matching criteria for actor identity, externally supplied groups, world, region, block/item ID, category, game mode, dimension, Y-coordinate range and placement action.
+- Added rule construction, matching, unique registration and deterministic priority ordering. The first matching rule wins.
+- Added external management and bypass permission contracts. The supplied default provider denies both.
+- Added module enablement, outcome-specific audit switches, bounded in-memory history and optional actor/item/action cooldown handling.
+- Added normalized actor, item, location, context and runtime-neutral event DTO models, plus an adapter, bridge and cancellation recommendation.
+- Added named profiles, permission-gated management, filtered audit history, decision statistics, readable reports, CSV export and diagnostics.
+- Added a composition root that wires the evaluator, service, permission boundary, event bridge and history services.
+- Added the dedicated README with all Java files, processing flow, example configuration and integration boundaries.
+- Preserved the original source byte-for-byte and removed the original idea file after copying it.
+
+### Explicit limits
+
+- No Forge/Minecraft listener, Mixin, concrete game adapter, real event cancellation, GUI, HUD, keybind or lifecycle registration is included.
+- Identity, groups, game mode and region are supplied by the caller; no production provider is included.
+- The default unmatched-placement behavior is ALLOW; no restrictions are active until rules are configured.
+- Audit history is process-local. No durable storage, Supabase, AlphaClient Core, `development`, AlphaLauncher or rank/staff permission integration was changed.
+- Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
