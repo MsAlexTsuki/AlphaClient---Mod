@@ -98,7 +98,7 @@ Registration remains denied until a real permission adapter authorizes the actor
 - No concrete Minecraft/Forge event adapter, event registration, Mixin, GUI, keybind, inventory inspection, server-authoritative ownership/group provider, or durable disk storage is included.
 - The event adapter and bridge are contracts until a trusted integration implements and registers them.
 - In-memory storage and audit history are lost when the process ends.
-- Manual requests track request states only; approval does not automatically grant access or create a rule.
+- Manual requests track request states only; decisions require the same explicit management permission boundary and do not automatically grant access or create a rule.
 - The rate limiter is an independent utility and is not automatically applied by the evaluator.
 - No Supabase, network calls, AlphaClient Core, development branch, Alpha Launcher, rank changes, or permission-system changes are included.
 - Compilation and automated tests have not been performed. Java 8 / Forge 1.8.9 compatibility and in-game behavior remain unverified.

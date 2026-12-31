@@ -4034,4 +4034,5 @@ Folder: Prototypes/BlockContainerAccess/
 - Added a dedicated README describing the full decision flow, matching semantics, example, neighboring container tools, integration boundaries, and verification status.
 - The original source is preserved byte-for-byte in the prototype; its staffops/ideas entry is removed after verification.
 - This is a separate access-policy system, not an inventory inspector or behavior/timing analyzer. Existing neighboring modules were not changed.
+- Manual request decisions are also gated by the configured management permission provider. A null event conversion is ignored by the event bridge rather than treated as a denied action.
 - No production Forge event registration, Mixin, server-authoritative identity provider, GUI, keybind, durable storage, Supabase, AlphaClient Core, development, or Launcher integration is included. Compilation and tests have not been performed.

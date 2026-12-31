@@ -5842,5 +5842,5 @@ Expanded staffops/ideas/BlockContainerAccess.java into a standalone prototype un
 - Updated the central StaffMod README with the full Java-file inventory and the distinction between access policy, container inspection, interaction analysis, and timing analysis.
 - Removed the original staffops/ideas/BlockContainerAccess.java only after preserving its source byte-for-byte in the prototype folder.
 - No concrete Minecraft/Forge event adapter, event registration, Mixin, GUI, keybind, trusted server identity/ownership provider, durable persistence, Supabase, AlphaClient Core, development, or Alpha Launcher integration was added. Event adapter/bridge and persistence contracts are present, but not connected to production runtime.
-- The default fallback is ALLOW and sample restrictions are opt-in. The default permission adapter denies management and bypass. No Alpha rank or staff permission rules were changed.
+- The default fallback is ALLOW and sample restrictions are opt-in. The default permission adapter denies management and bypass. Manual request decisions also require the configured management permission provider; null game-event conversions are ignored by the bridge. No Alpha rank or staff permission rules were changed.
 - Compilation and automated tests have not been performed. Java 8 / Forge compatibility and in-game behavior remain unverified.
