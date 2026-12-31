@@ -15,6 +15,12 @@ public final class UsePersistenceService {
 
     public UseSnapshot load() { return store.load(); }
 
+    public boolean restore(UseModule module) {
+        if (module == null) throw new IllegalArgumentException("Module is required.");
+        UseSnapshot snapshot = store.load();
+        return snapshot != null && module.restore(snapshot);
+    }
+
     public UseRuleValidation restoreRules(UseSnapshot snapshot, UseRuleRegistry registry) {
         if (snapshot == null || registry == null) {
             return new UseRuleValidation(
