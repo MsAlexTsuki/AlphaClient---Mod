@@ -153,6 +153,17 @@ The supporting Java files in the ten client-side anticheat prototypes below were
 
 
 
+#### Prototype report and export formatting audit
+- **MomentMarkerExportFormatter.java** — Expanded the marker TSV export into readable steps while preserving tab/newline escaping and the header-only result for a null snapshot.
+- **AttackRestrictionReportFormatter.java** — Expanded attack policy reporting into readable sections and added a safe unavailable-service result.
+- **BlockBreakReportFormatter.java** — Expanded block-break reporting into readable sections and added a safe unavailable-service result.
+- **ContainerAccessReportFormatter.java** — Replaced the compressed one-line implementation with a readable report builder and skips null rule entries.
+- **BlockCounterReportFormatter.java** — Expanded aggregate and history reporting into readable, separately labelled fields.
+- **InteractionReportFormatter.java** — Expanded statistics and audit-entry formatting and added null-safe output.
+- **DropReportFormatter.java** — Expanded item-drop statistics and audit-entry formatting and added null-safe output.
+- **BehaviorPatternLibraryReportFormatter.java**, **BehaviorSequenceEngineReportFormatter.java**, **BehaviorSimilarityEngineReportFormatter.java**, **CombatAnomalyDashboardReportFormatter.java**, **MovementAnomalyDashboardReportFormatter.java**, **PacketAnomalyDashboardReportFormatter.java**, **PlayerBehaviorClusteringReportFormatter.java**, **ScaffoldPatternDetectorReportFormatter.java**, **TargetAcquisitionAnalyzerReportFormatter.java**, and **TimerPatternAnalyzerReportFormatter.java** — Replaced compressed one-line report construction with readable multi-line formatting while retaining the caller-supplied-data/manual-review boundaries.
+- These are source-readability and defensive-reporting changes; they do not add live gameplay capture, anticheat verdicts, Forge hooks, or production integrations. Compilation and automated tests remain unverified.
+
 #### BlockItemDrop — prototype readability and policy validation remediation
 - Reformatted the 64 supporting Java files in `Prototypes/BlockItemDrop/` into readable, multi-line Java source. The original `BlockItemDrop.java` facade was left byte-for-byte unchanged to preserve its original package and public API.
 - **DropRuleValidator.java** — Rejects blank optional text criteria and correctly determines whether a rule contains at least one meaningful match condition.
