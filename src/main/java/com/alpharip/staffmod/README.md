@@ -3795,3 +3795,28 @@ Expanded the original numeric observation collector into a 12-Java-file local ba
 - Removed the original `staffops/ideas/BehaviorBaselineTracker.java` after retaining its public API and behavior in the compatibility facade.
 
 The prototype still requires caller-supplied observations. It does not collect gameplay data, detect cheats, define detection thresholds, or issue alerts or punishments. Storage is process-local. No Minecraft/Forge hooks, Mixin, GUI, Supabase, AlphaClient Core, `development`, Alpha Launcher, or rank/permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, and runtime behavior have not been verified.
+
+
+## BehaviorClusterer — caller-defined behavior label clusters
+
+Folder: `Prototypes/BehaviorClusterer/`
+
+Expanded the original behavior-label grouping utility into an 11-Java-file structured cluster prototype while preserving its original public API and grouping semantics.
+
+- **BehaviorClusterer.java** — Preserves the original package and the public `add(String, String)`, `getBehaviors(String)`, and `clear()` methods. Delegates to the new service and adds an optional snapshot method.
+- **BehaviorClusterEntry.java** — Stores each accepted cluster/label occurrence as an immutable record with insertion sequence and capture time.
+- **BehaviorCluster.java** — Represents one cluster as an immutable ordered entry collection and exposes a derived immutable label list.
+- **BehaviorClusterSnapshot.java** — Captures all clusters as an immutable point-in-time view with a local revision and capture timestamp.
+- **BehaviorClusterValidation.java** — Provides structured validation status, stable error codes, and readable messages.
+- **BehaviorClusterValidator.java** — Preserves rejection of null/blank names and labels and trims accepted input exactly as the original utility did.
+- **BehaviorClusterStore.java** — Defines a storage boundary for ordered cluster entries.
+- **InMemoryBehaviorClusterStore.java** — Provides synchronized process-local storage and defensive-copy reads.
+- **BehaviorClusterQuery.java** — Adds optional exact cluster-name and label-substring filtering for inspection.
+- **BehaviorClusterService.java** — Coordinates validation, insertion, exact cluster retrieval, duplicate retention, ordered snapshots, queries, counts, and revision tracking.
+- **BehaviorClusterReportFormatter.java** — Formats cluster snapshots and their ordered labels as readable diagnostic text.
+
+- Added a dedicated README describing the original API, every Java file, data flow, and implementation boundaries.
+- Updated the central StaffMod README with the full prototype inventory and limitations.
+- Removed the original `staffops/ideas/BehaviorClusterer.java` after preserving its public API and behavior in the compatibility facade.
+
+This remains a caller-driven label-grouping utility. It does not infer behavior, automatically collect gameplay data, implement a clustering or machine-learning algorithm, detect cheats, or issue alerts or punishments. Storage is process-local. No Minecraft/Forge hooks, Mixins, GUI, Supabase, AlphaClient Core, `development`, Alpha Launcher, or rank/permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, and runtime behavior have not been verified.
