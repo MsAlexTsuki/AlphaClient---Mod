@@ -1,20 +1,52 @@
 package com.alpharip.staffmod.prototypes.blockcontaineraccess;
+
+import java.util.Set;
+
+/** Matches every configured container rule scope against one validated context. */
 public final class ContainerAccessRuleMatcher {
-    public boolean matches(ContainerAccessRule r, ContainerAccessContext c) {
-        if(r==null||c==null||!r.isEnabled()||!c.isValid()||!r.getActions().contains(c.getAction()))return false;
-        ContainerAccessSubject s=c.getSubject();
-        ContainerAccessTarget t=c.getTarget();
-        if(!r.getPlayers().isEmpty()&&!r.getPlayers().contains(s.getId()))return false;
-        if(!r.getGroups().isEmpty()&&!intersects(r.getGroups(), s.getGroups()))return false;
-        if(!r.getRoles().isEmpty()&&!intersects(r.getRoles(), s.getRoles()))return false;
-        if(!r.getTypes().isEmpty()&&!r.getTypes().contains(t.getType()))return false;
-        if(!r.getWorlds().isEmpty()&&!r.getWorlds().contains(t.getWorld()))return false;
-        if(!r.getDimensions().isEmpty()&&!r.getDimensions().contains(t.getDimension()))return false;
-        if(!r.getRegions().isEmpty()&&!r.getRegions().contains(t.getRegion()))return false;
-        return !r.isOwnerOnly()||s.getId().equals(t.getOwner());
+    public boolean matches(ContainerAccessRule rule, ContainerAccessContext context) {
+        if (rule == null || context == null || !rule.isEnabled()
+                || !context.isValid() || !rule.getActions().contains(context.getAction())) {
+            return false;
+        }
+
+        ContainerAccessSubject subject = context.getSubject();
+        ContainerAccessTarget target = context.getTarget();
+
+        if (!rule.getPlayers().isEmpty() && !rule.getPlayers().contains(subject.getId())) {
+            return false;
+        }
+        if (!rule.getGroups().isEmpty()
+                && !intersects(rule.getGroups(), subject.getGroups())) {
+            return false;
+        }
+        if (!rule.getRoles().isEmpty()
+                && !intersects(rule.getRoles(), subject.getRoles())) {
+            return false;
+        }
+        if (!rule.getTypes().isEmpty() && !rule.getTypes().contains(target.getType())) {
+            return false;
+        }
+        if (!rule.getWorlds().isEmpty() && !rule.getWorlds().contains(target.getWorld())) {
+            return false;
+        }
+        if (!rule.getDimensions().isEmpty()
+                && !rule.getDimensions().contains(target.getDimension())) {
+            return false;
+        }
+        if (!rule.getRegions().isEmpty() && !rule.getRegions().contains(target.getRegion())) {
+            return false;
+        }
+
+        return !rule.isOwnerOnly() || subject.getId().equals(target.getOwner());
     }
-    private boolean intersects(java.util.Set<String>a, java.util.Set<String>b) {
-        for(String v:a)if(b.contains(v))return true;
+
+    private boolean intersects(Set<String> first, Set<String> second) {
+        for (String value : first) {
+            if (second.contains(value)) {
+                return true;
+            }
+        }
         return false;
     }
 }
