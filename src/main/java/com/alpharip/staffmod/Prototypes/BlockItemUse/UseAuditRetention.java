@@ -1,8 +1,20 @@
 package com.alpharip.staffmod.prototypes.blockitemuse;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/** Retains audit entries at or after a supplied timestamp cutoff. */
 public final class UseAuditRetention {
-    public java.util.List<UseAuditEntry> retain(java.util.List<UseAuditEntry> es, long cutoff) {
-        java.util.List<UseAuditEntry> out=new java.util.ArrayList<UseAuditEntry>();
-        for(UseAuditEntry e:es)if(e.getTime()>=cutoff)out.add(e);
-        return java.util.Collections.unmodifiableList(out);
+    public List<UseAuditEntry> retain(List<UseAuditEntry> entries, long cutoff) {
+        List<UseAuditEntry> retained = new ArrayList<UseAuditEntry>();
+        if (entries != null) {
+            for (UseAuditEntry entry : entries) {
+                if (entry != null && entry.getTime() >= cutoff) {
+                    retained.add(entry);
+                }
+            }
+        }
+        return Collections.unmodifiableList(retained);
     }
 }
