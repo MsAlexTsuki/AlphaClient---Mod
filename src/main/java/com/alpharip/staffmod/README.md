@@ -4376,12 +4376,12 @@ Expanded the original item-use record foundation into a standalone policy protot
 - `UseRequestService.java` — Tracks requests and permission-gates staff removal.
 - `UseResult.java` — Carries policy decision, reason, matched rule, and explanation.
 - `UseRule.java` — Immutable rule model covering actor, item, target, action, hand, phase, location, and amount.
-- `UseRuleBuilder.java` — Fluent builder for immutable item-use rules.
+- `UseRuleBuilder.java` — Readable fluent builder for immutable item-use rules across all supported criteria.
 - `UseRuleConflictResolver.java` — Resolves conflicts using priority and rule ID ordering.
 - `UseRuleExplanation.java` — Creates readable explanations of configured rules.
 - `UseRuleFactory.java` — Creates common deny-item, deny-action, and allow-item rules.
 - `UseRuleImportService.java` — Applies a rule set only after full validation.
-- `UseRuleMatcher.java` — Matches every configured criterion conjunctively.
+- `UseRuleMatcher.java` — Explicitly matches every populated criterion conjunctively, including amount bounds.
 - `UseRuleRegistry.java` — Validates, stores, replaces, and priority-sorts rules.
 - `UseRuleSet.java` — Groups rules for import and export.
 - `UseRuleSetValidator.java` — Validates complete rule sets before import.
