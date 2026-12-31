@@ -50,7 +50,7 @@ Drop actions distinguish manual drops, throw actions, Q-drop, command drops, dea
 - `DropProfile.java` — Stores a named immutable collection of item-drop rules.
 - `DropProfileApplier.java` — Replaces active rules with the selected profile's rule set.
 - `DropProfileManager.java` — Registers unique profiles and provides synchronized retrieval, removal, and immutable listing.
-- `DropProfileService.java` — Validates stored profiles and activates them only through the registry's atomic replacement path.
+- `DropProfileService.java` — Requires the supplied management permission, validates stored profiles, and activates them only through the registry's atomic replacement path.
 - `DropProfileValidator.java` — Validates profile identity, contained rules, and duplicate rule IDs.
 - `DropRateLimiter.java` — Applies a configurable per-actor/item/action interval, rejects timestamp rollback, and clears cooldown state when the interval changes.
 - `DropReason.java` — Implements the DropReason component of the item-drop policy system.
