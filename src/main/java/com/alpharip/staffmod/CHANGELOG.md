@@ -5844,3 +5844,59 @@ Expanded staffops/ideas/BlockContainerAccess.java into a standalone prototype un
 - No concrete Minecraft/Forge event adapter, event registration, Mixin, GUI, keybind, trusted server identity/ownership provider, durable persistence, Supabase, AlphaClient Core, development, or Alpha Launcher integration was added. Event adapter/bridge and persistence contracts are present, but not connected to production runtime.
 - The default fallback is ALLOW and sample restrictions are opt-in. The default permission adapter denies management and bypass. Manual request decisions also require the configured management permission provider; null game-event conversions are ignored by the bridge. No Alpha rank or staff permission rules were changed.
 - Compilation and automated tests have not been performed. Java 8 / Forge compatibility and in-game behavior remain unverified.
+
+
+## BlockCounterHud — Inventory block counter prototype
+
+Expanded staffops/ideas/BlockCounterHud.java into a standalone prototype under Prototypes/BlockCounterHud/ containing 43 Java files.
+
+- `BlockCounterAggregate` — undefined
+- `BlockCounterAggregator` — undefined
+- `BlockCounterAlert` — undefined
+- `BlockCounterAlertService` — undefined
+- `BlockCounterCategory` — undefined
+- `BlockCounterColor` — undefined
+- `BlockCounterDefaults` — undefined
+- `BlockCounterDiagnostics` — undefined
+- `BlockCounterDisplayMode` — undefined
+- `BlockCounterEventAdapter` — undefined
+- `BlockCounterEventHandler` — undefined
+- `BlockCounterFilter` — undefined
+- `BlockCounterFormatter` — undefined
+- `BlockCounterHistory` — undefined
+- `BlockCounterHistoryEntry` — undefined
+- `BlockCounterHud` — undefined
+- `BlockCounterHudRenderer` — undefined
+- `BlockCounterInventorySnapshot` — undefined
+- `BlockCounterInventorySource` — undefined
+- `BlockCounterItem` — undefined
+- `BlockCounterLine` — undefined
+- `BlockCounterModule` — undefined
+- `BlockCounterPosition` — undefined
+- `BlockCounterRefreshController` — undefined
+- `BlockCounterRenderModel` — undefined
+- `BlockCounterRenderModelFactory` — undefined
+- `BlockCounterRenderRow` — undefined
+- `BlockCounterReportFormatter` — undefined
+- `BlockCounterService` — undefined
+- `BlockCounterSettings` — undefined
+- `BlockCounterSettingsBuilder` — undefined
+- `BlockCounterSettingsService` — undefined
+- `BlockCounterSettingsStore` — undefined
+- `BlockCounterSettingsValidator` — undefined
+- `BlockCounterSnapshot` — undefined
+- `BlockCounterSortMode` — undefined
+- `BlockCounterSorter` — undefined
+- `BlockCounterStore` — undefined
+- `BlockCounterValidation` — undefined
+- `BlockCounterVisibilityContext` — undefined
+- `BlockCounterVisibilityPolicy` — undefined
+- `InMemoryBlockCounterSettingsStore` — undefined
+- `InMemoryBlockCounterStore` — undefined
+
+- Added a dedicated README documenting all 43 Java files, the inventory capture and aggregation flow, configuration example, display behavior, related ArrowCounter distinction, and verification limits.
+- Updated the central StaffMod README with the complete Java inventory and an explanation of how the new model separates data collection, counting, presentation, and integration.
+- Preserved the original BlockCounterHud.java source byte-for-byte in the prototype, retaining its original package, Forge overlay subscription, AlphaModule checks, inventory scan, and HUD text behavior. Removed the original staffops/ideas file after preserving it.
+- The new prototype includes filtering, category totals, unique-type and full-stack counts, configurable display modes, deterministic sorting, HUD positioning, visibility policy, threshold alert data, history, validated settings, snapshot storage interfaces, tick refresh throttling, renderer/event adapter contracts, diagnostics, and a composition root.
+- Existing ArrowCounter functionality was not changed; it counts arrows rather than block items.
+- No concrete Forge event registration, live Minecraft inventory adapter, Mixin, GUI, keybind, durable persistence, Supabase, AlphaClient Core, development, or AlphaLauncher integration was added. The alert service produces data only; it does not trigger sound/chat notifications. Compilation and automated tests have not been performed, and Java 8 / Forge 1.8.9 runtime compatibility remains unverified.

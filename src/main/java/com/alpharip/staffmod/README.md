@@ -4036,3 +4036,57 @@ Folder: Prototypes/BlockContainerAccess/
 - This is a separate access-policy system, not an inventory inspector or behavior/timing analyzer. Existing neighboring modules were not changed.
 - Manual request decisions are also gated by the configured management permission provider. A null event conversion is ignored by the event bridge rather than treated as a denied action.
 - No production Forge event registration, Mixin, server-authoritative identity provider, GUI, keybind, durable storage, Supabase, AlphaClient Core, development, or Launcher integration is included. Compilation and tests have not been performed.
+
+
+## BlockCounterHud — Inventory block counter prototype
+
+Folder: Prototypes/BlockCounterHud/
+
+- `BlockCounterAggregate` — undefined
+- `BlockCounterAggregator` — undefined
+- `BlockCounterAlert` — undefined
+- `BlockCounterAlertService` — undefined
+- `BlockCounterCategory` — undefined
+- `BlockCounterColor` — undefined
+- `BlockCounterDefaults` — undefined
+- `BlockCounterDiagnostics` — undefined
+- `BlockCounterDisplayMode` — undefined
+- `BlockCounterEventAdapter` — undefined
+- `BlockCounterEventHandler` — undefined
+- `BlockCounterFilter` — undefined
+- `BlockCounterFormatter` — undefined
+- `BlockCounterHistory` — undefined
+- `BlockCounterHistoryEntry` — undefined
+- `BlockCounterHud` — undefined
+- `BlockCounterHudRenderer` — undefined
+- `BlockCounterInventorySnapshot` — undefined
+- `BlockCounterInventorySource` — undefined
+- `BlockCounterItem` — undefined
+- `BlockCounterLine` — undefined
+- `BlockCounterModule` — undefined
+- `BlockCounterPosition` — undefined
+- `BlockCounterRefreshController` — undefined
+- `BlockCounterRenderModel` — undefined
+- `BlockCounterRenderModelFactory` — undefined
+- `BlockCounterRenderRow` — undefined
+- `BlockCounterReportFormatter` — undefined
+- `BlockCounterService` — undefined
+- `BlockCounterSettings` — undefined
+- `BlockCounterSettingsBuilder` — undefined
+- `BlockCounterSettingsService` — undefined
+- `BlockCounterSettingsStore` — undefined
+- `BlockCounterSettingsValidator` — undefined
+- `BlockCounterSnapshot` — undefined
+- `BlockCounterSortMode` — undefined
+- `BlockCounterSorter` — undefined
+- `BlockCounterStore` — undefined
+- `BlockCounterValidation` — undefined
+- `BlockCounterVisibilityContext` — undefined
+- `BlockCounterVisibilityPolicy` — undefined
+- `InMemoryBlockCounterSettingsStore` — undefined
+- `InMemoryBlockCounterStore` — undefined
+
+- Added a dedicated README describing every Java file, the inventory-to-HUD data flow, configuration example, related ArrowCounter distinction, and unverified integration boundaries.
+- The original Forge HUD source is preserved byte-for-byte in the prototype with its original package and API. Its source file under staffops/ideas is removed only after preservation.
+- The prototype adds a normalized inventory model, filtering and aggregation pipeline, multiple display modes, sorting, HUD layout/visibility models, threshold alerts, bounded history, settings validation, storage abstractions, event adapter contract, diagnostics, and composition root.
+- No concrete Forge event registration, Minecraft adapter, GUI, keybind, durable persistence, Supabase, AlphaClient Core, development, or Launcher integration is included. Compilation and automated tests have not been performed.
