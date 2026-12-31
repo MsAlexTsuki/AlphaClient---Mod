@@ -9,29 +9,50 @@ import java.util.Map;
 /** Coordinates collection, snapshots, filtering, and descriptive baseline calculations. */
 public final class BehaviorBaselineService {
     private final BehaviorBaselineStore store;
+    private final BehaviorBaselineCalculator calculator = new BehaviorBaselineCalculator();
     private long revision;
     private long sequence;
-    private final BehaviorBaselineCalculator calculator = new BehaviorBaselineCalculator();
 
-    public BehaviorBaselineService() { this(new InMemoryBehaviorBaselineStore()); }
+    public BehaviorBaselineService() {
+        this(new InMemoryBehaviorBaselineStore());
+    }
+
     public BehaviorBaselineService(BehaviorBaselineStore store) {
-        if (store == null) throw new IllegalArgumentException("store is required");
-        this.store=store;
+        if (store == null) {
+            throw new IllegalArgumentException("store is required");
+        }
+        this.store = store;
+        for (BehaviorObservation observation : store.getAll()) {
+            if (observation != null) {
+                sequence = Math.max(sequence, observation.getSequence());
+            }
+        }
     }
 
     public synchronized boolean record(String playerId, String metric, double value) {
-        if (playerId == null || playerId.trim().isEmpty() || metric == null || metric.trim().isEmpty()
-                || Double.isNaN(value) || Double.isInfinite(value)) return false;
-        store.add(new BehaviorObservation(playerId, metric, value, System.currentTimeMillis(), ++sequence));
+        if (blank(playerId) || blank(metric)
+                || Double.isNaN(value) || Double.isInfinite(value)
+                || sequence == Long.MAX_VALUE) {
+            return false;
+        }
+
+        store.add(new BehaviorObservation(
+                playerId.trim(),
+                metric.trim(),
+                value,
+                System.currentTimeMillis(),
+                sequence + 1L));
+        sequence++;
         revision++;
         return true;
     }
 
-    /** Retains the original exact-key behavior and returns an immutable defensive copy. */
+    /** Retains exact-key lookup behavior and returns an immutable defensive copy. */
     public synchronized List<Double> getObservations(String playerId, String metric) {
         List<Double> result = new ArrayList<Double>();
         for (BehaviorObservation observation : store.getAll()) {
-            if (same(playerId, observation.getPlayerId()) && same(metric, observation.getMetric())) {
+            if (same(playerId, observation.getPlayerId())
+                    && same(metric, observation.getMetric())) {
                 result.add(Double.valueOf(observation.getValue()));
             }
         }
@@ -39,25 +60,38 @@ public final class BehaviorBaselineService {
     }
 
     public synchronized BehaviorBaselineSnapshot snapshot() {
-        Map<String, List<BehaviorObservation>> grouped = new LinkedHashMap<String, List<BehaviorObservation>>();
+        Map<String, List<BehaviorObservation>> grouped =
+                new LinkedHashMap<String, List<BehaviorObservation>>();
         for (BehaviorObservation observation : store.getAll()) {
-            String key = observation.getPlayerId().length() + ":" + observation.getPlayerId() + observation.getMetric();
+            String key = observation.getPlayerId().length()
+                    + ":" + observation.getPlayerId()
+                    + observation.getMetric().length()
+                    + ":" + observation.getMetric();
             List<BehaviorObservation> values = grouped.get(key);
-            if (values == null) { values = new ArrayList<BehaviorObservation>(); grouped.put(key, values); }
+            if (values == null) {
+                values = new ArrayList<BehaviorObservation>();
+                grouped.put(key, values);
+            }
             values.add(observation);
         }
+
         List<BehaviorMetricSeries> series = new ArrayList<BehaviorMetricSeries>();
         for (List<BehaviorObservation> values : grouped.values()) {
-            BehaviorObservation first=values.get(0);
-            series.add(new BehaviorMetricSeries(first.getPlayerId(), first.getMetric(), values));
+            BehaviorObservation first = values.get(0);
+            series.add(new BehaviorMetricSeries(
+                    first.getPlayerId(),
+                    first.getMetric(),
+                    values));
         }
         return new BehaviorBaselineSnapshot(series, revision, System.currentTimeMillis());
     }
 
     public synchronized List<BehaviorMetricSeries> query(BehaviorBaselineQuery query) {
-        List<BehaviorMetricSeries> result=new ArrayList<BehaviorMetricSeries>();
+        List<BehaviorMetricSeries> result = new ArrayList<BehaviorMetricSeries>();
         for (BehaviorMetricSeries series : snapshot().getSeries()) {
-            if (query == null || query.matches(series)) result.add(series);
+            if (query == null || query.matches(series)) {
+                result.add(series);
+            }
         }
         return Collections.unmodifiableList(result);
     }
@@ -66,16 +100,44 @@ public final class BehaviorBaselineService {
         return calculator.calculate(getObservations(playerId, metric));
     }
 
-    public synchronized BehaviorBaselineComparison compare(String playerId, String metric, double currentValue) {
-        if (Double.isNaN(currentValue) || Double.isInfinite(currentValue)) return null;
-        BehaviorBaselineStatistics stats=statistics(playerId, metric);
-        if (stats == null) return null;
-        double deviation=stats.getStandardDeviation();
-        return new BehaviorBaselineComparison(currentValue, stats.getMean(), currentValue-stats.getMean(),
-                deviation == 0.0 ? 0.0 : (currentValue-stats.getMean())/deviation, deviation > 0.0);
+    public synchronized BehaviorBaselineComparison compare(
+            String playerId,
+            String metric,
+            double currentValue) {
+        if (Double.isNaN(currentValue) || Double.isInfinite(currentValue)) {
+            return null;
+        }
+        BehaviorBaselineStatistics statistics = statistics(playerId, metric);
+        if (statistics == null) {
+            return null;
+        }
+
+        double deviation = statistics.getStandardDeviation();
+        double distance = deviation == 0.0D
+                ? 0.0D
+                : (currentValue - statistics.getMean()) / deviation;
+        return new BehaviorBaselineComparison(
+                currentValue,
+                statistics.getMean(),
+                currentValue - statistics.getMean(),
+                distance,
+                deviation > 0.0D);
     }
 
-    public synchronized void clear() { store.clear(); revision++; }
-    public synchronized long getRevision() { return revision; }
-    private static boolean same(String a, String b) { return a == null ? b == null : a.equals(b); }
+    public synchronized void clear() {
+        store.clear();
+        revision++;
+    }
+
+    public synchronized long getRevision() {
+        return revision;
+    }
+
+    private boolean blank(String value) {
+        return value == null || value.trim().isEmpty();
+    }
+
+    private static boolean same(String first, String second) {
+        return first == null ? second == null : first.equals(second);
+    }
 }
