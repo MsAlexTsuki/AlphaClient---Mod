@@ -1,5 +1,3 @@
-package com.alpharip.staffmod.prototypes.blockcounterhud;
-
 package com.alpharip.staffmod.hud;
 
 import com.alpharip.staffmod.modules.AlphaModule;
