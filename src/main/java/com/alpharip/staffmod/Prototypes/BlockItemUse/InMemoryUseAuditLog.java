@@ -8,14 +8,19 @@ import java.util.List;
 
 /** Bounded, newest-first in-memory audit log for local prototype use. */
 public final class InMemoryUseAuditLog implements UseAuditLog {
-    private final int limit;
+    private int limit;
     private final Deque<UseAuditEntry> entries = new ArrayDeque<UseAuditEntry>();
 
     public InMemoryUseAuditLog(int limit) {
+        setLimit(limit);
+    }
+
+    public synchronized void setLimit(int limit) {
         if (limit < 1) {
             throw new IllegalArgumentException("Audit limit must be positive.");
         }
         this.limit = limit;
+        trim();
     }
 
     @Override
@@ -24,9 +29,7 @@ public final class InMemoryUseAuditLog implements UseAuditLog {
             return;
         }
         entries.addFirst(entry);
-        while (entries.size() > limit) {
-            entries.removeLast();
-        }
+        trim();
     }
 
     @Override
@@ -37,5 +40,11 @@ public final class InMemoryUseAuditLog implements UseAuditLog {
     @Override
     public synchronized void clear() {
         entries.clear();
+    }
+
+    private void trim() {
+        while (entries.size() > limit) {
+            entries.removeLast();
+        }
     }
 }
