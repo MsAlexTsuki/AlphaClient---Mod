@@ -6,6 +6,9 @@ import java.util.List;
 
 /** Coordinates inventory aggregation, bounded history, alerts and snapshots. */
 public final class BlockCounterService {
+    private static final int HISTORY_LIMIT = 300;
+    private static final int ALERT_LIMIT = 300;
+
     private final BlockCounterAggregator aggregator = new BlockCounterAggregator();
     private final BlockCounterHistory history = new BlockCounterHistory();
     private final BlockCounterAlertService alertService = new BlockCounterAlertService();
@@ -51,12 +54,12 @@ public final class BlockCounterService {
                         next.getUniqueTypes(),
                         snapshot.getPlayerId(),
                         snapshot.getWorld()),
-                300);
+                HISTORY_LIMIT);
 
         List<BlockCounterAlert> generated = alertService.evaluate(
                 next, previous, settings, snapshot.getCapturedAt());
         alerts.addAll(generated);
-        while (alerts.size() > 300) {
+        while (alerts.size() > ALERT_LIMIT) {
             alerts.remove(0);
         }
     }
@@ -86,12 +89,14 @@ public final class BlockCounterService {
     }
 
     public synchronized BlockCounterSnapshot snapshot() {
-        return new BlockCounterSnapshot(settings, inventory, aggregate, sequence);
+        return new BlockCounterSnapshot(
+                settings, inventory, aggregate, sequence, history.snapshot(), getAlerts());
     }
 
     public synchronized boolean restore(BlockCounterSnapshot snapshot) {
         if (snapshot == null || snapshot.getSequence() < 0L
-                || !settingsValidator.validate(snapshot.getSettings()).isValid()) {
+                || !settingsValidator.validate(snapshot.getSettings()).isValid()
+                || snapshot.getHistory() == null || snapshot.getAlerts() == null) {
             return false;
         }
 
@@ -102,6 +107,17 @@ public final class BlockCounterService {
             return false;
         }
 
+        for (BlockCounterHistoryEntry entry : snapshot.getHistory()) {
+            if (entry == null) {
+                return false;
+            }
+        }
+        for (BlockCounterAlert alert : snapshot.getAlerts()) {
+            if (alert == null) {
+                return false;
+            }
+        }
+
         BlockCounterAggregate restoredAggregate = restoredInventory == null
                 ? null
                 : aggregator.aggregate(restoredInventory, snapshot.getSettings().getFilter());
@@ -110,8 +126,14 @@ public final class BlockCounterService {
         inventory = restoredInventory;
         aggregate = restoredAggregate;
         sequence = snapshot.getSequence();
-        history.clear();
+        history.replaceAll(snapshot.getHistory(), HISTORY_LIMIT);
         alerts.clear();
+        for (BlockCounterAlert alert : snapshot.getAlerts()) {
+            alerts.add(alert);
+        }
+        while (alerts.size() > ALERT_LIMIT) {
+            alerts.remove(0);
+        }
         return true;
     }
 }
