@@ -1,4 +1,4 @@
-package com.alpharip.staffmod.prototypes.bestmomentmarker;
+package com.alpharip.staffmod.Prototypes.BestMomentMarker;
 
 import java.util.List;
 
