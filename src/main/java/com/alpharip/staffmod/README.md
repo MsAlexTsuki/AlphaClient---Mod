@@ -3741,3 +3741,16 @@ Added `Prototypes/BanManager/` with twenty Java files and a dedicated README. Th
 ## BasicGamepadSupport — Gamepad Input Prototype
 
 Added `Prototypes/BasicGamepadSupport/` with twenty Java files and a dedicated README. The prototype expands the original two-field configuration stub into a backend-independent input-processing foundation with immutable raw frames, caller-defined mapping profiles, logical controls, configurable deadzone/sensitivity processing, validation, stale-frame rejection, immutable mapped snapshots, a source adapter boundary, a deterministic in-memory source and plain-text reporting. The compatibility facade remains in the original package and preserves the public `enabled` and `mode` fields with their original defaults. No physical controller backend, device discovery, Forge keybind registration, Minecraft input injection, GUI, automatic polling, persistence, Supabase, Core, `development` or Alpha Launcher integration is included. Compilation and runtime behavior are unverified.
+
+
+## BeaconBeamSettings — beacon beam visibility and thickness preferences
+
+Folder: `Prototypes/BeaconBeamSettings/`
+
+- **BeaconBeamSettings.java** — Preserves the original class/package and all five public methods, including defaults and the original thickness clamp. Adds snapshot and service access.
+- **BeaconBeamConfiguration.java** and **BeaconBeamSettingsSnapshot.java** — Immutable configuration and point-in-time settings state with a local revision.
+- **BeaconBeamSettingsIssue.java**, **BeaconBeamSettingsValidation.java**, and **BeaconBeamSettingsValidator.java** — Structured diagnostics and validation of finite thickness within the source-defined 0.05–1.0 range.
+- **BeaconBeamSettingsResult.java** and **BeaconBeamSettingsService.java** — Synchronized local state, atomic validated replacement, result reporting, and change revisions.
+- **BeaconBeamRenderState.java** and **BeaconBeamRenderStateFactory.java** — Renderer-neutral visibility/thickness decision data without beam geometry or drawing.
+
+The source defines only hidden state and thickness. No color, animation, geometry, OpenGL, Minecraft/Forge hook, GUI, persistence, Supabase, Core, `development`, Alpha Launcher, or rank/permission integration is included. Compilation, tests, Java 8/Forge compatibility, and in-game rendering have not been verified.

@@ -5509,3 +5509,25 @@ Expanded the original two-field `staffops/ideas/BasicGamepadSupport.java` config
 - Removed the original `staffops/ideas/BasicGamepadSupport.java` after retaining its public class and both public fields with their original defaults in the compatibility facade.
 
 The original idea contained only two configuration fields and no device API or control mapping. The prototype therefore does not claim physical gamepad support. No controller discovery, operating-system input backend, Forge keybind registration, Minecraft input injection, GUI/settings screen, automatic polling, player movement, persistence, Supabase, AlphaClient Core, `development`, or Alpha Launcher integration was added. The original `mode` string remains preserved but has no invented semantics. Compilation, automated tests, Java 8/Forge compatibility, real-device behavior, input latency and in-game behavior have not been verified.
+
+
+## BeaconBeamSettings — beacon beam visibility and thickness settings prototype
+
+Expanded the original `staffops/ideas/BeaconBeamSettings.java` into a renderer-neutral prototype under `Prototypes/BeaconBeamSettings/` with ten Java files and a dedicated README.
+
+- **BeaconBeamSettings.java** — Preserves the original public class in its original package and all five public methods: `isHidden()`, `setHidden(boolean)`, `getThickness()`, `setThickness(float)`, and `shouldRender()`. Hidden still defaults to `false`; thickness still defaults to `1.0f`; the setter retains the original `Math.max(0.05f, Math.min(1.0f, value))` expression; and `shouldRender()` remains the inverse of hidden state. Adds `snapshot()` and `getService()` as additive access points.
+- **BeaconBeamConfiguration.java** — Adds an immutable value object for the two settings actually defined by the source: hidden state and normalized thickness factor.
+- **BeaconBeamSettingsSnapshot.java** — Captures immutable visibility and thickness values with a process-local revision number and converts the snapshot into a configuration object.
+- **BeaconBeamSettingsIssue.java** — Represents one structured validation diagnostic with a stable code and readable message.
+- **BeaconBeamSettingsValidation.java** — Stores validation issues in an immutable collection and exposes aggregate validity.
+- **BeaconBeamSettingsValidator.java** — Validates required configuration and finite thickness within the original inclusive 0.05–1.0 range. It adds no unsupported rendering thresholds.
+- **BeaconBeamSettingsResult.java** — Standardizes update outcomes with success, code, message, validation details, and the resulting snapshot.
+- **BeaconBeamSettingsService.java** — Centralizes synchronized process-local state, preserves the legacy clamp expression, provides immutable snapshots, tracks changes with a revision counter, and supports atomic validated replacement. Invalid proposals do not mutate the active settings.
+- **BeaconBeamRenderState.java** — Defines renderer-neutral visibility and thickness decision data with the source settings revision; it does not draw or calculate geometry.
+- **BeaconBeamRenderStateFactory.java** — Converts valid snapshots into render-state data and rejects missing or invalid snapshots.
+
+- Added a dedicated README documenting all ten Java files, preserved behavior, processing flow, example usage, boundaries, and verification status.
+- Updated the central StaffMod README with the full file inventory and prototype limitations.
+- Removed the original `staffops/ideas/BeaconBeamSettings.java` after retaining its class/package, five public methods, defaults, and setter semantics in the compatibility facade.
+
+The original idea defines only visibility and a normalized thickness factor. No color, animation, distance fading, geometry, OpenGL rendering, Minecraft/Forge hooks, Mixins, GUI/keybind registration, persistence, Supabase, AlphaClient Core, `development`, Alpha Launcher, or rank/permission integration was added. Settings remain process-local. Compilation, automated tests, Java 8/Forge compatibility, and in-game rendering have not been verified.
