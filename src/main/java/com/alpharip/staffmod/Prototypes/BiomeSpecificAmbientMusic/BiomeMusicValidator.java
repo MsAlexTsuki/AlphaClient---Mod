@@ -1,0 +1,9 @@
+package com.alpharip.staffmod.Prototypes.BiomeSpecificAmbientMusic;
+import java.util.*;
+/** Validates configuration data without depending on Minecraft biome or sound classes. */
+public final class BiomeMusicValidator {
+ public BiomeMusicValidation validate(BiomeMusicConfig config,BiomeMusicProfile profile){List<BiomeMusicIssue> out=new ArrayList<BiomeMusicIssue>();if(config==null)out.add(new BiomeMusicIssue("CONFIG_REQUIRED","Global music configuration is required."));else if(!validVolume(config.getMasterVolume()))out.add(new BiomeMusicIssue("MASTER_VOLUME_INVALID","Master volume must be between 0 and 1."));
+ if(profile==null)out.add(new BiomeMusicIssue("PROFILE_REQUIRED","Biome profile is required."));else{if(profile.getBiomeId()==null||profile.getBiomeId().trim().isEmpty())out.add(new BiomeMusicIssue("BIOME_ID_REQUIRED","Biome identifier must not be empty."));if(!validVolume(profile.getVolume()))out.add(new BiomeMusicIssue("PROFILE_VOLUME_INVALID","Profile volume must be between 0 and 1."));Set<String> ids=new HashSet<String>();for(AmbientMusicTrack track:profile.getTracks()){if(track==null){out.add(new BiomeMusicIssue("TRACK_REQUIRED","Track entries must not be null."));continue;}if(track.getId()==null||track.getId().trim().isEmpty())out.add(new BiomeMusicIssue("TRACK_ID_REQUIRED","Track identifier must not be empty."));else if(!ids.add(track.getId()))out.add(new BiomeMusicIssue("DUPLICATE_TRACK_ID","Track identifiers must be unique within a profile."));if(track.getResource()==null||track.getResource().trim().isEmpty())out.add(new BiomeMusicIssue("TRACK_RESOURCE_REQUIRED","Track resource identifier must not be empty."));if(track.getWeight()<=0)out.add(new BiomeMusicIssue("TRACK_WEIGHT_INVALID","Track weight must be positive."));}}
+ return new BiomeMusicValidation(out);}
+ private boolean validVolume(float v){return !Float.isNaN(v)&&!Float.isInfinite(v)&&v>=0.0F&&v<=1.0F;}
+}

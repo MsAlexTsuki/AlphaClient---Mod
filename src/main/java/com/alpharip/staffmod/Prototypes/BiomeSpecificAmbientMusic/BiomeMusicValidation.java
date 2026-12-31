@@ -1,0 +1,3 @@
+package com.alpharip.staffmod.Prototypes.BiomeSpecificAmbientMusic;
+import java.util.*;
+public final class BiomeMusicValidation {private final List<BiomeMusicIssue> issues;public BiomeMusicValidation(List<BiomeMusicIssue> values){issues=Collections.unmodifiableList(new ArrayList<BiomeMusicIssue>(values));}public boolean isValid(){return issues.isEmpty();}public List<BiomeMusicIssue> getIssues(){return issues;}}

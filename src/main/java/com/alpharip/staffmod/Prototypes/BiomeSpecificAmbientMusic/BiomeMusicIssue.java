@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.Prototypes.BiomeSpecificAmbientMusic;
+public final class BiomeMusicIssue {private final String code,message;public BiomeMusicIssue(String code,String message){this.code=code;this.message=message;}public String getCode(){return code;}public String getMessage(){return message;}}

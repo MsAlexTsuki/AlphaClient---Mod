@@ -5695,3 +5695,29 @@ Expanded `staffops/ideas/BestMomentMarker.java` into a 13-Java-file standalone p
 - Automatic highlight detection, gameplay event observation, replay/recorder integration, clip capture, screenshot capture, Forge listeners, Mixin hooks, HUD/GUI rendering, and keybind registration are not included.
 - The prototype uses process-local in-memory storage only. No Supabase, network service, AlphaClient Core, `development`, Alpha Launcher, rank, or permission integration was added.
 - Compilation and automated tests have not been performed. Java 8 compatibility and integration behavior remain unverified.
+
+
+## BiomeSpecificAmbientMusic — biome-based ambient music configuration
+
+Folder: `Prototypes/BiomeSpecificAmbientMusic/`
+
+Expanded `staffops/ideas/BiomeSpecificAmbientMusic.java` into a 16-Java-file standalone prototype while preserving the original compatibility class byte-for-byte.
+
+- **BiomeSpecificAmbientMusic.java** — Preserves the original package, public class, enabled flag, and volume field unchanged.
+- **AmbientMusicTrack.java** — Defines immutable track metadata, resource identifier, display name, and weighted-selection value.
+- **BiomeMusicProfile.java** — Stores an immutable track list and per-biome enablement and volume settings.
+- **BiomeMusicConfig.java** — Defines global enablement, master volume, and deterministic selection seed.
+- **BiomeMusicIssue.java** and **BiomeMusicValidation.java** — Represent structured validation results.
+- **BiomeMusicValidator.java** — Checks volume bounds, biome identifiers, track IDs/resources, duplicate track IDs, and positive weights without requiring Minecraft classes.
+- **BiomeMusicSnapshot.java** — Captures immutable global settings and biome profiles with revision tracking.
+- **BiomeMusicStore.java** and **InMemoryBiomeMusicStore.java** — Define and implement process-local snapshot storage.
+- **BiomeMusicResult.java** — Standardizes service operation results.
+- **BiomeMusicSelector.java** — Resolves a deterministic weighted track from a supplied seed.
+- **BiomeMusicService.java** — Supports caller-driven configuration, profile updates/removal, track resolution, and snapshot retrieval.
+- **BiomeMusicViewModel.java** and **BiomeMusicViewModelFactory.java** — Expose renderer/audio-engine-neutral selected-track metadata and effective volume.
+- **BiomeMusicReportFormatter.java** — Produces readable reports of global settings, profiles, tracks, and weights.
+- **README.md** — Documents every Java file, preserved source behavior, data flow, example usage, limitations, and verification status.
+
+- Removed the original `staffops/ideas/BiomeSpecificAmbientMusic.java` after preserving it byte-for-byte in the prototype folder.
+- No world/biome lookup, sound asset registration, resource existence check, audio playback, crossfade, music scheduling, Forge/Mixin integration, HUD/GUI, keybind, persistent storage, Supabase, AlphaClient Core, `development`, or Alpha Launcher integration was added.
+- Compilation and automated tests have not been performed; Java 8 compatibility and runtime integration remain unverified.
