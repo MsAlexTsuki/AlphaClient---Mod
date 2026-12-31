@@ -69,7 +69,7 @@ public final class InteractionService {
             throw new IllegalArgumentException("Settings are required.");
         }
         settings = replacement;
-        limiter.clear();
+        limiter.setIntervalMillis(replacement.getCooldownMillis());
     }
 
     public synchronized InteractionSettings getSettings() {
