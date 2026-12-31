@@ -1,9 +1,31 @@
 package com.alpharip.staffmod.Prototypes.BlockAttacks;
-import java.util.*;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 public final class AttackRestrictionHistoryQuery {
-    public List<AttackRestrictionRecord> apply(List<AttackRestrictionRecord> source, AttackRestrictionQuery q) {
-        List<AttackRestrictionRecord>out=new ArrayList<AttackRestrictionRecord>();
-        for(AttackRestrictionRecord r:source)if(q==null||((q.decision==null||q.decision==r.decision)&&(q.type==null||q.type==r.type)&&(q.playerId.isEmpty()||q.playerId.equals(r.attackerId)||q.playerId.equals(r.targetId))))out.add(r);
-        return Collections.unmodifiableList(out);
+
+    public List<AttackRestrictionRecord> apply(
+            List<AttackRestrictionRecord> source,
+            AttackRestrictionQuery query) {
+
+        List<AttackRestrictionRecord> results =
+                new ArrayList<AttackRestrictionRecord>();
+
+        for (AttackRestrictionRecord record : source) {
+            boolean matchesQuery = query == null
+                    || ((query.decision == null || query.decision == record.decision)
+                    && (query.type == null || query.type == record.type)
+                    && (query.playerId.isEmpty()
+                    || query.playerId.equals(record.attackerId)
+                    || query.playerId.equals(record.targetId)));
+
+            if (matchesQuery) {
+                results.add(record);
+            }
+        }
+
+        return Collections.unmodifiableList(results);
     }
 }
