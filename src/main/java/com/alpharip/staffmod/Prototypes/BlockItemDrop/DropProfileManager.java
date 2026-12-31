@@ -1,17 +1,30 @@
 package com.alpharip.staffmod.prototypes.blockitemdrop;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
 public final class DropProfileManager {
-    private final java.util.Map<String, DropProfile> profiles=new java.util.LinkedHashMap<String, DropProfile>();
-    public synchronized void register(DropProfile p) {
-        if(p==null)throw new IllegalArgumentException();
-        profiles.put(p.getId(), p);
+    private final Map<String, DropProfile> profiles = new LinkedHashMap<String, DropProfile>();
+
+    public synchronized void register(DropProfile profile) {
+        if (profile == null) {
+            throw new IllegalArgumentException("Profile is required");
+        }
+        profiles.put(profile.getId(), profile);
     }
+
     public synchronized DropProfile get(String id) {
-        return profiles.get(id);
+        return id == null ? null : profiles.get(id);
     }
+
     public synchronized boolean remove(String id) {
-        return profiles.remove(id)!=null;
+        return id != null && profiles.remove(id) != null;
     }
-    public synchronized java.util.List<DropProfile> all() {
-        return java.util.Collections.unmodifiableList(new java.util.ArrayList<DropProfile>(profiles.values()));
+
+    public synchronized List<DropProfile> all() {
+        return Collections.unmodifiableList(new ArrayList<DropProfile>(profiles.values()));
     }
 }
