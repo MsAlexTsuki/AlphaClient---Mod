@@ -1,20 +1,42 @@
 package com.alpharip.staffmod.prototypes.blockinteractions;
+
+import java.util.Collections;
+import java.util.LinkedHashSet;
+import java.util.Set;
+
+/** Normalized identity and group facts for one interaction actor. */
 public final class InteractionActor {
-    private final String id, name;
-    private final java.util.Set<String> groups;
-    public InteractionActor(String id, String name, java.util.Set<String> groups) {
-        if(id==null||id.trim().isEmpty())throw new IllegalArgumentException("actor id");
-        this.id=id;
-        this.name=name==null?id:name;
-        this.groups=java.util.Collections.unmodifiableSet(new java.util.HashSet<String>(groups==null?java.util.Collections.<String>emptySet():groups));
+    private final String id;
+    private final String name;
+    private final Set<String> groups;
+
+    public InteractionActor(String id, String name, Set<String> groups) {
+        if (id == null || id.trim().isEmpty()) {
+            throw new IllegalArgumentException("Actor ID is required.");
+        }
+        this.id = id.trim();
+        this.name = name == null || name.trim().isEmpty() ? this.id : name.trim();
+
+        Set<String> normalizedGroups = new LinkedHashSet<String>();
+        if (groups != null) {
+            for (String group : groups) {
+                if (group != null && !group.trim().isEmpty()) {
+                    normalizedGroups.add(group.trim());
+                }
+            }
+        }
+        this.groups = Collections.unmodifiableSet(normalizedGroups);
     }
+
     public String getId() {
         return id;
     }
+
     public String getName() {
         return name;
     }
-    public java.util.Set<String> getGroups() {
+
+    public Set<String> getGroups() {
         return groups;
     }
 }
