@@ -8,6 +8,21 @@ This changelog records concrete code, modules, prototypes, UI, commands, support
 
 ### 2026-12-31
 
+#### BlockItemDrop — prototype readability and policy validation remediation
+- Reformatted the 64 supporting Java files in `Prototypes/BlockItemDrop/` into readable, multi-line Java source. The original `BlockItemDrop.java` facade was left byte-for-byte unchanged to preserve its original package and public API.
+- **DropRuleValidator.java** — Rejects blank optional text criteria and correctly determines whether a rule contains at least one meaningful match condition.
+- **DropRuleRegistry.java** — Validates full replacement sets before changing the active registry; invalid or duplicate entries now fail explicitly instead of being silently skipped or partially applied.
+- **DropProfile.java** — Validates non-blank profile identity and requires a rule collection before creating an immutable profile.
+- **DropService.java** — Validates required dependencies and records configured audit outcomes for permission bypasses and rate-limited denials as well as ordinary evaluations.
+- **DropEvaluator.java** — Validates required dependencies and presents the ordered first-match decision pipeline explicitly.
+- **DropRateLimiter.java** — Rejects invalid contexts, handles zero cooldown directly, and prevents timestamp rollback from being treated as an accepted interval.
+- **DropEventAdapter.java** — Rejects incomplete event DTOs before constructing actor and item models, avoiding constructor failures for missing identity/item data.
+- Updated the BlockItemDrop README inventory and descriptions to match the corrected validation and service behavior.
+- Recalculated the branch inventory from the current recursive Git tree: 4,672 prototype Java files across 162 top-level prototype folders, 1,246 idea Java files, and 458 completed-idea Java files (6,376 total).
+- This remediation does not add Forge/Minecraft event registration, persistent storage, UI, Supabase, AlphaClient Core, or AlphaLauncher integration. Compilation, automated tests, Java 8/Forge compatibility, and in-game behavior remain unverified.
+
+
+
 #### BanDurationReview — ban-duration proposal and manual-review prototype
 - Expanded the original string-record foundation into a 24-file standalone prototype under `Prototypes/BanDurationReview/`, with a dedicated README.
 - **BanDurationReview.java** — Preserves the original class and all five public methods, including null/blank input filtering, unchanged storage of accepted strings, unmodifiable defensive-copy retrieval, and the enabled-by-default flag; adds access to the structured review service.
