@@ -71,21 +71,21 @@ Actions distinguish clicks, block activation, entity interaction/attack, eating,
 - `UseRuleConflictResolver.java` — Resolves conflicts using priority and rule ID ordering.
 - `UseRuleExplanation.java` — Creates readable explanations of configured rules.
 - `UseRuleFactory.java` — Creates common deny-item, deny-action, and allow-item rules.
-- `UseRuleImportService.java` — Applies a rule set only after full validation.
+- `UseRuleImportService.java` — Validates the registry dependency and applies a rule set only after full validation.
 - `UseRuleMatcher.java` — Evaluates each populated criterion explicitly and conjunctively, including amount bounds.
 - `UseRuleRegistry.java` — Validates, stores, replaces, and priority-sorts rules.
-- `UseRuleSet.java` — Groups rules for import and export.
+- `UseRuleSet.java` — Stores an immutable named rule collection and validates its required constructor inputs.
 - `UseRuleSetValidator.java` — Validates complete rule sets before import.
 - `UseRuleValidation.java` — Immutable rule validation result.
 - `UseRuleValidator.java` — Validates rule identity, decision, amount bounds, and match criteria.
 - `UseService.java` — Coordinates module state, bypass, rate limiting, evaluation, and auditing.
-- `UseSettings.java` — Stores enablement, audit, fallback, history, and cooldown settings.
+- `UseSettings.java` — Stores validated enablement, audit, fallback, history, and cooldown settings.
 - `UseSnapshot.java` — Captures immutable settings, rules, and audit history.
 - `UseStatistics.java` — Aggregates allow/deny totals and counts by item and action.
-- `UseStatusService.java` — Provides a compact operational status summary.
+- `UseStatusService.java` — Provides a null-safe operational status summary and diagnostics.
 - `UseStore.java` — Defines snapshot persistence boundary.
 - `UseTarget.java` — Captures target and location context.
-- `UseTargetPolicy.java` — Provides target type and identifier matching.
+- `UseTargetPolicy.java` — Provides explicit optional target type and identifier matching.
 - `UseTargetType.java` — Classifies the item-use target.
 
 ## Processing pipeline
