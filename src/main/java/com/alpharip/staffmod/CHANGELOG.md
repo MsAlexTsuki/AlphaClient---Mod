@@ -8,6 +8,20 @@ This changelog records concrete code, modules, prototypes, UI, commands, support
 
 ### 2026-12-31
 
+#### BlockAttacks — policy, profile, permission, and persistence flow remediation
+- Reformatted the supporting Java classes into readable, multi-line source while leaving the original `BlockAttacks.java` compatibility class unchanged.
+- **AttackContext.java** — Adds explicit context validity checks for required attacker/target identities and non-negative timestamps.
+- **AttackRestrictionEvaluator.java** — Rejects missing or invalid contexts before rule evaluation and safely handles a null rule list.
+- **AttackRestrictionRegistry.java** — Adds atomic whole-rule-set replacement with validation and duplicate-ID detection; equal-priority rules now use rule ID as a deterministic tie-breaker.
+- **AttackRestrictionService.java** — Adds permission-bypass evaluation, avoids recording invalid contexts, prevents audit sequence overflow, and supports validated snapshot restoration.
+- **AttackRestrictionAdminService.java** — Validates required dependencies and exposes permission-gated whole-rule-set replacement.
+- **AttackRestrictionProfile.java** and **AttackRestrictionRuleSet.java** — Validate required profile identity and rule collection.
+- **AttackRestrictionModule.java** — Connects permission-checked profile activation, permission-aware evaluation, and snapshot save/restore through the existing abstractions.
+- **AttackRestrictionPersistenceService.java** — Validates the service before saving snapshots.
+- The permission provider remains caller-supplied; the module's default persistence store is process-local. No Forge/Minecraft event registration, production permission provider, durable persistence, UI, Supabase, AlphaClient Core, or AlphaLauncher integration was added. Compilation, automated tests, Java 8/Forge compatibility, and in-game behavior remain unverified.
+
+
+
 #### BestMomentMarker — storage contract and state consistency remediation
 - Reformatted the supporting Java classes into readable, multi-line source while leaving the original `BestMomentMarker.java` compatibility class unchanged.
 - **MomentMarkerStore.java** — Corrected the storage contract to match the actual implementation: save a snapshot, load the latest snapshot, and clear storage.
