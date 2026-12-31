@@ -1,6 +1,6 @@
 package com.alpharip.staffmod.prototypes.blockcounterhud;
 
-/** Immutable diagnostic summary of HUD state and the latest aggregate. */
+/** Immutable diagnostic view of HUD enablement, visibility and aggregate counts. */
 public final class BlockCounterDiagnostics {
     private final boolean enabled;
     private final boolean visible;
@@ -12,12 +12,12 @@ public final class BlockCounterDiagnostics {
             BlockCounterSettings settings,
             BlockCounterAggregate aggregate,
             boolean visible,
-            int history) {
-        this.enabled = settings != null && settings.isEnabled();
+            int historySize) {
+        enabled = settings != null && settings.isEnabled();
         this.visible = visible;
-        this.total = aggregate == null ? 0 : aggregate.getTotalItems();
-        this.types = aggregate == null ? 0 : aggregate.getUniqueTypes();
-        this.history = history;
+        total = aggregate == null ? 0 : aggregate.getTotalItems();
+        types = aggregate == null ? 0 : aggregate.getUniqueTypes();
+        history = Math.max(0, historySize);
     }
 
     public boolean isEnabled() {
