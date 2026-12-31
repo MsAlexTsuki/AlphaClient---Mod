@@ -1,19 +1,39 @@
 package com.alpharip.staffmod.prototypes.blockitemdrop;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/** In-memory request queue with permission-gated reviewer actions. */
 public final class DropRequestService {
     private final DropPermission permission;
-    private final java.util.Map<String, DropRequest> pending=new java.util.LinkedHashMap<String, DropRequest>();
-    public DropRequestService(DropPermission p) {
-        permission=p;
+    private final Map<String, DropRequest> pending =
+            new LinkedHashMap<String, DropRequest>();
+
+    public DropRequestService(DropPermission permission) {
+        if (permission == null) {
+            throw new IllegalArgumentException("Permission provider is required.");
+        }
+        this.permission = permission;
     }
-    public synchronized boolean submit(DropRequest r) {
-        if(r==null||r.getId()==null||pending.containsKey(r.getId()))return false;
-        pending.put(r.getId(), r);
+
+    public synchronized boolean submit(DropRequest request) {
+        if (request == null || request.getId() == null || request.getId().trim().isEmpty()
+                || pending.containsKey(request.getId())) {
+            return false;
+        }
+        pending.put(request.getId(), request);
         return true;
     }
+
     public synchronized boolean remove(String reviewer, String id) {
-        return permission.canManage(reviewer)&&pending.remove(id)!=null;
+        return permission.canManage(reviewer) && id != null && pending.remove(id) != null;
     }
-    public synchronized java.util.List<DropRequest> pending() {
-        return java.util.Collections.unmodifiableList(new java.util.ArrayList<DropRequest>(pending.values()));
+
+    public synchronized List<DropRequest> pending() {
+        return Collections.unmodifiableList(
+                new ArrayList<DropRequest>(pending.values()));
     }
 }
