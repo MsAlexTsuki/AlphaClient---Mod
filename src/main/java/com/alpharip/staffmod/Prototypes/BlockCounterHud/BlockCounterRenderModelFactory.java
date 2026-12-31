@@ -40,7 +40,9 @@ public final class BlockCounterRenderModelFactory {
 
         int x = settings.getX();
         int y = settings.getY();
-        BlockCounterPosition position = settings.getPosition();
+        BlockCounterPosition position = settings.getPosition() == null
+                ? BlockCounterPosition.TOP_LEFT
+                : settings.getPosition();
 
         if (position == BlockCounterPosition.TOP_RIGHT
                 || position == BlockCounterPosition.BOTTOM_RIGHT
