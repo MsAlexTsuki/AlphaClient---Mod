@@ -8,8 +8,7 @@ public final class UseModule {
     private final UseService service;
     private final UseEventBridge bridge;
     private final UseProfileManager profiles = new UseProfileManager();
-    private final UseProfileService profileService =
-            new UseProfileService(profiles, rules);
+    private final UseProfileService profileService;
     private final UseStore store = new InMemoryUseStore();
     private final UsePersistenceService persistence =
             new UsePersistenceService(store);
@@ -28,6 +27,7 @@ public final class UseModule {
                 audit,
                 new UseRateLimiter(this.settings.getCooldown()));
         bridge = new UseEventBridge(new UseEventAdapter(), service);
+        profileService = new UseProfileService(profiles, rules, effectivePermission);
     }
 
     public UseRuleRegistry getRules() {
