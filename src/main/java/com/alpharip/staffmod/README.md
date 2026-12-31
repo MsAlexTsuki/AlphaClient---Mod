@@ -4253,14 +4253,14 @@ Expanded the original item-drop record foundation into a standalone policy proto
 - `DropAdminService.java` — Validates dependencies and requires management permission before registering, replacing, or removing drop rules.
 - `DropAmountPolicy.java` — Provides reusable positive-stack and inclusive amount-range validation.
 - `DropAuditEntry.java` — Captures event identity, actor, item and amount, world/region/coordinates, action/cause, decision, reason, and rule ID.
-- `DropAuditExport.java` — Exports audit entries as CSV-style rows with basic comma sanitization.
+- `DropAuditExport.java` — Exports audit entries as CSV rows with quoted and escaped field values, skipping null entries.
 - `DropAuditLog.java` — Defines append, snapshot, and clear operations for drop audit storage.
 - `DropAuditQueryService.java` — Exposes filtered history and aggregate statistics from the audit log.
 - `DropCause.java` — Separates the cause of a drop from the action used to initiate it.
 - `DropConfig.java` — Holds the current settings object and rejects null replacements.
 - `DropConfigStore.java` — Defines a replaceable settings load/save contract.
 - `DropContext.java` — Combines event, actor, item, location, action, cause, and timestamp and validates required data.
-- `DropController.java` — Provides a narrow entry point for callers that already have a normalized drop context.
+- `DropController.java` — Validates its service dependency and handles normalized drop contexts.
 - `DropDecision.java` — Implements the DropDecision component of the item-drop policy system.
 - `DropDefaults.java` — Provides enabled defaults, audit enabled for both outcomes, ALLOW fallback, 1,500-entry history, and zero cooldown.
 - `DropDiagnostics.java` — Reports missing policy dependencies and warns when enabled policy has no configured rules.
@@ -4306,7 +4306,7 @@ Expanded the original item-drop record foundation into a standalone policy proto
 - `DropSettings.java` — Stores enablement, audit switches, fallback decision, audit capacity, and cooldown duration.
 - `DropSnapshot.java` — Captures settings, rules, and audit history in immutable snapshot lists.
 - `DropStatistics.java` — Aggregates allowed and denied outcomes and counts audit events by item ID.
-- `DropStatusService.java` — Reports enablement, rule count, audit count, and diagnostics in one status summary.
+- `DropStatusService.java` — Reports enablement, rule count, audit count, and diagnostics, including a safe missing-dependency result.
 - `DropStore.java` — Defines the persistence boundary for complete policy snapshots.
 - `InMemoryDropAuditLog.java` — Implements bounded, synchronized, newest-first audit history in memory.
 - `InMemoryDropConfigStore.java` — Implements process-local settings storage for development and tests.
