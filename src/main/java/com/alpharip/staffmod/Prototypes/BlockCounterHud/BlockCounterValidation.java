@@ -1,17 +1,30 @@
 package com.alpharip.staffmod.prototypes.blockcounterhud;
-import java.util.*;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/** Immutable settings validation result with separate errors and warnings. */
 public final class BlockCounterValidation {
-    private final List<String>errors, warnings;
-    public BlockCounterValidation(List<String>e, List<String>w) {
-        errors=Collections.unmodifiableList(new ArrayList<String>(e));
-        warnings=Collections.unmodifiableList(new ArrayList<String>(w));
+    private final List<String> errors;
+    private final List<String> warnings;
+
+    public BlockCounterValidation(List<String> errors, List<String> warnings) {
+        if (errors == null || warnings == null) {
+            throw new IllegalArgumentException("Validation errors and warnings are required.");
+        }
+        this.errors = Collections.unmodifiableList(new ArrayList<String>(errors));
+        this.warnings = Collections.unmodifiableList(new ArrayList<String>(warnings));
     }
-    public List<String>getErrors() {
+
+    public List<String> getErrors() {
         return errors;
     }
-    public List<String>getWarnings() {
+
+    public List<String> getWarnings() {
         return warnings;
     }
+
     public boolean isValid() {
         return errors.isEmpty();
     }
