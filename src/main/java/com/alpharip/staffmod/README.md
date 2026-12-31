@@ -4050,56 +4050,58 @@ Folder: Prototypes/BlockContainerAccess/
 
 ## BlockCounterHud — Inventory block counter prototype
 
-Folder: Prototypes/BlockCounterHud/
+Folder: `Prototypes/BlockCounterHud/`
 
-- `BlockCounterAggregate` — undefined
-- `BlockCounterAggregator` — undefined
-- `BlockCounterAlert` — undefined
-- `BlockCounterAlertService` — undefined
-- `BlockCounterCategory` — undefined
-- `BlockCounterColor` — undefined
-- `BlockCounterDefaults` — undefined
-- `BlockCounterDiagnostics` — undefined
-- `BlockCounterDisplayMode` — undefined
-- `BlockCounterEventAdapter` — undefined
-- `BlockCounterEventHandler` — undefined
-- `BlockCounterFilter` — undefined
-- `BlockCounterFormatter` — undefined
-- `BlockCounterHistory` — undefined
-- `BlockCounterHistoryEntry` — undefined
-- `BlockCounterHud` — undefined
-- `BlockCounterHudRenderer` — undefined
-- `BlockCounterInventorySnapshot` — undefined
-- `BlockCounterInventorySource` — undefined
-- `BlockCounterItem` — undefined
-- `BlockCounterLine` — undefined
-- `BlockCounterModule` — undefined
-- `BlockCounterPosition` — undefined
-- `BlockCounterRefreshController` — undefined
-- `BlockCounterRenderModel` — undefined
-- `BlockCounterRenderModelFactory` — undefined
-- `BlockCounterRenderRow` — undefined
-- `BlockCounterReportFormatter` — undefined
-- `BlockCounterService` — undefined
-- `BlockCounterSettings` — undefined
-- `BlockCounterSettingsBuilder` — undefined
-- `BlockCounterSettingsService` — undefined
-- `BlockCounterSettingsStore` — undefined
-- `BlockCounterSettingsValidator` — undefined
-- `BlockCounterSnapshot` — undefined
-- `BlockCounterSortMode` — undefined
-- `BlockCounterSorter` — undefined
-- `BlockCounterStore` — undefined
-- `BlockCounterValidation` — undefined
-- `BlockCounterVisibilityContext` — undefined
-- `BlockCounterVisibilityPolicy` — undefined
-- `InMemoryBlockCounterSettingsStore` — undefined
-- `InMemoryBlockCounterStore` — undefined
+Expanded the original block-counter idea into a 44-file standalone inventory aggregation and HUD presentation model.
 
-- Added a dedicated README describing every Java file, the inventory-to-HUD data flow, configuration example, related ArrowCounter distinction, and unverified integration boundaries.
-- The original Forge HUD source is preserved byte-for-byte in the prototype with its original package and API. Its source file under staffops/ideas is removed only after preservation.
-- The prototype adds a normalized inventory model, filtering and aggregation pipeline, multiple display modes, sorting, HUD layout/visibility models, threshold alerts, bounded history, settings validation, storage abstractions, event adapter contract, diagnostics, and composition root.
-- No concrete Forge event registration, Minecraft adapter, GUI, keybind, durable persistence, Supabase, AlphaClient Core, development, or Launcher integration is included. Compilation and automated tests have not been performed.
+- `BlockCounterAggregate.java` — Immutable totals by item and category, including total items, unique types and full stacks.
+- `BlockCounterAggregator.java` — Applies the selected filter and calculates saturated per-item/per-category totals from a snapshot.
+- `BlockCounterAlert.java` — Immutable threshold warning with item ID, message, count and timestamp.
+- `BlockCounterAlertService.java` — Detects a count crossing from above the warning threshold to at/below it.
+- `BlockCounterCategory.java` — Defines high-level block display categories.
+- `BlockCounterColor.java` — Stores ARGB colors and supplies white/warning presets.
+- `BlockCounterDefaults.java` — Provides standard, compact and category-focused presets.
+- `BlockCounterDiagnostics.java` — Captures enablement, visibility, aggregate counts and history size.
+- `BlockCounterDisplayMode.java` — Selects total, unique types, full stacks, combined or category display.
+- `BlockCounterEventAdapter.java` — Contract for external inventory capture, visibility, screen metrics and drawing.
+- `BlockCounterEventHandler.java` — Coordinates tick refresh and overlay render callbacks through the adapter.
+- `BlockCounterFilter.java` — Filters item IDs, categories, block-only entries and hotbar/main/armor/offhand sections.
+- `BlockCounterFormatter.java` — Converts aggregates into display rows for the selected mode and sort order.
+- `BlockCounterHistory.java` — Maintains bounded synchronized history and supports validated restoration.
+- `BlockCounterHistoryEntry.java` — Immutable refresh summary with timestamp, totals, player and world.
+- `BlockCounterHud.java` — Original Forge overlay class preserved unchanged; still draws its basic main-inventory block total independently of the expanded service pipeline.
+- `BlockCounterHudRenderer.java` — Applies visibility policy and creates a render model or an explicit hidden model.
+- `BlockCounterInventorySection.java` — Defines HOTBAR, MAIN, ARMOR, OFFHAND and OTHER inventory origins.
+- `BlockCounterInventorySnapshot.java` — Captures player/world identity, timestamp, tick and immutable item entries.
+- `BlockCounterInventorySource.java` — Minimal inventory snapshot provider contract.
+- `BlockCounterItem.java` — Stores item data and inventory section; retains the original constructor with MAIN-section default.
+- `BlockCounterLine.java` — Immutable display key, label and count.
+- `BlockCounterModule.java` — Composes settings, service, event handler and local snapshot store.
+- `BlockCounterPosition.java` — Defines supported HUD anchor positions.
+- `BlockCounterRefreshController.java` — Enforces tick refresh cadence and handles tick rollback.
+- `BlockCounterRenderModel.java` — Immutable positioned render rows and visibility/dimensions.
+- `BlockCounterRenderModelFactory.java` — Builds rows, warning colors, line limits and screen positioning.
+- `BlockCounterRenderRow.java` — Immutable text, ARGB color and warning state.
+- `BlockCounterReportFormatter.java` — Formats settings, aggregate totals and history size for diagnostics.
+- `BlockCounterService.java` — Coordinates aggregation, settings, bounded history, retained alerts and snapshot restore.
+- `BlockCounterSettings.java` — Immutable display, visibility, layout, refresh, threshold, color and filter settings.
+- `BlockCounterSettingsBuilder.java` — Fluent builder for all HUD settings.
+- `BlockCounterSettingsService.java` — Validates and stores valid settings replacements.
+- `BlockCounterSettingsStore.java` — Settings load/save contract.
+- `BlockCounterSettingsValidator.java` — Checks numeric ranges and required fields; separates errors from warnings.
+- `BlockCounterSnapshot.java` — Captures settings, inventory, aggregate, sequence, bounded history and alerts; retains the earlier constructor.
+- `BlockCounterSortMode.java` — Defines count, name and category sorting modes.
+- `BlockCounterSorter.java` — Deterministically sorts display rows.
+- `BlockCounterStore.java` — Snapshot load/save/clear contract.
+- `BlockCounterValidation.java` — Immutable validation result with separate errors and warnings.
+- `BlockCounterVisibilityContext.java` — Supplies player/world/debug/screen/module/unlock facts.
+- `BlockCounterVisibilityPolicy.java` — Determines whether the HUD may render.
+- `InMemoryBlockCounterSettingsStore.java` — Process-local settings store.
+- `InMemoryBlockCounterStore.java` — Process-local snapshot store.
+
+The expanded pipeline assigns inventory sections to entries, applies item/category/section filters, aggregates counts, formats and sorts rows, checks visibility, and retains threshold alerts and bounded history. History and alerts are included in snapshots. Legacy six-argument `BlockCounterItem` construction remains compatible and defaults to MAIN inventory.
+
+The original `BlockCounterHud.java` is not wired to the expanded pipeline. A concrete adapter and registration are still required for the new service/render model. No new Forge event registration, concrete expanded-pipeline Minecraft adapter, custom GUI, keybind, durable persistence, Supabase, AlphaClient Core, `development`, or AlphaLauncher integration was added. Compilation and automated tests remain unverified.
 
 
 ## BlockInteractions — CoreGuard Block Interaction Policy Prototype
