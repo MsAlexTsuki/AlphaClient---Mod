@@ -167,6 +167,18 @@ The supporting Java files in the ten client-side anticheat prototypes below were
 - This remediation does not add Forge/Minecraft event registration, persistent storage, UI, Supabase, AlphaClient Core, or AlphaLauncher integration. Compilation, automated tests, Java 8/Forge compatibility, and in-game behavior remain unverified.
 
 
+- Follow-up audit expanded the original remediation: **DropModule.java** now wires management, audit queries, request handling, profile activation, and snapshot persistence; restore validates the full rule set and audit entries before applying state.
+- **DropPersistenceService.java** — Adds complete module save/load/restore operations and validates required dependencies.
+- **DropProfileManager.java**, **DropProfileService.java**, and **DropProfileApplier.java** — Reject duplicate profile IDs, validate profile contents, and use atomic rule-set replacement.
+- **DropAdminService.java** and **DropRequestService.java** — Validate dependencies and gate rule replacement and reviewer actions through the supplied permission provider.
+- **InMemoryDropAuditLog.java** — Supports a configurable positive retention limit and preserves newest-first bounded history during restore.
+- **DropAuditQueryService.java** and **DropEventBridge.java** — Validate dependencies; the bridge ignores null or unadaptable event data rather than invoking the policy service with an invalid context.
+- **DropContext.java**, **DropEventAdapter.java**, and **DropRuleMatcher.java** — Strengthen required-field checks and keep all configured rule predicates conjunctive.
+- **DropRuleRegistry.java** and **DropRuleValidator.java** — Reject invalid/duplicate replacement sets atomically and reject blank optional match criteria.
+- **DropService.java** and **DropRateLimiter.java** — Synchronize policy evaluation, support settings replacement, reset cooldown state when the configured interval changes, and audit bypass/rate-limit outcomes.
+- The prototype still uses in-memory stores and caller-supplied neutral event data. No Forge event registration, concrete Minecraft inventory adapter, durable persistence, UI, Supabase, AlphaClient Core, or AlphaLauncher integration was added. Compilation and automated tests remain unverified.
+
+
 
 #### BanDurationReview — ban-duration proposal and manual-review prototype
 - Expanded the original string-record foundation into a 24-file standalone prototype under `Prototypes/BanDurationReview/`, with a dedicated README.
