@@ -3773,7 +3773,7 @@ The original idea defines only three configuration fields. No bed detection, tar
 
 ## BehaviorBaselineTracker — caller-supplied behavior baseline prototype
 
-Folder: `Prototypes/BehaviorBaselineTracker/`
+Folder: `Prototypes/anticheat-clientside/BehaviorBaselineTracker/`
 
 Expanded the original numeric observation collector into a 12-Java-file local baseline data prototype while preserving the original three-method API and its input/retrieval behavior.
 
@@ -3799,7 +3799,7 @@ The prototype still requires caller-supplied observations. It does not collect g
 
 ## BehaviorClusterer — caller-defined behavior label clusters
 
-Folder: `Prototypes/BehaviorClusterer/`
+Folder: `Prototypes/anticheat-clientside/BehaviorClusterer/`
 
 Expanded the original behavior-label grouping utility into an 11-Java-file structured cluster prototype while preserving its original public API and grouping semantics.
 

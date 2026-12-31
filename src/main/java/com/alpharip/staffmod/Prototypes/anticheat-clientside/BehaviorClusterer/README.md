@@ -1,5 +1,8 @@
 # BehaviorClusterer Prototype
 
+**Location:** `src/main/java/com/alpharip/staffmod/Prototypes/anticheat-clientside/BehaviorClusterer/`  
+**Branch:** `mod-ideas`
+
 ## Purpose
 
 This prototype expands the original caller-defined behavior label grouping utility into a small, structured cluster data layer. The source does not infer behavior, inspect player activity, or perform machine-learning clustering. A caller supplies the cluster name and label; the prototype validates, normalizes, stores, and exposes those values.

@@ -1,5 +1,8 @@
 # BehaviorBaselineTracker Prototype
 
+**Location:** `src/main/java/com/alpharip/staffmod/Prototypes/anticheat-clientside/BehaviorBaselineTracker/`  
+**Branch:** `mod-ideas`
+
 ## Purpose
 
 This prototype expands the original caller-driven observation collector into a structured, local behavior-baseline data layer. The original source did not observe player behavior itself: callers supplied a player ID, metric name, and finite numeric value. This prototype preserves that boundary. It does not read Minecraft movement, combat, packet, or world events.

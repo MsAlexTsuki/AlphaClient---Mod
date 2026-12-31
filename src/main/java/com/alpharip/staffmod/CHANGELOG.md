@@ -5558,7 +5558,7 @@ The original source contains configuration only. Bed detection, bed-state acquis
 
 ## BehaviorBaselineTracker — caller-supplied behavior baseline prototype
 
-Folder: `Prototypes/BehaviorBaselineTracker/`
+Folder: `Prototypes/anticheat-clientside/BehaviorBaselineTracker/`
 
 Expanded the original numeric observation collector into a 12-Java-file local baseline data prototype while preserving the original three-method API and its input/retrieval behavior.
 
@@ -5584,7 +5584,7 @@ The prototype still requires caller-supplied observations. It does not collect g
 
 ## BehaviorClusterer — caller-defined behavior label clusters
 
-Folder: `Prototypes/BehaviorClusterer/`
+Folder: `Prototypes/anticheat-clientside/BehaviorClusterer/`
 
 Expanded the original behavior-label grouping utility into an 11-Java-file structured cluster prototype while preserving its original public API and grouping semantics.
 
@@ -5605,3 +5605,12 @@ Expanded the original behavior-label grouping utility into an 11-Java-file struc
 - Removed the original `staffops/ideas/BehaviorClusterer.java` after preserving its public API and behavior in the compatibility facade.
 
 This remains a caller-driven label-grouping utility. It does not infer behavior, automatically collect gameplay data, implement a clustering or machine-learning algorithm, detect cheats, or issue alerts or punishments. Storage is process-local. No Minecraft/Forge hooks, Mixins, GUI, Supabase, AlphaClient Core, `development`, Alpha Launcher, or rank/permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, and runtime behavior have not been verified.
+
+
+#### BehaviorClusterer and BehaviorBaselineTracker — anticheat prototype categorization
+- Moved the complete **BehaviorClusterer** prototype folder, including all 11 Java files and its dedicated README, from `Prototypes/BehaviorClusterer/` to `Prototypes/anticheat-clientside/BehaviorClusterer/`.
+- Moved the complete **BehaviorBaselineTracker** prototype folder, including all 12 Java files and its dedicated README, from `Prototypes/BehaviorBaselineTracker/` to `Prototypes/anticheat-clientside/BehaviorBaselineTracker/`.
+- Updated both dedicated README files with their new repository locations.
+- Updated the central StaffMod README and the existing prototype location references in this changelog.
+- Preserved every Java source file byte-for-byte, including the original compatibility-facade packages and public APIs. No Java behavior or package declarations were changed.
+- This is a repository categorization change only. Neither prototype gains automatic gameplay observation or cheat detection from this move; their previously documented caller-supplied data boundaries and verification limitations remain unchanged.
