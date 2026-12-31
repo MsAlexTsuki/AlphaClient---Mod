@@ -6520,3 +6520,44 @@ Expanded `staffops/ideas/BlockItemUse.java` into `Prototypes/BlockItemUse/`. The
 - No production group, identity, game-mode, region, target, permission, or item-state provider was added. No durable persistence, Supabase, AlphaClient Core, `development`, AlphaLauncher, rank, or staff-permission integration was changed.
 - Unmatched uses follow the configured fallback, which defaults to ALLOW. Rules are opt-in and production enforcement requires explicit configuration and tests.
 - Compilation, automated tests, Java 8/Forge compatibility, vanilla event cancellation, and in-game behavior have not been verified.
+
+
+## BlockPlacementLog — Standalone Placement History Prototype
+
+Created `Prototypes/BlockPlacementLog/` from `staffops/ideas/BlockPlacementLog.java`. The folder contains 16 Java files: the original source plus 15 supporting files.
+
+### Java file-by-file changes
+
+- `BlockPlacementLog.java` — Original source preserved byte-for-byte, including original package and state fields.
+- `PlacementPosition.java` — Stores world, dimension and integer block coordinates.
+- `PlacementActor.java` — Stores player identity and display name supplied by an adapter.
+- `PlacementRecord.java` — Immutable audit record with player, block, position, time and source.
+- `PlacementObservation.java` — Normalized placement input before validation.
+- `PlacementValidator.java` — Checks required event, actor, block, position and timestamp fields.
+- `PlacementFilter.java` — Defines optional player, block, world, dimension, time and text filters.
+- `PlacementRepository.java` — Defines append, snapshot and clear storage operations.
+- `InMemoryPlacementRepository.java` — Provides bounded synchronized history and duplicate event-ID rejection.
+- `PlacementHistoryService.java` — Applies filters and returns newest-first history results.
+- `PlacementLogService.java` — Validates observations, creates records and stores accepted events.
+- `PlacementEventData.java` — Neutral event DTO for future Minecraft adapters.
+- `PlacementEventAdapter.java` — Converts event DTOs into normalized observations.
+- `PlacementEventBridge.java` — Forwards adapted observations; it does not register Forge hooks.
+- `PlacementExportFormatter.java` — Formats records as correctly escaped CSV.
+- `PlacementLogModule.java` — Wires repository, validation, history and event adapter.
+
+### Implementation summary
+
+- Added a normalized placement-observation pipeline from event DTO through adapter, validation, record creation and repository insertion.
+- Added player, block, world, dimension, coordinate, metadata, timestamp and source models.
+- Added bounded in-memory history with duplicate event-ID rejection.
+- Added filtered newest-first history and CSV export formatting.
+- Added a composition root wiring repository, validator, history service and event adapter.
+- Added the dedicated README with all 16 Java files, data flow, example use, related prototypes and boundaries.
+- Preserved the original source byte-for-byte in the prototype directory and removed the original idea file after copying it.
+
+### Explicit limits
+
+- No Forge/Minecraft event registration, Mixin, concrete world/player/block adapter, GUI, HUD, keybind or automatic lifecycle hookup was added.
+- No durable persistence, Supabase, AlphaClient Core, `development`, AlphaLauncher, rank or staff-permission integration was changed.
+- The module records observations supplied by a caller; it does not capture live placements, prevent placement, roll back blocks or detect cheating.
+- Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
