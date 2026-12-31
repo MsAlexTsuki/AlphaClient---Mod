@@ -204,6 +204,8 @@ The supporting Java files in the ten client-side anticheat prototypes below were
 - **UseRuleImportService.java**, **UseRuleSet.java**, **UseRuleSetValidator.java**, **UseStatusService.java**, **UseTargetPolicy.java**, **UseHistoryQuery.java**, **UseDiagnostics.java**, and **UseSettings.java** — Expanded rule-set import, immutable query and settings models, diagnostics, and status reporting with explicit validation.
 - **UseModule.java** and **UseModuleDiagnostics.java** — Retain the effective permission provider in the composition root and report actual configured settings/permissions instead of hard-coded defaults or a false missing-provider warning.
 
+- **InMemoryUseAuditLog.java** — Supports validated retention-limit changes. **UseModule.java** — Restores newest-first audit history in the correct order and applies the snapshot's configured audit limit.
+
 
 #### Follow-up prototype source audit and defensive corrections
 - **BlockAttacks:** Expanded `AttackRestrictionQuery.java`, `AttackRuleValidation.java`, and `InMemoryAttackRestrictionStore.java`. Together with the earlier changes to `AttackRestrictionDefaults.java`, `AttackRestrictionDiagnostics.java`, `AttackRuleValidator.java`, and `AttackCooldownTracker.java`, the attack-rule templates, validation results, diagnostics, history-query data, process-local storage and cooldown handling now use readable implementations.
