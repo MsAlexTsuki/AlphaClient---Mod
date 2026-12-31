@@ -1,16 +1,41 @@
 package com.alpharip.staffmod.prototypes.blockitemdrop;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+
+/** Resolves the first matching rule using the registry's priority and ID ordering. */
 public final class DropRuleConflictResolver {
-    public DropRule resolve(java.util.List<DropRule> rules, DropContext c) {
-        if(rules==null)return null;
-        DropRuleMatcher m=new DropRuleMatcher();
-        java.util.List<DropRule> sorted=new java.util.ArrayList<DropRule>(rules);
-        java.util.Collections.sort(sorted, new java.util.Comparator<DropRule>() {
-            public int compare(DropRule a, DropRule b) {
-                int p=Integer.compare(b.getPriority(), a.getPriority());return p==0?a.getId().compareTo(b.getId()):p;
+    public DropRule resolve(List<DropRule> rules, DropContext context) {
+        if (rules == null || context == null || !context.isValid()) {
+            return null;
+        }
+
+        List<DropRule> ordered = new ArrayList<DropRule>(rules);
+        Collections.sort(ordered, new Comparator<DropRule>() {
+            @Override
+            public int compare(DropRule first, DropRule second) {
+                if (first == null) {
+                    return second == null ? 0 : 1;
+                }
+                if (second == null) {
+                    return -1;
+                }
+                int priorityOrder = Integer.compare(
+                        second.getPriority(), first.getPriority());
+                return priorityOrder != 0
+                        ? priorityOrder
+                        : first.getId().compareTo(second.getId());
+            }
+        });
+
+        DropRuleMatcher matcher = new DropRuleMatcher();
+        for (DropRule rule : ordered) {
+            if (matcher.matches(rule, context)) {
+                return rule;
             }
         }
-        );
-        for(DropRule r:sorted)if(m.matches(r, c))return r;
         return null;
     }
 }
