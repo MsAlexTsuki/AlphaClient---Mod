@@ -36,6 +36,9 @@ public final class MomentMarkerService {
         if (nextId == Long.MAX_VALUE) {
             return result(false, "ID_EXHAUSTED", emptyValidation());
         }
+        if (revision == Long.MAX_VALUE) {
+            return result(false, "REVISION_EXHAUSTED", emptyValidation());
+        }
 
         MomentMarkerEntry entry = new MomentMarkerEntry(nextId, timestamp, label, nextId);
         MomentMarkerValidation validation = validator.validate(entry);
@@ -58,6 +61,10 @@ public final class MomentMarkerService {
     }
 
     public synchronized MomentMarkerResult remove(long id) {
+        if (revision == Long.MAX_VALUE) {
+            return result(false, "REVISION_EXHAUSTED", emptyValidation());
+        }
+
         List<MomentMarkerEntry> updated = new ArrayList<MomentMarkerEntry>(entries);
         boolean removed = false;
 
@@ -90,6 +97,10 @@ public final class MomentMarkerService {
     }
 
     public synchronized MomentMarkerResult clear() {
+        if (revision == Long.MAX_VALUE) {
+            return result(false, "REVISION_EXHAUSTED", emptyValidation());
+        }
+
         List<MomentMarkerEntry> empty = Collections.emptyList();
         MomentMarkerSnapshot candidate = new MomentMarkerSnapshot(empty, revision + 1L);
         store.save(candidate);
@@ -107,14 +118,17 @@ public final class MomentMarkerService {
         return store.loadLatest();
     }
 
-    public synchronized List<MomentMarkerEntry> findBetween(long startInclusive, long endInclusive) {
+    public synchronized List<MomentMarkerEntry> findBetween(
+            long startInclusive,
+            long endInclusive) {
         List<MomentMarkerEntry> found = new ArrayList<MomentMarkerEntry>();
         if (startInclusive > endInclusive) {
             return Collections.unmodifiableList(found);
         }
 
         for (MomentMarkerEntry entry : entries) {
-            if (entry.getTimestamp() >= startInclusive && entry.getTimestamp() <= endInclusive) {
+            if (entry.getTimestamp() >= startInclusive
+                    && entry.getTimestamp() <= endInclusive) {
                 found.add(entry);
             }
         }
@@ -131,24 +145,25 @@ public final class MomentMarkerService {
         for (MomentMarkerEntry entry : stored.getEntries()) {
             MomentMarkerValidation validation = validator.validate(entry);
             if (!validation.isValid()) {
-                throw new IllegalStateException("Stored marker snapshot contains an invalid entry");
+                throw new IllegalStateException(
+                        "Stored marker snapshot contains an invalid entry");
             }
             if (!ids.add(Long.valueOf(entry.getId()))) {
-                throw new IllegalStateException("Stored marker snapshot contains duplicate IDs");
+                throw new IllegalStateException(
+                        "Stored marker snapshot contains duplicate IDs");
             }
             highestId = Math.max(highestId, entry.getId());
         }
 
-        if (highestId == Long.MAX_VALUE) {
-            nextId = Long.MAX_VALUE;
-        } else {
-            nextId = highestId + 1L;
-        }
+        nextId = highestId == Long.MAX_VALUE ? Long.MAX_VALUE : highestId + 1L;
         entries.addAll(stored.getEntries());
         revision = stored.getRevision();
     }
 
-    private MomentMarkerResult result(boolean success, String code, MomentMarkerValidation validation) {
+    private MomentMarkerResult result(
+            boolean success,
+            String code,
+            MomentMarkerValidation validation) {
         return new MomentMarkerResult(success, code, validation, snapshot());
     }
 
