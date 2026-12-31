@@ -1,2 +1,51 @@
 package com.alpharip.staffmod.prototypes.blockinteractions;
-public final class InMemoryInteractionAuditLog implements InteractionAuditLog {private final int limit;private final java.util.Deque<InteractionAuditEntry> entries=new java.util.ArrayDeque<InteractionAuditEntry>();public InMemoryInteractionAuditLog(int n){if(n<1)throw new IllegalArgumentException();limit=n;}public synchronized void append(InteractionAuditEntry e){if(e!=null){entries.addFirst(e);while(entries.size()>limit)entries.removeLast();}}public synchronized java.util.List<InteractionAuditEntry> snapshot(){return java.util.Collections.unmodifiableList(new java.util.ArrayList<InteractionAuditEntry>(entries));}public synchronized void clear(){entries.clear();}}
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Deque;
+import java.util.List;
+
+/** Bounded, newest-first in-memory interaction audit log. */
+public final class InMemoryInteractionAuditLog implements InteractionAuditLog {
+    private int limit;
+    private final Deque<InteractionAuditEntry> entries =
+            new ArrayDeque<InteractionAuditEntry>();
+
+    public InMemoryInteractionAuditLog(int limit) {
+        setLimit(limit);
+    }
+
+    public synchronized void setLimit(int limit) {
+        if (limit < 1) {
+            throw new IllegalArgumentException("Audit limit must be positive.");
+        }
+        this.limit = limit;
+        trim();
+    }
+
+    @Override
+    public synchronized void append(InteractionAuditEntry entry) {
+        if (entry == null) {
+            return;
+        }
+        entries.addFirst(entry);
+        trim();
+    }
+
+    @Override
+    public synchronized List<InteractionAuditEntry> snapshot() {
+        return Collections.unmodifiableList(new ArrayList<InteractionAuditEntry>(entries));
+    }
+
+    @Override
+    public synchronized void clear() {
+        entries.clear();
+    }
+
+    private void trim() {
+        while (entries.size() > limit) {
+            entries.removeLast();
+        }
+    }
+}
