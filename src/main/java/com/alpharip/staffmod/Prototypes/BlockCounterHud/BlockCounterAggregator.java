@@ -1,16 +1,51 @@
 package com.alpharip.staffmod.prototypes.blockcounterhud;
-import java.util.*;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/** Builds per-item and per-category totals from a captured inventory snapshot. */
 public final class BlockCounterAggregator {
-    public BlockCounterAggregate aggregate(BlockCounterInventorySnapshot snapshot, BlockCounterFilter filter) {
-        int total=0, stacks=0;
-        Map<String, Integer>items=new LinkedHashMap<String, Integer>(), cats=new LinkedHashMap<String, Integer>();
-        if(snapshot!=null)for(BlockCounterItem i:snapshot.getItems())if(filter==null||filter.accepts(i)) {
-            total+=i.getCount();
-            stacks+=i.getFullStacks();
-            items.put(i.getItemId(), (items.containsKey(i.getItemId())?items.get(i.getItemId()):0)+i.getCount());
-            String c=i.getCategory().isEmpty()?"OTHER":i.getCategory();
-            cats.put(c, (cats.containsKey(c)?cats.get(c):0)+i.getCount());
+    public BlockCounterAggregate aggregate(
+            BlockCounterInventorySnapshot snapshot, BlockCounterFilter filter) {
+        int total = 0;
+        int fullStacks = 0;
+        Map<String, Integer> items = new LinkedHashMap<String, Integer>();
+        Map<String, Integer> categories = new LinkedHashMap<String, Integer>();
+
+        if (snapshot != null) {
+            for (BlockCounterItem item : snapshot.getItems()) {
+                if (item == null || item.getItemId().isEmpty()
+                        || (filter != null && !filter.accepts(item))) {
+                    continue;
+                }
+
+                total = addSaturated(total, item.getCount());
+                fullStacks = addSaturated(fullStacks, item.getFullStacks());
+
+                Integer oldItemCount = items.get(item.getItemId());
+                items.put(item.getItemId(),
+                        Integer.valueOf(addSaturated(oldItemCount == null ? 0 : oldItemCount.intValue(),
+                                item.getCount())));
+
+                String category = item.getCategory().isEmpty() ? "OTHER" : item.getCategory();
+                Integer oldCategoryCount = categories.get(category);
+                categories.put(category,
+                        Integer.valueOf(addSaturated(
+                                oldCategoryCount == null ? 0 : oldCategoryCount.intValue(),
+                                item.getCount())));
+            }
         }
-        return new BlockCounterAggregate(total, items.size(), stacks, cats, items);
+
+        return new BlockCounterAggregate(total, items.size(), fullStacks, categories, items);
+    }
+
+    private int addSaturated(int left, int right) {
+        if (right <= 0) {
+            return left;
+        }
+        if (left > Integer.MAX_VALUE - right) {
+            return Integer.MAX_VALUE;
+        }
+        return left + right;
     }
 }
