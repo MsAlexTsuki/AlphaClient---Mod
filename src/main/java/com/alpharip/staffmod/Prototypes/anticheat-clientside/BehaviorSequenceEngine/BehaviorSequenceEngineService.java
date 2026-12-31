@@ -8,7 +8,7 @@ import java.util.Map;
 
 /** Maintains bounded per-player sequences and exposes repeated-sequence analysis. */
 public final class BehaviorSequenceEngineService {
-    private final BehaviorSequenceEngine engine;
+    private BehaviorSequenceEngine engine;
     private final BehaviorSequenceAnalyzer analyzer = new BehaviorSequenceAnalyzer();
     private final Map<String, List<BehaviorSequenceEvent>> byPlayer =
             new LinkedHashMap<String, List<BehaviorSequenceEvent>>();
@@ -50,7 +50,7 @@ public final class BehaviorSequenceEngineService {
         while (events.size() > maximumEventsPerPlayer) {
             events.remove(0);
         }
-        engine.add(event.getLabel());
+        rebuildEngine();
         return true;
     }
 
@@ -81,7 +81,13 @@ public final class BehaviorSequenceEngineService {
     public synchronized void clear(String playerId) {
         if (playerId != null) {
             byPlayer.remove(playerId);
+            rebuildEngine();
         }
+    }
+
+    public synchronized void clearAll() {
+        byPlayer.clear();
+        engine.clear();
     }
 
     public synchronized int playerCount() {
@@ -94,5 +100,14 @@ public final class BehaviorSequenceEngineService {
             total += events.size();
         }
         return total;
+    }
+
+    private void rebuildEngine() {
+        engine = new BehaviorSequenceEngine();
+        for (List<BehaviorSequenceEvent> events : byPlayer.values()) {
+            for (BehaviorSequenceEvent event : events) {
+                engine.add(event.getLabel());
+            }
+        }
     }
 }
