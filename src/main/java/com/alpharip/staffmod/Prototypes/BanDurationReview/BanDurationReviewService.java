@@ -6,7 +6,8 @@ public final class BanDurationReviewService {
  private final BanDurationReviewSettings settings;private final BanDurationReviewValidator validator;private final BanDurationGuidelineSet guidelines;private final BanDurationReviewHistory history;
  public BanDurationReviewService(BanDurationReviewSettings settings,BanDurationReviewValidator validator,BanDurationGuidelineSet guidelines,BanDurationReviewHistory history){
  if(settings==null||validator==null)throw new IllegalArgumentException("Settings and validator are required.");
- this.settings=settings;this.validator=validator;this.guidelines=guidelines==null?BanDurationGuidelineSet.empty():guidelines;this.history=history;}
+ this.settings=settings;this.validator=validator;this.guidelines=guidelines==null?BanDurationGuidelineSet.empty():guidelines;
+ this.history=history==null?new InMemoryBanDurationReviewHistory(settings.getMaximumHistoryEntries()):history;}
  public synchronized BanDurationReviewResult submit(BanDurationProposal proposal,long now){
  BanDurationReviewValidation v=validator.validate(proposal);if(!v.isValid())return new BanDurationReviewResult(false,"Proposal validation failed.",null,v);
  if(records.containsKey(proposal.getProposalId()))return failure("Proposal ID already exists.","DUPLICATE_PROPOSAL_ID");
