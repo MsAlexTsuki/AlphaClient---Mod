@@ -1,8 +1,6 @@
 package com.alpharip.staffmod.Prototypes.BedwarsOverlay;
-
 import java.util.ArrayList;
 import java.util.List;
-
 public final class BedwarsOverlayValidator {
     public BedwarsOverlayValidation validate(BedwarsOverlaySnapshot snapshot) {
         List<BedwarsOverlayIssue> issues = new ArrayList<BedwarsOverlayIssue>();
