@@ -1,2 +1,0 @@
-package com.alpharip.staffmod.arrowtostartingpoint;
-public final class ArrowNavigationSettings { private final boolean enabled,showDistance,showDirection; public ArrowNavigationSettings(boolean e,boolean d,boolean a){enabled=e;showDistance=d;showDirection=a;} public boolean isEnabled(){return enabled;} public boolean isShowDistance(){return showDistance;} public boolean isShowDirection(){return showDirection;} }

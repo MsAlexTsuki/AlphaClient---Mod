@@ -1,2 +1,0 @@
-package com.alpharip.staffmod.staffops.ideas;
-public final class KnockbackTrackingOption {private final String key,value;public KnockbackTrackingOption(String k,String v){key=k;value=v;}public String getKey(){return key;}public String getValue(){return value;}}

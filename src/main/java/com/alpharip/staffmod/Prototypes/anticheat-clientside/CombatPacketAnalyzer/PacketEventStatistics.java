@@ -1,6 +1,0 @@
-package com.alpharip.staffmod.prototypes.anticheat.packet; import java.util.*;
-public final class PacketEventStatistics {private final int total,matched,types,targets;private final long first,last;
- public PacketEventStatistics(List<CombatPacketAnalyzer.CombatPacketEvent> es,int m){total=es==null?0:es.size();matched=m;Set<String>a=new HashSet<String>(),b=new HashSet<String>();long f=-1,l=-1;
- if(es!=null)for(CombatPacketAnalyzer.CombatPacketEvent e:es)if(e!=null){a.add(e.eventType);if(!e.targetId.isEmpty())b.add(e.targetId);if(f<0||e.timestampMillis<f)f=e.timestampMillis;if(e.timestampMillis>l)l=e.timestampMillis;}
- types=a.size();targets=b.size();first=f;last=l;}public int getTotal(){return total;}public int getMatched(){return matched;}public int getUniqueTypes(){return types;}public int getUniqueTargets(){return targets;}
- public long getFirstTimestamp(){return first;}public long getLastTimestamp(){return last;}public long getDurationMillis(){return first<0?0:Math.max(0,last-first);}}

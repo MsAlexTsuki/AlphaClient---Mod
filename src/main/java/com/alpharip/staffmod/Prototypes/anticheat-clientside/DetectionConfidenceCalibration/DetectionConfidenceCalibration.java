@@ -1,4 +1,0 @@
-package com.alpharip.staffmod.prototypes.anticheatclientside.detectionconfidencecalibration;
-import java.util.ArrayList;import java.util.Collections;import java.util.List;
-/** Preserves the original finite-value collector API and input behavior. */
-public class DetectionConfidenceCalibration {private final List<Double> samples=new ArrayList<Double>();private double mean;public synchronized void record(double v){if(!Double.isNaN(v)&&!Double.isInfinite(v)){samples.add(v);mean+=(v-mean)/samples.size();}}public synchronized List<Double> snapshot(){return Collections.unmodifiableList(new ArrayList<Double>(samples));}public synchronized int size(){return samples.size();}public synchronized double average(){return samples.isEmpty()?0.0D:mean;}public synchronized void clear(){samples.clear();mean=0.0D;}public DetectionConfidenceCalibrationResult analyze(DetectionConfidenceCalibrationSettings s){return new DetectionConfidenceCalibrationService().analyze(snapshot(),s);}}

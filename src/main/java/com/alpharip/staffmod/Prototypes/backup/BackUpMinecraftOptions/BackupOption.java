@@ -1,2 +1,0 @@
-package com.alpharip.staffmod.Prototypes.BackUpMinecraftOptions;
-public final class BackupOption {private final String key,value;public BackupOption(String k,String v){if(k==null||k.trim().isEmpty()||v==null)throw new IllegalArgumentException("Key/value required");key=k;value=v;}public String getKey(){return key;}public String getValue(){return value;}}

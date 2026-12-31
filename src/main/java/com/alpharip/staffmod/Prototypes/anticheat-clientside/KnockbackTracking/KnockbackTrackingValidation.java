@@ -1,2 +1,0 @@
-package com.alpharip.staffmod.staffops.ideas;
-import java.util.*;public final class KnockbackTrackingValidation {private final List<String> messages;public KnockbackTrackingValidation(List<String> m){messages=Collections.unmodifiableList(new ArrayList<String>(m));}public boolean isValid(){return messages.isEmpty();}public List<String> getMessages(){return messages;}}

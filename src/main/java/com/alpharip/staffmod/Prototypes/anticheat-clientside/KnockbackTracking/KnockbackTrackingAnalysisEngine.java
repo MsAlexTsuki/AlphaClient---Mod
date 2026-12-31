@@ -1,2 +1,0 @@
-package com.alpharip.staffmod.staffops.ideas;
-import java.util.*;public final class KnockbackTrackingAnalysisEngine {public KnockbackTrackingStatistics analyze(KnockbackTrackingSnapshot s){Map<String,Integer> f=new LinkedHashMap<String,Integer>();int b=0;for(String r:s.getRecords()){if(r.trim().isEmpty())b++;Integer n=f.get(r);f.put(r,n==null?1:n+1);}return new KnockbackTrackingStatistics(s.size(),f.size(),s.size()-f.size(),b,f);}}

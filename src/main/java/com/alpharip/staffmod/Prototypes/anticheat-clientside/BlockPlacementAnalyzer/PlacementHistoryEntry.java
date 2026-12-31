@@ -1,2 +1,0 @@
-package com.alpharip.staffmod.blockplacementanalyzer;
-public final class PlacementHistoryEntry {private final String id;private final long time;private final PlacementAnalysis analysis;public PlacementHistoryEntry(String i,long t,PlacementAnalysis a){id=i;time=t;analysis=a;}public String getId(){return id;}public long getTime(){return time;}public PlacementAnalysis getAnalysis(){return analysis;}}

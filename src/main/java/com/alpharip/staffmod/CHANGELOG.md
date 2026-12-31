@@ -5647,7 +5647,7 @@ Original source behavior retained per prototype:
 
 ## BedwarsOverlay — BedWars match overlay prototype
 
-Expanded `staffops/ideas/BedwarsOverlay.java` into a 15-Java-file standalone prototype in `Prototypes/BedwarsOverlay/`.
+Expanded `staffops/ideas/BedwarsOverlay.java` into a 14-Java-file standalone prototype in `Prototypes/BedwarsOverlay/`.
 
 - **BedwarsOverlay.java** — Preserved the original source byte-for-byte, including its original package, `FEATURE_NAME`, enabled-state methods, bed-count getters, kill/final-kill getters, team-status getter, `startMatch`, `getElapsedSeconds`, `setBedCounts`, `recordKill`, `setTeamStatus`, and `reset`. The original defaults and behavior remain unchanged: disabled by default, unknown bed counts represented by `-1`, non-negative bed counts capped at 1000, match timestamps clamped to at least 1 on start, elapsed time never negative, counters reset on match start/reset, and blank team status normalized to `Unknown`.
 - **BedwarsOverlayConfig.java** — Added an immutable configuration object with separate display switches for overlay enablement, match time, bed counts, kill counts, and team status. Explicit defaults enable all five display sections.
@@ -5663,7 +5663,7 @@ Expanded `staffops/ideas/BedwarsOverlay.java` into a 15-Java-file standalone pro
 - **BedwarsOverlayViewModel.java** — Added renderer-neutral visibility, lifecycle, elapsed-time, bed-count, kill-count, team-status, and revision values.
 - **BedwarsOverlayViewModelFactory.java** — Added conversion from validated snapshot and display configuration into view data. It formats elapsed time as `MM:SS` or `H:MM:SS`, represents unknown bed counts as `Unknown`, respects each display switch, and marks the view visible only when both enable flags are true and the match is active.
 - **BedwarsOverlayReportFormatter.java** — Added a plain-text report for the full snapshot, including enablement, match status, bed counts, kill counters, team status, elapsed seconds, revision, and an explicit caller-supplied-data limitation.
-- **README.md** — Added a dedicated guide listing all 15 Java files, documenting preserved behavior, data flow, an example, boundaries, and verification status.
+- **README.md** — Added a dedicated guide listing all 14 Java files, documenting preserved behavior, data flow, an example, boundaries, and verification status.
 
 - Removed the original `staffops/ideas/BedwarsOverlay.java` after preserving it unchanged in the prototype folder.
 - Kept `BedStatusHUD` separate; its existing prototype contains settings fields and is not merged into this match-statistics module.

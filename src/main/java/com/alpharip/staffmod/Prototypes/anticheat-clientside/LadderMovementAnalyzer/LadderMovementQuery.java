@@ -1,3 +1,0 @@
-package com.alpharip.staffmod.staffops.ideas;
-/** Optional inclusive value bounds and sign selection. */
-public final class LadderMovementQuery {private final Double minimum,maximum;private final int sign;public LadderMovementQuery(Double min,Double max,int sign){minimum=min;maximum=max;this.sign=sign;}public Double getMinimum(){return minimum;}public Double getMaximum(){return maximum;}public int getSign(){return sign;}}

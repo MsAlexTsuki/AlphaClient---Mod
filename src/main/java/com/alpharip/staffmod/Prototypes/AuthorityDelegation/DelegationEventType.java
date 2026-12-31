@@ -1,1 +1,0 @@
-package com.alpharip.staffmod.authoritydelegation;public enum DelegationEventType{REQUESTED,APPROVED,REJECTED,REVOKED,EXPIRED,DENIED}

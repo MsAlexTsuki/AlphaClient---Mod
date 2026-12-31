@@ -1,3 +1,0 @@
-package com.alpharip.staffmod.behavioranomalydetector;
-/** Analysis settings for unknown metrics, finite values and history capacity. */
-public final class AnomalyDetectorSettings{private final int limit;private final boolean ignoreUnknown,finite;public AnomalyDetectorSettings(int l,boolean i,boolean f){limit=l;ignoreUnknown=i;finite=f;}public static AnomalyDetectorSettings defaults(){return new AnomalyDetectorSettings(100,true,true);}public int getHistoryLimit(){return limit;}public boolean isIgnoreUnknownMetrics(){return ignoreUnknown;}public boolean isRequireFiniteValues(){return finite;}}

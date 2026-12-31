@@ -1,2 +1,0 @@
-package com.alpharip.staffmod.Prototypes.anticheat_clientside.ReachAnalyzer;
-import java.util.*;public final class ReachValidationResult {private final List<ReachValidationIssue> issues;public ReachValidationResult(List<ReachValidationIssue> v){issues=Collections.unmodifiableList(new ArrayList<ReachValidationIssue>(v));}public boolean isValid(){return issues.isEmpty();}public List<ReachValidationIssue> getIssues(){return issues;}}

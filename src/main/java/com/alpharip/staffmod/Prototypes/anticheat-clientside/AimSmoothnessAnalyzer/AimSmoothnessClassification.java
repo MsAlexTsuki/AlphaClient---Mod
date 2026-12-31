@@ -1,1 +1,0 @@
-package com.alpharip.staffmod.aimsmoothnessanalyzer; public enum AimSmoothnessClassification {INSUFFICIENT_DATA,STEADY,VARIABLE}

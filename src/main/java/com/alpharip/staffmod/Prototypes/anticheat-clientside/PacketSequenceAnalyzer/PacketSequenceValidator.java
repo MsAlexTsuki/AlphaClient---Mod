@@ -1,6 +1,0 @@
-package com.alpharip.staffmod.Prototypes.anticheat_clientside.PacketSequenceAnalyzer;
-import java.util.ArrayList;import java.util.List;
-/** Validates analysis inputs, limits, and externally constructed snapshots. */
-public final class PacketSequenceValidator {
- public PacketSequenceValidation validate(PacketSequenceSnapshot snapshot,PacketSequenceSettings settings){List<String> issues=new ArrayList<String>();if(snapshot==null)issues.add("Snapshot is missing.");if(settings==null)issues.add("Settings are missing.");if(snapshot==null||settings==null)return new PacketSequenceValidation(issues);if(settings.getMaximumObservations()<=0)issues.add("Maximum observations must be positive.");if(settings.getMaximumObservations()>0&&snapshot.size()>settings.getMaximumObservations())issues.add("Snapshot exceeds configured analysis limit.");int i=0;for(String value:snapshot.getObservations()){if(value==null||value.trim().isEmpty())issues.add("Observation "+i+" is null or blank.");i++;}return new PacketSequenceValidation(issues);}
-}

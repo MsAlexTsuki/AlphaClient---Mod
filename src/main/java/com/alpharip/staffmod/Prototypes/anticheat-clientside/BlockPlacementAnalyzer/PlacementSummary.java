@@ -1,2 +1,0 @@
-package com.alpharip.staffmod.blockplacementanalyzer;
-public final class PlacementSummary {private final int total,types,repeated;private final long span;public PlacementSummary(PlacementStatistics s){total=s.getTotal();types=s.getTypes();repeated=s.getRepeatedCoordinates();span=s.getSpan();}public int getTotal(){return total;}public int getTypes(){return types;}public int getRepeated(){return repeated;}public long getSpan(){return span;}}

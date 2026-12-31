@@ -1,3 +1,0 @@
-package com.alpharip.staffmod.alphadetectioncore;
-
-public enum DetectionRegistrationCode { REGISTERED, ALREADY_REGISTERED, INVALID_COMPONENT, INVALID_DESCRIPTOR, REGISTRY_DISABLED, NOT_FOUND, REMOVED, ENABLED, DISABLED, CLEARED }

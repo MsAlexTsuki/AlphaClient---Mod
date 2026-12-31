@@ -1,1 +1,0 @@
-package com.alpharip.staffmod.Prototypes.BackUpMinecraftOptions; public enum BackupResultCode { SUCCESS,INVALID_INPUT,NOT_FOUND,CAPACITY_REACHED,INVALID_FORMAT,TARGET_UNAVAILABLE,RESTORE_REJECTED }

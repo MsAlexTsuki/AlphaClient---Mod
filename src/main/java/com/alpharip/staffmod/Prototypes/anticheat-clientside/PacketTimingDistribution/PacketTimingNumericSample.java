@@ -1,2 +1,0 @@
-package com.alpharip.staffmod.Prototypes.anticheat_clientside.PacketTimingDistribution;
-import java.math.BigDecimal;public final class PacketTimingNumericSample {private final int index;private final String raw;private final BigDecimal value;public PacketTimingNumericSample(int i,String r,BigDecimal v){index=i;raw=r;value=v;}public int getIndex(){return index;}public String getRawValue(){return raw;}public BigDecimal getValue(){return value;}}

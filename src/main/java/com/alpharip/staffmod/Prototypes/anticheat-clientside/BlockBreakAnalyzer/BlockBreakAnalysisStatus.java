@@ -1,1 +1,0 @@
-package com.alpharip.staffmod.blockbreakanalyzer;/** Overall batch-analysis outcome. */public enum BlockBreakAnalysisStatus{INVALID_INPUT,EMPTY_BATCH,ANALYZED}

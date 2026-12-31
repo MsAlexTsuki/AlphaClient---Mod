@@ -1,2 +1,0 @@
-package com.alpharip.staffmod.clickanalyzer;
-public final class ClickStatistics {private final int clicks,intervals;private final long duration;private final double cps;public ClickStatistics(int c,int i,long d,double p){clicks=c;intervals=i;duration=d;cps=p;}public int getClicks(){return clicks;}public int getIntervals(){return intervals;}public long getDuration(){return duration;}public double getAverageCps(){return cps;}}

@@ -1,3 +1,0 @@
-package com.alpharip.staffmod.behavioranomalydetector;
-/** Compact finding counts and largest absolute deviation for an evaluation. */
-public final class AnomalySummary{private final int examined,unconfigured,findings;private final double largest;public AnomalySummary(AnomalyEvaluation e){examined=e.getExaminedCount();unconfigured=e.getUnconfiguredCount();findings=e.getFindingCount();double m=0;for(AnomalyFinding f:e.getFindings())m=Math.max(m,f.getAbsoluteDeviation());largest=m;}public int getExaminedCount(){return examined;}public int getUnconfiguredCount(){return unconfigured;}public int getFindingCount(){return findings;}public double getLargestAbsoluteDeviation(){return largest;}}

@@ -1,1 +1,0 @@
-package com.alpharip.staffmod.authoritydelegation; /** Must be backed by the existing authoritative Alpha permission system. */ public interface DelegationAuthorizationPolicy{boolean mayRequest(String actor,String delegator,String delegate,String scope);boolean mayApprove(String actor,DelegationRecord record);boolean mayRevoke(String actor,DelegationRecord record);}

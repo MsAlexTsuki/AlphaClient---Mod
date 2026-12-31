@@ -1,2 +1,0 @@
-package com.alpharip.staffmod.autosprint;
-public final class AutoSprintTickContext {public final boolean endTick,clientAvailable,screenOpen;public final AutoSprintModuleState module;public final AutoSprintMovementState movement;public AutoSprintTickContext(boolean e,boolean c,boolean s,AutoSprintModuleState m,AutoSprintMovementState v){endTick=e;clientAvailable=c;screenOpen=s;module=m;movement=v;}}

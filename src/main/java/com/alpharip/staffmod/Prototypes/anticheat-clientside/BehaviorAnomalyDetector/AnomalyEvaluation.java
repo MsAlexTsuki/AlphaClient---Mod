@@ -1,4 +1,0 @@
-package com.alpharip.staffmod.behavioranomalydetector;
-import java.util.ArrayList;import java.util.Collections;import java.util.List;
-/** Immutable findings and examined/unconfigured counts for one batch. */
-public final class AnomalyEvaluation{private final String id;private final List<AnomalyFinding> findings;private final int examined,unconfigured;public AnomalyEvaluation(String i,List<AnomalyFinding> f,int e,int u){id=i;findings=Collections.unmodifiableList(new ArrayList<AnomalyFinding>(f));examined=e;unconfigured=u;}public String getBatchId(){return id;}public List<AnomalyFinding> getFindings(){return findings;}public int getExaminedCount(){return examined;}public int getUnconfiguredCount(){return unconfigured;}public int getFindingCount(){return findings.size();}}

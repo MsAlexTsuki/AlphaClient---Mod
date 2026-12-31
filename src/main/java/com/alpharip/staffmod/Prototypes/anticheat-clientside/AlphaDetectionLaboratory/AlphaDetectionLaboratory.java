@@ -1,6 +1,0 @@
-package com.alpharip.staffmod.alphadetectionlaboratory;
-
-import java.util.ArrayList; import java.util.Collections; import java.util.List;
-/** Standalone experiment laboratory; only caller-supplied data and evaluators are used. */
-public final class AlphaDetectionLaboratory { private final List<String> records=new ArrayList<String>(); private final ExperimentSettings settings=new ExperimentSettings(); private final ExperimentEventLog eventLog=new ExperimentEventLog(500); private final ExperimentService service=new ExperimentService(new InMemoryExperimentRepository(),settings,eventLog);
- public void addRecord(String record){if(record!=null&&!record.trim().isEmpty())synchronized(records){records.add(record);while(records.size()>settings.getMaxRecords())records.remove(0);}} public List<String> getRecords(){synchronized(records){return Collections.unmodifiableList(new ArrayList<String>(records));}} public boolean isEnabled(){return settings.isEnabled();} public void setEnabled(boolean enabled){settings.setEnabled(enabled);} public void clear(){synchronized(records){records.clear();}service.clear();} public ExperimentService getService(){return service;} public ExperimentSettings getSettings(){return settings;} public ExperimentEventLog getEventLog(){return eventLog;} }

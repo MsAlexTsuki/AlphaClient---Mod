@@ -1,2 +1,0 @@
-package com.alpharip.staffmod.arrowtostartingpoint;
-public final class ArrowIndicatorModel { private final String label,distanceText,directionText; private final double relativeAngle; ArrowIndicatorModel(String l,String d,String a,double r){label=l;distanceText=d;directionText=a;relativeAngle=r;} public String getLabel(){return label;} public String getDistanceText(){return distanceText;} public String getDirectionText(){return directionText;} public double getRelativeAngle(){return relativeAngle;} }

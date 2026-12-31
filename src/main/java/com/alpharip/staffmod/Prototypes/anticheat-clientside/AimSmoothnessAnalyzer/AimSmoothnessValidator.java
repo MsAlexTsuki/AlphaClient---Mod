@@ -1,2 +1,0 @@
-package com.alpharip.staffmod.aimsmoothnessanalyzer; public final class AimSmoothnessValidator {
- public boolean validValue(double v){return !Double.isNaN(v)&&!Double.isInfinite(v);}public boolean validTimestamp(long t){return t>=0;}}

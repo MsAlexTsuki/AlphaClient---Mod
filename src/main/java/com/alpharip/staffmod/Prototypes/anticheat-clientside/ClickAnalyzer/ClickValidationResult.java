@@ -1,2 +1,0 @@
-package com.alpharip.staffmod.clickanalyzer;
-import java.util.*;public final class ClickValidationResult {private final List<ClickValidationIssue> issues;public ClickValidationResult(List<ClickValidationIssue> i){issues=Collections.unmodifiableList(new ArrayList<ClickValidationIssue>(i));}public boolean isValid(){return issues.isEmpty();}public List<ClickValidationIssue> getIssues(){return issues;}}

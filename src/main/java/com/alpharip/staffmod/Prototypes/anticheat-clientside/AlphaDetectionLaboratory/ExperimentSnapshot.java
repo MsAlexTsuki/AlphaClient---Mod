@@ -1,3 +1,0 @@
-package com.alpharip.staffmod.alphadetectionlaboratory;
-
-import java.util.ArrayList; import java.util.Collections; import java.util.List; public final class ExperimentSnapshot { private final List<ExperimentDefinition> definitions; private final List<ExperimentRun> runs; private final ExperimentStatistics statistics; public ExperimentSnapshot(List<ExperimentDefinition> d,List<ExperimentRun> r){definitions=Collections.unmodifiableList(new ArrayList<ExperimentDefinition>(d));runs=Collections.unmodifiableList(new ArrayList<ExperimentRun>(r));statistics=new ExperimentStatistics(r);} public List<ExperimentDefinition> getDefinitions(){return definitions;} public List<ExperimentRun> getRuns(){return runs;} public ExperimentStatistics getStatistics(){return statistics;} }

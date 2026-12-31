@@ -1,3 +1,0 @@
-package com.alpharip.staffmod.alphadetectioncore;
-
-import java.util.ArrayList; import java.util.Collections; import java.util.List; public final class DetectionRegistryEventLog { private final List<DetectionRegistryEvent> events=new ArrayList<DetectionRegistryEvent>(); private final DetectionRegistrySettings settings; public DetectionRegistryEventLog(DetectionRegistrySettings s){settings=s;} public synchronized void add(DetectionRegistryEvent e){if(e!=null){events.add(e);while(events.size()>settings.getMaxEvents())events.remove(0);}} public synchronized List<DetectionRegistryEvent> snapshot(){return Collections.unmodifiableList(new ArrayList<DetectionRegistryEvent>(events));} public synchronized void clear(){events.clear();} }

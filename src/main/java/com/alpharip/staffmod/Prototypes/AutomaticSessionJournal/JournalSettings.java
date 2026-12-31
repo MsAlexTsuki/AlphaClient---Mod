@@ -1,3 +1,0 @@
-package com.alpharip.staffmod.automaticsessionjournal;
-
-public final class JournalSettings { private boolean enabled=true; private String filter="all",searchQuery=""; private int maxEntries=5000; public boolean isEnabled(){return enabled;} public void setEnabled(boolean v){enabled=v;} public String getFilter(){return filter;} public void setFilter(String v){filter=v==null?"all":v;} public String getSearchQuery(){return searchQuery;} public void setSearchQuery(String v){searchQuery=v==null?"":v;} public int getMaxEntries(){return maxEntries;} public void setMaxEntries(int v){maxEntries=Math.max(100,Math.min(100000,v));} }

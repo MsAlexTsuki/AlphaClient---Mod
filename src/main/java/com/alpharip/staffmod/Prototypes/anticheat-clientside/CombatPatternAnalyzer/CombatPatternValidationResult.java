@@ -1,2 +1,0 @@
-package com.alpharip.staffmod.prototypes.anticheat.combatpattern; import java.util.*; public final class CombatPatternValidationResult {private final List<String> issues;
- public CombatPatternValidationResult(List<String> i){issues=Collections.unmodifiableList(new ArrayList<String>(i));}public boolean isValid(){return issues.isEmpty();}public List<String> getIssues(){return issues;}}

@@ -3846,7 +3846,7 @@ All ten remain caller-driven prototype foundations. No automatic Minecraft event
 
 Folder: `Prototypes/BedwarsOverlay/`
 
-Expanded `staffops/ideas/BedwarsOverlay.java` into a 15-Java-file standalone prototype while preserving the original compatibility facade byte-for-byte.
+Expanded `staffops/ideas/BedwarsOverlay.java` into a 14-Java-file standalone prototype while preserving the original compatibility facade byte-for-byte.
 
 - **BedwarsOverlay.java** — Preserves the original package, `FEATURE_NAME`, enabled flag, bed-count getters and setters, unknown value `-1`, 1000-count cap, match start and elapsed-time behavior, kill/final-kill counters, team-status normalization, and reset behavior without source edits.
 - **BedwarsOverlayConfig.java** — Adds immutable display switches for enablement, match time, bed counts, kill counts, and team status.

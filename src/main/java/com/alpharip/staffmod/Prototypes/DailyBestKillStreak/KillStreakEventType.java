@@ -1,1 +1,0 @@
-package com.alpharip.staffmod.prototypes.dailybestkillstreak;public enum KillStreakEventType{KILL_RECORDED,DEATH_RECORDED,INPUT_REJECTED,DAY_CLEARED}

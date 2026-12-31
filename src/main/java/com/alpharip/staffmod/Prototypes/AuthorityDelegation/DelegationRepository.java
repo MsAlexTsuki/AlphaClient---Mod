@@ -1,1 +1,0 @@
-package com.alpharip.staffmod.authoritydelegation;import java.util.List;public interface DelegationRepository{DelegationRecord find(String id);List<DelegationRecord> list();DelegationResult save(DelegationRecord record);}

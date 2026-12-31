@@ -1,3 +1,0 @@
-package com.alpharip.staffmod.prototypes.anticheat.packet; import java.util.*;
-public final class PacketEventValidator {public PacketValidationResult validate(List<CombatPacketAnalyzer.CombatPacketEvent> es){List<String> x=new ArrayList<String>();if(es==null){x.add("Event list is missing.");return new PacketValidationResult(x);}
- long prev=-1;for(int i=0;i<es.size();i++){CombatPacketAnalyzer.CombatPacketEvent e=es.get(i);if(e==null){x.add("Event "+i+" is null.");continue;}if(e.timestampMillis<0)x.add("Event "+i+" has a negative timestamp.");if(e.eventType.trim().isEmpty())x.add("Event "+i+" has an empty event type.");if(prev>=0&&e.timestampMillis<prev)x.add("Event "+i+" is out of timestamp order.");prev=e.timestampMillis;}return new PacketValidationResult(x);}}

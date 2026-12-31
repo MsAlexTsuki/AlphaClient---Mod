@@ -1,3 +1,0 @@
-package com.alpharip.staffmod.prototypes.anticheat.packet; import java.util.*;
-public final class PacketEventAnalyzer {public PacketEventAnalysis analyze(List<CombatPacketAnalyzer.CombatPacketEvent> es,PacketEventQuery q){PacketValidationResult v=new PacketEventValidator().validate(es);List<CombatPacketAnalyzer.CombatPacketEvent> m=new ArrayList<CombatPacketAnalyzer.CombatPacketEvent>();
- if(es!=null&&q!=null)for(CombatPacketAnalyzer.CombatPacketEvent e:es)if(q.includes(e))m.add(e);return new PacketEventAnalysis(v,m,es==null?Collections.<CombatPacketAnalyzer.CombatPacketEvent>emptyList():es);}}

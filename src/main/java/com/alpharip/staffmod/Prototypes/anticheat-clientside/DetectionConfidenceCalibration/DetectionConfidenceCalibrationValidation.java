@@ -1,2 +1,0 @@
-package com.alpharip.staffmod.prototypes.anticheatclientside.detectionconfidencecalibration;
-import java.util.*;public final class DetectionConfidenceCalibrationValidation {private final List<String> issues;public DetectionConfidenceCalibrationValidation(List<String> v){issues=Collections.unmodifiableList(new ArrayList<String>(v));}public List<String> getIssues(){return issues;}public boolean isValid(){return issues.isEmpty();}}

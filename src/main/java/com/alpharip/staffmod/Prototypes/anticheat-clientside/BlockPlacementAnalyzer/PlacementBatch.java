@@ -1,2 +1,0 @@
-package com.alpharip.staffmod.blockplacementanalyzer;
-import java.util.*;public final class PlacementBatch {private final String id;private final List<PlacementRecord> records;public PlacementBatch(String id,List<PlacementRecord> r){this.id=id==null?"":id.trim();records=Collections.unmodifiableList(new ArrayList<PlacementRecord>(r==null?Collections.<PlacementRecord>emptyList():r));}public String getId(){return id;}public List<PlacementRecord> getRecords(){return records;}}

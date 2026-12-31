@@ -1,1 +1,0 @@
-package com.alpharip.staffmod.prototypes.anticheat.containertiming.; public final class ContainerTimingBucket {private final long lower,upper;private final int count;public ContainerTimingBucket(long l,long u,int c){lower=l;upper=u;count=c;}public long getLowerInclusive(){return lower;}public long getUpperExclusive(){return upper;}public int getCount(){return count;}}

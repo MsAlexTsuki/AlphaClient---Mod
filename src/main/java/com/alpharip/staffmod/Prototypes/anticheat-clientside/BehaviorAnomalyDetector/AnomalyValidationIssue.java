@@ -1,3 +1,0 @@
-package com.alpharip.staffmod.behavioranomalydetector;
-/** Structured validation issue with stable code, message and observation index. */
-public final class AnomalyValidationIssue{private final String code,message;private final int index;public AnomalyValidationIssue(String c,String m,int i){code=c;message=m;index=i;}public String getCode(){return code;}public String getMessage(){return message;}public int getIndex(){return index;}}

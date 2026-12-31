@@ -1,4 +1,0 @@
-package com.alpharip.staffmod.prototypes.anticheat.combatpattern; import java.util.*;
-public final class CombatPatternMatch {private final String id,diagnostic;private final boolean matched;private final List<Integer> indexes;private final long start,end;
- public CombatPatternMatch(String i,boolean m,List<Integer>x,long a,long b,String d){id=i;matched=m;indexes=Collections.unmodifiableList(new ArrayList<Integer>(x));start=a;end=b;diagnostic=d;}
- public String getPatternId(){return id;}public boolean isMatched(){return matched;}public List<Integer> getEventIndexes(){return indexes;}public long getStartTimestamp(){return start;}public long getEndTimestamp(){return end;}public String getDiagnostic(){return diagnostic;}}

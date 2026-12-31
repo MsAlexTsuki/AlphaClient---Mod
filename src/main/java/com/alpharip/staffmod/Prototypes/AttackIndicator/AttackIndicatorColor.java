@@ -1,2 +1,0 @@
-package com.alpharip.staffmod.prototypes.attackindicator;
-public enum AttackIndicatorColor { READY(0xFF55FF55),CHARGING(0xFFFFFFFF),HIDDEN(0x00000000); private final int argb; AttackIndicatorColor(int c){argb=c;} public int getArgb(){return argb;} }

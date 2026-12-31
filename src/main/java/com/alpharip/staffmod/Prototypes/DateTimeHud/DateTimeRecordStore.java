@@ -1,4 +1,0 @@
-package com.alpharip.staffmod.prototypes.datetimehud;
-import java.util.ArrayList;import java.util.Collections;import java.util.List;import java.util.Locale;
-/** Thread-safe in-memory record history preserving the original idea's record/search behavior. */
-public final class DateTimeRecordStore {private final List<String> records=new ArrayList<String>();public synchronized void record(String v){if(v!=null)records.add(v);}public synchronized List<String> getRecords(){return Collections.unmodifiableList(new ArrayList<String>(records));}public synchronized List<String> search(String q){if(q==null||q.trim().isEmpty())return getRecords();String needle=q.toLowerCase(Locale.ROOT);List<String> out=new ArrayList<String>();for(String v:records)if(v.toLowerCase(Locale.ROOT).contains(needle))out.add(v);return Collections.unmodifiableList(out);}public synchronized void clear(){records.clear();}}

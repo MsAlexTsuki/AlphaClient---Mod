@@ -1,3 +1,0 @@
-package com.alpharip.staffmod.arrowtostartingpoint;
-import java.util.Locale;
-public final class ArrowIndicatorFormatter { public ArrowIndicatorModel format(ArrowNavigationResult r,ArrowNavigationSettings s){if(r==null||s==null||!r.isAvailable())return new ArrowIndicatorModel("","","",0);String l=r.getTargetLabel()==null?"":r.getTargetLabel();String d=s.isShowDistance()?String.format(Locale.ROOT,"%.1f blocks",r.getDistance()):"";String a=s.isShowDirection()?String.format(Locale.ROOT,"%+.0f°",r.getRelativeAngle()):"";return new ArrowIndicatorModel(l,d,a,r.getRelativeAngle());} }

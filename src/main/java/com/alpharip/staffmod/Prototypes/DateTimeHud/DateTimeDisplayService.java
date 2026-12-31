@@ -1,3 +1,0 @@
-package com.alpharip.staffmod.prototypes.datetimehud;
-import java.time.Instant;import java.util.Locale;
-public final class DateTimeDisplayService {private final DateTimeClock clock;private final DateTimeFormatterService formatter;public DateTimeDisplayService(DateTimeClock c,DateTimeFormatterService f){if(c==null||f==null)throw new IllegalArgumentException("clock and formatter required");clock=c;formatter=f;}public DateTimeDisplaySnapshot create(DateTimeConfig c){DateTimeConfigValidator.validate(c);Instant now=clock.now();return new DateTimeDisplaySnapshot(formatter.format(now,c,Locale.getDefault()),now,c);}}

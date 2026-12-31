@@ -1,1 +1,0 @@
-package com.alpharip.staffmod.Prototypes.BackUpMinecraftOptions;public enum RestoreMode{MERGE,REPLACE}

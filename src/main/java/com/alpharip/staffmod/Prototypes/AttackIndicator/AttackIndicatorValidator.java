@@ -1,1 +1,0 @@
-package com.alpharip.staffmod.prototypes.attackindicator; public final class AttackIndicatorValidator { private AttackIndicatorValidator(){} public static boolean isValidStrength(float v){return !Float.isNaN(v)&&!Float.isInfinite(v)&&v>=0.0F&&v<=1.0F;} }

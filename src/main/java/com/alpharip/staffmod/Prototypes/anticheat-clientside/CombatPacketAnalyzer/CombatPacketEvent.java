@@ -1,3 +1,0 @@
-package com.alpharip.staffmod.prototypes.anticheat.packet; public final class CombatPacketEvent {private final long timestampMillis;private final String eventType,targetId;
- public CombatPacketEvent(long t,String type,String target){timestampMillis=t;eventType=type==null?"":type.trim();targetId=target==null?"":target.trim();}
- public long getTimestampMillis(){return timestampMillis;}public String getEventType(){return eventType;}public String getTargetId(){return targetId;}}

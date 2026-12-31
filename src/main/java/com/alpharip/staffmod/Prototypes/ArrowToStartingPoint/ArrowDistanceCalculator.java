@@ -1,2 +1,0 @@
-package com.alpharip.staffmod.arrowtostartingpoint;
-public final class ArrowDistanceCalculator { public double horizontalDistance(double x1,double z1,double x2,double z2){return Math.hypot(x2-x1,z2-z1);} }

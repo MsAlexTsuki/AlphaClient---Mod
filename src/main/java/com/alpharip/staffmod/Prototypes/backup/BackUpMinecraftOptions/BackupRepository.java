@@ -1,1 +1,0 @@
-package com.alpharip.staffmod.Prototypes.BackUpMinecraftOptions;import java.util.List;public interface BackupRepository {boolean add(BackupRecord r,int max);BackupRecord find(String id);List<BackupRecord> list();boolean remove(String id);void clear();}

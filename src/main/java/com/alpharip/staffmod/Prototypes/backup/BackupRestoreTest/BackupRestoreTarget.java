@@ -1,1 +1,0 @@
-package com.alpharip.staffmod.Prototypes.backup.BackupRestoreTest;import java.util.Map;public interface BackupRestoreTarget {Map<String,String> snapshot();void replace(Map<String,String> values);}

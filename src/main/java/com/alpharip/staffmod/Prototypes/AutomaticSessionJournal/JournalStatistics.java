@@ -1,3 +1,0 @@
-package com.alpharip.staffmod.automaticsessionjournal;
-
-import java.util.EnumMap; import java.util.Map; public final class JournalStatistics { private final Map<JournalEventType,Integer> counts=new EnumMap<JournalEventType,Integer>(JournalEventType.class); private int total; public void accept(JournalEntry e){if(e==null)return;total++;Integer n=counts.get(e.getType());counts.put(e.getType(),n==null?1:n+1);} public int getTotal(){return total;} public int count(JournalEventType t){Integer n=counts.get(t);return n==null?0:n;} public Map<JournalEventType,Integer> getCounts(){return java.util.Collections.unmodifiableMap(new EnumMap<JournalEventType,Integer>(counts));} }

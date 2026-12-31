@@ -1,2 +1,0 @@
-package com.alpharip.staffmod.prototypes.datetimehud;
-public final class DateTimeRenderLayout {private DateTimeRenderLayout(){}public static int[] resolve(DateTimePosition p,int sw,int sh,int tw,int th,int ox,int oy){int x,y;switch(p){case TOP_RIGHT:x=sw-tw-ox;y=oy;break;case BOTTOM_LEFT:x=ox;y=sh-th-oy;break;case BOTTOM_RIGHT:x=sw-tw-ox;y=sh-th-oy;break;case TOP_LEFT:default:x=ox;y=oy;}return new int[]{Math.max(0,x),Math.max(0,y)};}}

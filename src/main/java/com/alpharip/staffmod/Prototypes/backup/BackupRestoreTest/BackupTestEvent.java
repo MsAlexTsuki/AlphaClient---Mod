@@ -1,1 +1,0 @@
-package com.alpharip.staffmod.Prototypes.backup.BackupRestoreTest;public final class BackupTestEvent {private final String type,message;private final long time;public BackupTestEvent(String t,String m,long at){type=t;message=m;time=at;}public String getType(){return type;}public String getMessage(){return message;}public long getTimestamp(){return time;}}

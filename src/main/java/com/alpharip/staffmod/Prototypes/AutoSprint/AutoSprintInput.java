@@ -1,2 +1,0 @@
-package com.alpharip.staffmod.autosprint;
-public final class AutoSprintInput { public final boolean endTick,clientAvailable,moduleFound,moduleEnabled,moduleUnlocked,screenOpen,riding,sneaking,usingItem,collided; public final float forward; public final int food; public AutoSprintInput(boolean e,boolean c,boolean f,boolean m,boolean u,boolean s,boolean r,boolean n,boolean i,boolean x,float forward,int food){endTick=e;clientAvailable=c;moduleFound=f;moduleEnabled=m;moduleUnlocked=u;screenOpen=s;riding=r;sneaking=n;usingItem=i;collided=x;this.forward=forward;this.food=food;} }

@@ -1,1 +1,0 @@
-package com.alpharip.staffmod.prototypes.attackindicator; public interface AttackIndicatorClock { long now(); }

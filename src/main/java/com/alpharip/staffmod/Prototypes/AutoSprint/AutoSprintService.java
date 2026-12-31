@@ -1,3 +1,0 @@
-package com.alpharip.staffmod.autosprint;
-import java.util.List;
-public final class AutoSprintService { private final AutoSprintDecisionEngine engine=new AutoSprintDecisionEngine();private final AutoSprintValidator validator=new AutoSprintValidator();private final AutoSprintHistory history=new InMemoryAutoSprintHistory(100);public synchronized AutoSprintDecision evaluate(AutoSprintInput i,boolean enabled){AutoSprintDecision d=new AutoSprintDecision(validator.valid(i)?engine.decide(i,enabled):AutoSprintDecisionCode.INVALID_INPUT,System.currentTimeMillis());history.add(d);return d;}public List<AutoSprintDecision> history(){return history.snapshot();} }

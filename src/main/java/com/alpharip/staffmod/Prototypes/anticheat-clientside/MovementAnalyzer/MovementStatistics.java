@@ -1,7 +1,0 @@
-package com.alpharip.staffmod.staffops.ideas;
-public final class MovementStatistics {
- private final int samples,transitions,invalidIntervals,ascending,descending,level;private final double totalDistance,totalHorizontal,totalVertical,minSpeed,maxSpeed,meanSpeed,medianSpeed;
- public MovementStatistics(int s,int t,int invalid,int a,int d,int l,double td,double th,double tv,double min,double max,double mean,double median){samples=s;transitions=t;invalidIntervals=invalid;ascending=a;descending=d;level=l;totalDistance=td;totalHorizontal=th;totalVertical=tv;minSpeed=min;maxSpeed=max;meanSpeed=mean;medianSpeed=median;}
- public int getSampleCount(){return samples;}public int getTransitionCount(){return transitions;}public int getInvalidIntervalCount(){return invalidIntervals;}public int getAscendingCount(){return ascending;}public int getDescendingCount(){return descending;}public int getLevelCount(){return level;}
- public double getTotalDistance(){return totalDistance;}public double getTotalHorizontalDistance(){return totalHorizontal;}public double getNetVerticalDisplacement(){return totalVertical;}public double getMinimumSpeed(){return minSpeed;}public double getMaximumSpeed(){return maxSpeed;}public double getMeanSpeed(){return meanSpeed;}public double getMedianSpeed(){return medianSpeed;}
-}

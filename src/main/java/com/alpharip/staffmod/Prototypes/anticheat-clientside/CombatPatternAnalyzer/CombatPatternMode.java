@@ -1,1 +1,0 @@
-package com.alpharip.staffmod.prototypes.anticheat.combatpattern; public enum CombatPatternMode { ORDERED_CONTIGUOUS, ORDERED_WITH_GAPS, UNORDERED }

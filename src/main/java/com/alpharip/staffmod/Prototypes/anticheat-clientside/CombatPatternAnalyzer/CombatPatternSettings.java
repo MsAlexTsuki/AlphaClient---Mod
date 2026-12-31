@@ -1,3 +1,0 @@
-package com.alpharip.staffmod.prototypes.anticheat.combatpattern; public final class CombatPatternSettings {private final int maxEvents,maxPatterns;private final long maxGap,maxDuration;
- public CombatPatternSettings(int e,int p,long g,long d){if(e<1||p<1||g<0||d<0)throw new IllegalArgumentException("Invalid limits.");maxEvents=e;maxPatterns=p;maxGap=g;maxDuration=d;}
- public static CombatPatternSettings defaults(){return new CombatPatternSettings(10000,100,1500L,10000L);}public int getMaximumEvents(){return maxEvents;}public int getMaximumPatterns(){return maxPatterns;}public long getMaximumGapMillis(){return maxGap;}public long getMaximumDurationMillis(){return maxDuration;}}

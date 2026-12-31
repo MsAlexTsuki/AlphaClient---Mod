@@ -1,2 +1,0 @@
-package com.alpharip.staffmod.blockplacementanalyzer;
-public final class PlacementResult {private final PlacementResultCode code;private final String message;public PlacementResult(PlacementResultCode c,String m){code=c;message=m==null?"":m;}public PlacementResultCode getCode(){return code;}public String getMessage(){return message;}public boolean isSuccess(){return code==PlacementResultCode.SUCCESS;}}

@@ -1,2 +1,0 @@
-package com.alpharip.staffmod.blockplacementanalyzer;
-import java.util.*;public final class PlacementValidationResult {private final List<PlacementValidationIssue> issues;public PlacementValidationResult(List<PlacementValidationIssue> i){issues=Collections.unmodifiableList(new ArrayList<PlacementValidationIssue>(i));}public boolean isValid(){return issues.isEmpty();}public List<PlacementValidationIssue> getIssues(){return issues;}}

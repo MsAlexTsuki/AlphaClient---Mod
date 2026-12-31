@@ -1,7 +1,0 @@
-package com.alpharip.staffmod.prototypes.attackindicator;
-public final class AttackIndicatorService {
- private final AttackIndicatorSettings settings;private final AttackIndicatorCalculator calculator;private final AttackIndicatorVisibilityPolicy visibility;private final AttackIndicatorHistory history;private final AttackIndicatorClock clock;
- public AttackIndicatorService(AttackIndicatorSettings s,AttackIndicatorCalculator c,AttackIndicatorVisibilityPolicy v,AttackIndicatorHistory h,AttackIndicatorClock k){if(s==null||c==null||v==null||h==null||k==null)throw new IllegalArgumentException("dependencies required");settings=s;calculator=c;visibility=v;history=h;clock=k;}
- public AttackIndicatorResult update(float strength,boolean player,boolean fontRenderer,boolean enabled,boolean unlocked,boolean debug){AttackIndicatorSnapshot snapshot=calculator.calculate(strength,clock.now());if(snapshot.isValid())history.record(snapshot);boolean shown=visibility.shouldDisplay(player,fontRenderer,enabled,unlocked,debug,settings.isHudEnabled(),snapshot);String text=shown?AttackIndicatorFormatter.format(snapshot,settings):"";AttackIndicatorColor color=!shown?AttackIndicatorColor.HIDDEN:snapshot.isReady()?AttackIndicatorColor.READY:AttackIndicatorColor.CHARGING;return new AttackIndicatorResult(snapshot,shown,text,color);}
- public AttackIndicatorHistory getHistory(){return history;}
-}

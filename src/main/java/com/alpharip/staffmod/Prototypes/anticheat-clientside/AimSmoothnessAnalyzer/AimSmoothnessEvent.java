@@ -1,3 +1,0 @@
-package com.alpharip.staffmod.aimsmoothnessanalyzer; public final class AimSmoothnessEvent {
- public enum Type{SAMPLE_RECORDED,SAMPLE_REJECTED,ANALYZED,RESET}private final Type type;private final long timestamp;private final String detail;
- public AimSmoothnessEvent(Type t,long ts,String d){type=t;timestamp=ts;detail=d;}public Type getType(){return type;}public long getTimestamp(){return timestamp;}public String getDetail(){return detail;}}

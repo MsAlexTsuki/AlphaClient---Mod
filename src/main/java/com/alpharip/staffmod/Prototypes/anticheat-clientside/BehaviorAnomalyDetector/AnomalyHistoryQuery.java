@@ -1,3 +1,0 @@
-package com.alpharip.staffmod.behavioranomalydetector;
-/** Optional status and minimum-finding criteria for history queries. */
-public final class AnomalyHistoryQuery{private final AnomalyAnalysisStatus status;private final Integer minimum;public AnomalyHistoryQuery(AnomalyAnalysisStatus s,Integer m){status=s;minimum=m;}public AnomalyAnalysisStatus getStatus(){return status;}public Integer getMinimumFindings(){return minimum;}}

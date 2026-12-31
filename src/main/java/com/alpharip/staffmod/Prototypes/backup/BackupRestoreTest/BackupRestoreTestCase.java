@@ -1,1 +1,0 @@
-package com.alpharip.staffmod.Prototypes.backup.BackupRestoreTest;public final class BackupRestoreTestCase {private final String name,payload;public BackupRestoreTestCase(String n,String p){if(n==null||n.trim().isEmpty())throw new IllegalArgumentException("Name required.");name=n;payload=p;}public String getName(){return name;}public String getPayload(){return payload;}}

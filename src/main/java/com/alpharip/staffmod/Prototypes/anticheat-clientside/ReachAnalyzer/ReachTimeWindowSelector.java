@@ -1,2 +1,0 @@
-package com.alpharip.staffmod.Prototypes.anticheat_clientside.ReachAnalyzer;
-import java.util.*;public final class ReachTimeWindowSelector {public List<ReachSample> select(List<ReachSample>s,ReachTimeWindow w){if(s==null||w==null)throw new IllegalArgumentException("Samples and window required.");List<ReachSample>o=new ArrayList<ReachSample>();for(ReachSample x:s)if(w.contains(x.getTimestampMillis()))o.add(x);return Collections.unmodifiableList(o);}}

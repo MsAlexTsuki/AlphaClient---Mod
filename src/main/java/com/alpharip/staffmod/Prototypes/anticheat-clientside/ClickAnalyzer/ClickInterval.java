@@ -1,2 +1,0 @@
-package com.alpharip.staffmod.clickanalyzer;
-public final class ClickInterval {private final long start,end,duration;private final int index;public ClickInterval(long s,long e,int i){start=s;end=e;duration=e-s;index=i;}public long getStart(){return start;}public long getEnd(){return end;}public long getDuration(){return duration;}public int getIndex(){return index;}public double getCps(){return duration<=0?0.0D:1000.0D/duration;}}

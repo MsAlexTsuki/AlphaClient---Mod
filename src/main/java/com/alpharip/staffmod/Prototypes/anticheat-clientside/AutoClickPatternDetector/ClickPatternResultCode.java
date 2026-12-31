@@ -1,2 +1,0 @@
-package com.alpharip.staffmod.autoclickpatterndetector;
-public enum ClickPatternResultCode{SUCCESS,INSUFFICIENT_DATA,INVALID_INPUT}

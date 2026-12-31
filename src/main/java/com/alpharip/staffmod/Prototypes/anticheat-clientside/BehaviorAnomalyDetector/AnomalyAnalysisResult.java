@@ -1,3 +1,0 @@
-package com.alpharip.staffmod.behavioranomalydetector;
-/** Immutable analysis envelope with validation and optional evaluation. */
-public final class AnomalyAnalysisResult{private final AnomalyAnalysisStatus status;private final AnomalyValidationResult validation;private final AnomalyEvaluation evaluation;public AnomalyAnalysisResult(AnomalyAnalysisStatus s,AnomalyValidationResult v,AnomalyEvaluation e){status=s;validation=v;evaluation=e;}public AnomalyAnalysisStatus getStatus(){return status;}public AnomalyValidationResult getValidation(){return validation;}public AnomalyEvaluation getEvaluation(){return evaluation;}public boolean isValid(){return validation!=null&&validation.isValid();}}

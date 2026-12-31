@@ -1,1 +1,0 @@
-package com.alpharip.staffmod.prototypes.attackindicator; public final class SystemAttackIndicatorClock implements AttackIndicatorClock { public long now(){return System.currentTimeMillis();} }

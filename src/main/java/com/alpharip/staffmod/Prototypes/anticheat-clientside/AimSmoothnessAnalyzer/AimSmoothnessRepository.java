@@ -1,2 +1,0 @@
-package com.alpharip.staffmod.aimsmoothnessanalyzer; import java.util.List;
-public interface AimSmoothnessRepository {boolean add(AimSmoothnessSample s);List<AimSmoothnessSample> snapshot();void clear();int size();}

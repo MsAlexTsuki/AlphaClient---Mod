@@ -1,3 +1,0 @@
-package com.alpharip.staffmod.automaticreadymessage;
-
-import java.util.ArrayList; import java.util.Collections; import java.util.List; public final class ReadyMessageHistory { private final int limit; private final List<ReadyMessageHistoryEntry> entries=new ArrayList<ReadyMessageHistoryEntry>(); public ReadyMessageHistory(int n){limit=Math.max(1,n);} public synchronized void add(ReadyMessageHistoryEntry e){if(e==null)return;entries.add(e);while(entries.size()>limit)entries.remove(0);} public synchronized List<ReadyMessageHistoryEntry> snapshot(){return Collections.unmodifiableList(new ArrayList<ReadyMessageHistoryEntry>(entries));} public synchronized void clear(){entries.clear();} }

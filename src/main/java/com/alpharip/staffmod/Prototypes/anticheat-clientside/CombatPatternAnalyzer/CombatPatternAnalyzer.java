@@ -1,5 +1,0 @@
-package com.alpharip.staffmod.prototypes.anticheat.combatpattern; import java.util.*;
-public final class CombatPatternAnalyzer {public static final class Event {private final long timestampMillis;private final String type,detail;
- public Event(long t,String y,String d){timestampMillis=t;type=y==null?"":y.trim();detail=d==null?"":d.trim();}public long getTimestampMillis(){return timestampMillis;}public String getType(){return type;}public String getDetail(){return detail;}}
- private final List<Event> events=new ArrayList<Event>();public synchronized void add(Event e){if(e!=null)events.add(e);}public synchronized List<Event> getEvents(){return Collections.unmodifiableList(new ArrayList<Event>(events));}public synchronized void clear(){events.clear();}
- public CombatPatternAnalysis analyze(List<CombatPatternDefinition> p,CombatPatternSettings s){return new CombatPatternService().analyze(getEvents(),p,s);}}

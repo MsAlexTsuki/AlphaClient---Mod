@@ -1,1 +1,0 @@
-package com.alpharip.staffmod.blockbreakanalyzer;import java.util.List;/** Replaceable bounded-history storage contract. */public interface BlockBreakHistory{void add(BlockBreakHistoryEntry e,int limit);List<BlockBreakHistoryEntry> snapshot();void clear();}

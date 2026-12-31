@@ -1,3 +1,0 @@
-package com.alpharip.staffmod.automaticsessionjournal;
-
-public final class SessionRecord { private final String id,title; private final long startedAt; private long endedAt=-1L; private JournalSessionStatus status=JournalSessionStatus.ACTIVE; public SessionRecord(String i,String t,long start){id=i;title=t;startedAt=start;} public String getId(){return id;} public String getTitle(){return title;} public long getStartedAt(){return startedAt;} public long getEndedAt(){return endedAt;} public JournalSessionStatus getStatus(){return status;} public void finish(long t,JournalSessionStatus s){endedAt=t;status=s;} }

@@ -1,2 +1,0 @@
-package com.alpharip.staffmod.autosprint;
-public final class AutoSprintMod { private boolean enabled=true; private final AutoSprintService service=new AutoSprintService(); public boolean isEnabled(){return enabled;} public void setEnabled(boolean v){enabled=v;} public AutoSprintDecision evaluate(AutoSprintInput input){return service.evaluate(input,enabled);} public AutoSprintService getService(){return service;} }

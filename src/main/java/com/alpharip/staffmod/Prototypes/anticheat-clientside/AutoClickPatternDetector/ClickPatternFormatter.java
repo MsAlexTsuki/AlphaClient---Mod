@@ -1,5 +1,0 @@
-package com.alpharip.staffmod.autoclickpatterndetector;
-/** Formats factual analysis data for a local diagnostic surface. */
-public final class ClickPatternFormatter{
- public String format(ClickPatternResult r){if(r==null)return "No click-pattern result supplied.";if(!r.isAccepted())return "Analysis rejected: "+r.getMessage();ClickPatternAnalysis a=r.getAnalysis();ClickPatternStatistics s=a.getStatistics();return "Click timing analysis\nClassification: "+a.getClassification()+"\nTimestamps: "+r.getEvidence().getTimestampCount()+"\nIntervals: "+s.getCount()+"\nMean / median: "+s.getMeanMillis()+" / "+s.getMedianMillis()+" ms\nMinimum / maximum: "+s.getMinimumMillis()+" / "+s.getMaximumMillis()+" ms\nStandard deviation: "+s.getStandardDeviationMillis()+" ms\nCoefficient of variation: "+s.getCoefficientOfVariation()+"\nShort-interval bursts: "+a.getBursts().size()+"\nData sufficiency: "+r.getConfidence().getScore()+"/100 ("+r.getConfidence().getExplanation()+")\nTiming description only; not a cheating determination.";}
-}

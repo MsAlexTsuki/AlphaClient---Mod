@@ -1,1 +1,0 @@
-package com.alpharip.staffmod.authoritydelegation; public enum DelegationStatus{PENDING,APPROVED,REJECTED,REVOKED,EXPIRED}

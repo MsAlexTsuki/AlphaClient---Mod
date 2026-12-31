@@ -1,3 +1,0 @@
-package com.alpharip.staffmod.alphadetectionlaboratory;
-
-import java.util.List; public final class ExperimentStatistics { private final int totalRuns,successfulRuns,failedRuns,totalObservations; private final double successRate; public ExperimentStatistics(List<ExperimentRun> runs){int ok=0,obs=0;for(ExperimentRun r:runs){if(r.isSuccessful())ok++;obs+=r.getObservationCount();}totalRuns=runs.size();successfulRuns=ok;failedRuns=totalRuns-ok;totalObservations=obs;successRate=totalRuns==0?0.0D:(double)ok/totalRuns;} public int getTotalRuns(){return totalRuns;} public int getSuccessfulRuns(){return successfulRuns;} public int getFailedRuns(){return failedRuns;} public int getTotalObservations(){return totalObservations;} public double getSuccessRate(){return successRate;} }

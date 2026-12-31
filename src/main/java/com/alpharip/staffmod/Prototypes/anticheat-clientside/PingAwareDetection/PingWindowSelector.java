@@ -1,2 +1,0 @@
-package com.alpharip.staffmod.Prototypes.anticheat_clientside.PingAwareDetection;
-import java.util.*;public final class PingWindowSelector {public List<PingSample> select(PingAnalysisResult r,PingWindow w){if(r==null||w==null||!r.isValid())throw new IllegalArgumentException("Valid result and window required");if(w.getToExclusive()>r.getSamples().size())throw new IllegalArgumentException("Window exceeds sample count");return Collections.unmodifiableList(new ArrayList<PingSample>(r.getSamples().subList(w.getFromInclusive(),w.getToExclusive())));}}

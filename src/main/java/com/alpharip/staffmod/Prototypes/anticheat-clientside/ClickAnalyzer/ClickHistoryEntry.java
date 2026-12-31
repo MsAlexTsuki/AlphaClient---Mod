@@ -1,2 +1,0 @@
-package com.alpharip.staffmod.clickanalyzer;
-public final class ClickHistoryEntry {private final String sessionId;private final long analyzedAt;private final ClickAnalysis analysis;public ClickHistoryEntry(String id,long t,ClickAnalysis a){sessionId=id;analyzedAt=t;analysis=a;}public String getSessionId(){return sessionId;}public long getAnalyzedAt(){return analyzedAt;}public ClickAnalysis getAnalysis(){return analysis;}}

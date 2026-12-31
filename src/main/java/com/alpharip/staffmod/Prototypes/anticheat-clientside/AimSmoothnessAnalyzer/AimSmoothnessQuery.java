@@ -1,2 +1,0 @@
-package com.alpharip.staffmod.aimsmoothnessanalyzer; public final class AimSmoothnessQuery {
- private final Long from,to;public AimSmoothnessQuery(Long f,Long t){from=f;to=t;}public Long getFrom(){return from;}public Long getTo(){return to;}}

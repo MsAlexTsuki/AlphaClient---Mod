@@ -1,2 +1,0 @@
-package com.alpharip.staffmod.Prototypes.anticheat_clientside.PacketTimingDistribution;
-import java.math.BigDecimal;public final class PacketTimingOutlier {private final int index;private final BigDecimal value,lower,upper;public PacketTimingOutlier(int i,BigDecimal v,BigDecimal l,BigDecimal u){index=i;value=v;lower=l;upper=u;}public int getIndex(){return index;}public BigDecimal getValue(){return value;}public BigDecimal getLowerBound(){return lower;}public BigDecimal getUpperBound(){return upper;}}

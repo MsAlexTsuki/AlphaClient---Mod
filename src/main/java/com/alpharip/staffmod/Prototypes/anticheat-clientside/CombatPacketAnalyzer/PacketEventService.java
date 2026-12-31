@@ -1,2 +1,0 @@
-package com.alpharip.staffmod.prototypes.anticheat.packet; import java.util.*;
-public final class PacketEventService {public PacketEventAnalysis analyze(List<CombatPacketAnalyzer.CombatPacketEvent> es,PacketEventQuery q){return new PacketEventAnalyzer().analyze(es,q);}}
