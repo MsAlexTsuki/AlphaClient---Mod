@@ -1,5 +1,7 @@
 package com.alpharip.staffmod.Prototypes.BreadcrumbPathRecorder;
 
+import com.alpharip.staffmod.staffops.ideas.BreadcrumbPathRecorder;
+
 /** Composition root for the standalone breadcrumb recorder prototype. */
 public final class BreadcrumbRecorderModule {
     private final BreadcrumbPathRecorder legacySettings;

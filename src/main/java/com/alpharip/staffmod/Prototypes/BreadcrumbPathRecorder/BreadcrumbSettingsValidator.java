@@ -1,5 +1,7 @@
 package com.alpharip.staffmod.Prototypes.BreadcrumbPathRecorder;
 
+import com.alpharip.staffmod.staffops.ideas.BreadcrumbPathRecorder;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
