@@ -1,34 +1,60 @@
 package com.alpharip.staffmod.Prototypes.BlockAttacks;
-import java.util.*;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
 /** Thread-safe ordered rule registry. Higher priority rules are evaluated first. */
 public final class AttackRestrictionRegistry {
-    private final Map<String, AttackRestrictionRule> rules=new LinkedHashMap<String, AttackRestrictionRule>();
-    private final AttackRuleValidator validator=new AttackRuleValidator();
-    public synchronized AttackRuleValidation register(AttackRestrictionRule r) {
-        AttackRuleValidation v=validator.validate(r);
-        if(!v.isValid())return v;
-        if(rules.containsKey(r.getId()))return new AttackRuleValidation(Collections.singletonList("Duplicate rule ID: "+r.getId()));
-        rules.put(r.getId(), r);
-        return v;
+    private final Map<String, AttackRestrictionRule> rules =
+            new LinkedHashMap<String, AttackRestrictionRule>();
+    private final AttackRuleValidator validator = new AttackRuleValidator();
+
+    public synchronized AttackRuleValidation register(AttackRestrictionRule rule) {
+        AttackRuleValidation validation = validator.validate(rule);
+        if (!validation.isValid()) {
+            return validation;
+        }
+        if (rules.containsKey(rule.getId())) {
+            return new AttackRuleValidation(Collections.singletonList(
+                    "Duplicate rule ID: " + rule.getId()));
+        }
+
+        rules.put(rule.getId(), rule);
+        return validation;
     }
-    public synchronized boolean replace(AttackRestrictionRule r) {
-        if(!validator.validate(r).isValid()||!rules.containsKey(r.getId()))return false;
-        rules.put(r.getId(), r);
+
+    public synchronized boolean replace(AttackRestrictionRule rule) {
+        if (!validator.validate(rule).isValid() || !rules.containsKey(rule.getId())) {
+            return false;
+        }
+        rules.put(rule.getId(), rule);
         return true;
     }
+
     public synchronized boolean remove(String id) {
-        return rules.remove(id)!=null;
+        return id != null && rules.remove(id) != null;
     }
+
     public synchronized List<AttackRestrictionRule> ordered() {
-        List<AttackRestrictionRule>out=new ArrayList<AttackRestrictionRule>(rules.values());
-        Collections.sort(out, new Comparator<AttackRestrictionRule>() {
-            public int compare(AttackRestrictionRule a, AttackRestrictionRule b) {
-                return Integer.compare(b.getPriority(), a.getPriority());
+        List<AttackRestrictionRule> result =
+                new ArrayList<AttackRestrictionRule>(rules.values());
+        Collections.sort(result, new Comparator<AttackRestrictionRule>() {
+            @Override
+            public int compare(AttackRestrictionRule first, AttackRestrictionRule second) {
+                int priorityOrder = Integer.compare(second.getPriority(), first.getPriority());
+                if (priorityOrder != 0) {
+                    return priorityOrder;
+                }
+                return first.getId().compareTo(second.getId());
             }
-        }
-        );
-        return Collections.unmodifiableList(out);
+        });
+        return Collections.unmodifiableList(result);
     }
+
     public synchronized void clear() {
         rules.clear();
     }
