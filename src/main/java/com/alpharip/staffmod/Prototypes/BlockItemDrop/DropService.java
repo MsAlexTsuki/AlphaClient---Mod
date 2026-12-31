@@ -2,7 +2,7 @@ package com.alpharip.staffmod.prototypes.blockitemdrop;
 
 /** Coordinates drop policy evaluation, bypass permissions, cooldown and audit logging. */
 public final class DropService {
-    private final DropSettings settings;
+    private DropSettings settings;
     private final DropEvaluator evaluator;
     private final DropPermission permission;
     private final DropAuditLog audit;
@@ -61,6 +61,18 @@ public final class DropService {
         DropResult result = evaluator.evaluate(context, settings.isDefaultAllow());
         recordAudit(context, result);
         return result;
+    }
+
+    public synchronized void updateSettings(DropSettings replacement) {
+        if (replacement == null) {
+            throw new IllegalArgumentException("Drop settings are required.");
+        }
+        settings = replacement;
+        limiter.setIntervalMillis(replacement.getCooldownMillis());
+    }
+
+    public synchronized DropSettings getSettings() {
+        return settings;
     }
 
     private void recordAudit(DropContext context, DropResult result) {
