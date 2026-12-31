@@ -8,6 +8,19 @@ This changelog records concrete code, modules, prototypes, UI, commands, support
 
 ### 2026-12-31
 
+#### BlockBreaking — readable source and policy pipeline remediation
+- Reformatted the supporting Java classes into readable, multi-line source while leaving the original `BlockBreaking.java` compatibility class unchanged.
+- **BlockBreakSettings.java** — Adds validated cooldown configuration while retaining the existing enablement, fallback, audit, and history settings.
+- **BlockBreakService.java** — Wires the existing rate limiter into evaluation, applies caller-supplied bypass permission, clears cooldown state with history, and restores validated rule/history snapshots.
+- **BlockBreakReason.java** — Adds an explicit permission-bypass outcome.
+- **BlockBreakModule.java** — Exposes permission-aware evaluation, permission-checked profile activation, and snapshot save/restore through the existing module abstractions.
+- **BlockBreakProfile.java** — Validates required profile ID, name, and rule collection before storing an immutable copy.
+- **BlockBreakPersistenceService.java** — Validates the service reference before saving a complete snapshot.
+- Updated the dedicated README to describe the connected cooldown, bypass, profile, and persistence paths.
+- The permission provider and event adapter remain caller-supplied. Region membership still arrives through the normalized context; no Forge event registration, concrete Minecraft adapter, durable storage, UI, Supabase, AlphaClient Core, or AlphaLauncher integration was added. Compilation, automated tests, Java 8/Forge compatibility, and in-game behavior remain unverified.
+
+
+
 #### BlockAttacks — policy, profile, permission, and persistence flow remediation
 - Reformatted the supporting Java classes into readable, multi-line source while leaving the original `BlockAttacks.java` compatibility class unchanged.
 - **AttackContext.java** — Adds explicit context validity checks for required attacker/target identities and non-negative timestamps.
