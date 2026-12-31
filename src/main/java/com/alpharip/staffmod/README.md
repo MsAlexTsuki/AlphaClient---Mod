@@ -11,8 +11,8 @@ The previous repository-root `Prototypes/` directory has been moved into `src/ma
 This document is the implementation checklist for Java prototype source in `src/main/java/com/alpharip/staffmod/Prototypes/` on branch `mod-ideas`.
 
 - Scope inspected: the complete `src/main/java/com/alpharip/staffmod/Prototypes/` tree on `mod-ideas`.
-- Last recorded inventory: **930 Java files across 78 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`. This total was not recalculated during this README correction.
-- Last recorded branch source inventory: **2,872 Java files** in total — 930 in `Prototypes/`, 1483 in `staffops/ideas/`, 458 in `staffops/done/`, and the separate root `StaffMod.java`. This total was not recalculated during this README correction.
+- Current inventory: **4,672 Java files across 162 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`, counted from the current recursive Git tree.
+- Current branch source inventory: **6,376 Java files** — 4,672 in `Prototypes/`, 1,246 in `staffops/ideas/`, and 458 in `staffops/done/`. No Java files are present directly at the `staffmod/` package root.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
