@@ -15,10 +15,10 @@ A standalone, caller-driven foundation for recording, managing, reviewing, and e
 - **MomentMarkerIssue.java** — Stable validation issue code and readable message.
 - **MomentMarkerValidation.java** — Immutable validation result and issue list.
 - **MomentMarkerValidator.java** — Validates required entry, positive ID/sequence, and non-empty normalized label without imposing timestamp/gameplay assumptions.
-- **MomentMarkerStore.java** — Storage interface for saving, loading, and clearing snapshots.
+- **MomentMarkerStore.java** — Storage interface for saving, loading the latest snapshot, and clearing storage.
 - **InMemoryMomentMarkerStore.java** — Synchronized process-local latest-snapshot implementation.
 - **MomentMarkerResult.java** — Consistent result object for successful and rejected operations.
-- **MomentMarkerService.java** — Thread-safe caller-driven mark, remove-by-ID, remove-by-index, clear, snapshot, latest-snapshot retrieval, and inclusive timestamp-range lookup.
+- **MomentMarkerService.java** — Restores and validates an existing stored snapshot at construction, maintains unique IDs/revisions, and persists candidate snapshots before publishing mark/remove/clear changes to live state. It also provides inclusive timestamp-range lookup.
 - **MomentMarkerViewModel.java** — Renderer-neutral row containing marker ID, timestamp, label, and display text.
 - **MomentMarkerViewModelFactory.java** — Converts snapshots to immutable presentation rows.
 - **MomentMarkerExportFormatter.java** — Produces escaped tab-separated text for manual export; it does not write files or send data.
@@ -38,4 +38,4 @@ String exportText = new MomentMarkerExportFormatter().format(snapshot);
 ```
 
 ## Boundaries and verification
-No automatic highlight detection, gameplay event observation, replay/recorder integration, clip capture, screenshot capture, Forge listener, Mixin, HUD/GUI, keybind, file persistence, Supabase, network service, AlphaClient Core, `development`, Alpha Launcher, rank, or permission integration is included. Storage is in-memory only. Compilation, automated tests, Java 8 compatibility, and integration behavior have not been verified.
+No automatic highlight detection, gameplay event observation, replay/recorder integration, clip capture, screenshot capture, Forge listener, Mixin, HUD/GUI, keybind, file persistence, Supabase, network service, AlphaClient Core, `development`, Alpha Launcher, rank, or permission integration is included. The included store is in-memory only; the service can restore from a store that supplies a prior snapshot. Compilation, automated tests, Java 8 compatibility, and integration behavior have not been verified.
