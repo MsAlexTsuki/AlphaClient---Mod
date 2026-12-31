@@ -5388,3 +5388,27 @@ Created `Prototypes/anticheat-clientside/VehicleMovementAnalyzer/` with eleven J
 - Removed the original `SourceIdeas/anticheat Client-Side/VehicleMovementAnalyzer.java` after preserving its public API and behavior in the expanded prototype.
 
 The original source stores generic finite doubles only. It does not supply vehicle identity, vehicle type, player or vehicle coordinates, timestamps, motion vectors, mount state, packet events, movement units or a detection algorithm. The prototype therefore does not infer vehicle movement, model legitimate vehicle behavior, define speed thresholds, identify anomalies or classify cheating. No live Minecraft/Forge hooks, packet interception, GUI/HUD, persistence, Supabase, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency and in-game behavior have not been verified.
+
+
+## VelocityAnalyzer — Expanded timestamped 3D vector analysis prototype
+
+Created `Prototypes/anticheat-clientside/VelocityAnalyzer/` with eleven Java files and a dedicated README.
+
+- **VelocityAnalyzer.java** — Preserves the original public final class and nested `Observation` class, including the original constructor, timestamp/X/Y/Z getters and `magnitude()` implementation. Preserves synchronized `add`, `getObservations` and `clear`: null observations are ignored, every non-null observation is retained, retrieval returns an unmodifiable defensive copy in insertion order, and clear empties the collection. Adds `createSnapshot()` and `analyze(settings)` as additive entry points. Collection-time acceptance behavior is not tightened.
+- **VelocityObservationSnapshot.java** — Creates an immutable defensive copy of the observation list and preserves insertion order. The nested observation objects are themselves immutable, so the snapshot provides a stable analysis input.
+- **VelocityAnalysisSettings.java** — Adds a configurable maximum observation count for one analysis run. This bounds processing without inventing a legitimate velocity ceiling or detector threshold.
+- **VelocityAnalysisIssue.java** — Represents a structured diagnostic with a stable issue code, explanatory message and optional observation index. Request-level issues use index -1.
+- **VelocityAnalysisValidation.java** — Stores validation diagnostics in an immutable collection and exposes the overall validity state.
+- **VelocityObservationValidator.java** — Checks required snapshot/settings inputs, a positive observation limit, configured count bounds, null entries, finite X/Y/Z components and strictly increasing timestamps for interval analysis. These checks apply only to the new analysis pipeline; the original collector continues accepting its original broader input set.
+- **VelocityObservationSample.java** — Wraps each supplied observation with its zero-based insertion index, timestamp, vector components and original Euclidean magnitude calculation.
+- **VelocityInterval.java** — Describes each adjacent observation pair with source indexes, elapsed milliseconds, component-wise X/Y/Z changes, magnitude change and Euclidean magnitude of the vector change. It does not assign physical units or infer acceleration from an unspecified sampling/model context.
+- **VelocityAnalysisStatistics.java** — Stores observation count and descriptive minimum, maximum, arithmetic mean, median and population standard deviation of vector magnitudes.
+- **VelocityAnalysisResult.java** — Bundles validation, indexed samples, adjacent vector intervals and descriptive statistics. Returned sample and interval collections are immutable defensive copies; invalid input produces no analysis payload.
+- **VelocityAnalysisService.java** — Coordinates validation-gated analysis, creates indexed samples, calculates adjacent vector changes and descriptive magnitude statistics, and formats a readable report containing validation diagnostics and an explicit statement that no cheat verdict is produced.
+
+- Added a dedicated README describing all eleven Java files, the preserved API, example usage, analysis semantics, interpretation boundaries and verification status.
+- Updated the central StaffMod README and the client-side anti-cheat category README.
+- Updated the remaining SourceIdeas Java-file count from one to zero.
+- Removed the original `SourceIdeas/anticheat Client-Side/VelocityAnalyzer.java` after preserving its public API and behavior in the expanded prototype.
+
+The source provides timestamped X/Y/Z values but does not define their units, coordinate frame, sampling cadence, provenance, tick rate or legitimate movement constraints. The prototype therefore does not invent expected velocity ranges, game-mode allowances, potion/effect handling, knockback rules, collision handling, vehicle behavior, teleport handling, anomaly thresholds or cheating classifications. No live Minecraft/Forge hooks, packet interception, GUI/HUD, persistence, Supabase, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, timestamp boundary behavior, concurrency and in-game behavior have not been verified.

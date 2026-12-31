@@ -43,7 +43,7 @@ The original `staffops/ideas/anticheat Client-Side/` folder was moved intact to:
 
 `SourceIdeas/anticheat Client-Side/`
 
-It originally contained 63 files. ClickSequenceAnalyzer.java, CombatAwareDetection.java, CombatPacketAnalyzer.java, CombatPatternAnalyzer.java, ContainerInteractionAnalyzer.java and ContainerTimingAnalyzer.java have been expanded into standalone prototypes and removed from SourceIdeas; 1 Java source idea remains, plus this README. Remaining files are retained as source ideas and are not described as production-ready or automatically integrated.
+It originally contained 63 files. ClickSequenceAnalyzer.java, CombatAwareDetection.java, CombatPacketAnalyzer.java, CombatPatternAnalyzer.java, ContainerInteractionAnalyzer.java and ContainerTimingAnalyzer.java have been expanded into standalone prototypes and removed from SourceIdeas; 0 Java source ideas remain; all original Java source ideas in this folder have been expanded into prototypes. Remaining files are retained as source ideas and are not described as production-ready or automatically integrated.
 
 ## Important distinctions
 
@@ -490,3 +490,8 @@ Expanded the original finite-double observation collector into `TeleportMovement
 ## Expanded source idea: VehicleMovementAnalyzer
 
 Expanded the original finite-double observation store into `VehicleMovementAnalyzer/` with eleven Java files and a dedicated README. Preserves the original five-method API: finite values are accepted, NaN and infinities are ignored, insertion order is retained, snapshots are unmodifiable defensive copies, an empty mean returns 0.0, the original sum-then-divide calculation is retained, and reset clears all observations. Adds immutable snapshots, bounded analysis settings, validation diagnostics, indexed samples, adjacent raw differences, descriptive statistics (minimum, maximum, mean, median, population variance, standard deviation and range), immutable results and a report service. The source defines no vehicle entity, coordinates, timestamps, motion model, units or thresholds; values remain opaque numeric observations. No live game collection or cheat verdicts are included. Compilation and runtime behavior are unverified.
+
+
+## Expanded source idea: VelocityAnalyzer
+
+Expanded the original timestamped 3D observation collector into `VelocityAnalyzer/` with eleven Java files and a dedicated README. Preserves the nested `Observation` class, its constructor/getters and original Euclidean `magnitude()` calculation, plus synchronized `add`, `getObservations` and `clear`. Collection still ignores only null observations and retains arbitrary timestamps and coordinates. Adds immutable snapshots, bounded analysis settings, structured validation, indexed vector samples, adjacent vector-change intervals, descriptive magnitude statistics, immutable results and readable reports. The analysis path separately checks finite vector components and strictly increasing timestamps. The source does not define coordinate units, vector provenance, tick rate or legitimate velocity limits. No live game capture or cheat verdict is included. Compilation and runtime behavior are unverified.

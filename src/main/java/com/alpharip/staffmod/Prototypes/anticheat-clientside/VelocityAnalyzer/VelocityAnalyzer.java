@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** Stores supplied velocity observations for review; does not inspect live game events. */
+/** Stores caller-supplied timestamped 3D velocity observations; no live game capture. */
 public final class VelocityAnalyzer {
     public static final class Observation {
         private final long timestampMillis;
@@ -26,9 +26,21 @@ public final class VelocityAnalyzer {
     }
 
     private final List<Observation> observations = new ArrayList<Observation>();
-    public synchronized void add(Observation value) { if (value != null) observations.add(value); }
+    public synchronized void add(Observation value) {
+        if (value != null) { observations.add(value); }
+    }
     public synchronized List<Observation> getObservations() {
         return Collections.unmodifiableList(new ArrayList<Observation>(observations));
     }
     public synchronized void clear() { observations.clear(); }
+
+    /** Creates an immutable snapshot while retaining the legacy collection contract. */
+    public synchronized VelocityObservationSnapshot createSnapshot() {
+        return new VelocityObservationSnapshot(getObservations());
+    }
+
+    /** Runs the optional analysis pipeline on a stable copy of collected observations. */
+    public VelocityAnalysisResult analyze(VelocityAnalysisSettings settings) {
+        return new VelocityAnalysisService().analyze(createSnapshot(), settings);
+    }
 }
