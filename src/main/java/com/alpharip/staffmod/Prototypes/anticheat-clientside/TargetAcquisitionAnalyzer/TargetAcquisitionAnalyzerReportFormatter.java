@@ -1,8 +1,17 @@
 package com.alpharip.staffmod.staffops.ideas;
-/** Readable summary; does not create an automatic cheat verdict. */
+
+/** Formats a plain-text diagnostic summary without making an automatic cheat determination. */
 public final class TargetAcquisitionAnalyzerReportFormatter {
-    public String format(TargetAcquisitionAnalyzerSnapshot s) {
-        if(s==null)return "TargetAcquisitionAnalyzer: no snapshot.";
-        return "TargetAcquisitionAnalyzer summary\nEntries: "+s.getCount()+"\nCaptured: "+s.getCapturedAtMillis()+"\nCaller-supplied data only.";
+    public String format(TargetAcquisitionAnalyzerSnapshot snapshot) {
+        if (snapshot == null) {
+            return "TargetAcquisitionAnalyzer: no snapshot.";
+        }
+
+        StringBuilder report = new StringBuilder();
+        report.append("TargetAcquisitionAnalyzer summary").append('\n');
+        report.append("Entries: ").append(snapshot.getCount()).append('\n');
+        report.append("Captured at (ms): ").append(snapshot.getCapturedAtMillis()).append('\n');
+        report.append("Caller-supplied data only.");
+        return report.toString();
     }
 }
