@@ -1,5 +1,4 @@
 package com.alpharip.staffmod.Prototypes.BedwarsOverlay;
-
 /** Plain-text diagnostics for manual inspection. */
 public final class BedwarsOverlayReportFormatter {
     public String format(BedwarsOverlaySnapshot snapshot, long nowMillis) {
@@ -17,5 +16,7 @@ public final class BedwarsOverlayReportFormatter {
         out.append("Source: caller-supplied; automatic match detection is not connected.");
         return out.toString();
     }
-    private String count(int value) { return value < 0 ? "Unknown" : String.valueOf(value); }
+    private String count(int value) {
+        return value < 0 ? "Unknown" : String.valueOf(value);
+    }
 }
