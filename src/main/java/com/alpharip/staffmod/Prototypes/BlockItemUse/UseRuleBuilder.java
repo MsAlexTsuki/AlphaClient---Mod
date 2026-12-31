@@ -1,2 +1,147 @@
 package com.alpharip.staffmod.prototypes.blockitemuse;
-public final class UseRuleBuilder {String id,name,actor,group,item,world,dimension,region,target,reason;UseItemCategory category;UseGameMode mode;UseAction action;UseHand hand;UsePhase phase;UseTargetType targetType;UseDecision decision=UseDecision.DENY;int min=1,max=Integer.MAX_VALUE,priority;boolean enabled=true;public UseRuleBuilder(String i,String n){id=i;name=n;}public UseRuleBuilder actor(String v){actor=v;return this;}public UseRuleBuilder group(String v){group=v;return this;}public UseRuleBuilder item(String v){item=v;return this;}public UseRuleBuilder world(String v){world=v;return this;}public UseRuleBuilder dimension(String v){dimension=v;return this;}public UseRuleBuilder region(String v){region=v;return this;}public UseRuleBuilder target(String v){target=v;return this;}public UseRuleBuilder category(UseItemCategory v){category=v;return this;}public UseRuleBuilder mode(UseGameMode v){mode=v;return this;}public UseRuleBuilder action(UseAction v){action=v;return this;}public UseRuleBuilder hand(UseHand v){hand=v;return this;}public UseRuleBuilder phase(UsePhase v){phase=v;return this;}public UseRuleBuilder targetType(UseTargetType v){targetType=v;return this;}public UseRuleBuilder decision(UseDecision v){decision=v;return this;}public UseRuleBuilder amount(int a,int b){min=a;max=b;return this;}public UseRuleBuilder priority(int v){priority=v;return this;}public UseRuleBuilder enabled(boolean v){enabled=v;return this;}public UseRuleBuilder reason(String v){reason=v;return this;}public UseRule build(){return new UseRule(id,name,actor,group,item,world,dimension,region,target,category,mode,action,hand,phase,targetType,decision,min,max,priority,enabled,reason);}}
+
+/** Fluent builder for immutable item-use restriction rules. */
+public final class UseRuleBuilder {
+    private final String id;
+    private final String name;
+    private String actor;
+    private String group;
+    private String item;
+    private String world;
+    private String dimension;
+    private String region;
+    private String target;
+    private String reason;
+    private UseItemCategory category;
+    private UseGameMode mode;
+    private UseAction action;
+    private UseHand hand;
+    private UsePhase phase;
+    private UseTargetType targetType;
+    private UseDecision decision = UseDecision.DENY;
+    private int minimumAmount = 1;
+    private int maximumAmount = Integer.MAX_VALUE;
+    private int priority;
+    private boolean enabled = true;
+
+    public UseRuleBuilder(String id, String name) {
+        this.id = id;
+        this.name = name;
+    }
+
+    public UseRuleBuilder actor(String value) {
+        actor = value;
+        return this;
+    }
+
+    public UseRuleBuilder group(String value) {
+        group = value;
+        return this;
+    }
+
+    public UseRuleBuilder item(String value) {
+        item = value;
+        return this;
+    }
+
+    public UseRuleBuilder world(String value) {
+        world = value;
+        return this;
+    }
+
+    public UseRuleBuilder dimension(String value) {
+        dimension = value;
+        return this;
+    }
+
+    public UseRuleBuilder region(String value) {
+        region = value;
+        return this;
+    }
+
+    public UseRuleBuilder target(String value) {
+        target = value;
+        return this;
+    }
+
+    public UseRuleBuilder category(UseItemCategory value) {
+        category = value;
+        return this;
+    }
+
+    public UseRuleBuilder mode(UseGameMode value) {
+        mode = value;
+        return this;
+    }
+
+    public UseRuleBuilder action(UseAction value) {
+        action = value;
+        return this;
+    }
+
+    public UseRuleBuilder hand(UseHand value) {
+        hand = value;
+        return this;
+    }
+
+    public UseRuleBuilder phase(UsePhase value) {
+        phase = value;
+        return this;
+    }
+
+    public UseRuleBuilder targetType(UseTargetType value) {
+        targetType = value;
+        return this;
+    }
+
+    public UseRuleBuilder decision(UseDecision value) {
+        decision = value;
+        return this;
+    }
+
+    public UseRuleBuilder amount(int minimum, int maximum) {
+        minimumAmount = minimum;
+        maximumAmount = maximum;
+        return this;
+    }
+
+    public UseRuleBuilder priority(int value) {
+        priority = value;
+        return this;
+    }
+
+    public UseRuleBuilder enabled(boolean value) {
+        enabled = value;
+        return this;
+    }
+
+    public UseRuleBuilder reason(String value) {
+        reason = value;
+        return this;
+    }
+
+    public UseRule build() {
+        return new UseRule(
+                id,
+                name,
+                actor,
+                group,
+                item,
+                world,
+                dimension,
+                region,
+                target,
+                category,
+                mode,
+                action,
+                hand,
+                phase,
+                targetType,
+                decision,
+                minimumAmount,
+                maximumAmount,
+                priority,
+                enabled,
+                reason);
+    }
+}
