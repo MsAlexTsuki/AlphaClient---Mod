@@ -36,8 +36,17 @@ public final class FileBreadcrumbPathStore implements BreadcrumbPathStore {
             throw new IllegalArgumentException("path is required.");
         }
         loadIfNeeded();
-        paths.put(path.getId(), path);
-        persist();
+        BreadcrumbPath previous = paths.put(path.getId(), path);
+        try {
+            persist();
+        } catch (RuntimeException exception) {
+            if (previous == null) {
+                paths.remove(path.getId());
+            } else {
+                paths.put(path.getId(), previous);
+            }
+            throw exception;
+        }
     }
 
     public synchronized BreadcrumbPath find(String id) {
@@ -52,17 +61,29 @@ public final class FileBreadcrumbPathStore implements BreadcrumbPathStore {
 
     public synchronized boolean delete(String id) {
         loadIfNeeded();
-        if (paths.remove(id) == null) {
+        BreadcrumbPath removed = paths.remove(id);
+        if (removed == null) {
             return false;
         }
-        persist();
-        return true;
+        try {
+            persist();
+            return true;
+        } catch (RuntimeException exception) {
+            paths.put(id, removed);
+            throw exception;
+        }
     }
 
     public synchronized void clear() {
         loadIfNeeded();
+        Map<String, BreadcrumbPath> previous = new LinkedHashMap<String, BreadcrumbPath>(paths);
         paths.clear();
-        persist();
+        try {
+            persist();
+        } catch (RuntimeException exception) {
+            paths.putAll(previous);
+            throw exception;
+        }
     }
 
     private void loadIfNeeded() {
@@ -82,6 +103,9 @@ public final class FileBreadcrumbPathStore implements BreadcrumbPathStore {
                 throw new IOException("Unsupported breadcrumb file version: " + version);
             }
             int pathCount = integer(properties, "path.count");
+            if (pathCount < 0) {
+                throw new IOException("Negative path count in breadcrumb file.");
+            }
             Map<String, BreadcrumbPath> restored = new LinkedHashMap<String, BreadcrumbPath>();
             for (int pathIndex = 0; pathIndex < pathCount; pathIndex++) {
                 BreadcrumbPath path = readPath(properties, pathIndex);

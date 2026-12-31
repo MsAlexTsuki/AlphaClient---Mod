@@ -26,7 +26,8 @@ The existing `staffops/done/WayPoints` feature remains separate. It manages name
 | `BreadcrumbSessionSnapshot.java` | Immutable view of a live or closed session. |
 | `BreadcrumbPathStatistics.java` | Point count, total and horizontal distance, largest segment and duration. |
 | `BreadcrumbPathStore.java` | Storage contract for completed paths. |
-| `InMemoryBreadcrumbPathStore.java` | Synchronized process-local store; not durable across restarts. |
+| `InMemoryBreadcrumbPathStore.java` | Synchronized process-local store for tests and temporary sessions. |
+| `FileBreadcrumbPathStore.java` | Versioned local Properties persistence with validation, rollback on failed writes and atomic replacement; caller supplies the file path. |
 | `BreadcrumbClock.java` | Injectable time-source boundary. |
 | `SystemBreadcrumbClock.java` | Default system wall-clock implementation. |
 | `BreadcrumbPositionSource.java` | Adapter contract for player position and world context. |
@@ -78,7 +79,7 @@ String csv = new BreadcrumbCsvExporter().export(saved);
 - Defaults preserve `enabled=true`, `maximumPoints=500`, and `minimumPointDistance=2.0`.
 - Maximum points is a hard per-session cap. Oldest-first eviction keeps the most recent trail.
 - Minimum distance uses 3D block coordinates. An optional minimum time interval can further reduce sample frequency.
-- A session is bound to its starting server key and dimension. A changed context is rejected; coordinate spaces are never silently mixed.
+- A session is bound to its starting server key, world name and dimension. A changed context is rejected; coordinate spaces are never silently mixed.
 - The first accepted sample is immediate. After resume, the next observation establishes a new distance baseline.
 - Completed paths are immutable. Simplification returns a separate list.
 - GPX maps Minecraft x/z/y into longitude/latitude/elevation-shaped fields for generic interchange only. These are not geographic GPS coordinates.

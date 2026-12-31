@@ -6857,6 +6857,7 @@ Created `Prototypes/BreadcrumbPathRecorder/` with 32 Java files and a dedicated 
 - **BreadcrumbPathStatistics.java** — Point count, total and horizontal distance, largest segment and duration.
 - **BreadcrumbPathStore.java** — Storage contract for completed paths.
 - **InMemoryBreadcrumbPathStore.java** — Synchronized process-local store; not durable across restarts.
+- **FileBreadcrumbPathStore.java** — Versioned local Properties persistence with defensive loading, rollback on failed writes and atomic replacement; the caller supplies the file path.
 - **FileBreadcrumbPathStore.java** — Versioned local Properties persistence with validation, defensive loading and atomic replacement; the caller supplies the file path.
 - **BreadcrumbClock.java** — Injectable time-source boundary.
 - **SystemBreadcrumbClock.java** — Default system wall-clock implementation.
@@ -6876,7 +6877,7 @@ Created `Prototypes/BreadcrumbPathRecorder/` with 32 Java files and a dedicated 
 
 ### Runtime flow and behavior
 
-A caller-provided position source supplies the local player position and world context. The module validates the original configuration and builds immutable settings. The first observation is accepted immediately; later observations must satisfy the configured 3D minimum distance and optional sample interval. Observations from a different server key or dimension are rejected. The point buffer enforces the maximum by evicting oldest samples. Pause/resume/complete/discard are explicit transitions; resume resets the distance baseline so movement while paused cannot create an artificial segment. Completing creates an immutable path and writes it through the storage interface. Query, statistics, simplification and CSV/GPX export operate on saved immutable paths.
+A caller-provided position source supplies the local player position and world context. The module validates the original configuration and builds immutable settings. The first observation is accepted immediately; later observations must satisfy the configured 3D minimum distance and optional sample interval. Observations from a different server key, world name or dimension are rejected. The point buffer enforces the maximum by evicting oldest samples. Pause/resume/complete/discard are explicit transitions; resume resets the distance baseline so movement while paused cannot create an artificial segment. Completing creates an immutable path and writes it through the storage interface. Query, statistics, simplification and CSV/GPX export operate on saved immutable paths.
 
 ### Relationship to existing code and limitations
 

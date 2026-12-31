@@ -22,7 +22,7 @@ This document is the implementation checklist for Java prototype source in `src/
 
 - Scope inspected: the complete `src/main/java/com/alpharip/staffmod/Prototypes/` tree on `mod-ideas`.
 - Current inventory: **4,877 Java files across 165 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`, counted from the current recursive Git tree.
-- Current branch source inventory: **6,574 Java files** — 4,877 in `Prototypes/`, 1,240 in `staffops/ideas/`, and 458 in `staffops/done/`. No Java files are present directly at the `staffmod/` package root.
+- Current branch source inventory: **6,575 Java files** — 4,877 in `Prototypes/`, 1,240 in `staffops/ideas/`, and 458 in `staffops/done/`. No Java files are present directly at the `staffmod/` package root.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -4680,6 +4680,7 @@ Expanded the original configuration-only idea into a standalone route recorder w
 - **BreadcrumbPathStatistics.java** — Point count, total and horizontal distance, largest segment and duration.
 - **BreadcrumbPathStore.java** — Storage contract for completed paths.
 - **InMemoryBreadcrumbPathStore.java** — Synchronized process-local store; not durable across restarts.
+- **FileBreadcrumbPathStore.java** — Versioned local Properties persistence with validation, rollback on failed writes and atomic replacement; caller supplies the file path.
 - **FileBreadcrumbPathStore.java** — Versioned local Properties persistence with validation, defensive loading and atomic replacement; the caller supplies the file path.
 - **BreadcrumbClock.java** — Injectable time-source boundary.
 - **SystemBreadcrumbClock.java** — Default system wall-clock implementation.
@@ -4697,6 +4698,6 @@ Expanded the original configuration-only idea into a standalone route recorder w
 - **BreadcrumbGpxExporter.java** — Exports GPX track XML with UTC timestamps; Minecraft coordinates are placeholders, not GPS coordinates.
 - **BreadcrumbRecorderModule.java** — Composition root wiring settings, service, controller, store and clock.
 
-The recorder preserves the original 500-point / 2-block defaults. It accepts a first sample immediately, filters later observations by distance and optional interval, rejects server/dimension changes, supports pause/resume/complete/discard, and stores immutable completed paths. The cap evicts oldest points first. Existing `staffops/done/WayPoints` files are not changed: WayPoints continues to handle named destinations and manually connected waypoint routes; this prototype records continuous movement.
+The recorder preserves the original 500-point / 2-block defaults. It accepts a first sample immediately, filters later observations by distance and optional interval, rejects server/world/dimension changes, supports pause/resume/complete/discard, and stores immutable completed paths. The cap evicts oldest points first. Existing `staffops/done/WayPoints` files are not changed: WayPoints continues to handle named destinations and manually connected waypoint routes; this prototype records continuous movement.
 
 The store is in-memory only. No Forge tick registration, concrete Minecraft adapter, command, keybind, GUI, HUD renderer, durable persistence, automatic route detection, server upload, Supabase, AlphaClient Core, `development`, AlphaLauncher, rank or staff-permission integration is included. Compilation and in-game behavior have not been verified.
