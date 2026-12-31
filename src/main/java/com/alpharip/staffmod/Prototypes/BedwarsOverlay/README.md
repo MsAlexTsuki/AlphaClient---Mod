@@ -19,7 +19,7 @@ Expands the original BedWars match overlay state holder into a caller-driven mat
 - **BedwarsOverlayResult.java** — Standard update result with success, code, validation, and snapshot.
 - **BedwarsOverlayStore.java** — Save/load/clear storage boundary.
 - **InMemoryBedwarsOverlayStore.java** — Synchronized process-local latest-snapshot storage.
-- **BedwarsOverlayService.java** — Caller-driven enable, start, bed-count update, kill recording, team-status update, finish, reset, snapshot, and retrieval operations. Candidate updates are validated and persisted before they replace the live state; invalid timestamps and counter overflow leave the prior state unchanged.
+- **BedwarsOverlayService.java** — Caller-driven enable, start, bed-count update, kill recording, team-status update, finish, reset, snapshot, and retrieval operations. It restores and validates the latest stored snapshot on construction, exposes an explicit reload operation, persists candidate updates before changing live state, and rejects invalid timestamps, counter overflow, and revision overflow.
 - **BedwarsOverlayViewModel.java** — Renderer-neutral visibility and display-string model.
 - **BedwarsOverlayViewModelFactory.java** — Converts validated snapshots into display values, formats elapsed time, and respects display switches.
 - **BedwarsOverlayReportFormatter.java** — Readable text report that identifies the data as caller-supplied.
