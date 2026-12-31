@@ -5445,3 +5445,35 @@ Created `Prototypes/anticheat-clientside/VelocityAnalyzer/` with eleven Java fil
 - Removed the original `SourceIdeas/anticheat Client-Side/VelocityAnalyzer.java` after preserving its public API and behavior in the expanded prototype.
 
 The source provides timestamped X/Y/Z values but does not define their units, coordinate frame, sampling cadence, provenance, tick rate or legitimate movement constraints. The prototype therefore does not invent expected velocity ranges, game-mode allowances, potion/effect handling, knockback rules, collision handling, vehicle behavior, teleport handling, anomaly thresholds or cheating classifications. No live Minecraft/Forge hooks, packet interception, GUI/HUD, persistence, Supabase, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, timestamp boundary behavior, concurrency and in-game behavior have not been verified.
+
+
+#### BanManager — structured ban-record management prototype
+
+Expanded the original string-only `staffops/ideas/BanManager.java` foundation into a 20-file standalone prototype under `Prototypes/BanManager/`, with a dedicated README.
+
+- **BanManager.java** — Preserves the original public class in its original `com.alpharip.staffmod.staffops.ideas` package and retains all five original methods: `isEnabled()`, `setEnabled(boolean)`, `addRecord(String)`, `getRecords()` and `clearRecords()`. The enabled flag still defaults to true. Null and blank strings are still ignored, accepted strings remain unchanged and insertion-ordered, retrieval remains an unmodifiable defensive copy, and clearing the legacy collection remains local to that collection. Adds `getService()` as an additive entry point to the structured prototype.
+- **BanDuration.java** — Models permanent and positive temporary durations explicitly. Temporary durations use seconds; expiry calculation guards negative creation times and arithmetic overflow.
+- **BanRecordStatus.java** — Defines the record lifecycle states `ACTIVE`, `REVOKED` and `EXPIRED`.
+- **BanRequest.java** — Captures caller-supplied record ID, target ID/name, reason, actor ID, duration and creation timestamp without inferring identity or policy.
+- **BanRecord.java** — Holds the immutable request, current lifecycle status, update timestamp, last actor and note. Provides immutable status-transition creation and duration/expiry accessors.
+- **BanManagerSettings.java** — Defines the maximum structured-record count and provides a bounded default setting.
+- **BanManagerIssue.java** — Represents a stable validation code and readable diagnostic message.
+- **BanManagerValidation.java** — Exposes validation issues as an immutable list and reports whether the request is valid.
+- **BanManagerValidator.java** — Validates required IDs, target name, reason, actor, duration and non-negative creation timestamp. It deliberately does not invent punishment durations or offence rules.
+- **BanRepository.java** — Defines the storage interface so the in-memory implementation can later be replaced by an approved persistent adapter.
+- **InMemoryBanRepository.java** — Implements synchronized insertion-ordered storage, ID lookup, immutable snapshots and clearing. Records remain process-local.
+- **BanAuditEntry.java** — Captures the record ID, action, actor ID, detail and timestamp for one management event.
+- **BanAuditLog.java** — Defines the audit append and snapshot interface.
+- **InMemoryBanAuditLog.java** — Implements a synchronized bounded audit list with immutable snapshot retrieval.
+- **BanQuery.java** — Defines optional exact-match filters for lifecycle status, target ID and creating actor ID.
+- **BanSnapshot.java** — Captures an immutable list of records with the caller-supplied capture timestamp.
+- **BanSummary.java** — Calculates total, active, revoked, expired and permanent-record counts from a snapshot.
+- **BanManagerResult.java** — Returns operation success, stable result code, readable message and optional record/validation details.
+- **BanManagerService.java** — Coordinates request validation, duplicate-ID protection, record-capacity checks, local record creation, manual revocation, caller-triggered expiry processing, exact-match queries, summaries and audit entries. Expiry is processed only when an external caller invokes `expireDue`; no scheduler is installed.
+- **BanReportFormatter.java** — Produces a readable plain-text snapshot report with aggregate counts and per-record details.
+
+- Added a dedicated README describing all 20 Java files, preserved API behavior, example usage, record lifecycle, storage boundaries and verification status.
+- Updated the central StaffMod README with the complete file inventory and prototype boundaries.
+- Deleted the original `staffops/ideas/BanManager.java` after retaining its public class/package and all original public methods in the compatibility facade.
+
+The structured service manages local records only. It does not issue server bans, prevent logins, revoke live punishments, execute moderation commands, or provide an automatic expiry scheduler. No Minecraft/Forge hooks, GUI/HUD, packet interception, staff permission changes, default punishment policy, appeals, persistent database, Supabase, AlphaClient Core, `development`, or Alpha Launcher integration was added. The repository and audit log are in-memory only. Compilation, automated tests, Java 8/Forge compatibility and runtime behavior have not been verified.
