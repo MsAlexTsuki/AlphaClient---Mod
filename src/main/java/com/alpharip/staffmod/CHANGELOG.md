@@ -8,6 +8,16 @@ This changelog records concrete code, modules, prototypes, UI, commands, support
 
 ### 2026-12-31
 
+#### BlockCounterHud — readable source and state consistency remediation
+- Reformatted the supporting Java classes into readable, multi-line source while leaving the original `BlockCounterHud.java` compatibility class unchanged.
+- **BlockCounterService.java** — Rejects snapshots with invalid timestamps/ticks, prevents sequence overflow, exposes validated settings updates, rebuilds aggregates from restored inventory data, and clears stale history after restoration.
+- **BlockCounterModule.java** — Adds a settings update path that persists validated settings and applies them to the live service; loading an empty in-memory snapshot store is now a safe no-op.
+- **BlockCounterSettingsService.java** — Keeps validation before settings persistence.
+- Updated the dedicated README to describe the settings and snapshot lifecycle.
+- The inventory adapter, visibility context, and renderer remain framework-neutral contracts. The prototype does not include actual Minecraft inventory capture, Forge event registration, HUD drawing integration, durable storage, Supabase, AlphaClient Core, or AlphaLauncher integration. Compilation, automated tests, Java 8/Forge compatibility, and in-game rendering remain unverified.
+
+
+
 #### BlockContainerAccess — readable source and connected policy controls
 - Reformatted the supporting Java classes into readable, multi-line source while leaving the original `BlockContainerAccess.java` compatibility class unchanged.
 - **ContainerAccessPolicy.java** — Adds a backward-compatible cooldown setting with zero cooldown as the default.
