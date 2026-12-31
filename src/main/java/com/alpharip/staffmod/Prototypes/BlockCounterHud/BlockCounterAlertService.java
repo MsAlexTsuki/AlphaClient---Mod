@@ -19,14 +19,16 @@ public final class BlockCounterAlertService {
             return Collections.unmodifiableList(alerts);
         }
 
-        for (Map.Entry<String, Integer> entry : current.getByItem().entrySet()) {
-            Integer previousValue = previous.getByItem().get(entry.getKey());
-            int oldCount = previousValue == null ? 0 : previousValue.intValue();
-            int newCount = entry.getValue().intValue();
+        for (Map.Entry<String, Integer> entry : previous.getByItem().entrySet()) {
+            String itemId = entry.getKey();
+            Integer currentValue = current.getByItem().get(itemId);
+            int oldCount = entry.getValue() == null ? 0 : entry.getValue().intValue();
+            int newCount = currentValue == null ? 0 : currentValue.intValue();
+
             if (oldCount > settings.getWarningThreshold()
                     && newCount <= settings.getWarningThreshold()) {
                 alerts.add(new BlockCounterAlert(
-                        entry.getKey(),
+                        itemId,
                         "Block count reached warning threshold.",
                         newCount,
                         now));
