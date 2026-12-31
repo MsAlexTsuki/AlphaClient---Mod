@@ -2,11 +2,11 @@ package com.alpharip.staffmod.staffops.ideas;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.HashSet;
 
 /** Deterministic greedy clustering by Jaccard feature similarity. */
 public final class PlayerBehaviorClusteringService {
@@ -24,8 +24,13 @@ public final class PlayerBehaviorClusteringService {
     }
 
     public PlayerBehaviorClusteringService(PlayerBehaviorClustering clustering, double threshold) {
-        if (clustering == null || threshold < 0.0D || threshold > 1.0D) {
-            throw new IllegalArgumentException("Clustering engine and threshold from 0 to 1 are required.");
+        if (clustering == null
+                || Double.isNaN(threshold)
+                || Double.isInfinite(threshold)
+                || threshold < 0.0D
+                || threshold > 1.0D) {
+            throw new IllegalArgumentException(
+                    "Clustering engine and finite threshold from 0 to 1 are required.");
         }
         this.clustering = clustering;
         this.threshold = threshold;
@@ -35,8 +40,10 @@ public final class PlayerBehaviorClusteringService {
         if (profile == null) {
             return null;
         }
+
         profiles.put(profile.getPlayerId(), profile);
         recluster();
+
         String clusterId = clusterByPlayer.get(profile.getPlayerId());
         PlayerBehaviorProfile representative = representatives.get(clusterId);
         double score = representative == null ? 0.0D : similarity(profile, representative);
@@ -76,6 +83,7 @@ public final class PlayerBehaviorClusteringService {
         for (PlayerBehaviorProfile profile : profiles.values()) {
             PlayerBehaviorProfile best = null;
             double bestScore = -1.0D;
+
             for (PlayerBehaviorProfile representative : representatives.values()) {
                 double score = similarity(profile, representative);
                 if (score > bestScore) {
@@ -91,6 +99,7 @@ public final class PlayerBehaviorClusteringService {
                 clusterId = profile.getPlayerId();
                 representatives.put(clusterId, profile);
             }
+
             clusterByPlayer.put(profile.getPlayerId(), clusterId);
             clustering.assign(clusterId, profile.getPlayerId());
         }
@@ -100,10 +109,15 @@ public final class PlayerBehaviorClusteringService {
         if (first.getFeatures().isEmpty() && second.getFeatures().isEmpty()) {
             return 1.0D;
         }
+
         Set<String> intersection = new HashSet<String>(first.getFeatures());
         intersection.retainAll(second.getFeatures());
+
         Set<String> union = new HashSet<String>(first.getFeatures());
         union.addAll(second.getFeatures());
-        return union.isEmpty() ? 0.0D : (double) intersection.size() / (double) union.size();
+
+        return union.isEmpty()
+                ? 0.0D
+                : (double) intersection.size() / (double) union.size();
     }
 }
