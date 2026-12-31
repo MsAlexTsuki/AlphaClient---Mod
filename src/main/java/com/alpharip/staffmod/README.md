@@ -4287,7 +4287,7 @@ Expanded the original item-drop record foundation into a standalone policy proto
 - `DropProfile.java` — Stores a named immutable collection of item-drop rules.
 - `DropProfileApplier.java` — Replaces active rules with the selected profile's rule set.
 - `DropProfileManager.java` — Registers unique profiles and provides synchronized retrieval, removal, and immutable listing.
-- `DropProfileService.java` — Validates and activates a stored profile without partially applying invalid profiles.
+- `DropProfileService.java` — Requires management permission and validates profiles before atomic activation.
 - `DropProfileValidator.java` — Validates profile identity, contained rules, and duplicate rule IDs.
 - `DropRateLimiter.java` — Applies a configurable per-actor/item/action interval, rejects timestamp rollback, and resets when its interval changes.
 - `DropReason.java` — Implements the DropReason component of the item-drop policy system.
