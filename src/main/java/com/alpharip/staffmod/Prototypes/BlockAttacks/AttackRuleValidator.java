@@ -1,14 +1,26 @@
 package com.alpharip.staffmod.Prototypes.BlockAttacks;
-import java.util.*;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Validates the identity, decision and explanation of an attack rule. */
 public final class AttackRuleValidator {
-    public AttackRuleValidation validate(AttackRestrictionRule r) {
-        List<String>e=new ArrayList<String>();
-        if(r==null)e.add("Rule is required.");
-        else {
-            if(r.getId()==null||r.getId().trim().isEmpty())e.add("Rule ID is required.");
-            if(r.getDecision()==null)e.add("Decision is required.");
-            if(r.getReason()==null||r.getReason().trim().isEmpty())e.add("Reason is required.");
+    public AttackRuleValidation validate(AttackRestrictionRule rule) {
+        List<String> errors = new ArrayList<String>();
+        if (rule == null) {
+            errors.add("Rule is required.");
+            return new AttackRuleValidation(errors);
         }
-        return new AttackRuleValidation(e);
+
+        if (rule.getId() == null || rule.getId().trim().isEmpty()) {
+            errors.add("Rule ID is required.");
+        }
+        if (rule.getDecision() == null) {
+            errors.add("Decision is required.");
+        }
+        if (rule.getReason() == null || rule.getReason().trim().isEmpty()) {
+            errors.add("Reason is required.");
+        }
+        return new AttackRuleValidation(errors);
     }
 }
