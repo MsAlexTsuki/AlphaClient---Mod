@@ -30,6 +30,7 @@ public final class CombatAnomalyDashboardService {
         if (event == null) {
             return false;
         }
+
         dashboard.increment(event.getType());
         events.add(event);
         while (events.size() > historyLimit) {
@@ -38,15 +39,16 @@ public final class CombatAnomalyDashboardService {
         return true;
     }
 
+    /** Returns newest-first results, including when no filter is supplied. */
     public synchronized List<CombatAnomalyEvent> query(CombatAnomalyQuery query) {
-        if (query == null) {
-            return Collections.unmodifiableList(new ArrayList<CombatAnomalyEvent>(events));
-        }
         List<CombatAnomalyEvent> result = new ArrayList<CombatAnomalyEvent>();
-        for (int index = events.size() - 1; index >= 0 && result.size() < query.getLimit(); index--) {
+        for (int index = events.size() - 1; index >= 0; index--) {
             CombatAnomalyEvent event = events.get(index);
-            if (query.matches(event)) {
+            if (query == null || query.matches(event)) {
                 result.add(event);
+                if (query != null && result.size() >= query.getLimit()) {
+                    break;
+                }
             }
         }
         return Collections.unmodifiableList(result);
@@ -55,11 +57,15 @@ public final class CombatAnomalyDashboardService {
     public synchronized CombatAnomalyStatistics statistics() {
         Map<String, Integer> byType = new HashMap<String, Integer>();
         Set<String> players = new HashSet<String>();
+
         for (CombatAnomalyEvent event : events) {
             Integer count = byType.get(event.getType());
-            byType.put(event.getType(), Integer.valueOf(count == null ? 1 : count.intValue() + 1));
+            byType.put(
+                    event.getType(),
+                    Integer.valueOf(count == null ? 1 : count.intValue() + 1));
             players.add(event.getPlayerId());
         }
+
         return new CombatAnomalyStatistics(events.size(), players.size(), byType);
     }
 
