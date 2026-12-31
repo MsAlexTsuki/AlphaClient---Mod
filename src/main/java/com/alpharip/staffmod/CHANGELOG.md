@@ -8,6 +8,23 @@ This changelog records concrete code, modules, prototypes, UI, commands, support
 
 ### 2026-12-31
 
+#### BlockInteractions — readable source and policy consistency remediation
+- Reformatted the supporting Java classes into readable, multi-line source while leaving the original `BlockInteractions.java` compatibility class unchanged.
+- **InteractionSettings.java** — Adds a backward-compatible cooldown setting with zero cooldown as the default.
+- **InteractionRuleValidator.java** — Rejects blank optional text criteria and requires at least one meaningful match condition.
+- **InteractionRuleRegistry.java** — Applies full rule-set replacement atomically after validation and duplicate-ID checks.
+- **InteractionService.java** — Validates required dependencies, records configured audit outcomes for bypasses and rate-limit denials, and updates the cooldown interval when settings change.
+- **InteractionRateLimiter.java** — Rejects invalid contexts and timestamp rollback and resets its state when the configured interval changes.
+- **InteractionContext.java**, **InteractionTarget.java**, and **InteractionActor.java** — Normalize identity/target fields and validate the event ID, timestamp, actor, world, block ID, and action before policy evaluation.
+- **InteractionEventAdapter.java** — Rejects incomplete event DTOs before constructing the internal context.
+- **InteractionProfile.java**, **InteractionProfileManager.java**, **InteractionProfileApplier.java**, and **InteractionPolicyService.java** — Validate profiles, reject duplicate registrations, and apply profiles only when the complete rule set validates.
+- **InteractionModule.java** — Connects profiles, management, audit queries, persistence, cooldown settings, and permission-checked profile activation; restores audit entries in their original newest-first order.
+- **InteractionPersistenceService.java** — Adds module-level snapshot restoration and validates the rule restore path.
+- **InteractionRequestService.java** and **InteractionAuditQueryService.java** — Validate required permission/audit dependencies and reject blank request IDs.
+- The permission provider and event adapter remain framework-neutral/caller-supplied. The included persistence store is in-memory only. No Forge/Minecraft event registration, durable storage, UI, Supabase, AlphaClient Core, or AlphaLauncher integration was added. Compilation, automated tests, Java 8/Forge compatibility, and in-game behavior remain unverified.
+
+
+
 #### BlockCounterHud — readable source and state consistency remediation
 - Reformatted the supporting Java classes into readable, multi-line source while leaving the original `BlockCounterHud.java` compatibility class unchanged.
 - **BlockCounterService.java** — Rejects snapshots with invalid timestamps/ticks, prevents sequence overflow, exposes validated settings updates, rebuilds aggregates from restored inventory data, and clears stale history after restoration.
