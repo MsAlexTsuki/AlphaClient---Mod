@@ -1,17 +1,51 @@
 package com.alpharip.staffmod.prototypes.blockitemuse;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/** Immutable optional actor, item, decision and action audit filter. */
 public final class UseHistoryQuery {
-    private final String actor, item;
+    private final String actor;
+    private final String item;
     private final UseDecision decision;
     private final UseAction action;
-    public UseHistoryQuery(String a, String i, UseDecision d, UseAction x) {
-        actor=a;
-        item=i;
-        decision=d;
-        action=x;
+
+    public UseHistoryQuery(String actor, String item, UseDecision decision, UseAction action) {
+        this.actor = clean(actor);
+        this.item = clean(item);
+        this.decision = decision;
+        this.action = action;
     }
-    public java.util.List<UseAuditEntry> apply(java.util.List<UseAuditEntry> es) {
-        java.util.List<UseAuditEntry> out=new java.util.ArrayList<UseAuditEntry>();
-        for(UseAuditEntry e:es)if((actor==null||actor.equals(e.getActor()))&&(item==null||item.equals(e.getItem()))&&(decision==null||decision==e.getDecision())&&(action==null||action==e.getAction()))out.add(e);
-        return java.util.Collections.unmodifiableList(out);
+
+    public List<UseAuditEntry> apply(List<UseAuditEntry> entries) {
+        List<UseAuditEntry> result = new ArrayList<UseAuditEntry>();
+        if (entries == null) {
+            return Collections.unmodifiableList(result);
+        }
+
+        for (UseAuditEntry entry : entries) {
+            if (entry == null) {
+                continue;
+            }
+            if (!actor.isEmpty() && !actor.equals(entry.getActor())) {
+                continue;
+            }
+            if (!item.isEmpty() && !item.equals(entry.getItem())) {
+                continue;
+            }
+            if (decision != null && decision != entry.getDecision()) {
+                continue;
+            }
+            if (action != null && action != entry.getAction()) {
+                continue;
+            }
+            result.add(entry);
+        }
+        return Collections.unmodifiableList(result);
+    }
+
+    private String clean(String value) {
+        return value == null ? "" : value.trim();
     }
 }
