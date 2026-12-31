@@ -10,5 +10,11 @@ Stores externally supplied packet anomaly entries and an enabled flag. Packet ca
 - **PacketAnomalyDashboardStore.java** — Storage adapter boundary; no external storage is implemented.
 - **PacketAnomalyDashboardReportFormatter.java** — Readable monitoring summary.
 
+## Expanded service workflow
+- **PacketAnomalyEvent.java** — Validated packet metric observation and expected value.
+- **PacketAnomalyQuery.java** — Player, packet-type, time-window, and result-limit filters.
+- **PacketAnomalyStatistics.java** — Event counts, distinct players, packet-type distribution, and total absolute deviation.
+- **PacketAnomalyDashboardService.java** — Maintains bounded packet observations and descriptive statistics; no packet interception is included.
+
 ## Boundaries
 No live Minecraft/Forge hooks, Mixin, packet or movement event acquisition, GUI, persistence, Supabase, AlphaClient Core, alerts, punishments or AlphaLauncher integration. Existing entries remain caller-supplied. Compilation and automated tests have not been performed.
