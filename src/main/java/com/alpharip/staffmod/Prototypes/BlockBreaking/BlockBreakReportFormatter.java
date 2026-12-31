@@ -1,10 +1,31 @@
 package com.alpharip.staffmod.Prototypes.BlockBreaking;
+
+/** Formats block-break policy state and the retained decision history. */
 public final class BlockBreakReportFormatter {
-    public String format(BlockBreakService s) {
-        BlockBreakStatistics st=new BlockBreakStatistics(s.history());
-        StringBuilder b=new StringBuilder("CoreGuard Block-Break Restriction Report\n");
-        b.append("Enabled: ").append(s.settings().isEnabled()).append("\nRules: ").append(s.registry().size()).append("\nAllowed: ").append(st.allowed).append("\nBlocked: ").append(st.blocked).append('\n');
-        for(BlockBreakRecord r:s.history())b.append('#').append(r.sequence).append(' ').append(r.decision).append(" player=").append(r.playerId).append(" block=").append(r.blockId).append(" at ").append(r.x).append(',').append(r.y).append(',').append(r.z).append(" rule=").append(r.ruleId).append(" reason=").append(r.message).append('\n');
-        return b.toString();
+    public String format(BlockBreakService service) {
+        if (service == null) {
+            return "CoreGuard Block-Break Restriction Report\nService: unavailable";
+        }
+
+        BlockBreakStatistics statistics = new BlockBreakStatistics(service.history());
+        StringBuilder report =
+                new StringBuilder("CoreGuard Block-Break Restriction Report\n");
+        report.append("Enabled: ").append(service.settings().isEnabled()).append('\n');
+        report.append("Rules: ").append(service.registry().size()).append('\n');
+        report.append("Allowed: ").append(statistics.allowed).append('\n');
+        report.append("Blocked: ").append(statistics.blocked).append('\n');
+
+        for (BlockBreakRecord record : service.history()) {
+            report.append('#').append(record.sequence)
+                    .append(' ').append(record.decision)
+                    .append(" player=").append(record.playerId)
+                    .append(" block=").append(record.blockId)
+                    .append(" at ").append(record.x).append(',')
+                    .append(record.y).append(',').append(record.z)
+                    .append(" rule=").append(record.ruleId)
+                    .append(" reason=").append(record.message)
+                    .append('\n');
+        }
+        return report.toString();
     }
 }
