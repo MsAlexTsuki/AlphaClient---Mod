@@ -43,7 +43,7 @@ The original `staffops/ideas/anticheat Client-Side/` folder was moved intact to:
 
 `SourceIdeas/anticheat Client-Side/`
 
-It originally contained 63 files. ClickSequenceAnalyzer.java, CombatAwareDetection.java, CombatPacketAnalyzer.java, CombatPatternAnalyzer.java, ContainerInteractionAnalyzer.java and ContainerTimingAnalyzer.java have been expanded into standalone prototypes and removed from SourceIdeas; 3 Java source ideas remain, plus this README. Remaining files are retained as source ideas and are not described as production-ready or automatically integrated.
+It originally contained 63 files. ClickSequenceAnalyzer.java, CombatAwareDetection.java, CombatPacketAnalyzer.java, CombatPatternAnalyzer.java, ContainerInteractionAnalyzer.java and ContainerTimingAnalyzer.java have been expanded into standalone prototypes and removed from SourceIdeas; 2 Java source ideas remain, plus this README. Remaining files are retained as source ideas and are not described as production-ready or automatically integrated.
 
 ## Important distinctions
 
@@ -480,3 +480,8 @@ Expanded into `SpeedAnalyzer/` with ten Java files and a dedicated README. Prese
 ## Expanded source idea: StrafePatternAnalyzer
 
 Expanded the original finite-double observation collector into `StrafePatternAnalyzer/` with ten Java files and a dedicated README. Preserves the original five-method public API: finite values are accepted, NaN and infinities are ignored, observations remain in insertion order, retrieval returns an unmodifiable defensive copy, an empty average is 0.0, and clear removes all observations. Adds immutable snapshots, bounded analysis settings, validation diagnostics, indexed scalar samples, adjacent raw differences, descriptive statistics (minimum, maximum, mean, median, population variance, standard deviation and range), immutable results and report formatting. The source defines no units, timestamps, strafe physics or cheat thresholds, so observations remain opaque numeric values. No live game collection or cheat verdicts are included. Compilation and runtime behavior are unverified.
+
+
+## Expanded source idea: TeleportMovementAnalyzer
+
+Expanded the original finite-double observation collector into `TeleportMovementAnalyzer/` with eleven Java files and a dedicated README. Preserves the original five-method API: finite values are accepted, NaN and infinities are ignored, insertion order is retained, snapshots are unmodifiable defensive copies, an empty mean returns 0.0, the original sum-then-divide calculation is retained, and reset clears the collector. Adds immutable snapshots, bounded analysis settings, validation diagnostics, indexed samples, adjacent raw differences, descriptive statistics (minimum, maximum, mean, median, population variance, standard deviation and range), immutable results and a report service. The source defines no coordinates, timestamps, teleport event model, distance units or thresholds; values remain opaque numeric observations. No live game collection or cheat verdicts are included. Compilation and runtime behavior are unverified.

@@ -5340,3 +5340,27 @@ Created `Prototypes/anticheat-clientside/StrafePatternAnalyzer/` with ten Java f
 - Removed the original `SourceIdeas/anticheat Client-Side/StrafePatternAnalyzer.java` after preserving its public API and behavior in the expanded prototype facade.
 
 The original source contains only opaque numeric observations; it provides no timestamps, units, axes, yaw, velocity, acceleration, friction model, strafe formula or detection threshold. Accordingly, the prototype reports descriptive numeric properties only. It does not capture live Minecraft movement, intercept packets, label patterns as suspicious or issue cheat verdicts. No GUI/HUD, persistence, Supabase, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency and in-game behavior have not been verified.
+
+
+## TeleportMovementAnalyzer — Expanded numeric observation and movement-analysis prototype
+
+Created `Prototypes/anticheat-clientside/TeleportMovementAnalyzer/` with eleven Java files and a dedicated README.
+
+- **TeleportMovementAnalyzer.java** — Preserves the original public class and all five public methods: `record(double)`, `size()`, `snapshot()`, `mean()` and `reset()`. It continues to ignore NaN and positive/negative infinity, append accepted finite values in insertion order, return an unmodifiable defensive copy, return `0.0D` for an empty mean, use the original sum-then-divide mean calculation and clear all values on reset. Adds `createSnapshot()` and `analyze(settings)` as additive entry points without changing the original collector contract.
+- **TeleportMovementSnapshot.java** — Creates an immutable defensive copy of the observation list. The returned list cannot be modified by callers, and later collector changes do not alter an existing snapshot.
+- **TeleportMovementSettings.java** — Introduces a caller-configured maximum sample count for one analysis run. It bounds analysis input without defining a legitimate teleport distance, movement speed or detection threshold.
+- **TeleportMovementIssue.java** — Represents one validation diagnostic using a stable issue code, readable message and optional zero-based sample index. A value of -1 identifies a request-level issue.
+- **TeleportMovementValidation.java** — Stores validation issues in an immutable list and exposes an overall validity flag. This separates input diagnostics from the numeric analysis result.
+- **TeleportMovementValidator.java** — Checks that snapshot and settings are present, that the maximum sample count is positive, that the snapshot does not exceed the configured limit, and that externally supplied snapshots contain no null or non-finite values. Validation is applied only to the new analysis path; legacy `record(double)` filtering remains unchanged.
+- **TeleportMovementSample.java** — Wraps each accepted numeric value with its original zero-based insertion index, preserving the source sequence for later review.
+- **TeleportMovementDelta.java** — Represents the raw arithmetic difference between two adjacent observations. It retains both indexes and both source values so reviewers can trace each difference back to its inputs. It does not assign units or claim to calculate a teleport distance.
+- **TeleportMovementStatistics.java** — Stores count, minimum, maximum, arithmetic mean, median, population variance, population standard deviation and range for the accepted scalar observations.
+- **TeleportMovementResult.java** — Combines the validation outcome, indexed samples, adjacent differences and descriptive statistics. All returned sample and delta collections are immutable defensive copies; invalid input produces no analysis payload.
+- **TeleportMovementAnalysisService.java** — Coordinates validation and analysis, creates indexed samples, calculates adjacent raw differences, computes descriptive statistics from a sorted copy without reordering source observations, and formats a readable report. The report includes validation diagnostics and explicitly states that the results are descriptive rather than a teleport verdict.
+
+- Added a dedicated README documenting the preserved API, every Java file, example usage, numeric semantics, interpretation boundaries and verification status.
+- Updated the central StaffMod README and the client-side anti-cheat category README.
+- Updated the remaining SourceIdeas Java-file count from 3 to 2.
+- Removed the original `SourceIdeas/anticheat Client-Side/TeleportMovementAnalyzer.java` after preserving its public API and behavior in the expanded prototype.
+
+The original source stores generic finite doubles only. It does not provide player coordinates, timestamps, world/dimension identifiers, event provenance, teleport causes, movement distances or a detection algorithm. The prototype therefore does not infer teleport events from scalar values, distinguish legitimate teleports from suspicious movement, or create a threshold, anomaly verdict or cheating classification. No live Minecraft/Forge hooks, packet interception, player tracking, GUI/HUD, persistence, Supabase, staff alerts, punishments, AlphaClient Core, Alpha Launcher, rank or permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, numerical edge cases, concurrency and in-game behavior have not been verified.
