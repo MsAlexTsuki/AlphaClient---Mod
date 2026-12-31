@@ -3754,3 +3754,18 @@ Folder: `Prototypes/BeaconBeamSettings/`
 - **BeaconBeamRenderState.java** and **BeaconBeamRenderStateFactory.java** — Renderer-neutral visibility/thickness decision data without beam geometry or drawing.
 
 The source defines only hidden state and thickness. No color, animation, geometry, OpenGL, Minecraft/Forge hook, GUI, persistence, Supabase, Core, `development`, Alpha Launcher, or rank/permission integration is included. Compilation, tests, Java 8/Forge compatibility, and in-game rendering have not been verified.
+
+
+## BedStatusHUD — bed status HUD settings foundation
+
+Folder: `Prototypes/BedStatusHUD/`
+
+- **BedStatusHUD.java** — Preserves the original package, public `enabled`, `style`, and `targetId` fields, and their defaults; adds an immutable snapshot method.
+- **BedStatusHUDConfiguration.java** and **BedStatusHUDSnapshot.java** — Immutable settings representation and point-in-time snapshot with a local revision.
+- **BedStatusHUDIssue.java** and **BedStatusHUDValidation.java** — Structured validation diagnostics and immutable validation results.
+- **BedStatusHUDValidator.java** — Performs only null-configuration validation; source-defined string fields remain unconstrained and uninterpreted.
+- **BedStatusHUDResult.java** and **BedStatusHUDSettingsService.java** — Optional synchronized process-local configuration updates, validation outcomes, and revision tracking.
+- **BedStatusHUDRenderData.java** and **BedStatusHUDRenderDataFactory.java** — Renderer-neutral transfer data for the original settings; no HUD rendering or bed-state detection.
+- **BedStatusHUDReport.java** — Human-readable settings and render-data diagnostics.
+
+The original idea defines only three configuration fields. No bed detection, target ID semantics, style catalogue, visual design, Minecraft/Forge hooks, GUI, persistence, Supabase, Core, `development`, Alpha Launcher, or rank/permission integration is included. Compilation, tests, Java 8/Forge compatibility, and in-game behavior have not been verified.

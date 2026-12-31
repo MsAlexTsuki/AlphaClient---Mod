@@ -5531,3 +5531,26 @@ Expanded the original `staffops/ideas/BeaconBeamSettings.java` into a renderer-n
 - Removed the original `staffops/ideas/BeaconBeamSettings.java` after retaining its class/package, five public methods, defaults, and setter semantics in the compatibility facade.
 
 The original idea defines only visibility and a normalized thickness factor. No color, animation, distance fading, geometry, OpenGL rendering, Minecraft/Forge hooks, Mixins, GUI/keybind registration, persistence, Supabase, AlphaClient Core, `development`, Alpha Launcher, or rank/permission integration was added. Settings remain process-local. Compilation, automated tests, Java 8/Forge compatibility, and in-game rendering have not been verified.
+
+
+## BedStatusHUD — bed status HUD settings prototype
+
+Expanded `staffops/ideas/BedStatusHUD.java` into an 11-file renderer-neutral prototype under `Prototypes/BedStatusHUD/`.
+
+- **BedStatusHUD.java** — Preserves the original class and package and all three public mutable fields: `enabled` (default `true`), `style` (default `"default"`), and `targetId` (default empty string). Adds `snapshot()` as a non-mutating way to capture the current values.
+- **BedStatusHUDConfiguration.java** — Introduces an immutable configuration value object containing exactly the three settings from the source.
+- **BedStatusHUDSnapshot.java** — Provides an immutable point-in-time copy of the settings and a revision value for service-managed changes.
+- **BedStatusHUDIssue.java** — Represents an individual validation diagnostic with a machine-readable code and readable message.
+- **BedStatusHUDValidation.java** — Holds validation issues in an immutable list and exposes an aggregate validity result.
+- **BedStatusHUDValidator.java** — Rejects a missing configuration object. It deliberately does not invent a list of supported styles, a target ID format, or required target semantics because none are defined in the original source.
+- **BedStatusHUDResult.java** — Standardizes configuration update results with success state, code, message, validation details, and the resulting snapshot.
+- **BedStatusHUDSettingsService.java** — Adds an optional synchronized, process-local settings owner. It supports complete configuration replacement, avoids mutation when validation fails, and increments a revision only when a value changes.
+- **BedStatusHUDRenderData.java** — Defines renderer-neutral data carrying enabled, style, target ID, and settings revision without interpreting the string fields or performing rendering.
+- **BedStatusHUDRenderDataFactory.java** — Converts a non-null validated snapshot into render data; does not draw, detect beds, or access Minecraft rendering APIs.
+- **BedStatusHUDReport.java** — Produces readable diagnostics for snapshots and render data and explicitly reports that runtime HUD integration is not connected.
+
+- Added a dedicated README describing the original fields, compatibility guarantees, all eleven Java files, data flow, and implementation boundaries.
+- Updated the central StaffMod README with the complete file inventory and verification limitations.
+- Removed the original `staffops/ideas/BedStatusHUD.java` after preserving its three public fields and default values in the compatibility facade.
+
+The original source contains configuration only. Bed detection, bed-state acquisition, target ID meaning, supported style definitions, HUD layout and drawing, Minecraft/Forge hooks, GUI controls, persistence, Supabase, AlphaClient Core, `development`, Alpha Launcher, and rank/permission integration remain outside this prototype. Compilation, automated tests, Java 8/Forge compatibility, and in-game behavior have not been verified.
