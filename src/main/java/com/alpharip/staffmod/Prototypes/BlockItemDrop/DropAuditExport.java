@@ -1,12 +1,45 @@
 package com.alpharip.staffmod.prototypes.blockitemdrop;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/** Exports audit entries as CSV rows with escaped field values. */
 public final class DropAuditExport {
-    public java.util.List<String> export(java.util.List<DropAuditEntry> es) {
-        java.util.List<String> out=new java.util.ArrayList<String>();
-        out.add("timestamp,actor,item,amount,world,x,y,z,action,cause,decision,reason,rule");
-        for(DropAuditEntry e:es)out.add(e.getTimestamp()+","+safe(e.getActorId())+","+safe(e.getItemId())+","+e.getAmount()+","+safe(e.getWorld())+","+e.getX()+","+e.getY()+","+e.getZ()+","+e.getAction()+","+e.getCause()+","+e.getDecision()+","+e.getReason()+","+safe(e.getRuleId()));
-        return java.util.Collections.unmodifiableList(out);
+    public List<String> export(List<DropAuditEntry> entries) {
+        List<String> rows = new ArrayList<String>();
+        rows.add("timestamp,actor,item,amount,world,x,y,z,action,cause,decision,reason,rule");
+
+        if (entries == null) {
+            return Collections.unmodifiableList(rows);
+        }
+
+        for (DropAuditEntry entry : entries) {
+            if (entry == null) {
+                continue;
+            }
+            rows.add(entry.getTimestamp()
+                    + "," + csv(entry.getActorId())
+                    + "," + csv(entry.getItemId())
+                    + "," + entry.getAmount()
+                    + "," + csv(entry.getWorld())
+                    + "," + entry.getX()
+                    + "," + entry.getY()
+                    + "," + entry.getZ()
+                    + "," + csv(String.valueOf(entry.getAction()))
+                    + "," + csv(String.valueOf(entry.getCause()))
+                    + "," + csv(String.valueOf(entry.getDecision()))
+                    + "," + csv(String.valueOf(entry.getReason()))
+                    + "," + csv(entry.getRuleId()));
+        }
+        return Collections.unmodifiableList(rows);
     }
-    private String safe(String s) {
-        return s==null?"":s.replace(",", " ");
+
+    private String csv(String value) {
+        if (value == null) {
+            return "";
+        }
+        String escaped = value.replace(""", """");
+        return """ + escaped + """;
     }
 }
