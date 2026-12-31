@@ -4356,3 +4356,27 @@ The following client-side anticheat folders now contain caller-driven analysis s
 - **TimerPatternAnalyzer/** — `TimerPatternStatistics.java` models interval distribution and coefficient of variation; `TimerPatternAnalyzerService.java` validates and bounds interval samples and calculates descriptive consistency metrics.
 
 These remain standalone Java prototypes. Forge/Mixin capture, live packet or movement hooks, HUD rendering, production persistence, automated enforcement, and AlphaClient Core integration are not included or verified.
+
+
+## BlockPlacementLog
+
+Folder: `Prototypes/BlockPlacementLog/`
+
+- `BlockPlacementLog.java` — Original source preserved byte-for-byte, including original package and state fields.
+- `PlacementPosition.java` — Stores world, dimension and integer block coordinates.
+- `PlacementActor.java` — Stores player identity and display name supplied by an adapter.
+- `PlacementRecord.java` — Immutable audit record with player, block, position, time and source.
+- `PlacementObservation.java` — Normalized placement input before validation.
+- `PlacementValidator.java` — Checks required event, actor, block, position and timestamp fields.
+- `PlacementFilter.java` — Defines optional player, block, world, dimension, time and text filters.
+- `PlacementRepository.java` — Defines append, snapshot and clear storage operations.
+- `InMemoryPlacementRepository.java` — Provides bounded synchronized history and duplicate event-ID rejection.
+- `PlacementHistoryService.java` — Applies filters and returns newest-first history results.
+- `PlacementLogService.java` — Validates observations, creates records and stores accepted events.
+- `PlacementEventData.java` — Neutral event DTO for future Minecraft adapters.
+- `PlacementEventAdapter.java` — Converts event DTOs into normalized observations.
+- `PlacementEventBridge.java` — Forwards adapted observations; it does not register Forge hooks.
+- `PlacementExportFormatter.java` — Formats records as correctly escaped CSV.
+- `PlacementLogModule.java` — Wires repository, validation, history and event adapter.
+
+This is a runtime-neutral placement audit/history module, separate from the BlockPlacing restriction idea and the existing BlockPlacementAnalyzer and placement-timing prototypes. No Forge hooks, GUI, durable persistence, Supabase, AlphaClient Core, `development` or AlphaLauncher integration were added. Compilation and in-game behavior have not been verified.
