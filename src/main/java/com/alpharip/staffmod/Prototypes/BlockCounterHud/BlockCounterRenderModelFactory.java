@@ -21,6 +21,11 @@ public final class BlockCounterRenderModelFactory {
             return hiddenModel();
         }
 
+        int safeScreenWidth = Math.max(0, screenWidth);
+        int safeScreenHeight = Math.max(0, screenHeight);
+        int safeTextWidth = Math.max(0, textWidth);
+        int safeLineHeight = Math.max(1, lineHeight);
+
         List<BlockCounterRenderRow> rows = new ArrayList<BlockCounterRenderRow>();
         for (BlockCounterLine line : new BlockCounterFormatter().format(aggregate, settings)) {
             if (line == null || rows.size() >= settings.getMaxLines()) {
@@ -47,20 +52,20 @@ public final class BlockCounterRenderModelFactory {
         if (position == BlockCounterPosition.TOP_RIGHT
                 || position == BlockCounterPosition.BOTTOM_RIGHT
                 || position == BlockCounterPosition.CENTER_RIGHT) {
-            x = Math.max(0, screenWidth - textWidth - settings.getX());
+            x = Math.max(0, safeScreenWidth - safeTextWidth - settings.getX());
         } else if (position == BlockCounterPosition.TOP_CENTER
                 || position == BlockCounterPosition.BOTTOM_CENTER) {
-            x = Math.max(0, (screenWidth - textWidth) / 2);
+            x = Math.max(0, (safeScreenWidth - safeTextWidth) / 2);
         }
 
         if (position == BlockCounterPosition.BOTTOM_LEFT
                 || position == BlockCounterPosition.BOTTOM_CENTER
                 || position == BlockCounterPosition.BOTTOM_RIGHT) {
-            y = Math.max(0, screenHeight - rows.size() * lineHeight - settings.getY());
+            y = Math.max(0, safeScreenHeight - rows.size() * safeLineHeight - settings.getY());
         }
 
         return new BlockCounterRenderModel(
-                rows, x, y, textWidth, rows.size() * lineHeight, true);
+                rows, x, y, safeTextWidth, rows.size() * safeLineHeight, true);
     }
 
     private BlockCounterRenderModel hiddenModel() {
