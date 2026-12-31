@@ -41,7 +41,7 @@ public final class BehaviorBaselineService {
     public synchronized BehaviorBaselineSnapshot snapshot() {
         Map<String, List<BehaviorObservation>> grouped = new LinkedHashMap<String, List<BehaviorObservation>>();
         for (BehaviorObservation observation : store.getAll()) {
-            String key = observation.getPlayerId() + "\u0000" + observation.getMetric();
+            String key = observation.getPlayerId().length() + ":" + observation.getPlayerId() + observation.getMetric();
             List<BehaviorObservation> values = grouped.get(key);
             if (values == null) { values = new ArrayList<BehaviorObservation>(); grouped.put(key, values); }
             values.add(observation);
