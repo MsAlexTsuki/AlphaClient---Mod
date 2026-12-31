@@ -44,7 +44,7 @@ public final class DropModule {
         auditQuery = new DropAuditQueryService(audit);
         management = new DropManagementFacade(admin, auditQuery);
         requests = new DropRequestService(permission);
-        profileService = new DropProfileService(profiles, rules);
+        profileService = new DropProfileService(profiles, rules, permission);
         persistence = new DropPersistenceService(store);
     }
 
@@ -93,7 +93,7 @@ public final class DropModule {
     }
 
     public boolean activateProfile(String actor, String profileId) {
-        return permission.canManage(actor) && profileService.activate(profileId);
+        return profileService.activate(actor, profileId);
     }
 
     public synchronized boolean restore(DropSnapshot snapshot) {
