@@ -1,5 +1,7 @@
 package com.alpharip.staffmod.Prototypes.BlockBreaking;
 
+import java.util.Collections;
+
 /** Composition root for the standalone block-break restriction prototype. */
 public final class BlockBreakModule {
     private final BlockBreakService service = new BlockBreakService();
@@ -35,5 +37,32 @@ public final class BlockBreakModule {
 
     public BlockBreakResult evaluate(BlockBreakContext context, BlockBreakPermission permission) {
         return service.evaluate(context, permission);
+    }
+
+    public BlockBreakRuleValidation activateProfile(
+            String actor,
+            String profileId,
+            BlockBreakPermission permission) {
+        if (actor == null || actor.trim().isEmpty()
+                || permission == null || !permission.mayManage(actor)) {
+            return new BlockBreakRuleValidation(
+                    Collections.singletonList("Permission denied."));
+        }
+
+        BlockBreakProfile profile = profiles.get(profileId);
+        if (profile == null) {
+            return new BlockBreakRuleValidation(
+                    Collections.singletonList("Profile not found: " + profileId));
+        }
+        return service.registry().replaceAll(profile.rules);
+    }
+
+    public void save() {
+        persistence.save(service);
+    }
+
+    public boolean restore() {
+        BlockBreakSnapshot snapshot = persistence.load();
+        return snapshot != null && service.restore(snapshot);
     }
 }
