@@ -18,10 +18,6 @@ public final class BlockCounterAggregate {
             int stacks,
             Map<String, Integer> categories,
             Map<String, Integer> items) {
-        if (total < 0 || types < 0 || stacks < 0
-                || categories == null || items == null) {
-            throw new IllegalArgumentException("Aggregate counts and maps must be valid.");
-        }
         this.totalItems = total;
         this.uniqueTypes = types;
         this.fullStacks = stacks;
