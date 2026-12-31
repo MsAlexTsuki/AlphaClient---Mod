@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** Immutable positioned render payload for a block-counter HUD. */
+/** Immutable positioned render model passed to the eventual HUD drawing adapter. */
 public final class BlockCounterRenderModel {
     private final List<BlockCounterRenderRow> rows;
     private final int x;
@@ -20,6 +20,9 @@ public final class BlockCounterRenderModel {
             int width,
             int height,
             boolean visible) {
+        if (rows == null || width < 0 || height < 0) {
+            throw new IllegalArgumentException("Render rows and non-negative dimensions are required.");
+        }
         this.rows = Collections.unmodifiableList(
                 new ArrayList<BlockCounterRenderRow>(rows));
         this.x = x;
