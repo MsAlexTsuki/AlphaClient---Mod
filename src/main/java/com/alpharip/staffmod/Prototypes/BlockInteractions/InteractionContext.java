@@ -1,2 +1,30 @@
 package com.alpharip.staffmod.prototypes.blockinteractions;
-public final class InteractionContext {private final String eventId;private final long timestamp;private final InteractionActor actor;private final InteractionTarget target;private final InteractionAction action;public InteractionContext(String id,long time,InteractionActor a,InteractionTarget t,InteractionAction x){eventId=id;timestamp=time;actor=a;target=t;action=x;}public String getEventId(){return eventId;}public long getTimestamp(){return timestamp;}public InteractionActor getActor(){return actor;}public InteractionTarget getTarget(){return target;}public InteractionAction getAction(){return action;}public boolean isValid(){return eventId!=null&&!eventId.trim().isEmpty()&&actor!=null&&target!=null&&action!=null;}}
+
+public final class InteractionContext {
+    private final String eventId;
+    private final long timestamp;
+    private final InteractionActor actor;
+    private final InteractionTarget target;
+    private final InteractionAction action;
+
+    public InteractionContext(String eventId, long timestamp, InteractionActor actor,
+            InteractionTarget target, InteractionAction action) {
+        this.eventId = eventId == null ? "" : eventId.trim();
+        this.timestamp = timestamp;
+        this.actor = actor;
+        this.target = target;
+        this.action = action;
+    }
+
+    public String getEventId() { return eventId; }
+    public long getTimestamp() { return timestamp; }
+    public InteractionActor getActor() { return actor; }
+    public InteractionTarget getTarget() { return target; }
+    public InteractionAction getAction() { return action; }
+
+    public boolean isValid() {
+        return !eventId.isEmpty() && timestamp >= 0L && actor != null
+                && actor.getId() != null && !actor.getId().trim().isEmpty()
+                && target != null && action != null;
+    }
+}
