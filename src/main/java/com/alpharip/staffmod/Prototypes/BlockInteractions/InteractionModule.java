@@ -34,7 +34,7 @@ public final class InteractionModule {
                 audit,
                 new InteractionRateLimiter(this.settings.getCooldownMillis()));
         bridge = new InteractionEventBridge(new InteractionEventAdapter(), service);
-        policy = new InteractionPolicyService(profiles, rules);
+        policy = new InteractionPolicyService(profiles, rules, this.permission);
         requests = new InteractionRequestService(this.permission);
         admin = new InteractionAdminService(this.permission, rules);
         query = new InteractionAuditQueryService(audit);
@@ -90,7 +90,7 @@ public final class InteractionModule {
     }
 
     public boolean activateProfile(String actor, String profileId) {
-        return permission.canManage(actor) && policy.activate(profileId);
+        return policy.activate(actor, profileId);
     }
 
     public boolean restore(InteractionSnapshot snapshot) {
