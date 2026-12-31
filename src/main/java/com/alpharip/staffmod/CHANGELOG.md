@@ -6675,3 +6675,63 @@ Contains 22 Java files: the original idea source plus 21 supporting files.
 - Property reading requires a future implementation of `BlockStatePropertyReader`; no assumptions are made about block-specific properties.
 - History is in-memory only. No disk persistence, Supabase, AlphaClient Core, `development`, AlphaLauncher or rank/staff permission integration was changed.
 - Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
+
+
+## BookmarkStickers — Bookmark Sticker Collection Prototype
+
+Created `Prototypes/BookmarkStickers/` from `staffops/ideas/BookmarkStickers.java`. The prototype contains 34 Java files: the original source plus 33 supporting files.
+
+### Java file-by-file changes
+
+- **BookmarkStickers.java** — Copied the original idea class byte-for-byte. Its original package, constants, map-backed state, validation behavior, and public methods remain unchanged.
+- **StickerRarity.java** — Added the rarity vocabulary used by catalogue entries: COMMON, UNCOMMON, RARE, EPIC, LEGENDARY, and MYTHIC.
+- **StickerCategory.java** — Added categories for general, community, event, seasonal, supporter, staff, and custom stickers.
+- **StickerDefinition.java** — Added an immutable definition object containing sticker ID, display name, description, asset key, rarity, category, and enabled state. Required identity/display fields are validated.
+- **StickerCatalog.java** — Added unique-ID registration, lookup, enabled filtering, and defensive immutable catalogue snapshots.
+- **StickerCatalogSearchService.java** — Added case-insensitive catalogue search over sticker IDs, names, and descriptions, with optional category and rarity filters.
+- **BookmarkRecord.java** — Added an immutable bookmark model with bookmark ID, owner ID, label, target, and creation time.
+- **BookmarkRepository.java** — Added the storage contract for saving, retrieving, listing by owner, and removing bookmarks.
+- **InMemoryBookmarkRepository.java** — Added synchronized process-local bookmark storage with owner-scoped listing.
+- **StickerOwnership.java** — Added an immutable ownership record with owner ID, sticker ID, acquisition source, and acquisition timestamp.
+- **StickerOwnershipStore.java** — Added the ownership persistence contract for checks, grants, revocations, and owner collection retrieval.
+- **InMemoryStickerOwnershipStore.java** — Added synchronized in-memory ownership storage, defensive collection snapshots, and duplicate-grant rejection.
+- **StickerOwnershipService.java** — Added a grant/revoke facade. Grants are accepted only for registered and enabled sticker definitions.
+- **StickerAssignment.java** — Added an immutable assignment record connecting one bookmark to one sticker and owner.
+- **AssignmentStatus.java** — Added explicit result codes for success, invalid input, missing entities, owner mismatch, disabled/unowned stickers, and assignment conflicts.
+- **AssignmentResult.java** — Added a structured operation result with status, optional assignment, message, and success check.
+- **BookmarkStickerRepository.java** — Added the assignment storage contract, including current assignment lookup, assignment, removal, and snapshots.
+- **InMemoryBookmarkStickerRepository.java** — Added synchronized one-assignment-per-bookmark storage; an existing assignment is not overwritten.
+- **StickerAssignmentValidator.java** — Added validation for bookmark existence, bookmark ownership, sticker existence, enabled state, and optional ownership requirement.
+- **StickerAssignmentService.java** — Added assignment and removal orchestration. It validates before writing, rejects duplicate assignment rather than replacing it, and records successful changes in history.
+- **StickerHistoryEntry.java** — Added immutable history events for assignment and removal operations.
+- **StickerHistoryStore.java** — Added a history storage contract with append and newest-first retrieval.
+- **InMemoryStickerHistoryStore.java** — Added bounded, synchronized, newest-first process-local history.
+- **StickerHistoryService.java** — Added a small service for recording assignment/removal events and reading history.
+- **StickerCollectionSnapshot.java** — Added immutable owned/assigned sticker sets and catalogue/unowned count information.
+- **StickerCollectionService.java** — Added per-owner collection snapshots and a list of enabled stickers the owner does not own.
+- **BookmarkStickerFilter.java** — Added optional owner, sticker-ID, and text filter fields.
+- **BookmarkStickerQueryService.java** — Added assignment searches filtered by owner, sticker ID, bookmark label, or bookmark ID.
+- **StickerSettings.java** — Added settings for requiring ownership, allowing replacement, recording history, and bounding history size.
+- **StickerExportFormatter.java** — Added assignment and history CSV output with quoted text cells and escaped embedded quotes.
+- **StickerDiagnostics.java** — Added non-mutating checks for missing or empty catalogue and missing module dependencies.
+- **StickerViewModel.java** — Added a UI-neutral presentation model for the sticker currently attached to a bookmark.
+- **BookmarkStickerController.java** — Added a future-UI-facing facade for assignment, removal, and current bookmark sticker view data.
+- **BookmarkStickersModule.java** — Added the composition root that creates and wires the catalogue, in-memory repositories, services, controller, query, collection, and export components.
+
+### Implementation summary
+
+- Separated sticker definitions from player ownership and bookmark assignments.
+- Added validation so a player can only assign a sticker to a bookmark they own.
+- Added optional ownership enforcement for stickers and rejected disabled or unknown catalogue entries.
+- Added one current sticker per bookmark, with explicit conflict results instead of implicit replacement.
+- Added ownership collection summaries, missing-sticker discovery, catalogue search, assignment queries, bounded assignment/removal history, and CSV export.
+- Added a dedicated README and updated the central StaffMod README with the complete Java file inventory and responsibilities.
+- Preserved the original source byte-for-byte and removed the original idea file after copying it.
+
+### Explicit limits
+
+- All prototype repositories are in-memory only; data does not survive process restart.
+- The original `Donator Scout` category string is preserved as source metadata only. No rank or entitlement logic was changed.
+- `allowReplacement` and `recordHistory` are settings fields but are not currently connected to service behavior; replacement is always rejected and successful changes are always recorded.
+- No real bookmark source, player identity provider, cosmetic inventory, sticker asset renderer, GUI/HUD/keybind, Forge/Mixin hook, AlphaClient Core, Supabase, `development`, or AlphaLauncher integration was added.
+- No compilation or automated tests were run. Java 8/Forge compatibility and in-game behavior remain unverified.

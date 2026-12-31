@@ -21,8 +21,8 @@ The previous repository-root `Prototypes/` directory has been moved into `src/ma
 This document is the implementation checklist for Java prototype source in `src/main/java/com/alpharip/staffmod/Prototypes/` on branch `mod-ideas`.
 
 - Scope inspected: the complete `src/main/java/com/alpharip/staffmod/Prototypes/` tree on `mod-ideas`.
-- Current inventory: **4,707 Java files across 162 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`, counted from the current recursive Git tree.
-- Current branch source inventory: **6,411 Java files** — 4,707 in `Prototypes/`, 1,246 in `staffops/ideas/`, and 458 in `staffops/done/`. No Java files are present directly at the `staffmod/` package root.
+- Current inventory: **4,813 Java files across 163 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`, counted from the current recursive Git tree.
+- Current branch source inventory: **6,513 Java files** — 4,813 in `Prototypes/`, 1,242 in `staffops/ideas/`, and 458 in `staffops/done/`. No Java files are present directly at the `staffmod/` package root.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -4494,3 +4494,67 @@ Contains 22 Java files: the original idea source plus 21 supporting files.
 - Property reading requires a future implementation of `BlockStatePropertyReader`; no assumptions are made about block-specific properties.
 - History is in-memory only. No disk persistence, Supabase, AlphaClient Core, `development`, AlphaLauncher or rank/staff permission integration was changed.
 - Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
+
+
+## BookmarkStickers — Bookmark Sticker Collection Prototype
+
+Folder: `Prototypes/BookmarkStickers/`
+
+Contains 34 Java files: the original idea source plus 33 supporting files.
+
+### Java file-by-file implementation
+
+- **BookmarkStickers.java** — Preserves the original source byte-for-byte, including its original package, `FEATURE_NAME`, `CATEGORY`, `STATUS`, and the existing `setSticker`, `removeSticker`, `getSticker`, and `all` methods.
+- **StickerRarity.java** — Defines Common, Uncommon, Rare, Epic, Legendary, and Mythic rarity labels.
+- **StickerCategory.java** — Defines General, Community, Event, Seasonal, Supporter, Staff, and Custom sticker categories.
+- **StickerDefinition.java** — Stores immutable sticker identity, display metadata, asset key, rarity, category, and enabled state.
+- **StickerCatalog.java** — Registers unique sticker definitions and returns immutable catalogue snapshots and enabled entries.
+- **StickerCatalogSearchService.java** — Searches enabled stickers by case-insensitive ID/name/description text and optional category or rarity.
+- **BookmarkRecord.java** — Models bookmark ID, owner ID, label, target, and creation timestamp.
+- **BookmarkRepository.java** — Defines bookmark save, lookup, owner listing, and removal operations.
+- **InMemoryBookmarkRepository.java** — Implements synchronized process-local bookmark storage.
+- **StickerOwnership.java** — Records owner, sticker ID, acquisition source, and acquisition timestamp.
+- **StickerOwnershipStore.java** — Defines ownership lookup, grant, revoke, and per-owner collection operations.
+- **InMemoryStickerOwnershipStore.java** — Implements synchronized ownership storage and rejects duplicate grants.
+- **StickerOwnershipService.java** — Grants only registered and enabled stickers and exposes ownership and revoke operations.
+- **StickerAssignment.java** — Models one sticker assignment to one bookmark, including owner and timestamp.
+- **AssignmentStatus.java** — Defines stable outcomes for assignment, removal, invalid input, missing bookmark/sticker, ownership mismatch, disabled/unowned sticker, and conflicts.
+- **AssignmentResult.java** — Carries the status, optional assignment, readable message, and success indicator.
+- **BookmarkStickerRepository.java** — Defines lookup, one-per-bookmark assignment, removal, and immutable snapshot operations.
+- **InMemoryBookmarkStickerRepository.java** — Provides synchronized assignment storage and prevents a second assignment from replacing an existing one.
+- **StickerAssignmentValidator.java** — Validates bookmark existence and ownership, sticker registration/enabled state, and optional player ownership.
+- **StickerAssignmentService.java** — Coordinates validation, assignment, removal, duplicate handling, and history recording.
+- **StickerHistoryEntry.java** — Stores assignment/removal action, bookmark, owner, sticker, and timestamp.
+- **StickerHistoryStore.java** — Defines append and newest-first history retrieval.
+- **InMemoryStickerHistoryStore.java** — Implements bounded synchronized process-local history.
+- **StickerHistoryService.java** — Records assignment/removal events and exposes history snapshots.
+- **StickerCollectionSnapshot.java** — Exposes immutable owned/assigned sticker sets and catalogue/unowned counts.
+- **StickerCollectionService.java** — Builds owner collection snapshots and lists enabled stickers not currently owned.
+- **BookmarkStickerFilter.java** — Holds optional owner, sticker, and text criteria.
+- **BookmarkStickerQueryService.java** — Searches assignments using owner, sticker ID, bookmark label, and bookmark ID criteria.
+- **StickerSettings.java** — Defines ownership requirement, replacement preference, history recording preference, and history capacity settings.
+- **StickerExportFormatter.java** — Exports assignment and history records to quoted CSV with escaped text cells.
+- **StickerDiagnostics.java** — Reports missing repositories, missing settings, or an empty/missing catalogue without mutating state.
+- **StickerViewModel.java** — Provides a UI-neutral bookmark sticker view model.
+- **BookmarkStickerController.java** — Exposes assignment, removal, and bookmark sticker view operations for a future UI layer.
+- **BookmarkStickersModule.java** — Wires the catalogue, in-memory repositories, ownership/assignment/history/collection services, query service, controller, and export formatter.
+
+### Architecture and behavior
+
+- Expanded the original bookmark-to-sticker map concept into separate catalogue, bookmark, ownership, assignment, collection, history, query, export, and controller layers.
+- Added immutable sticker definitions with stable IDs, display names, descriptions, asset keys, rarity, category, and enabled/disabled state.
+- Added explicit player ownership records and a service that grants only registered, enabled catalogue stickers.
+- Added bookmark ownership validation before assignment and optional sticker-ownership validation.
+- Enforced one current sticker assignment per bookmark; the current service returns a conflict rather than silently replacing an existing sticker.
+- Added removal, bounded newest-first process-local history, collection summaries, missing-sticker listing, catalogue search, assignment filtering, CSV export, and dependency diagnostics.
+- Added a composition root and a dedicated README with all Java files, processing flow, sample use, and integration boundaries.
+- Preserved the original idea source byte-for-byte in the prototype folder and removed the original `staffops/ideas/BookmarkStickers.java` after preserving it.
+
+### Explicit limits
+
+- All repositories are in-memory only; data is lost when the process ends.
+- The original `CATEGORY = "Donator Scout"` value is retained as source metadata only. No rank or entitlement rules were added or changed.
+- No real bookmark provider, player identity provider, cosmetic inventory, asset renderer, GUI, HUD, keybind, Forge/Mixin hook, AlphaClient Core, Supabase, `development`, or AlphaLauncher integration was added.
+- `StickerSettings.allowReplacement` and `recordHistory` are represented but are not yet wired into the assignment service; current behavior rejects replacement and records history.
+- Sticker asset keys are metadata only; no sticker image assets are included.
+- Compilation, automated tests, Java 8/Forge compatibility, persistence, and in-game behavior have not been verified.
