@@ -1,0 +1,5 @@
+package com.alpharip.staffmod.Prototypes.BedwarsOverlay;
+public final class BedwarsOverlayReportFormatter {
+ public String format(BedwarsOverlaySnapshot s,long now){if(s==null)return "BedWars Overlay: no snapshot available.";StringBuilder b=new StringBuilder("BedWars Overlay Snapshot\\n");b.append("Enabled: ").append(s.isEnabled()).append('\\n').append("Status: ").append(s.getStatus()).append('\\n').append("Own beds: ").append(count(s.getOwnBeds())).append('\\n').append("Enemy beds: ").append(count(s.getEnemyBeds())).append('\\n').append("Kills: ").append(s.getKills()).append('\\n').append("Final kills: ").append(s.getFinalKills()).append('\\n').append("Team status: ").append(s.getTeamStatus()).append('\\n').append("Elapsed seconds: ").append(s.getElapsedSeconds(now)).append('\\n').append("Revision: ").append(s.getRevision()).append('\\n').append("Source: caller-supplied; automatic match detection is not connected.");return b.toString();}
+ private String count(int n){return n<0?"Unknown":String.valueOf(n);}
+}

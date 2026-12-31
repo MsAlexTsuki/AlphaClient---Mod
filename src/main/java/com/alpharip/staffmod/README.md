@@ -3840,3 +3840,28 @@ Each folder contains the original compatibility facade, four supporting Java typ
 - **PacketAnomalyDashboard/** — Retains enabled state, nonblank entry collection, defensive unmodifiable retrieval and clear.
 
 All ten remain caller-driven prototype foundations. No automatic Minecraft event capture, production cheat verdict, punishment, Supabase, or AlphaClient Core integration was added. Compilation and automated tests have not been performed.
+
+
+## BedwarsOverlay — BedWars match overlay prototype
+
+Folder: `Prototypes/BedwarsOverlay/`
+
+Expanded `staffops/ideas/BedwarsOverlay.java` into a 15-Java-file standalone prototype while preserving the original compatibility facade byte-for-byte.
+
+- **BedwarsOverlay.java** — Preserves the original package, `FEATURE_NAME`, enabled flag, bed-count getters and setters, unknown value `-1`, 1000-count cap, match start and elapsed-time behavior, kill/final-kill counters, team-status normalization, and reset behavior without source edits.
+- **BedwarsOverlayConfig.java** — Adds immutable display switches for enablement, match time, bed counts, kill counts, and team status.
+- **BedwarsOverlayMatchStatus.java** — Defines not-started, active, finished, and unknown match states.
+- **BedwarsOverlaySnapshot.java** — Captures immutable match values, timestamps, and a local revision.
+- **BedwarsOverlayIssue.java** and **BedwarsOverlayValidation.java** — Represent structured validation diagnostics as an immutable collection.
+- **BedwarsOverlayValidator.java** — Checks snapshot presence, count ranges, final-kill consistency, and non-negative timestamps.
+- **BedwarsOverlayResult.java** — Standardizes update outcomes with a result code, validation details, and resulting snapshot.
+- **BedwarsOverlayStore.java** and **InMemoryBedwarsOverlayStore.java** — Define and implement process-local latest-snapshot storage.
+- **BedwarsOverlayService.java** — Adds caller-driven enable, start, bed-count update, kill recording, team-status update, finish, reset, snapshot, and retrieval operations. Accepted updates are validated, revisioned, and stored.
+- **BedwarsOverlayViewModel.java** and **BedwarsOverlayViewModelFactory.java** — Provide renderer-neutral visibility and display strings, elapsed-time formatting, unknown-count display, and per-section display switches.
+- **BedwarsOverlayReportFormatter.java** — Produces readable diagnostics and identifies the data source as caller-supplied.
+- **README.md** — Documents the original API, every Java file, data flow, example, boundaries, and unverified integration requirements.
+
+- Removed the original `staffops/ideas/BedwarsOverlay.java` only after preserving it byte-for-byte in the prototype folder.
+- Kept the existing `BedStatusHUD` prototype separate because it contains settings only and does not model BedWars match statistics.
+- No automatic match detection, server parsing, scoreboard/chat observation, team identification, bed/kill event collection, Forge/Mixin integration, HUD rendering, GUI, keybind, persistence, Supabase, AlphaClient Core, `development`, Alpha Launcher, rank, or permission integration was added.
+- Compilation and automated tests have not been performed; Java 8/Forge compatibility and in-game behavior remain unverified.
