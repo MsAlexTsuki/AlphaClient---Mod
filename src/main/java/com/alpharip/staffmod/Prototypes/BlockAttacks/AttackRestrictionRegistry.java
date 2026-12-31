@@ -22,7 +22,6 @@ public final class AttackRestrictionRegistry {
             return new AttackRuleValidation(Collections.singletonList(
                     "Duplicate rule ID: " + rule.getId()));
         }
-
         rules.put(rule.getId(), rule);
         return validation;
     }
@@ -33,6 +32,36 @@ public final class AttackRestrictionRegistry {
         }
         rules.put(rule.getId(), rule);
         return true;
+    }
+
+    public synchronized AttackRuleValidation replaceAll(List<AttackRestrictionRule> replacements) {
+        if (replacements == null) {
+            return new AttackRuleValidation(Collections.singletonList("Rule collection is required."));
+        }
+
+        Map<String, AttackRestrictionRule> candidate =
+                new LinkedHashMap<String, AttackRestrictionRule>();
+        List<String> errors = new ArrayList<String>();
+
+        for (AttackRestrictionRule rule : replacements) {
+            AttackRuleValidation validation = validator.validate(rule);
+            errors.addAll(validation.getErrors());
+            if (rule != null && rule.getId() != null && !rule.getId().trim().isEmpty()) {
+                if (candidate.containsKey(rule.getId())) {
+                    errors.add("Duplicate rule ID: " + rule.getId());
+                } else {
+                    candidate.put(rule.getId(), rule);
+                }
+            }
+        }
+
+        if (!errors.isEmpty()) {
+            return new AttackRuleValidation(errors);
+        }
+
+        rules.clear();
+        rules.putAll(candidate);
+        return new AttackRuleValidation(Collections.<String>emptyList());
     }
 
     public synchronized boolean remove(String id) {
