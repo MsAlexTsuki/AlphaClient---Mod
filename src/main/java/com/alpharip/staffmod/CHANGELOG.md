@@ -6,6 +6,39 @@
 
 This changelog records concrete code, modules, prototypes, UI, commands, supporting systems, and repository changes. It is not a feature proposal catalogue. Items are grouped by the work that was created or expanded. Standalone prototypes and idea foundations are labelled as such; their presence does not mean they are integrated into the playable client.
 
+### 2026-12-31
+
+#### BanDurationReview — ban-duration proposal and manual-review prototype
+- Expanded the original string-record foundation into a 24-file standalone prototype under `Prototypes/BanDurationReview/`, with a dedicated README.
+- **BanDurationReview.java** — Preserves the original class and all five public methods, including null/blank input filtering, unchanged storage of accepted strings, unmodifiable defensive-copy retrieval, and the enabled-by-default flag; adds access to the structured review service.
+- **BanDuration.java** — Models permanent and positive temporary durations explicitly; temporary values use seconds.
+- **BanDurationUnit.java** — Converts positive seconds, minutes, hours, days, and weeks using overflow-safe multiplication.
+- **BanDurationProposal.java** — Captures proposal ID, target ID/name, reason code/details, requested duration, proposer ID, and creation timestamp.
+- **BanDurationGuideline.java** — Models optional caller-supplied minimum, recommended, and maximum values plus permanent-duration allowance. It contains no built-in punishment values.
+- **BanDurationGuidelineSet.java** — Provides immutable reason-code lookup for optional guidelines.
+- **BanDurationGuidelineAssessment.java** — Classifies a requested duration as lacking a guideline, within a supplied guideline, or outside it; this is descriptive only.
+- **BanDurationReviewStatus.java** — Defines PENDING, APPROVED, REJECTED, and CHANGES_REQUESTED states.
+- **BanDurationReviewDecision.java** — Records reviewer ID, final decision status, note, and decision timestamp.
+- **BanDurationReviewRecord.java** — Holds the immutable proposal, current status, and ordered reviewer-decision history.
+- **BanDurationReviewSettings.java** — Sets the maximum open-review count, maximum in-memory history size, and mandatory-note option.
+- **BanDurationReviewIssue.java** — Represents a stable validation/error code and message.
+- **BanDurationReviewValidation.java** — Exposes immutable validation issues and an overall validity result.
+- **BanDurationReviewValidator.java** — Validates required proposal fields, duration presence, non-negative timestamps, reviewer identity, final decision state, and optional mandatory notes.
+- **BanDurationReviewSnapshot.java** — Provides an immutable snapshot of the review queue.
+- **BanDurationReviewEntry.java** — Stores a captured review record with its capture timestamp.
+- **BanDurationReviewHistory.java** — Defines the replaceable history interface.
+- **InMemoryBanDurationReviewHistory.java** — Implements bounded, synchronized, newest-first process-local history.
+- **BanDurationReviewQuery.java** — Defines optional filters for review status, target ID, reason code, and proposer ID.
+- **BanDurationReviewFilter.java** — Filters snapshots using exact-match criteria without modifying the source.
+- **BanDurationReviewSummary.java** — Aggregates queue totals by state and counts permanent-duration requests.
+- **BanDurationReviewResult.java** — Returns operation outcome, message, optional updated record, and validation details.
+- **BanDurationReviewService.java** — Implements proposal submission, duplicate-ID and open-capacity checks, manual review decisions, proposer self-review prevention, immutable queue snapshots, summaries, optional history capture, and caller-defined guideline assessment. Approved/rejected records are final; changes-requested records may be reviewed again.
+- **BanDurationReviewReportFormatter.java** — Produces readable queue summaries and per-proposal reports including decision history.
+- Added a dedicated README documenting every Java file, workflow, guideline semantics, limitations, and verification status.
+- Updated the central StaffMod README with the complete prototype inventory and explicit integration boundaries.
+- Deleted the original `staffops/ideas/BanDurationReview.java` only after preserving its public API and behavior in the new facade.
+- The workflow is in-memory only and does not execute bans. No default offence/duration policy, automatic punishment recommendation, Minecraft/Forge hooks, moderation commands, Staff Dashboard UI, reviewer authentication, rank/permission integration, durable persistence, Supabase, AlphaClient Core, `development`, or Alpha Launcher integration was added. Existing authoritative permissions remain a required production boundary. Compilation, tests, and runtime behavior have not been verified.
+
 ### 2026-12-30
 
 #### BlockBreakAnalyzer — caller-driven block-break analysis prototype

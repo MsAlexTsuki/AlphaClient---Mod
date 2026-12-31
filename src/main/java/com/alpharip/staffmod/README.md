@@ -130,6 +130,39 @@ Folder: `Prototypes/SearchableItems/`
 - Mod-specific dynamic recipes, brewing recipes, and fuel information are not currently indexed.
 - Compilation, Forge API compatibility, search correctness, item variant coverage, recipe correctness, GUI layout, persistence recovery, and in-game behavior have not been verified.
 
+## BanDurationReview — Ban Duration Review Prototype
+
+Folder: `Prototypes/BanDurationReview/`
+
+Expanded the original string-record foundation into a standalone, caller-driven proposal and manual-review workflow with 24 Java files and a dedicated README.
+
+- **BanDurationReview.java** — Preserves the original public class and `addRecord`, `getRecords`, `isEnabled`, `setEnabled`, and `clear` methods, including null/blank filtering, accepted-string retention, unmodifiable defensive-copy retrieval, and the default enabled state. Exposes the structured service as an additional API.
+- **BanDuration.java** — Represents temporary positive durations in seconds and permanent durations explicitly, without overloading a numeric sentinel.
+- **BanDurationUnit.java** — Converts positive seconds, minutes, hours, days, and weeks with overflow-safe multiplication.
+- **BanDurationProposal.java** — Stores proposal identity, target identity/display name, reason code/details, requested duration, proposer identity, and creation timestamp.
+- **BanDurationGuideline.java** — Defines an optional caller-authored minimum/recommended/maximum reference and whether permanent duration is allowed; no default policy values are supplied.
+- **BanDurationGuidelineSet.java** — Provides immutable lookup of supplied guidelines by reason code.
+- **BanDurationGuidelineAssessment.java** — Reports no guideline, within-guideline, or outside-guideline status without making an approval decision.
+- **BanDurationReviewStatus.java** — Defines pending, approved, rejected, and changes-requested workflow states.
+- **BanDurationReviewDecision.java** — Stores reviewer identity, decision status, note, and decision timestamp.
+- **BanDurationReviewRecord.java** — Combines one immutable proposal with its current status and ordered decision history.
+- **BanDurationReviewSettings.java** — Configures open-queue capacity, history capacity, and whether reviewer notes are mandatory.
+- **BanDurationReviewIssue.java** — Provides stable validation/error codes and readable messages.
+- **BanDurationReviewValidation.java** — Exposes an immutable set of validation issues and an overall validity flag.
+- **BanDurationReviewValidator.java** — Checks proposal identity and reason fields, duration presence, timestamps, reviewer identity, valid final decision status, and required notes.
+- **BanDurationReviewSnapshot.java** — Provides an immutable point-in-time copy of the review queue.
+- **BanDurationReviewEntry.java** — Associates a review state with its capture timestamp.
+- **BanDurationReviewHistory.java** — Defines a replaceable add/snapshot/clear history boundary.
+- **InMemoryBanDurationReviewHistory.java** — Implements bounded, synchronized, newest-first process-local history.
+- **BanDurationReviewQuery.java** — Defines optional exact-match filters for status, target ID, reason code, and proposer ID.
+- **BanDurationReviewFilter.java** — Applies those filters to a snapshot without mutating stored records.
+- **BanDurationReviewSummary.java** — Aggregates total, pending, approved, rejected, changes-requested, and permanent-request counts.
+- **BanDurationReviewResult.java** — Carries operation success, message, optional record, and validation details.
+- **BanDurationReviewService.java** — Coordinates proposal submission, duplicate-ID rejection, open-review limits, manual decisions, self-review prevention, immutable snapshots, summaries, optional history capture, and optional guideline assessment. Approved and rejected proposals are final; changes-requested proposals can be reviewed again.
+- **BanDurationReviewReportFormatter.java** — Formats queue summaries and individual proposals with their review history as readable text.
+
+The original `staffops/ideas/BanDurationReview.java` was removed after its public API and behavior were retained in the prototype facade. The structured workflow is process-local and does not apply bans. No default offence/duration policy, automatic recommendation, server event hook, command, Staff Dashboard UI, reviewer authentication, rank/permission integration, durable storage, Supabase, AlphaClient Core, `development`, or Alpha Launcher integration is included. Production permission enforcement must use the existing authoritative staff permission layer. Compilation, tests, and runtime behavior are unverified.
+
 ## How to use this checklist
 
 For each file, the note describes its current responsibility as indicated by the source and the work required before a production integration. A model/enum/DTO may need only validation, tests, and wiring; a GUI or event adapter usually needs more. Do not rewrite a file just because it appears in this list.
