@@ -163,6 +163,14 @@ The supporting Java files in the ten client-side anticheat prototypes below were
 - **DropReportFormatter.java** — Expanded item-drop statistics and audit-entry formatting and added null-safe output.
 - **BehaviorPatternLibraryReportFormatter.java**, **BehaviorSequenceEngineReportFormatter.java**, **BehaviorSimilarityEngineReportFormatter.java**, **CombatAnomalyDashboardReportFormatter.java**, **MovementAnomalyDashboardReportFormatter.java**, **PacketAnomalyDashboardReportFormatter.java**, **PlayerBehaviorClusteringReportFormatter.java**, **ScaffoldPatternDetectorReportFormatter.java**, **TargetAcquisitionAnalyzerReportFormatter.java**, and **TimerPatternAnalyzerReportFormatter.java** — Replaced compressed one-line report construction with readable multi-line formatting while retaining the caller-supplied-data/manual-review boundaries.
 - These are source-readability and defensive-reporting changes; they do not add live gameplay capture, anticheat verdicts, Forge hooks, or production integrations. Compilation and automated tests remain unverified.
+#### BlockItemUse readability and matching audit
+- **UseRuleMatcher.java** — Expanded the compressed predicate chain into explicit, independently readable checks for actor, group, item, world, dimension, region, target, category, game mode, action, hand, phase, target type, and inclusive amount range.
+- **UseRuleBuilder.java** — Replaced the single-line builder with a documented, multi-line fluent builder while preserving the existing constructor and rule field order.
+- **UseModule.java** — Expanded composition and snapshot restoration into readable steps; validates candidate rules and audit entries before replacing live state.
+- **UseRateLimiter.java** — Expanded the cooldown logic and uses delimiter-separated key components to avoid ambiguous concatenation of actor/item/target/action values.
+- No live Forge/Minecraft event registration, item-use interception, GUI, durable storage, Supabase, AlphaClient Core, or AlphaLauncher integration was added. Compilation and automated tests remain unverified.
+
+
 
 #### BlockItemDrop — prototype readability and policy validation remediation
 - Reformatted the 64 supporting Java files in `Prototypes/BlockItemDrop/` into readable, multi-line Java source. The original `BlockItemDrop.java` facade was left byte-for-byte unchanged to preserve its original package and public API.
