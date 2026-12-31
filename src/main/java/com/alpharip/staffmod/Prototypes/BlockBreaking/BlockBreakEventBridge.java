@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.Prototypes.BlockBreaking;
+public final class BlockBreakEventBridge {private final BlockBreakService service;private final BlockBreakEventAdapter adapter;public BlockBreakEventBridge(BlockBreakService s,BlockBreakEventAdapter a){service=s;adapter=a;}public BlockBreakResult onBreak(Object event){BlockBreakResult r=service.evaluate(adapter.toContext(event));if(r.isBlocked())adapter.cancel(event);return r;}}

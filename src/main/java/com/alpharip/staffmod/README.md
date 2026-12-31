@@ -3929,3 +3929,54 @@ Expanded the original `staffops/ideas/BlockAttacks.java` into a standalone attac
 - Removed the original `staffops/ideas/BlockAttacks.java` only after preserving it byte-for-byte in the prototype directory.
 - A concrete Forge/Minecraft event adapter, server-authoritative event registration, real permission provider, durable persistence, and production GUI are not included. The event adapter contract and bridge are present, but game cancellation is not connected.
 - Compilation and automated tests have not been performed; Java 8 compatibility and runtime integration remain unverified.
+
+
+## BlockBreaking — CoreGuard block-breaking restriction prototype
+
+Folder: `Prototypes/BlockBreaking/`
+
+Expanded the original `staffops/ideas/BlockBreaking.java` into a standalone policy prototype containing 37 Java files.
+
+- **BlockBreaking.java** — Preserves the original source byte-for-byte, including its original package and public API.
+- **BlockBreakContext.java** — Immutable player, world, block, tool, dimension, coordinate, and event facts.
+- **BlockBreakDecision.java** — Explicit ALLOW/BLOCK outcome.
+- **BlockBreakReason.java** — Structured reason for a decision.
+- **BlockBreakRule.java** — Contract for enabled, prioritized block-break rules.
+- **BlockBreakRuleType.java** — Categories for player, block, tool, world, dimension, region, coordinate, rate, and custom rules.
+- **BlockBreakRestriction.java** — Immutable rule with player/block/tool/world/dimension and Y-range filters.
+- **BlockBreakRuleBuilder.java** — Fluent construction of restriction rules.
+- **BlockBreakRuleValidation.java** — Validation outcome and errors.
+- **BlockBreakRuleValidator.java** — Validates rule ID, decision, and reason.
+- **BlockBreakRuleRegistry.java** — Thread-safe rule registration, removal, duplicate protection, and priority ordering.
+- **BlockBreakSettings.java** — Global enablement, default decision, audit flags, and history limit.
+- **BlockBreakResult.java** — Decision, reason, matched rule, explanation, and optional record.
+- **BlockBreakRecord.java** — Structured audit record with player, block, tool, world, coordinates, and decision.
+- **BlockBreakHistory.java** — Synchronized bounded history.
+- **BlockBreakEvaluator.java** — Evaluates protected-region context and prioritized rules.
+- **BlockBreakService.java** — Coordinates evaluation and audit recording.
+- **BlockBreakPermission.java** — Management and bypass permission contract.
+- **DefaultBlockBreakPermission.java** — Deny-by-default permission adapter.
+- **BlockBreakAdminService.java** — Permission-gated rule administration.
+- **BlockBreakEventAdapter.java** — Game-event translation and cancellation contract.
+- **BlockBreakEventBridge.java** — Runs policy for incoming event objects and requests cancellation for BLOCK.
+- **BlockBreakSnapshot.java** — Immutable configuration/rule/history snapshot.
+- **BlockBreakStore.java** — Persistence boundary.
+- **InMemoryBlockBreakStore.java** — Process-local snapshot storage.
+- **BlockBreakPersistenceService.java** — Snapshot save/load orchestration.
+- **BlockBreakStatistics.java** — Allowed/blocked totals and counts grouped by block identifier.
+- **BlockBreakHistoryQuery.java** — Filters history by player, block, and decision.
+- **BlockBreakReportFormatter.java** — Readable configuration and audit report.
+- **BlockBreakRateLimiter.java** — Optional per-player minimum-interval limiter.
+- **BlockBreakRegion.java** — Axis-aligned world region with coordinate containment checks.
+- **BlockBreakRegionRegistry.java** — Manages named protected regions.
+- **BlockBreakProfile.java** — Named reusable set of rules.
+- **BlockBreakProfileManager.java** — Profile registration, lookup, and removal.
+- **BlockBreakDiagnostics.java** — Reports service state and counts.
+- **BlockBreakDefaults.java** — Opt-in example deny-all and height-based restrictions.
+- **BlockBreakModule.java** — Composition root wiring service, profiles, regions, persistence, reports, and admin service.
+
+- Added a dedicated README documenting every Java file, the event-to-decision flow, an example, neighboring prototypes, and integration boundaries.
+- Updated the central StaffMod README with the complete prototype inventory.
+- Removed the original `staffops/ideas/BlockBreaking.java` after preserving it byte-for-byte in the prototype folder.
+- The concrete Forge/Minecraft event adapter and registration are not connected. Region state must be supplied by integration; rate limiting is available but not automatically applied. The included permission provider denies management and bypass by default. Storage is in-memory only.
+- Compilation and automated tests have not been performed; Java 8 compatibility and runtime integration remain unverified.

@@ -1,0 +1,3 @@
+package com.alpharip.staffmod.Prototypes.BlockBreaking;
+import java.util.*;
+public final class BlockBreakRateLimiter {private final Map<String,Long>last=new HashMap<String,Long>();public synchronized boolean allow(String player,long now,long minInterval){Long p=last.get(player);if(p!=null&&now-p<minInterval)return false;last.put(player,now);return true;}public synchronized void clear(){last.clear();}}
