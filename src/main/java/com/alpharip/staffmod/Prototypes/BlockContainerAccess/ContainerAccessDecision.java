@@ -1,3 +1,4 @@
 package com.alpharip.staffmod.prototypes.blockcontaineraccess;
-
-public enum ContainerAccessDecision { ALLOW, DENY, ABSTAIN }
+public enum ContainerAccessDecision {
+    ALLOW, DENY, ABSTAIN
+}
