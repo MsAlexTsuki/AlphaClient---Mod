@@ -66,9 +66,9 @@ Drop actions distinguish manual drops, throw actions, Q-drop, command drops, dea
 - `DropRuleImportService.java` — Replaces the active registry only after the entire imported rule set validates.
 - `DropRuleMatcher.java` — Matches every configured criterion conjunctively against a validated drop context, including inclusive amount bounds.
 - `DropRuleRegistry.java` — Validates unique rules, supports removal, atomically validates complete replacement sets, and orders rules by descending priority then ID.
-- `DropRuleSet.java` — Groups rules under an identifier for import/export workflows.
+- `DropRuleSet.java` — Stores an immutable named rule collection and validates its required constructor inputs.
 - `DropRuleSetValidator.java` — Validates a complete rule set and rejects duplicate rule IDs before import.
-- `DropRuleValidation.java` — Returns immutable validation errors and a validity flag.
+- `DropRuleValidation.java` — Returns immutable validation errors and a validity flag, rejecting a null error collection.
 - `DropRuleValidator.java` — Checks rule identity, decision, amount bounds, non-blank optional text criteria, and at least one meaningful match condition.
 - `DropService.java` — Validates its dependencies and coordinates module state, bypass permissions, cooldown/rate limiting, rule evaluation, and outcome-specific audit logging, including bypass and rate-limit outcomes.
 - `DropSettings.java` — Stores enablement, audit switches, fallback decision, audit capacity, and cooldown duration.
@@ -78,7 +78,7 @@ Drop actions distinguish manual drops, throw actions, Q-drop, command drops, dea
 - `DropStore.java` — Defines the persistence boundary for complete policy snapshots.
 - `InMemoryDropAuditLog.java` — Implements bounded, synchronized, newest-first audit history in memory.
 - `InMemoryDropConfigStore.java` — Implements process-local settings storage for development and tests.
-- `InMemoryDropStore.java` — Provides process-local snapshot save/load behavior only.
+- `InMemoryDropStore.java` — Provides validated process-local snapshot save/load behavior only.
 
 ## Decision pipeline
 
