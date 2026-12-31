@@ -1,24 +1,74 @@
 package com.alpharip.staffmod.prototypes.blockitemdrop;
+
 public final class DropService {
     private final DropSettings settings;
     private final DropEvaluator evaluator;
     private final DropPermission permission;
     private final DropAuditLog audit;
     private final DropRateLimiter limiter;
-    public DropService(DropSettings s, DropEvaluator e, DropPermission p, DropAuditLog a, DropRateLimiter l) {
-        settings=s;
-        evaluator=e;
-        permission=p;
-        audit=a;
-        limiter=l;
+
+    public DropService(
+            DropSettings settings,
+            DropEvaluator evaluator,
+            DropPermission permission,
+            DropAuditLog audit,
+            DropRateLimiter limiter) {
+        if (settings == null || evaluator == null || permission == null || audit == null || limiter == null) {
+            throw new IllegalArgumentException("Drop service dependencies are required");
+        }
+        this.settings = settings;
+        this.evaluator = evaluator;
+        this.permission = permission;
+        this.audit = audit;
+        this.limiter = limiter;
     }
-    public DropResult evaluate(DropContext c) {
-        if(!settings.isEnabled())return new DropResult(DropDecision.ALLOW, DropReason.MODULE_DISABLED, null, "Drop policy disabled");
-        if(c==null||!c.isValid())return evaluator.evaluate(c, settings.isDefaultAllow());
-        if(permission.canBypass(c.getActor().getId()))return new DropResult(DropDecision.ALLOW, DropReason.PERMISSION_BYPASS, null, "Permission bypass");
-        if(!limiter.allow(c))return new DropResult(DropDecision.DENY, DropReason.RATE_LIMITED, null, "Drop rate limited");
-        DropResult r=evaluator.evaluate(c, settings.isDefaultAllow());
-        if((r.isAllowed()&&settings.isAuditAllowed())||(!r.isAllowed()&&settings.isAuditDenied()))audit.append(new DropAuditEntry(c, r));
-        return r;
+
+    public DropResult evaluate(DropContext context) {
+        if (!settings.isEnabled()) {
+            return new DropResult(
+                    DropDecision.ALLOW,
+                    DropReason.MODULE_DISABLED,
+                    null,
+                    "Drop policy disabled");
+        }
+
+        if (context == null || !context.isValid()) {
+            return evaluator.evaluate(context, settings.isDefaultAllow());
+        }
+
+        if (permission.canBypass(context.getActor().getId())) {
+            DropResult bypass = new DropResult(
+                    DropDecision.ALLOW,
+                    DropReason.PERMISSION_BYPASS,
+                    null,
+                    "Permission bypass");
+            recordAudit(context, bypass);
+            return bypass;
+        }
+
+        if (!limiter.allow(context)) {
+            DropResult limited = new DropResult(
+                    DropDecision.DENY,
+                    DropReason.RATE_LIMITED,
+                    null,
+                    "Drop rate limited");
+            recordAudit(context, limited);
+            return limited;
+        }
+
+        DropResult result = evaluator.evaluate(context, settings.isDefaultAllow());
+        recordAudit(context, result);
+        return result;
+    }
+
+    private void recordAudit(DropContext context, DropResult result) {
+        if (result == null) {
+            return;
+        }
+
+        if ((result.isAllowed() && settings.isAuditAllowed())
+                || (!result.isAllowed() && settings.isAuditDenied())) {
+            audit.append(new DropAuditEntry(context, result));
+        }
     }
 }
