@@ -1,47 +1,104 @@
 package com.alpharip.staffmod.prototypes.blockcounterhud;
+
+import java.util.List;
+
+/** Coordinates inventory aggregation, bounded history, alerts and snapshots. */
 public final class BlockCounterService {
-    private final BlockCounterAggregator aggregator=new BlockCounterAggregator();
-    private final BlockCounterHistory history=new BlockCounterHistory();
-    private final BlockCounterAlertService alerts=new BlockCounterAlertService();
-    private BlockCounterSettings settings=BlockCounterSettings.defaults();
+    private final BlockCounterAggregator aggregator = new BlockCounterAggregator();
+    private final BlockCounterHistory history = new BlockCounterHistory();
+    private final BlockCounterAlertService alerts = new BlockCounterAlertService();
+    private final BlockCounterSettingsValidator settingsValidator =
+            new BlockCounterSettingsValidator();
+
+    private BlockCounterSettings settings = BlockCounterSettings.defaults();
     private BlockCounterInventorySnapshot inventory;
     private BlockCounterAggregate aggregate;
     private long sequence;
-    public synchronized void setSettings(BlockCounterSettings s) {
-        if(new BlockCounterSettingsValidator().validate(s).isValid())settings=s;
+
+    public synchronized void setSettings(BlockCounterSettings settings) {
+        if (settingsValidator.validate(settings).isValid()) {
+            this.settings = settings;
+        }
     }
-    public synchronized void refresh(BlockCounterInventorySnapshot s) {
-        if(s==null)return;
-        BlockCounterAggregate old=aggregate;
-        inventory=s;
-        aggregate=aggregator.aggregate(s, settings.getFilter());
+
+    public synchronized BlockCounterValidation updateSettings(BlockCounterSettings settings) {
+        BlockCounterValidation validation = settingsValidator.validate(settings);
+        if (validation.isValid()) {
+            this.settings = settings;
+        }
+        return validation;
+    }
+
+    public synchronized void refresh(BlockCounterInventorySnapshot snapshot) {
+        if (snapshot == null || snapshot.getCapturedAt() < 0L || snapshot.getTick() < 0L
+                || sequence == Long.MAX_VALUE) {
+            return;
+        }
+
+        BlockCounterAggregate previous = aggregate;
+        BlockCounterAggregate next = aggregator.aggregate(snapshot, settings.getFilter());
+        inventory = snapshot;
+        aggregate = next;
         sequence++;
-        history.add(new BlockCounterHistoryEntry(s.getCapturedAt(), aggregate.getTotalItems(), aggregate.getUniqueTypes(), s.getPlayerId(), s.getWorld()), 300);
-        alerts.evaluate(aggregate, old, settings, s.getCapturedAt());
+
+        history.add(
+                new BlockCounterHistoryEntry(
+                        snapshot.getCapturedAt(),
+                        next.getTotalItems(),
+                        next.getUniqueTypes(),
+                        snapshot.getPlayerId(),
+                        snapshot.getWorld()),
+                300);
+        alerts.evaluate(next, previous, settings, snapshot.getCapturedAt());
     }
+
     public synchronized BlockCounterAggregate getAggregate() {
         return aggregate;
     }
+
     public synchronized BlockCounterSettings getSettings() {
         return settings;
     }
+
     public synchronized BlockCounterInventorySnapshot getInventory() {
         return inventory;
     }
-    public synchronized java.util.List<BlockCounterHistoryEntry>getHistory() {
+
+    public synchronized List<BlockCounterHistoryEntry> getHistory() {
         return history.snapshot();
     }
+
     public synchronized BlockCounterSnapshot snapshot() {
         return new BlockCounterSnapshot(settings, inventory, aggregate, sequence);
     }
-    public synchronized void restore(BlockCounterSnapshot s) {
-        if(s==null)return;
-        settings=s.getSettings();
-        inventory=s.getInventory();
-        aggregate=s.getAggregate();
-        sequence=s.getSequence();
+
+    public synchronized boolean restore(BlockCounterSnapshot snapshot) {
+        if (snapshot == null || snapshot.getSequence() < 0L
+                || !settingsValidator.validate(snapshot.getSettings()).isValid()) {
+            return false;
+        }
+
+        BlockCounterInventorySnapshot restoredInventory = snapshot.getInventory();
+        if (restoredInventory != null
+                && (restoredInventory.getCapturedAt() < 0L || restoredInventory.getTick() < 0L)) {
+            return false;
+        }
+
+        BlockCounterAggregate restoredAggregate = restoredInventory == null
+                ? null
+                : aggregator.aggregate(restoredInventory, snapshot.getSettings().getFilter());
+
+        settings = snapshot.getSettings();
+        inventory = restoredInventory;
+        aggregate = restoredAggregate;
+        sequence = snapshot.getSequence();
+        history.clear();
+        return true;
     }
-    public synchronized java.util.List<BlockCounterAlert>checkAlerts(BlockCounterAggregate previous, long now) {
+
+    public synchronized List<BlockCounterAlert> checkAlerts(
+            BlockCounterAggregate previous,
+            long now) {
         return alerts.evaluate(aggregate, previous, settings, now);
     }
 }
