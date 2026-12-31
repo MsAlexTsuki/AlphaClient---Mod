@@ -1,7 +1,7 @@
 package com.alpharip.staffmod.prototypes.blockitemuse;
 
 public final class UseModule {
-    private final UseSettings settings;
+    private UseSettings settings;
     private final UseRuleRegistry rules = new UseRuleRegistry();
     private final UseAuditLog audit;
     private final UseService service;
@@ -16,8 +16,7 @@ public final class UseModule {
         UsePermission effectivePermission = permission == null
                 ? new DenyByDefaultUsePermission() : permission;
         audit = new InMemoryUseAuditLog(this.settings.getLimit());
-        service = new UseService(this.settings,
-                new UseEvaluator(rules, new UseRuleMatcher()),
+        service = new UseService(this.settings, new UseEvaluator(rules, new UseRuleMatcher()),
                 effectivePermission, audit, new UseRateLimiter(this.settings.getCooldown()));
         bridge = new UseEventBridge(new UseEventAdapter(), service);
     }
@@ -29,8 +28,33 @@ public final class UseModule {
     public UseProfileManager getProfiles() { return profiles; }
     public UseProfileService getProfileService() { return profileService; }
     public UsePersistenceService getPersistence() { return persistence; }
+    public UseSettings getSettings() { return settings; }
 
-    public UseSnapshot snapshot() {
+    public synchronized UseSnapshot snapshot() {
         return new UseSnapshot(settings, rules.ordered(), audit.snapshot());
     }
+
+    public synchronized boolean restore(UseSnapshot snapshot) {
+        if (snapshot == null || snapshot.getSettings() == null
+                || snapshot.getRules() == null || snapshot.getAudit() == null) return false;
+
+        UseRuleRegistry candidate = new UseRuleRegistry();
+        UseRuleValidation validation = candidate.replaceAll(snapshot.getRules());
+        if (!validation.isValid()) return false;
+        for (UseAuditEntry entry : snapshot.getAudit()) {
+            if (entry == null) return false;
+        }
+
+        UseRuleValidation applied = rules.replaceAll(candidate.ordered());
+        if (!applied.isValid()) return false;
+
+        settings = snapshot.getSettings();
+        service.updateSettings(settings);
+        audit.clear();
+        for (UseAuditEntry entry : snapshot.getAudit()) audit.append(entry);
+        return true;
+    }
+
+    public void save() { persistence.save(this); }
+    public boolean load() { return persistence.restore(this); }
 }
