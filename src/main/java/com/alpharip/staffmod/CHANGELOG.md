@@ -182,6 +182,8 @@ The supporting Java files in the ten client-side anticheat prototypes below were
 
 - **DenyByDefaultUsePermission.java** — Expanded the default-deny permission adapter into explicit management and bypass methods; both remain denied until a trusted external provider is supplied.
 
+- **DropProfileService.java**, **UseProfileService.java**, and **InteractionPolicyService.java** — Profile activation now checks the supplied management-permission provider even when the profile service is accessed directly, rather than relying only on a module wrapper.
+
 
 #### CoreGuard and HUD prototype source audit
 - **ContainerAccessDefaults.java**, **ContainerAccessRuleMatcher.java**, **ContainerAccessPersistenceService.java**, **ContainerAccessProfileManager.java**, **ContainerAccessHistoryQuery.java**, and **ContainerAccessStatistics.java** — Expanded compact implementations into readable classes, made rule matching criteria explicit, validated persistence inputs, protected profile IDs against duplicates, and made history/statistics handling null-safe.
