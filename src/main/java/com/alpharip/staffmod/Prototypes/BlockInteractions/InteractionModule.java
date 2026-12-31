@@ -1,12 +1,13 @@
 package com.alpharip.staffmod.prototypes.blockinteractions;
 
 import java.util.Collections;
+import java.util.List;
 
 /** Composition root for the standalone interaction restriction prototype. */
 public final class InteractionModule {
     private final InteractionRuleRegistry rules = new InteractionRuleRegistry();
     private final InteractionPermission permission;
-    private final InteractionAuditLog audit;
+    private final InMemoryInteractionAuditLog audit;
     private final InteractionService service;
     private final InteractionEventBridge bridge;
     private final InteractionProfileManager profiles = new InteractionProfileManager();
@@ -116,9 +117,13 @@ public final class InteractionModule {
 
         settings = snapshot.getSettings();
         service.updateSettings(settings);
+        audit.setLimit(settings.getHistoryLimit());
         audit.clear();
-        for (InteractionAuditEntry entry : snapshot.getAudit()) {
-            audit.append(entry);
+
+        // The log inserts newest entries at the front, so restore oldest first.
+        List<InteractionAuditEntry> entries = snapshot.getAudit();
+        for (int index = entries.size() - 1; index >= 0; index--) {
+            audit.append(entries.get(index));
         }
         return true;
     }
