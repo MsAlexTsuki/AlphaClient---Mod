@@ -6072,3 +6072,96 @@ Expanded `staffops/ideas/BlockInteractions.java` into `Prototypes/BlockInteracti
 - No production identity/group/region/ownership provider or durable persistence was added. No Supabase, AlphaClient Core, `development`, AlphaLauncher, rank, or staff-permission integration was changed.
 - Unmatched interactions use the configured fallback, which defaults to ALLOW. Rules are opt-in; production enforcement must be explicitly configured and tested.
 - Compilation, automated tests, Java 8/Forge compatibility, and in-game behavior have not been verified.
+
+
+## BlockItemDrop — CoreGuard Item Drop Policy Prototype
+
+Expanded `staffops/ideas/BlockItemDrop.java` into `Prototypes/BlockItemDrop/`. The prototype contains 65 Java files: the original source plus 64 supporting Java classes.
+
+### Java file-by-file implementation
+
+- `BlockItemDrop.java` — Original source preserved byte-for-byte, including its original package, enable flag, and record API.
+- `DenyByDefaultDropPermission.java` — Denies management and bypass unless a trusted permission provider replaces it.
+- `DropAction.java` — Defines manual drop, throw, Q-drop, command, death, and plugin-originated drop actions.
+- `DropActor.java` — Stores validated actor identity, display name, immutable external group membership, and game mode.
+- `DropAdminService.java` — Requires management permission before adding or removing drop rules.
+- `DropAmountPolicy.java` — Provides reusable positive-stack and inclusive amount-range validation.
+- `DropAuditEntry.java` — Captures event identity, actor, item and amount, world/region/coordinates, action/cause, decision, reason, and rule ID.
+- `DropAuditExport.java` — Exports audit entries as CSV-style rows with basic comma sanitization.
+- `DropAuditLog.java` — Defines append, snapshot, and clear operations for drop audit storage.
+- `DropAuditQueryService.java` — Exposes filtered history and aggregate statistics from the audit log.
+- `DropCause.java` — Separates the cause of a drop from the action used to initiate it.
+- `DropConfig.java` — Holds the current settings object and rejects null replacements.
+- `DropConfigStore.java` — Defines a replaceable settings load/save contract.
+- `DropContext.java` — Combines event, actor, item, location, action, cause, and timestamp and validates required data.
+- `DropController.java` — Provides a narrow entry point for callers that already have a normalized drop context.
+- `DropDecision.java` — Implements the DropDecision component of the item-drop policy system.
+- `DropDefaults.java` — Provides enabled defaults, audit enabled for both outcomes, ALLOW fallback, 1,500-entry history, and zero cooldown.
+- `DropDiagnostics.java` — Reports missing policy dependencies and warns when enabled policy has no configured rules.
+- `DropEvaluator.java` — Evaluates ordered rules and returns the first match or configured fallback.
+- `DropEventAdapter.java` — Converts event DTO fields into the internal actor, item, location, and context models.
+- `DropEventBridge.java` — Forwards adapted event contexts to the policy service; it does not register Forge hooks.
+- `DropEventData.java` — Defines the Minecraft-independent event adapter input, including player, item, amount, location, game mode, action, and cause.
+- `DropEventOutcome.java` — Exposes the policy result and whether a future event adapter should cancel vanilla drop handling.
+- `DropGameMode.java` — Defines the game modes available as optional rule criteria.
+- `DropHistoryQuery.java` — Filters audit history by optional actor, item, decision, and action.
+- `DropItem.java` — Models item registry ID, display name, category, stack amount, and metadata.
+- `DropItemCategory.java` — Defines item categories that rules can target without requiring a specific item registry ID.
+- `DropItemClassifier.java` — Offers a simple registry-ID heuristic for categorization; production classification must come from the Minecraft item adapter.
+- `DropLocation.java` — Stores world, dimension, coordinates, and externally resolved region ID for the drop location.
+- `DropManagementFacade.java` — Combines permission-gated rule administration with audit history and statistics.
+- `DropModule.java` — Composition root wiring settings, registry, evaluator, audit log, service, event bridge, and snapshot creation.
+- `DropPermission.java` — Defines separate management and runtime bypass permission checks.
+- `DropPersistenceService.java` — Saves module snapshots and restores validated rule collections through storage abstractions.
+- `DropProfile.java` — Stores a named immutable collection of item-drop rules.
+- `DropProfileApplier.java` — Replaces active rules with the selected profile's rule set.
+- `DropProfileManager.java` — Registers, retrieves, removes, and lists named policy profiles.
+- `DropProfileService.java` — Validates and activates a stored profile without partially applying invalid profiles.
+- `DropProfileValidator.java` — Validates profile identity, contained rules, and duplicate rule IDs.
+- `DropRateLimiter.java` — Applies a configurable per-actor/item/action minimum interval using event timestamps.
+- `DropReason.java` — Implements the DropReason component of the item-drop policy system.
+- `DropReportFormatter.java` — Formats summary statistics and individual drop audit entries for staff-readable reports.
+- `DropRequest.java` — Represents a pending staff review request for an item-drop restriction.
+- `DropRequestService.java` — Tracks unique pending requests and permission-gates staff review/removal.
+- `DropResult.java` — Carries the final allow/deny decision, reason code, matched rule, and explanation.
+- `DropRule.java` — Immutable policy definition with actor/group/world/dimension/item/region/category/game-mode/action/cause and amount-range criteria.
+- `DropRuleBuilder.java` — Provides fluent construction for immutable item-drop rules.
+- `DropRuleConflictResolver.java` — Resolves a supplied rule collection using the same priority and ID ordering as the registry.
+- `DropRuleExplanation.java` — Produces a readable summary of rule scope, amount range, priority, decision, and reason.
+- `DropRuleFactory.java` — Creates common deny-all-action, deny-category, and allow-specific-item rule templates.
+- `DropRuleImportService.java` — Replaces the active registry only after the entire imported rule set validates.
+- `DropRuleMatcher.java` — Matches every configured criterion conjunctively against a drop context.
+- `DropRuleRegistry.java` — Validates unique rules, supports removal and replacement, and orders rules by priority then ID.
+- `DropRuleSet.java` — Groups rules under an identifier for import/export workflows.
+- `DropRuleSetValidator.java` — Validates a complete rule set and rejects duplicate rule IDs before import.
+- `DropRuleValidation.java` — Returns immutable validation errors and a validity flag.
+- `DropRuleValidator.java` — Checks rule identity, decision, amount bounds, and that at least one matching criterion exists.
+- `DropService.java` — Coordinates module state, bypass permissions, cooldown/rate limiting, rule evaluation, and outcome-specific audit logging.
+- `DropSettings.java` — Stores enablement, audit switches, fallback decision, audit capacity, and cooldown duration.
+- `DropSnapshot.java` — Captures settings, rules, and audit history in immutable snapshot lists.
+- `DropStatistics.java` — Aggregates allowed and denied outcomes and counts audit events by item ID.
+- `DropStatusService.java` — Reports enablement, rule count, audit count, and diagnostics in one status summary.
+- `DropStore.java` — Defines the persistence boundary for complete policy snapshots.
+- `InMemoryDropAuditLog.java` — Implements bounded, synchronized, newest-first audit history in memory.
+- `InMemoryDropConfigStore.java` — Implements process-local settings storage for development and tests.
+- `InMemoryDropStore.java` — Provides process-local snapshot save/load behavior only.
+
+### Architecture and behavior
+
+- Added a rule-driven item-drop policy pipeline with explicit ALLOW/DENY outcomes, deterministic priority handling, configurable no-match fallback, and validation of rule scope and stack amount ranges.
+- Added item-drop actions and causes as separate concepts, allowing a runtime adapter to distinguish manual drops, throw actions, Q-drop, command drops, death drops, and plugin-originated drops.
+- Added actor, item, location, and event context models, including externally supplied group, game mode, region, world, dimension, item registry ID, metadata, stack amount, and coordinates.
+- Added rule builder, validator, matcher, registry, factory templates, conflict resolution, rule-set import validation, and profile activation.
+- Added module enablement, external bypass checks, management permission gates, and configurable per-actor/item/action cooldown handling.
+- Added bounded audit history, filtering, retention-ready snapshots, statistics, readable reports, CSV-style export, diagnostics, status reporting, and staff request tracking.
+- Added snapshot/configuration persistence contracts with in-memory implementations only.
+- Added event DTO, adapter, bridge, controller, and cancellation recommendation contracts. These are not registered to Forge or Minecraft events.
+- Added a dedicated README describing every Java file, the rule model, processing pipeline, example, neighboring module boundaries, and unverified integration requirements. Updated the central StaffMod README with the full file-by-file inventory.
+- Removed the original `staffops/ideas/BlockItemDrop.java` only after preserving its source byte-for-byte in the prototype directory.
+
+### Explicit limits
+
+- No Forge/Minecraft event registration, Mixin, concrete inventory/player/item adapter, GUI, keybind, or automatic lifecycle hookup was added.
+- No production item category resolver, identity/group/game-mode/region provider, or durable persistence was added. No Supabase, AlphaClient Core, `development`, AlphaLauncher, rank, or staff-permission integration was changed.
+- Unmatched drops use the configured fallback, which defaults to ALLOW. Rules are opt-in; production enforcement must be explicitly configured and tested.
+- Compilation, automated tests, Java 8/Forge compatibility, vanilla event cancellation, and in-game behavior have not been verified.
