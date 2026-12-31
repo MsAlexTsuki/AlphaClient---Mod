@@ -184,6 +184,10 @@ The supporting Java files in the ten client-side anticheat prototypes below were
 
 - **DropProfileService.java**, **UseProfileService.java**, and **InteractionPolicyService.java** — Profile activation now checks the supplied management-permission provider even when the profile service is accessed directly, rather than relying only on a module wrapper.
 
+- **UseActionClassifier.java**, **UseAuditQueryService.java**, **UseAuditRetention.java**, **UseConfig.java**, **UseController.java**, **UseItemStatePolicy.java**, **UseReportFormatter.java**, and **UseRequest.java** — Expanded compact helpers, validated service dependencies and request fields, and added null-safe query/report handling.
+- **UseRuleImportService.java**, **UseRuleSet.java**, **UseRuleSetValidator.java**, **UseStatusService.java**, **UseTargetPolicy.java**, **UseHistoryQuery.java**, **UseDiagnostics.java**, and **UseSettings.java** — Expanded rule-set import, immutable query and settings models, diagnostics, and status reporting with explicit validation.
+- **UseModule.java** and **UseModuleDiagnostics.java** — Retain the effective permission provider in the composition root and report actual configured settings/permissions instead of hard-coded defaults or a false missing-provider warning.
+
 
 #### CoreGuard and HUD prototype source audit
 - **ContainerAccessDefaults.java**, **ContainerAccessRuleMatcher.java**, **ContainerAccessPersistenceService.java**, **ContainerAccessProfileManager.java**, **ContainerAccessHistoryQuery.java**, and **ContainerAccessStatistics.java** — Expanded compact implementations into readable classes, made rule matching criteria explicit, validated persistence inputs, protected profile IDs against duplicates, and made history/statistics handling null-safe.
