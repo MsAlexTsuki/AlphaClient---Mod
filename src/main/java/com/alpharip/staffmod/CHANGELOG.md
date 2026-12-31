@@ -6,7 +6,17 @@
 
 This changelog records concrete code, modules, prototypes, UI, commands, supporting systems, and repository changes. It is not a feature proposal catalogue. Items are grouped by the work that was created or expanded. Standalone prototypes and idea foundations are labelled as such; their presence does not mean they are integrated into the playable client.
 
-### 2026-12-31
+### 2026-12-31 — Anticheat prototype consistency fixes
+
+- **BehaviorSimilarityEngineService.java** — Rejects `NaN` and infinite similarity thresholds before searching profiles.
+- **PlayerBehaviorClusteringService.java** — Rejects `NaN` and infinite clustering thresholds so invalid configuration cannot silently split all players into separate clusters.
+- **CombatAnomalyDashboardService.java** — Returns query results newest-first both with and without a filter.
+- **MovementAnomalyDashboardService.java** — Keeps the dashboard's visible entry list synchronized with the bounded retained event history and returns query results newest-first.
+- **PacketAnomalyDashboardService.java** — Keeps the dashboard's visible entry list synchronized with the bounded retained event history and returns query results newest-first.
+- Updated the relevant prototype READMEs and the central staffmod README to document these behaviors.
+- These are in-process prototype corrections only. No Forge/Minecraft hooks, Mixin, packet interception, production cheat verdicts, persistent backend, Supabase, AlphaClient Core, or AlphaLauncher integration were added. Compilation, automated tests, and in-game behavior remain unverified.
+
+## 2026-12-31
 
 #### Client-side anticheat prototype expansion and source readability remediation
 
