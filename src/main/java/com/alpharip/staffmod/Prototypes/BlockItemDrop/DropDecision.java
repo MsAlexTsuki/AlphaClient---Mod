@@ -1,2 +1,4 @@
 package com.alpharip.staffmod.prototypes.blockitemdrop;
-public enum DropDecision { ALLOW, DENY }
+public enum DropDecision {
+    ALLOW, DENY
+}
