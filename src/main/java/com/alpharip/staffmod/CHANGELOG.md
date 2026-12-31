@@ -5477,3 +5477,35 @@ Expanded the original string-only `staffops/ideas/BanManager.java` foundation in
 - Deleted the original `staffops/ideas/BanManager.java` after retaining its public class/package and all original public methods in the compatibility facade.
 
 The structured service manages local records only. It does not issue server bans, prevent logins, revoke live punishments, execute moderation commands, or provide an automatic expiry scheduler. No Minecraft/Forge hooks, GUI/HUD, packet interception, staff permission changes, default punishment policy, appeals, persistent database, Supabase, AlphaClient Core, `development`, or Alpha Launcher integration was added. The repository and audit log are in-memory only. Compilation, automated tests, Java 8/Forge compatibility and runtime behavior have not been verified.
+
+
+#### BasicGamepadSupport — backend-independent gamepad input prototype
+
+Expanded the original two-field `staffops/ideas/BasicGamepadSupport.java` configuration stub into a standalone prototype under `Prototypes/BasicGamepadSupport/` with twenty Java files and a dedicated README.
+
+- **BasicGamepadSupport.java** — Preserves the original public class and both public fields: `enabled` still defaults to `true`, and `mode` still defaults to `"default"`. Adds explicit configuration for an input source, settings and mapping profile, plus access to the resulting service. Existing field access remains available; changing the legacy fields does not silently start a backend or alter the original mode semantics.
+- **GamepadButton.java** — Defines semantic button labels for caller-owned mapping conventions.
+- **GamepadAxis.java** — Defines generic raw axis slots without assuming a physical controller layout.
+- **GamepadControl.java** — Defines logical actions that a client adapter may map, including movement, look, jump, sneak, sprint, attack, item use, inventory and menu actions.
+- **GamepadDeviceDescriptor.java** — Models backend-supplied device identity, display name, button count and axis count without performing hardware discovery.
+- **GamepadRawState.java** — Stores device ID, timestamp, raw button states and raw axis values. Copies incoming arrays defensively and exposes read-only snapshots.
+- **GamepadMappingProfile.java** — Stores an immutable caller-defined mapping from logical actions to raw button/axis indexes, including configurable axis direction.
+- **GamepadSettings.java** — Holds processing enablement, per-axis deadzone, sensitivity, optional look-Y inversion and maximum input-frame age. Provides explicit defaults without binding to a particular device.
+- **GamepadIssue.java** — Represents a stable validation code and readable diagnostic message.
+- **GamepadValidation.java** — Exposes validation issues as an immutable collection and reports aggregate validity.
+- **GamepadValidator.java** — Checks required settings/profile/frame objects, valid deadzone and sensitivity values, device identity, timestamp, finite axis values, mapping indexes and axis direction. It verifies mappings against the actual supplied frame instead of assuming every device has the same number of controls.
+- **GamepadInput.java** — Represents one mapped logical action with a normalized value and pressed state.
+- **GamepadInputSnapshot.java** — Bundles the mapped controls with device/profile identity and frame timestamp in an immutable snapshot.
+- **GamepadAxisProcessor.java** — Clamps raw axis values, applies a configurable per-axis deadzone and sensitivity, and supports inversion.
+- **GamepadMapper.java** — Converts explicitly mapped raw slots into logical input values. It leaves unmapped controls absent and does not invent a default physical layout.
+- **GamepadInputSource.java** — Defines the adapter interface for a future platform-specific controller backend.
+- **InMemoryGamepadInputSource.java** — Provides a synchronized deterministic source for supplied device/frame data. It is suitable as a local prototype boundary, not as physical controller support.
+- **GamepadServiceResult.java** — Carries processing success, result code/message, validation diagnostics and an optional mapped snapshot.
+- **GamepadSupportService.java** — Coordinates source availability, frame polling, validation, stale-frame rejection and mapping. Polling is explicitly caller-driven; no thread, timer or game lifecycle hook is registered.
+- **GamepadSupportReport.java** — Formats mapped input snapshots into readable plain-text diagnostics.
+
+- Added a dedicated README describing all twenty Java files, preserved legacy fields, mapping and processing flow, integration boundaries and verification status.
+- Updated the central StaffMod README with the complete file inventory and the prototype's limitations.
+- Removed the original `staffops/ideas/BasicGamepadSupport.java` after retaining its public class and both public fields with their original defaults in the compatibility facade.
+
+The original idea contained only two configuration fields and no device API or control mapping. The prototype therefore does not claim physical gamepad support. No controller discovery, operating-system input backend, Forge keybind registration, Minecraft input injection, GUI/settings screen, automatic polling, player movement, persistence, Supabase, AlphaClient Core, `development`, or Alpha Launcher integration was added. The original `mode` string remains preserved but has no invented semantics. Compilation, automated tests, Java 8/Forge compatibility, real-device behavior, input latency and in-game behavior have not been verified.
