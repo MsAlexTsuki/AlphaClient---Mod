@@ -1,13 +1,56 @@
 package com.alpharip.staffmod.Prototypes.BlockAttacks;
-import java.util.*;
+
+import java.util.List;
+
 /** Evaluates ordered rules using first-match-wins semantics. */
 public final class AttackRestrictionEvaluator {
-    public AttackRestrictionResult evaluate(AttackContext c, AttackRestrictionSettings s, List<AttackRestrictionRule> rules) {
-        if(c==null)return new AttackRestrictionResult(AttackDecision.BLOCK, AttackBlockReason.INVALID_CONTEXT, "", "Missing attack context.", null);
-        if(s==null||!s.isEnabled())return new AttackRestrictionResult(AttackDecision.ALLOW, AttackBlockReason.DISABLED, "", "Restrictions disabled.", null);
-        for(AttackRestrictionRule r:rules) {
-            if(r!=null&&r.isEnabled()&&r.matches(c))return new AttackRestrictionResult(r.getDecision(), AttackBlockReason.RULE_MATCH, r.getId(), r.getReason(), null);
+    public AttackRestrictionResult evaluate(
+            AttackContext context,
+            AttackRestrictionSettings settings,
+            List<AttackRestrictionRule> rules) {
+        if (context == null || !context.isValid()) {
+            return new AttackRestrictionResult(
+                    AttackDecision.BLOCK,
+                    AttackBlockReason.INVALID_CONTEXT,
+                    "",
+                    "Missing or invalid attack context.",
+                    null);
         }
-        return new AttackRestrictionResult(s.isDefaultAllow()?AttackDecision.ALLOW:AttackDecision.BLOCK, AttackBlockReason.NO_MATCH, "", s.isDefaultAllow()?"No rule matched; allowed by default.":"No rule matched; blocked by default.", null);
+
+        if (settings == null || !settings.isEnabled()) {
+            return new AttackRestrictionResult(
+                    AttackDecision.ALLOW,
+                    AttackBlockReason.DISABLED,
+                    "",
+                    "Restrictions disabled.",
+                    null);
+        }
+
+        if (rules != null) {
+            for (AttackRestrictionRule rule : rules) {
+                if (rule != null && rule.isEnabled() && rule.matches(context)) {
+                    return new AttackRestrictionResult(
+                            rule.getDecision(),
+                            AttackBlockReason.RULE_MATCH,
+                            rule.getId(),
+                            rule.getReason(),
+                            null);
+                }
+            }
+        }
+
+        AttackDecision decision = settings.isDefaultAllow()
+                ? AttackDecision.ALLOW
+                : AttackDecision.BLOCK;
+        String message = settings.isDefaultAllow()
+                ? "No rule matched; allowed by default."
+                : "No rule matched; blocked by default.";
+
+        return new AttackRestrictionResult(
+                decision,
+                AttackBlockReason.NO_MATCH,
+                "",
+                message,
+                null);
     }
 }
