@@ -1,19 +1,39 @@
 package com.alpharip.staffmod.prototypes.blockinteractions;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/** In-memory request queue with permission-gated reviewer removal. */
 public final class InteractionRequestService {
     private final InteractionPermission permission;
-    private final java.util.Map<String, InteractionRequest> pending=new java.util.LinkedHashMap<String, InteractionRequest>();
-    public InteractionRequestService(InteractionPermission p) {
-        permission=p;
+    private final Map<String, InteractionRequest> pending =
+            new LinkedHashMap<String, InteractionRequest>();
+
+    public InteractionRequestService(InteractionPermission permission) {
+        if (permission == null) {
+            throw new IllegalArgumentException("Permission provider is required.");
+        }
+        this.permission = permission;
     }
-    public synchronized boolean submit(InteractionRequest r) {
-        if(r==null||r.getId()==null||pending.containsKey(r.getId()))return false;
-        pending.put(r.getId(), r);
+
+    public synchronized boolean submit(InteractionRequest request) {
+        if (request == null || request.getId() == null || request.getId().trim().isEmpty()
+                || pending.containsKey(request.getId())) {
+            return false;
+        }
+        pending.put(request.getId(), request);
         return true;
     }
+
     public synchronized boolean remove(String reviewer, String id) {
-        return permission.canManage(reviewer)&&pending.remove(id)!=null;
+        return permission.canManage(reviewer) && id != null && pending.remove(id) != null;
     }
-    public synchronized java.util.List<InteractionRequest> pending() {
-        return java.util.Collections.unmodifiableList(new java.util.ArrayList<InteractionRequest>(pending.values()));
+
+    public synchronized List<InteractionRequest> pending() {
+        return Collections.unmodifiableList(
+                new ArrayList<InteractionRequest>(pending.values()));
     }
 }
