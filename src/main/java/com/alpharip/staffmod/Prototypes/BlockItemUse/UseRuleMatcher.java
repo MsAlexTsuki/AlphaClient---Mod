@@ -1,2 +1,57 @@
 package com.alpharip.staffmod.prototypes.blockitemuse;
-public final class UseRuleMatcher {public boolean matches(UseRule r,UseContext c){if(r==null||c==null||!r.isEnabled()||!c.isValid())return false;UseActor a=c.getActor();UseItem i=c.getItem();UseTarget t=c.getTarget();return (r.getActor()==null||r.getActor().equals(a.getId()))&&(r.getGroup()==null||a.getGroups().contains(r.getGroup()))&&(r.getItem()==null||r.getItem().equals(i.getId()))&&(r.getWorld()==null||r.getWorld().equals(t.getWorld()))&&(r.getDimension()==null||r.getDimension().equals(t.getDimension()))&&(r.getRegion()==null||r.getRegion().equals(t.getRegion()))&&(r.getTarget()==null||r.getTarget().equals(t.getId()))&&(r.getCategory()==null||r.getCategory()==i.getCategory())&&(r.getMode()==null||r.getMode()==a.getMode())&&(r.getAction()==null||r.getAction()==c.getAction())&&(r.getHand()==null||r.getHand()==c.getHand())&&(r.getPhase()==null||r.getPhase()==c.getPhase())&&(r.getTargetType()==null||r.getTargetType()==t.getType())&&i.getAmount()>=r.getMin()&&i.getAmount()<=r.getMax();}}
+
+/** Matches every populated item-use rule criterion against one validated context. */
+public final class UseRuleMatcher {
+    public boolean matches(UseRule rule, UseContext context) {
+        if (rule == null || context == null || !rule.isEnabled() || !context.isValid()) {
+            return false;
+        }
+
+        UseActor actor = context.getActor();
+        UseItem item = context.getItem();
+        UseTarget target = context.getTarget();
+
+        if (rule.getActor() != null && !rule.getActor().equals(actor.getId())) {
+            return false;
+        }
+        if (rule.getGroup() != null && !actor.getGroups().contains(rule.getGroup())) {
+            return false;
+        }
+        if (rule.getItem() != null && !rule.getItem().equals(item.getId())) {
+            return false;
+        }
+        if (rule.getWorld() != null && !rule.getWorld().equals(target.getWorld())) {
+            return false;
+        }
+        if (rule.getDimension() != null
+                && !rule.getDimension().equals(target.getDimension())) {
+            return false;
+        }
+        if (rule.getRegion() != null && !rule.getRegion().equals(target.getRegion())) {
+            return false;
+        }
+        if (rule.getTarget() != null && !rule.getTarget().equals(target.getId())) {
+            return false;
+        }
+        if (rule.getCategory() != null && rule.getCategory() != item.getCategory()) {
+            return false;
+        }
+        if (rule.getMode() != null && rule.getMode() != actor.getMode()) {
+            return false;
+        }
+        if (rule.getAction() != null && rule.getAction() != context.getAction()) {
+            return false;
+        }
+        if (rule.getHand() != null && rule.getHand() != context.getHand()) {
+            return false;
+        }
+        if (rule.getPhase() != null && rule.getPhase() != context.getPhase()) {
+            return false;
+        }
+        if (rule.getTargetType() != null && rule.getTargetType() != target.getType()) {
+            return false;
+        }
+
+        return item.getAmount() >= rule.getMin() && item.getAmount() <= rule.getMax();
+    }
+}
