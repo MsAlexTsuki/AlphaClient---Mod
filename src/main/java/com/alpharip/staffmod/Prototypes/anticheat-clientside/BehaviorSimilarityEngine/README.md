@@ -10,5 +10,11 @@ Calculates Jaccard similarity between two caller-supplied label sets. Null input
 - **BehaviorSimilarityEngineStore.java** — Storage adapter boundary; no persistent backend is implemented.
 - **BehaviorSimilarityEngineReportFormatter.java** — Plain-text review summary that explicitly avoids automatic verdicts.
 
+## Expanded service workflow
+- **BehaviorSimilarityProfile.java** — Immutable normalized feature set for one player.
+- **BehaviorSimilarityResult.java** — Pairwise Jaccard score and shared feature set.
+- **BehaviorSimilarityCalculator.java** — Calculates similarity and feature intersection using the original engine.
+- **BehaviorSimilarityEngineService.java** — Stores profiles, compares pairs, and ranks candidates above a caller-selected threshold.
+
 ## Boundaries
 No live Minecraft/Forge event capture, Mixin, packet interception, GUI, persistence, Supabase, AlphaClient Core, alerts, punishments or AlphaLauncher integration. Existing code remains caller-driven. Compilation and automated tests have not been performed.
