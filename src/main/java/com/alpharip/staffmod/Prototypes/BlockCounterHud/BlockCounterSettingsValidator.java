@@ -1,17 +1,37 @@
 package com.alpharip.staffmod.prototypes.blockcounterhud;
-import java.util.*;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Validates HUD settings and reports non-fatal layout warnings separately. */
 public final class BlockCounterSettingsValidator {
-    public BlockCounterValidation validate(BlockCounterSettings s) {
-        List<String>e=new ArrayList<String>(), w=new ArrayList<String>();
-        if(s==null) {
-            e.add("Settings are required.");
-            return new BlockCounterValidation(e, w);
+    public BlockCounterValidation validate(BlockCounterSettings settings) {
+        List<String> errors = new ArrayList<String>();
+        List<String> warnings = new ArrayList<String>();
+
+        if (settings == null) {
+            errors.add("Settings are required.");
+            return new BlockCounterValidation(errors, warnings);
         }
-        if(s.getMaxLines()<1||s.getMaxLines()>100)e.add("Maximum lines must be between 1 and 100.");
-        if(s.getRefreshTicks()<1||s.getRefreshTicks()>1200)e.add("Refresh interval must be between 1 and 1200 ticks.");
-        if(s.getWarningThreshold()<0)e.add("Warning threshold cannot be negative.");
-        if(s.getPosition()==null||s.getMode()==null||s.getSort()==null||s.getColor()==null||s.getFilter()==null)e.add("Position, mode, sort, color, and filter are required.");
-        if(s.getX()<0||s.getY()<0)w.add("Negative coordinates are not supported by the standard HUD layout.");
-        return new BlockCounterValidation(e, w);
+
+        if (settings.getMaxLines() < 1 || settings.getMaxLines() > 100) {
+            errors.add("Maximum lines must be between 1 and 100.");
+        }
+        if (settings.getRefreshTicks() < 1 || settings.getRefreshTicks() > 1200) {
+            errors.add("Refresh interval must be between 1 and 1200 ticks.");
+        }
+        if (settings.getWarningThreshold() < 0) {
+            errors.add("Warning threshold cannot be negative.");
+        }
+        if (settings.getPosition() == null || settings.getMode() == null
+                || settings.getSort() == null || settings.getColor() == null
+                || settings.getFilter() == null) {
+            errors.add("Position, mode, sort, color, and filter are required.");
+        }
+        if (settings.getX() < 0 || settings.getY() < 0) {
+            warnings.add("Negative coordinates are not supported by the standard HUD layout.");
+        }
+
+        return new BlockCounterValidation(errors, warnings);
     }
 }
