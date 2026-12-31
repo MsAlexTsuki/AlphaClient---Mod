@@ -1,0 +1,3 @@
+package com.alpharip.staffmod.prototypes.blockcontaineraccess;
+
+public final class ContainerAccessAdminService {private final ContainerAccessPermission permission;private final ContainerAccessRuleRegistry registry;public ContainerAccessAdminService(ContainerAccessPermission p,ContainerAccessRuleRegistry r){permission=p;registry=r;}public ContainerAccessRuleValidation register(String actor,ContainerAccessRule rule){if(permission==null||!permission.canManage(actor))return new ContainerAccessRuleValidation(java.util.Collections.singletonList("Management permission denied."));return registry.register(rule);}public boolean remove(String actor,String id){return permission!=null&&permission.canManage(actor)&&registry.remove(id);}}

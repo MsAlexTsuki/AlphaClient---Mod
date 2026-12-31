@@ -3980,3 +3980,58 @@ Expanded the original `staffops/ideas/BlockBreaking.java` into a standalone poli
 - Removed the original `staffops/ideas/BlockBreaking.java` after preserving it byte-for-byte in the prototype folder.
 - The concrete Forge/Minecraft event adapter and registration are not connected. Region state must be supplied by integration; rate limiting is available but not automatically applied. The included permission provider denies management and bypass by default. Storage is in-memory only.
 - Compilation and automated tests have not been performed; Java 8 compatibility and runtime integration remain unverified.
+
+
+## BlockContainerAccess — CoreGuard container access policy prototype
+
+Folder: Prototypes/BlockContainerAccess/
+
+- `BlockContainerAccess.java` — Exact unchanged copy of the original public class and record API.
+- `ContainerAccessAction.java` — Enumerates OPEN, VIEW, INSERT, EXTRACT, INTERACT, CONFIGURE, and BREAK.
+- `ContainerAccessAdminService.java` — Permission-gated rule registration and removal.
+- `ContainerAccessAuditEntry.java` — Structured record of actor, container, coordinates, action, result, reason, and rule.
+- `ContainerAccessAuditLog.java` — Append, snapshot, and clear contract for access history.
+- `ContainerAccessContext.java` — Combines subject, target, action, timestamp, and server tick with structural validation.
+- `ContainerAccessDecision.java` — Defines ALLOW, DENY, and evaluator-only ABSTAIN.
+- `ContainerAccessDefaults.java` — Opt-in sample restrictions, not auto-registered.
+- `ContainerAccessDiagnostics.java` — Policy state and rule, audit, and region counts.
+- `ContainerAccessEvaluation.java` — Resolved decision, reason, matched rule ID, and explanation.
+- `ContainerAccessEvaluator.java` — First-match-wins evaluation with a configurable fallback.
+- `ContainerAccessEventAdapter.java` — Contract for converting a game event and cancelling it.
+- `ContainerAccessEventBridge.java` — Connects an approved adapter to policy evaluation and denial cancellation.
+- `ContainerAccessHistoryQuery.java` — Filters history by actor, container, action, decision, and time range.
+- `ContainerAccessModule.java` — Composition root wiring the complete local prototype.
+- `ContainerAccessPermission.java` — Separate rule-management and bypass authorization boundary.
+- `ContainerAccessPersistenceService.java` — Save/load/clear orchestration through the store interface.
+- `ContainerAccessPolicy.java` — Global enablement, fallback decision, audit switch, and history limit.
+- `ContainerAccessProfile.java` — Named reusable collection of access rules.
+- `ContainerAccessProfileManager.java` — Profile registration, lookup, listing, and removal.
+- `ContainerAccessRateLimiter.java` — Optional per-actor/container/action minimum-interval guard.
+- `ContainerAccessReason.java` — Stable decision reason codes for invalid input, disabled policy, bypass, rule, and fallback.
+- `ContainerAccessRegion.java` — World- and dimension-bound cuboid containment model.
+- `ContainerAccessRegionRegistry.java` — Registers, removes, lists, and resolves named cuboid regions.
+- `ContainerAccessReportFormatter.java` — Readable policy, rule, and audit-count report.
+- `ContainerAccessRequest.java` — Manual request for a specific container action.
+- `ContainerAccessRequestService.java` — Unique request tracking and one-way pending-to-final state transitions.
+- `ContainerAccessRequestStatus.java` — Pending, approved, and rejected request states.
+- `ContainerAccessResult.java` — Combines the evaluation and optional audit record.
+- `ContainerAccessRule.java` — Immutable prioritized access rule and all supported matching criteria.
+- `ContainerAccessRuleBuilder.java` — Fluent construction API for rule scope and decision metadata.
+- `ContainerAccessRuleMatcher.java` — Applies populated criteria conjunctively and group/role alternatives disjunctively.
+- `ContainerAccessRuleRegistry.java` — Thread-safe registration, replacement, removal, duplicate protection, and deterministic priority ordering.
+- `ContainerAccessRuleValidation.java` — Immutable rule validation result and error list.
+- `ContainerAccessRuleValidator.java` — Rejects incomplete, ambiguous, or unrestricted rules.
+- `ContainerAccessService.java` — Coordinates bypass, evaluation, auditing, snapshots, restoration, and statistics.
+- `ContainerAccessSnapshot.java` — Captures policy, rules, audit records, and sequence state.
+- `ContainerAccessStatistics.java` — Aggregates allowed/denied totals and counts per action.
+- `ContainerAccessStore.java` — Replaceable snapshot storage contract.
+- `ContainerAccessSubject.java` — Immutable actor identity and externally supplied groups and roles.
+- `ContainerAccessTarget.java` — Immutable container identity, type, world, dimension, coordinates, owner, and region.
+- `DenyByDefaultContainerAccessPermission.java` — Safe default that grants no management or bypass permissions.
+- `InMemoryContainerAccessAuditLog.java` — Synchronized bounded process-local audit history.
+- `InMemoryContainerAccessStore.java` — Process-local snapshot store; not durable across restarts.
+
+- Added a dedicated README describing the full decision flow, matching semantics, example, neighboring container tools, integration boundaries, and verification status.
+- The original source is preserved byte-for-byte in the prototype; its staffops/ideas entry is removed after verification.
+- This is a separate access-policy system, not an inventory inspector or behavior/timing analyzer. Existing neighboring modules were not changed.
+- No production Forge event registration, Mixin, server-authoritative identity provider, GUI, keybind, durable storage, Supabase, AlphaClient Core, development, or Launcher integration is included. Compilation and tests have not been performed.

@@ -5787,3 +5787,60 @@ Expanded the original `staffops/ideas/BlockBreaking.java` into a standalone poli
 - Removed the original `staffops/ideas/BlockBreaking.java` after preserving it byte-for-byte in the prototype folder.
 - The concrete Forge/Minecraft event adapter and registration are not connected. Region state must be supplied by integration; rate limiting is available but not automatically applied. The included permission provider denies management and bypass by default. Storage is in-memory only.
 - Compilation and automated tests have not been performed; Java 8 compatibility and runtime integration remain unverified.
+
+
+## BlockContainerAccess — CoreGuard container access policy prototype
+
+Expanded staffops/ideas/BlockContainerAccess.java into a standalone prototype under Prototypes/BlockContainerAccess/ containing 44 Java files.
+
+- `BlockContainerAccess.java` — Exact unchanged copy of the original public class and record API.
+- `ContainerAccessAction.java` — Enumerates OPEN, VIEW, INSERT, EXTRACT, INTERACT, CONFIGURE, and BREAK.
+- `ContainerAccessAdminService.java` — Permission-gated rule registration and removal.
+- `ContainerAccessAuditEntry.java` — Structured record of actor, container, coordinates, action, result, reason, and rule.
+- `ContainerAccessAuditLog.java` — Append, snapshot, and clear contract for access history.
+- `ContainerAccessContext.java` — Combines subject, target, action, timestamp, and server tick with structural validation.
+- `ContainerAccessDecision.java` — Defines ALLOW, DENY, and evaluator-only ABSTAIN.
+- `ContainerAccessDefaults.java` — Opt-in sample restrictions, not auto-registered.
+- `ContainerAccessDiagnostics.java` — Policy state and rule, audit, and region counts.
+- `ContainerAccessEvaluation.java` — Resolved decision, reason, matched rule ID, and explanation.
+- `ContainerAccessEvaluator.java` — First-match-wins evaluation with a configurable fallback.
+- `ContainerAccessEventAdapter.java` — Contract for converting a game event and cancelling it.
+- `ContainerAccessEventBridge.java` — Connects an approved adapter to policy evaluation and denial cancellation.
+- `ContainerAccessHistoryQuery.java` — Filters history by actor, container, action, decision, and time range.
+- `ContainerAccessModule.java` — Composition root wiring the complete local prototype.
+- `ContainerAccessPermission.java` — Separate rule-management and bypass authorization boundary.
+- `ContainerAccessPersistenceService.java` — Save/load/clear orchestration through the store interface.
+- `ContainerAccessPolicy.java` — Global enablement, fallback decision, audit switch, and history limit.
+- `ContainerAccessProfile.java` — Named reusable collection of access rules.
+- `ContainerAccessProfileManager.java` — Profile registration, lookup, listing, and removal.
+- `ContainerAccessRateLimiter.java` — Optional per-actor/container/action minimum-interval guard.
+- `ContainerAccessReason.java` — Stable decision reason codes for invalid input, disabled policy, bypass, rule, and fallback.
+- `ContainerAccessRegion.java` — World- and dimension-bound cuboid containment model.
+- `ContainerAccessRegionRegistry.java` — Registers, removes, lists, and resolves named cuboid regions.
+- `ContainerAccessReportFormatter.java` — Readable policy, rule, and audit-count report.
+- `ContainerAccessRequest.java` — Manual request for a specific container action.
+- `ContainerAccessRequestService.java` — Unique request tracking and one-way pending-to-final state transitions.
+- `ContainerAccessRequestStatus.java` — Pending, approved, and rejected request states.
+- `ContainerAccessResult.java` — Combines the evaluation and optional audit record.
+- `ContainerAccessRule.java` — Immutable prioritized access rule and all supported matching criteria.
+- `ContainerAccessRuleBuilder.java` — Fluent construction API for rule scope and decision metadata.
+- `ContainerAccessRuleMatcher.java` — Applies populated criteria conjunctively and group/role alternatives disjunctively.
+- `ContainerAccessRuleRegistry.java` — Thread-safe registration, replacement, removal, duplicate protection, and deterministic priority ordering.
+- `ContainerAccessRuleValidation.java` — Immutable rule validation result and error list.
+- `ContainerAccessRuleValidator.java` — Rejects incomplete, ambiguous, or unrestricted rules.
+- `ContainerAccessService.java` — Coordinates bypass, evaluation, auditing, snapshots, restoration, and statistics.
+- `ContainerAccessSnapshot.java` — Captures policy, rules, audit records, and sequence state.
+- `ContainerAccessStatistics.java` — Aggregates allowed/denied totals and counts per action.
+- `ContainerAccessStore.java` — Replaceable snapshot storage contract.
+- `ContainerAccessSubject.java` — Immutable actor identity and externally supplied groups and roles.
+- `ContainerAccessTarget.java` — Immutable container identity, type, world, dimension, coordinates, owner, and region.
+- `DenyByDefaultContainerAccessPermission.java` — Safe default that grants no management or bypass permissions.
+- `InMemoryContainerAccessAuditLog.java` — Synchronized bounded process-local audit history.
+- `InMemoryContainerAccessStore.java` — Process-local snapshot store; not durable across restarts.
+
+- Added a dedicated README documenting all 44 Java files, the complete decision flow, matching semantics, sample usage, neighboring container modules, integration boundaries, and verification status.
+- Updated the central StaffMod README with the full Java-file inventory and the distinction between access policy, container inspection, interaction analysis, and timing analysis.
+- Removed the original staffops/ideas/BlockContainerAccess.java only after preserving its source byte-for-byte in the prototype folder.
+- No concrete Minecraft/Forge event adapter, event registration, Mixin, GUI, keybind, trusted server identity/ownership provider, durable persistence, Supabase, AlphaClient Core, development, or Alpha Launcher integration was added. Event adapter/bridge and persistence contracts are present, but not connected to production runtime.
+- The default fallback is ALLOW and sample restrictions are opt-in. The default permission adapter denies management and bypass. No Alpha rank or staff permission rules were changed.
+- Compilation and automated tests have not been performed. Java 8 / Forge compatibility and in-game behavior remain unverified.
