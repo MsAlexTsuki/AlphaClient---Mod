@@ -1,2 +1,4 @@
 package com.alpharip.staffmod.prototypes.blockitemuse;
-public enum UseDecision { ALLOW, DENY }
+public enum UseDecision {
+    ALLOW, DENY
+}
