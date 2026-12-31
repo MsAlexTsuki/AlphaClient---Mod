@@ -6796,3 +6796,40 @@ Created `Prototypes/BorderlessFullscreenMode/` from `staffops/ideas/BorderlessFu
 - No native display enumeration, refresh-rate control, hot-plug handling, or real borderless/fullscreen transition is implemented.
 - Profiles and history are process-local and are not persisted across restarts.
 - No compilation or automated tests were run. Java 8/Forge compatibility and actual in-game behavior remain unverified.
+
+
+## BountyBoardParser — Configurable KitMap Bounty Board Prototype
+
+Folder: `Prototypes/BountyBoardParser/`
+
+Contains 10 Java files: the original idea source plus 9 supporting files.
+
+### Java file-by-file implementation
+
+- **BountyBoardParser.java** — Exact original source copy, retaining original package, constants, nested Bounty type and synchronized API.
+- **BountyAmount.java** — Raw bounty amount and optional decimal interpretation.
+- **BountyPattern.java** — Named prioritized regex with player/amount capture contract.
+- **BountyPatternRegistry.java** — Synchronized pattern registry with stable priority ordering.
+- **BountyParseResult.java** — Structured parser outcome and extracted values.
+- **BountyChatParser.java** — Parses only explicitly configured chat formats.
+- **BountyBoardSettings.java** — Enablement, history/source bounds and replacement policy.
+- **BountyEntry.java** — Immutable current bounty, normalized player key, timestamps, source and revision.
+- **BountyBoardStore.java** — Current-board repository plus bounded history events and snapshots.
+- **BountyBoardService.java** — Update, replacement, removal, clear, history, filtering and sorting orchestration.
+
+### Architecture and behavior
+
+- Expanded the initial regex parser into a configurable, prioritized parser.
+- Added case-insensitive player identity, current bounty state, first-detected/updated timestamps and revisions.
+- Added explicit add/update/unchanged/rejected outcomes, configurable replacement, bounded local history, filtering and sorting.
+- Preserved the original class and package; support classes use a dedicated prototype package.
+- Added a dedicated README and documented every Java file in the central README and CHANGELOG.
+- Preserved the original source byte-for-byte and removed the original idea after copying it.
+
+### Explicit limits
+
+- No Forge/Minecraft listener, Mixin, GUI, HUD, keybind, lifecycle integration or server-specific patterns.
+- Board and history are process-local only.
+- Amounts remain raw strings; numeric operations work only for plain decimal values. No currency or locale semantics are inferred.
+- No Supabase, AlphaClient Core, `development`, AlphaLauncher or rank/staff permission integration.
+- Compilation, tests, Java 8/Forge compatibility, regex performance and in-game behavior have not been verified.
