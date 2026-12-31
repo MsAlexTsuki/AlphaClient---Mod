@@ -57,12 +57,13 @@ public final class AttackRestrictionService {
             }
 
             record = new AttackRestrictionRecord(
-                    ++sequence,
+                    sequence + 1L,
                     context,
                     raw.decision,
                     raw.ruleId,
                     raw.message);
             history.add(record, settings.getMaxRecords());
+            sequence++;
         }
 
         return new AttackRestrictionResult(
@@ -91,15 +92,15 @@ public final class AttackRestrictionService {
             return false;
         }
 
-        AttackRuleValidation validation = registry.replaceAll(snapshot.rules);
-        if (!validation.isValid()) {
-            return false;
-        }
-
         for (AttackRestrictionRecord record : snapshot.records) {
             if (record == null || record.sequence < 1L || record.sequence > snapshot.sequence) {
                 return false;
             }
+        }
+
+        AttackRuleValidation validation = registry.replaceAll(snapshot.rules);
+        if (!validation.isValid()) {
+            return false;
         }
 
         settings.setEnabled(snapshot.enabled);
