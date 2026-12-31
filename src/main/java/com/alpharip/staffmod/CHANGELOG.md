@@ -6735,3 +6735,64 @@ Created `Prototypes/BookmarkStickers/` from `staffops/ideas/BookmarkStickers.jav
 - `allowReplacement` and `recordHistory` are settings fields but are not currently connected to service behavior; replacement is always rejected and successful changes are always recorded.
 - No real bookmark source, player identity provider, cosmetic inventory, sticker asset renderer, GUI/HUD/keybind, Forge/Mixin hook, AlphaClient Core, Supabase, `development`, or AlphaLauncher integration was added.
 - No compilation or automated tests were run. Java 8/Forge compatibility and in-game behavior remain unverified.
+
+
+## BorderlessFullscreenMode — Window Mode Prototype
+
+Created `Prototypes/BorderlessFullscreenMode/` from `staffops/ideas/BorderlessFullscreenMode.java`. The prototype contains 31 Java files: the original source plus 30 supporting files.
+
+### Java file-by-file changes
+
+- **BorderlessFullscreenMode.java** — Preserves the original source byte-for-byte, including its original package and public enabled/style fields.
+- **WindowMode.java** — Defines the WINDOWED, BORDERLESS_FULLSCREEN, and EXCLUSIVE_FULLSCREEN modes.
+- **WindowStyle.java** — Defines DEFAULT, BORDERLESS, and MINIMAL decoration styles for a future native backend.
+- **WindowBounds.java** — Models immutable window coordinates and validates positive dimensions.
+- **DisplayInfo.java** — Models a display's ID, name, desktop bounds, primary status, and supported modes.
+- **WindowState.java** — Captures immutable mode, style, display, bounds, and visibility state.
+- **WindowRequest.java** — Carries a requested mode, style, target display, and optional windowed bounds.
+- **WindowTransitionStatus.java** — Provides explicit result codes for validation, backend, rollback, and success outcomes.
+- **WindowTransitionResult.java** — Returns status, previous/current state, message, and a success predicate.
+- **DisplayProvider.java** — Defines the display discovery and lookup adapter boundary.
+- **StaticDisplayProvider.java** — Provides a deterministic in-memory display registry for prototype runs.
+- **WindowBackend.java** — Defines native-window read/apply/restore operations without binding to a platform.
+- **InMemoryWindowBackend.java** — Simulates mode changes and controlled backend rejection without changing the operating-system window.
+- **WindowProfile.java** — Stores a named reusable window request.
+- **WindowProfileStore.java** — Defines profile save/get/remove/list operations.
+- **InMemoryWindowProfileStore.java** — Implements process-local profile storage and defensive list snapshots.
+- **WindowProfileService.java** — Applies stored profiles through the shared transition service.
+- **WindowSettings.java** — Defines enablement, exclusive-mode policy, rollback preference, and default mode/style.
+- **WindowSettingsValidator.java** — Detects contradictory default-mode and exclusive-mode settings.
+- **WindowTransitionValidator.java** — Validates request, display, supported mode, policy, and windowed geometry requirements.
+- **WindowTransitionRecord.java** — Records attempted mode, display, status, timestamp, and message.
+- **WindowHistoryStore.java** — Defines append and newest-first history retrieval.
+- **InMemoryWindowHistoryStore.java** — Stores bounded, synchronized, process-local transition history.
+- **WindowTransitionService.java** — Coordinates validation, display lookup, backend application, optional rollback, result creation, and history.
+- **WindowRecoveryService.java** — Restores a previously captured window state through the backend boundary.
+- **WindowModePolicy.java** — Builds requests from configured defaults and checks mode policy.
+- **WindowDiagnostics.java** — Reports missing dependencies and display availability without mutating state.
+- **WindowStateFormatter.java** — Formats a captured window state for diagnostics.
+- **WindowTransitionListener.java** — Defines notifications for successful mode transitions.
+- **WindowTransitionCoordinator.java** — Coordinates transition requests and notifies registered listeners on success.
+- **BorderlessFullscreenModule.java** — Wires settings, simulated display/backend, profile, history, transition, recovery, and policy components.
+
+### Implementation summary
+
+- Separated window mode, decoration style, display metadata, window geometry, requests, observed state, and transition results into dedicated types.
+- Added a display provider contract and a static in-memory provider for deterministic display discovery.
+- Added a native backend contract and a simulated backend that can accept, reject, and restore transitions without changing the real operating-system window.
+- Added request and settings validation, exclusive-fullscreen policy, and explicit windowed-bounds requirements.
+- Added reusable named profiles, a shared profile application service, bounded transition history, rollback handling, and explicit recovery.
+- Added diagnostics, readable state formatting, successful-transition listeners, and a composition root.
+- Added a dedicated README and updated the central StaffMod README with detailed descriptions of all 31 Java files.
+- Preserved the original source byte-for-byte and removed the original idea file after preserving it.
+
+### Related idea retained
+
+- `WindowedAndBorderlessToggle.java` remains in `staffops/ideas/`. It was inspected as a related concept but was not changed or removed; it requires its own review before any consolidation or implementation.
+
+### Explicit limits
+
+- No real GLFW/LWJGL, Forge, Minecraft, or operating-system window backend was added. The prototype uses an in-memory simulation only.
+- No native display enumeration, refresh-rate control, hot-plug handling, or real borderless/fullscreen transition is implemented.
+- Profiles and history are process-local and are not persisted across restarts.
+- No compilation or automated tests were run. Java 8/Forge compatibility and actual in-game behavior remain unverified.
