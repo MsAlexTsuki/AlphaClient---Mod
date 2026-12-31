@@ -1,12 +1,11 @@
 package com.alpharip.staffmod.prototypes.blockitemuse;
 
-/** Coordinates policy evaluation, bypass permissions, cooldown and audit logging. */
 public final class UseService {
-    private final UseSettings settings;
+    private UseSettings settings;
     private final UseEvaluator evaluator;
     private final UsePermission permission;
     private final UseAuditLog audit;
-    private final UseRateLimiter limiter;
+    private UseRateLimiter limiter;
 
     public UseService(UseSettings settings, UseEvaluator evaluator, UsePermission permission,
             UseAuditLog audit, UseRateLimiter limiter) {
@@ -20,14 +19,13 @@ public final class UseService {
         this.limiter = limiter;
     }
 
-    public UseResult evaluate(UseContext context) {
+    public synchronized UseResult evaluate(UseContext context) {
         if (!settings.isEnabled()) {
             return new UseResult(UseDecision.ALLOW, UseReason.MODULE_DISABLED, null, "Policy disabled.");
         }
         if (context == null || !context.isValid()) {
             return evaluator.evaluate(context, settings.isDefaultAllow());
         }
-
         UseResult result;
         if (permission.canBypass(context.getActor().getId())) {
             result = new UseResult(UseDecision.ALLOW, UseReason.PERMISSION_BYPASS,
@@ -38,11 +36,16 @@ public final class UseService {
         } else {
             result = evaluator.evaluate(context, settings.isDefaultAllow());
         }
-
         if ((result.isAllowed() && settings.isAuditAllowed())
                 || (!result.isAllowed() && settings.isAuditDenied())) {
             audit.append(new UseAuditEntry(context, result));
         }
         return result;
+    }
+
+    public synchronized void updateSettings(UseSettings replacement) {
+        if (replacement == null) throw new IllegalArgumentException("Settings are required.");
+        settings = replacement;
+        limiter = new UseRateLimiter(replacement.getCooldown());
     }
 }
