@@ -1,5 +1,21 @@
 # AlphaClient — Branch Changelog
 
+### 2026-12-31 — Prototype readability and state-integrity audit
+
+- **BlockCounterHud.java** — Removed the accidental duplicate package declaration and restored the exact original source from the pre-prototype idea commit. Verified that the prototype copy and original source have the same Git blob SHA.
+- **BlockCounterHud/README.md** — Replaced all 43 placeholder `undefined` inventory descriptions with file-specific explanations covering each Java class and interface.
+- **BlockCounterSettings.java**, **BlockCounterInventorySnapshot.java**, **BlockCounterAggregate.java**, and **BlockCounterHistoryEntry.java** — Reformatted settings and inventory data models into readable multi-line source while preserving their existing constructor/getter behavior.
+- **BlockCounterAlert.java**, **BlockCounterDiagnostics.java**, **BlockCounterFormatter.java**, **BlockCounterLine.java**, **BlockCounterRenderModel.java**, and **BlockCounterRenderRow.java** — Expanded compressed declarations and method bodies into readable source without changing their existing data flow or display rules.
+- **BedwarsOverlayService.java** — Restores and validates stored state at construction, adds explicit `restoreLatest()`, and rejects revision overflow.
+- **BedwarsOverlayValidator.java** — Rejects negative snapshot revisions.
+- **BedwarsOverlaySnapshot.java**, **BedwarsOverlayResult.java**, and **InMemoryBedwarsOverlayStore.java** — Reformatted supporting models and added basic required-value checks to result/store boundaries.
+- **MomentMarkerService.java** — Prevents revision overflow during mark, remove, and clear operations.
+- **MomentMarkerSnapshot.java**, **MomentMarkerEntry.java**, and **MomentMarkerValidator.java** — Reformatted marker models and validates snapshot revision/list inputs.
+- **AttackRestrictionSettings.java** and **InteractionConfig.java** — Reformatted settings accessors and configuration handling for readability.
+- Earlier in this maintenance pass, **BehaviorSimilarityEngineService.java** and **PlayerBehaviorClusteringService.java** were hardened against non-finite thresholds; Combat, Movement and Packet anomaly queries were standardized to newest-first, and Movement/Packet dashboard views were kept bounded to retained events.
+- These changes are prototype maintenance only. No AlphaLauncher changes, Supabase integration, live Minecraft event registration, production anticheat verdicts, or durable storage were added. Compilation, automated tests, Java 8/Forge compatibility, and in-game behavior remain unverified.
+
+
 **Branch:** mod-ideas  
 **Repository:** MsAlexTsuki/AlphaClient---Mod  
 **Coverage:** Work recorded in the complete mod-ideas branch history and represented in the current branch snapshot.
