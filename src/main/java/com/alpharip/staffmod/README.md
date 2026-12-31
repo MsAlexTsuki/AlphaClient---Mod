@@ -4388,12 +4388,12 @@ Expanded the original item-use record foundation into a standalone policy protot
 - `UseRuleImportService.java` — Applies a rule set only after full validation.
 - `UseRuleMatcher.java` — Explicitly matches every populated criterion conjunctively, including amount bounds.
 - `UseRuleRegistry.java` — Validates, stores, replaces, and priority-sorts rules.
-- `UseRuleSet.java` — Groups rules for import and export.
+- `UseRuleSet.java` — Stores an immutable named rule collection and validates its required constructor inputs.
 - `UseRuleSetValidator.java` — Validates complete rule sets before import.
 - `UseRuleValidation.java` — Immutable rule validation result.
 - `UseRuleValidator.java` — Validates rule identity, decision, amount bounds, and match criteria.
 - `UseService.java` — Coordinates module state, bypass, rate limiting, evaluation, and auditing.
-- `UseSettings.java` — Stores enablement, audit, fallback, history, and cooldown settings.
+- `UseSettings.java` — Stores validated enablement, audit, fallback, history, and cooldown settings.
 - `UseSnapshot.java` — Captures immutable settings, rules, and audit history.
 - `UseStatistics.java` — Aggregates allow/deny totals and counts by item and action.
 - `UseStatusService.java` — Provides a compact operational status summary.
