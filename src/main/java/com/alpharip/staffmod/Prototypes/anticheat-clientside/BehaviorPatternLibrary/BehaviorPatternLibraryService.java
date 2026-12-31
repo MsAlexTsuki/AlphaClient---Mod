@@ -6,25 +6,37 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Coordinates pattern definitions and caller-supplied behavior-label observations. */
+/** Coordinates bounded pattern definitions and caller-supplied behavior-label observations. */
 public final class BehaviorPatternLibraryService {
-    private final BehaviorPatternLibrary library;
+    private BehaviorPatternLibrary library;
     private final BehaviorPatternMatcher matcher;
     private final Map<String, BehaviorPatternDefinition> definitions =
             new LinkedHashMap<String, BehaviorPatternDefinition>();
+    private final List<String> observations = new ArrayList<String>();
+    private final int maximumObservations;
 
     public BehaviorPatternLibraryService() {
-        this(new BehaviorPatternLibrary(), new BehaviorPatternMatcher());
+        this(new BehaviorPatternLibrary(), new BehaviorPatternMatcher(), 5000);
     }
 
     public BehaviorPatternLibraryService(
             BehaviorPatternLibrary library,
             BehaviorPatternMatcher matcher) {
-        if (library == null || matcher == null) {
-            throw new IllegalArgumentException("Library and matcher are required.");
+        this(library, matcher, 5000);
+    }
+
+    public BehaviorPatternLibraryService(
+            BehaviorPatternLibrary library,
+            BehaviorPatternMatcher matcher,
+            int maximumObservations) {
+        if (library == null || matcher == null || maximumObservations < 1) {
+            throw new IllegalArgumentException("Library, matcher and positive capacity are required.");
         }
         this.library = library;
         this.matcher = matcher;
+        this.maximumObservations = maximumObservations;
+        observations.addAll(library.snapshot());
+        trim();
     }
 
     public synchronized boolean register(BehaviorPatternDefinition definition) {
@@ -43,13 +55,14 @@ public final class BehaviorPatternLibraryService {
         if (label == null || label.trim().isEmpty()) {
             return false;
         }
-        library.add(label);
+        observations.add(label.trim());
+        trim();
+        rebuildLibrary();
         return true;
     }
 
     public synchronized List<BehaviorPatternMatch> findMatches() {
         List<BehaviorPatternMatch> matches = new ArrayList<BehaviorPatternMatch>();
-        List<String> observations = library.snapshot();
         for (BehaviorPatternDefinition definition : definitions.values()) {
             matches.addAll(matcher.find(observations, definition));
         }
@@ -62,10 +75,24 @@ public final class BehaviorPatternLibraryService {
     }
 
     public synchronized List<String> observations() {
-        return library.snapshot();
+        return Collections.unmodifiableList(new ArrayList<String>(observations));
     }
 
     public synchronized void clearObservations() {
+        observations.clear();
         library.clear();
+    }
+
+    private void trim() {
+        while (observations.size() > maximumObservations) {
+            observations.remove(0);
+        }
+    }
+
+    private void rebuildLibrary() {
+        library.clear();
+        for (String observation : observations) {
+            library.add(observation);
+        }
     }
 }
