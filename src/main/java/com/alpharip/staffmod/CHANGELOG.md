@@ -8,6 +8,17 @@ This changelog records concrete code, modules, prototypes, UI, commands, support
 
 ### 2026-12-31
 
+#### BlockContainerAccess — readable source and connected policy controls
+- Reformatted the supporting Java classes into readable, multi-line source while leaving the original `BlockContainerAccess.java` compatibility class unchanged.
+- **ContainerAccessPolicy.java** — Adds a backward-compatible cooldown setting with zero cooldown as the default.
+- **ContainerAccessRateLimiter.java** — Rejects invalid contexts and timestamp rollback and is now wired into the access service.
+- **ContainerAccessService.java** — Applies cooldown after bypass permission and before rule evaluation, clears limiter state when policy changes or snapshots are restored, and retains bounded audit recording.
+- **ContainerAccessModule.java** — Adds permission-checked profile activation and makes an empty in-memory store a safe no-snapshot state instead of passing null into restore.
+- Formatted the previously compressed context, subject, target, region, rule, builder, matcher, audit, request, policy, result, snapshot, statistics, store, and permission support classes.
+- The permission provider and event adapter remain caller-supplied. Region lookup still needs to be resolved into the supplied target/context by an external adapter. No Forge/Minecraft event registration, durable persistence, UI, Supabase, AlphaClient Core, or AlphaLauncher integration was added. Compilation, automated tests, Java 8/Forge compatibility, and in-game behavior remain unverified.
+
+
+
 #### BlockBreaking — readable source and policy pipeline remediation
 - Reformatted the supporting Java classes into readable, multi-line source while leaving the original `BlockBreaking.java` compatibility class unchanged.
 - **BlockBreakSettings.java** — Adds validated cooldown configuration while retaining the existing enablement, fallback, audit, and history settings.
