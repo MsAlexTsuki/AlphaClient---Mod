@@ -1,2 +1,4 @@
 package com.alpharip.staffmod.prototypes.blockinteractions;
-public enum InteractionDecision { ALLOW, DENY }
+public enum InteractionDecision {
+    ALLOW, DENY
+}
