@@ -2,14 +2,15 @@ package com.alpharip.staffmod.staffops.ideas;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.HashSet;
 
 /** Deterministic greedy clustering by Jaccard feature similarity. */
 public final class PlayerBehaviorClusteringService {
-    private PlayerBehaviorClustering clustering;
+    private PlayerBehaviorClustering clustering = new PlayerBehaviorClustering();
     private final Map<String, PlayerBehaviorProfile> profiles =
             new LinkedHashMap<String, PlayerBehaviorProfile>();
     private final Map<String, String> clusterByPlayer =
@@ -34,31 +35,11 @@ public final class PlayerBehaviorClusteringService {
         if (profile == null) {
             return null;
         }
-
-        PlayerBehaviorProfile best = null;
-        double bestScore = -1.0D;
-        for (PlayerBehaviorProfile representative : representatives.values()) {
-            double score = similarity(profile, representative);
-            if (score > bestScore) {
-                best = representative;
-                bestScore = score;
-            }
-        }
-
-        String clusterId;
-        double score;
-        if (best != null && bestScore >= threshold) {
-            clusterId = best.getPlayerId();
-            score = bestScore;
-        } else {
-            clusterId = profile.getPlayerId();
-            score = 1.0D;
-            representatives.put(clusterId, profile);
-        }
-
         profiles.put(profile.getPlayerId(), profile);
-        clusterByPlayer.put(profile.getPlayerId(), clusterId);
-        rebuildAssignments();
+        recluster();
+        String clusterId = clusterByPlayer.get(profile.getPlayerId());
+        PlayerBehaviorProfile representative = representatives.get(clusterId);
+        double score = representative == null ? 0.0D : similarity(profile, representative);
         return new PlayerClusterAssignment(profile.getPlayerId(), clusterId, score);
     }
 
@@ -87,10 +68,31 @@ public final class PlayerBehaviorClusteringService {
         clustering = new PlayerBehaviorClustering();
     }
 
-    private void rebuildAssignments() {
+    private void recluster() {
+        clusterByPlayer.clear();
+        representatives.clear();
         clustering = new PlayerBehaviorClustering();
-        for (Map.Entry<String, String> entry : clusterByPlayer.entrySet()) {
-            clustering.assign(entry.getValue(), entry.getKey());
+
+        for (PlayerBehaviorProfile profile : profiles.values()) {
+            PlayerBehaviorProfile best = null;
+            double bestScore = -1.0D;
+            for (PlayerBehaviorProfile representative : representatives.values()) {
+                double score = similarity(profile, representative);
+                if (score > bestScore) {
+                    best = representative;
+                    bestScore = score;
+                }
+            }
+
+            String clusterId;
+            if (best != null && bestScore >= threshold) {
+                clusterId = best.getPlayerId();
+            } else {
+                clusterId = profile.getPlayerId();
+                representatives.put(clusterId, profile);
+            }
+            clusterByPlayer.put(profile.getPlayerId(), clusterId);
+            clustering.assign(clusterId, profile.getPlayerId());
         }
     }
 
@@ -98,11 +100,9 @@ public final class PlayerBehaviorClusteringService {
         if (first.getFeatures().isEmpty() && second.getFeatures().isEmpty()) {
             return 1.0D;
         }
-        java.util.Set<String> intersection =
-                new java.util.HashSet<String>(first.getFeatures());
+        Set<String> intersection = new HashSet<String>(first.getFeatures());
         intersection.retainAll(second.getFeatures());
-        java.util.Set<String> union =
-                new java.util.HashSet<String>(first.getFeatures());
+        Set<String> union = new HashSet<String>(first.getFeatures());
         union.addAll(second.getFeatures());
         return union.isEmpty() ? 0.0D : (double) intersection.size() / (double) union.size();
     }
