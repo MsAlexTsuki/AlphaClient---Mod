@@ -1,8 +1,6 @@
 package com.alpharip.staffmod.Prototypes.BlockBreaking;
-
 import java.util.ArrayList;
 import java.util.List;
-
 /** Validates the identity and executable decision fields of a block-break rule. */
 public final class BlockBreakRuleValidator {
     public BlockBreakRuleValidation validate(BlockBreakRule rule) {
@@ -25,7 +23,6 @@ public final class BlockBreakRuleValidator {
         }
         return new BlockBreakRuleValidation(errors);
     }
-
     private boolean hasText(String value) {
         return value != null && !value.trim().isEmpty();
     }
