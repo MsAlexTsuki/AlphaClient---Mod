@@ -5900,3 +5900,89 @@ Expanded staffops/ideas/BlockCounterHud.java into a standalone prototype under P
 - The new prototype includes filtering, category totals, unique-type and full-stack counts, configurable display modes, deterministic sorting, HUD positioning, visibility policy, threshold alert data, history, validated settings, snapshot storage interfaces, tick refresh throttling, renderer/event adapter contracts, diagnostics, and a composition root.
 - Existing ArrowCounter functionality was not changed; it counts arrows rather than block items.
 - No concrete Forge event registration, live Minecraft inventory adapter, Mixin, GUI, keybind, durable persistence, Supabase, AlphaClient Core, development, or AlphaLauncher integration was added. The alert service produces data only; it does not trigger sound/chat notifications. Compilation and automated tests have not been performed, and Java 8 / Forge 1.8.9 runtime compatibility remains unverified.
+
+
+## BlockInteractions — CoreGuard Block Interaction Policy Prototype
+
+Expanded `staffops/ideas/BlockInteractions.java` into `Prototypes/BlockInteractions/`. The prototype contains 62 Java files: the original source plus 61 supporting Java classes.
+
+### Java file-by-file implementation
+- `BlockInteractions.java` — Original source preserved byte-for-byte, retaining its original package and enabled/record API.
+- `DenyByDefaultInteractionPermission.java` — Grants neither management nor bypass permissions by default.
+- `InMemoryInteractionAuditLog.java` — Implements the InMemoryInteractionAuditLog part of the standalone block-interaction policy system.
+- `InMemoryInteractionConfigStore.java` — Implements the InMemoryInteractionConfigStore part of the standalone block-interaction policy system.
+- `InMemoryInteractionStore.java` — Implements the InMemoryInteractionStore part of the standalone block-interaction policy system.
+- `InteractionAction.java` — Defines right-click, left-click, open, toggle, item-on-block use, and generic interaction actions.
+- `InteractionActor.java` — Implements the InteractionActor part of the standalone block-interaction policy system.
+- `InteractionAdminService.java` — Requires the configured management permission before changing rules.
+- `InteractionAuditEntry.java` — Captures actor, block, coordinates, action, decision, reason, and matched rule.
+- `InteractionAuditExport.java` — Implements the InteractionAuditExport part of the standalone block-interaction policy system.
+- `InteractionAuditLog.java` — Implements the InteractionAuditLog part of the standalone block-interaction policy system.
+- `InteractionAuditQueryService.java` — Implements the InteractionAuditQueryService part of the standalone block-interaction policy system.
+- `InteractionAuditRetention.java` — Implements the InteractionAuditRetention part of the standalone block-interaction policy system.
+- `InteractionConfig.java` — Implements the InteractionConfig part of the standalone block-interaction policy system.
+- `InteractionConfigStore.java` — Implements the InteractionConfigStore part of the standalone block-interaction policy system.
+- `InteractionContext.java` — Implements the InteractionContext part of the standalone block-interaction policy system.
+- `InteractionController.java` — Implements the InteractionController part of the standalone block-interaction policy system.
+- `InteractionDecision.java` — Implements the InteractionDecision part of the standalone block-interaction policy system.
+- `InteractionDefaults.java` — Implements the InteractionDefaults part of the standalone block-interaction policy system.
+- `InteractionDiagnostics.java` — Implements the InteractionDiagnostics part of the standalone block-interaction policy system.
+- `InteractionEvaluator.java` — Applies the first matching rule or the configured fallback decision.
+- `InteractionEventAdapter.java` — Implements the InteractionEventAdapter part of the standalone block-interaction policy system.
+- `InteractionEventBridge.java` — Adapts event DTOs and routes them into the policy service; no Forge hook is installed.
+- `InteractionEventData.java` — Implements the InteractionEventData part of the standalone block-interaction policy system.
+- `InteractionEventOutcome.java` — Implements the InteractionEventOutcome part of the standalone block-interaction policy system.
+- `InteractionHistoryQuery.java` — Implements the InteractionHistoryQuery part of the standalone block-interaction policy system.
+- `InteractionManagementFacade.java` — Implements the InteractionManagementFacade part of the standalone block-interaction policy system.
+- `InteractionModule.java` — Wires the registry, evaluator, audit log, service, and event bridge.
+- `InteractionOwnershipPolicy.java` — Implements the InteractionOwnershipPolicy part of the standalone block-interaction policy system.
+- `InteractionPermission.java` — Implements the InteractionPermission part of the standalone block-interaction policy system.
+- `InteractionPersistenceService.java` — Saves module snapshots and restores rule state through replaceable store contracts.
+- `InteractionPolicyService.java` — Implements the InteractionPolicyService part of the standalone block-interaction policy system.
+- `InteractionProfile.java` — Groups a reusable named collection of policy rules.
+- `InteractionProfileApplier.java` — Implements the InteractionProfileApplier part of the standalone block-interaction policy system.
+- `InteractionProfileManager.java` — Implements the InteractionProfileManager part of the standalone block-interaction policy system.
+- `InteractionProfileValidator.java` — Implements the InteractionProfileValidator part of the standalone block-interaction policy system.
+- `InteractionRateLimiter.java` — Implements the InteractionRateLimiter part of the standalone block-interaction policy system.
+- `InteractionReason.java` — Implements the InteractionReason part of the standalone block-interaction policy system.
+- `InteractionRegion.java` — Models world-bound cuboid containment for block coordinates.
+- `InteractionRegionRegistry.java` — Implements the InteractionRegionRegistry part of the standalone block-interaction policy system.
+- `InteractionReportFormatter.java` — Implements the InteractionReportFormatter part of the standalone block-interaction policy system.
+- `InteractionRequest.java` — Implements the InteractionRequest part of the standalone block-interaction policy system.
+- `InteractionRequestService.java` — Tracks pending manual requests and permission-gates review/removal.
+- `InteractionResult.java` — Implements the InteractionResult part of the standalone block-interaction policy system.
+- `InteractionRule.java` — Implements the InteractionRule part of the standalone block-interaction policy system.
+- `InteractionRuleBuilder.java` — Implements the InteractionRuleBuilder part of the standalone block-interaction policy system.
+- `InteractionRuleExplanation.java` — Implements the InteractionRuleExplanation part of the standalone block-interaction policy system.
+- `InteractionRuleFactory.java` — Implements the InteractionRuleFactory part of the standalone block-interaction policy system.
+- `InteractionRuleImportService.java` — Implements the InteractionRuleImportService part of the standalone block-interaction policy system.
+- `InteractionRuleMatcher.java` — Matches all configured actor, group, world, dimension, block, region, and action criteria conjunctively.
+- `InteractionRuleRegistry.java` — Validates unique rules and orders them by descending priority with deterministic ID tie-breaking.
+- `InteractionRuleSet.java` — Implements the InteractionRuleSet part of the standalone block-interaction policy system.
+- `InteractionRuleSetValidator.java` — Validates a complete rule set and rejects duplicate rule identifiers.
+- `InteractionRuleValidation.java` — Implements the InteractionRuleValidation part of the standalone block-interaction policy system.
+- `InteractionRuleValidator.java` — Implements the InteractionRuleValidator part of the standalone block-interaction policy system.
+- `InteractionService.java` — Coordinates enablement, bypass, optional rate limiting, evaluation, and audit capture.
+- `InteractionSettings.java` — Implements the InteractionSettings part of the standalone block-interaction policy system.
+- `InteractionSnapshot.java` — Implements the InteractionSnapshot part of the standalone block-interaction policy system.
+- `InteractionStatistics.java` — Implements the InteractionStatistics part of the standalone block-interaction policy system.
+- `InteractionStatusService.java` — Implements the InteractionStatusService part of the standalone block-interaction policy system.
+- `InteractionStore.java` — Implements the InteractionStore part of the standalone block-interaction policy system.
+- `InteractionTarget.java` — Implements the InteractionTarget part of the standalone block-interaction policy system.
+
+### Architecture and behavior
+- Added a policy pipeline from event DTO and adapter through context validation, bypass permission, optional rate limiting, priority-ordered rule matching, decision evaluation, and bounded audit capture.
+- Added explicit right-click, left-click, open, toggle, item-on-block use, and generic block-interaction action types. Dedicated block-breaking and container-access responsibilities remain separate.
+- Added actor, target, world/dimension, block ID, coordinates, owner, region, and externally supplied group context models.
+- Added rule builders, validation, matching, registry ordering, profile/rule-set management, import validation, and rule explanations.
+- Added management permission gates, a deny-by-default permission adapter, manual request tracking, ownership helper, diagnostics, status reporting, statistics, filtered audit queries, and export.
+- Added snapshot and configuration persistence interfaces with in-memory implementations only.
+- Added event bridge/controller contracts that return a vanilla-event cancellation recommendation; they do not install or register Forge hooks.
+- Added a dedicated README documenting every Java file, decision flow, example configuration, adjacent prototypes, and unverified integration boundaries. Updated the central StaffMod README with the complete Java-file inventory.
+- Removed the original `staffops/ideas/BlockInteractions.java` only after preserving the original source byte-for-byte in the prototype folder.
+
+### Explicit limits
+- No Forge/Minecraft event registration, Mixin, concrete player/block adapter, GUI, keybind, or automatic lifecycle hookup was added.
+- No production identity/group/region/ownership provider or durable persistence was added. No Supabase, AlphaClient Core, `development`, AlphaLauncher, rank, or staff-permission integration was changed.
+- Unmatched interactions use the configured fallback, which defaults to ALLOW. Rules are opt-in; production enforcement must be explicitly configured and tested.
+- Compilation, automated tests, Java 8/Forge compatibility, and in-game behavior have not been verified.
