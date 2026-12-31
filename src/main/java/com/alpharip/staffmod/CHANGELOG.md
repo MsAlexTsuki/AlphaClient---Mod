@@ -5986,3 +5986,89 @@ Expanded `staffops/ideas/BlockInteractions.java` into `Prototypes/BlockInteracti
 - No production identity/group/region/ownership provider or durable persistence was added. No Supabase, AlphaClient Core, `development`, AlphaLauncher, rank, or staff-permission integration was changed.
 - Unmatched interactions use the configured fallback, which defaults to ALLOW. Rules are opt-in; production enforcement must be explicitly configured and tested.
 - Compilation, automated tests, Java 8/Forge compatibility, and in-game behavior have not been verified.
+
+
+## BlockInteractions — CoreGuard Block Interaction Policy Prototype
+
+Expanded `staffops/ideas/BlockInteractions.java` into `Prototypes/BlockInteractions/`. The prototype contains 62 Java files: the original source plus 61 supporting Java classes.
+
+### Java file-by-file implementation
+- **`BlockInteractions.java`** — Preserves the original idea class byte-for-byte, including its original package, enabled flag, record insertion, defensive-copy retrieval, and clear operation.
+- **`DenyByDefaultInteractionPermission.java`** — Implements the permission boundary with both management and bypass denied until a trusted permission provider is supplied.
+- **`InMemoryInteractionAuditLog.java`** — Stores newest-first audit entries in a synchronized bounded deque and evicts the oldest entries when capacity is exceeded.
+- **`InMemoryInteractionConfigStore.java`** — Provides a process-local implementation of the interaction settings storage contract.
+- **`InMemoryInteractionStore.java`** — Provides process-local snapshot save/load behavior; its contents do not survive a restart.
+- **`InteractionAction.java`** — Defines the six supported policy actions: right-click, left-click, open, toggle, item-on-block use, and generic block interaction.
+- **`InteractionActor.java`** — Stores required actor identity, display name, and an immutable copy of externally supplied groups.
+- **`InteractionAdminService.java`** — Requires management permission before registering or removing rules and returns explicit validation feedback on denied registration.
+- **`InteractionAuditEntry.java`** — Captures event ID, timestamp, actor, target block, world coordinates, action, decision, reason, matched rule, and message.
+- **`InteractionAuditExport.java`** — Converts audit entries into CSV-style lines and sanitizes commas in text fields.
+- **`InteractionAuditLog.java`** — Defines append, immutable snapshot retrieval, and clear operations for audit storage.
+- **`InteractionAuditQueryService.java`** — Applies optional history filters and calculates allowed/denied totals and per-action counts.
+- **`InteractionAuditRetention.java`** — Builds a bounded view of the newest audit entries without mutating the source collection.
+- **`InteractionConfig.java`** — Holds the active settings object and rejects null replacements.
+- **`InteractionConfigStore.java`** — Defines a replaceable load/save boundary for module settings.
+- **`InteractionContext.java`** — Combines event identity, timestamp, actor, target, and action, and checks that all required references are present.
+- **`InteractionController.java`** — Offers a narrow caller-facing event method and converts service results into an event outcome.
+- **`InteractionDecision.java`** — Defines the two terminal policy decisions, ALLOW and DENY.
+- **`InteractionDefaults.java`** — Creates the default enabled settings, audit flags, 1,000-entry history limit, and ALLOW fallback.
+- **`InteractionDiagnostics.java`** — Reports missing settings, registry, or permission dependencies and warns when enabled policy has no configured rules.
+- **`InteractionEvaluator.java`** — Evaluates rules in deterministic priority order, returning the first matching decision or the configured no-match fallback.
+- **`InteractionEventAdapter.java`** — Maps the Minecraft-independent event DTO into the internal actor, target, and interaction context models.
+- **`InteractionEventBridge.java`** — Rejects null event data, adapts valid DTOs, and forwards contexts to the service without registering game hooks.
+- **`InteractionEventData.java`** — Defines the adapter input fields for event ID, actor, groups, world, dimension, block, coordinates, owner, region, timestamp, and action.
+- **`InteractionEventOutcome.java`** — Exposes the policy result and a cancellation recommendation for a future vanilla/Forge event adapter.
+- **`InteractionHistoryQuery.java`** — Filters audit snapshots by optional actor ID, block ID, decision, and action.
+- **`InteractionManagementFacade.java`** — Combines permission-gated rule administration with audit history and statistics queries.
+- **`InteractionModule.java`** — Acts as composition root for settings, registry, evaluator, audit log, service, and event bridge; exposes a snapshot.
+- **`InteractionOwnershipPolicy.java`** — Compares actor ID with an externally supplied target owner ID without assuming a claim or ownership backend.
+- **`InteractionPermission.java`** — Defines the external canManage and canBypass permission checks required by administration and runtime bypass.
+- **`InteractionPersistenceService.java`** — Saves a module snapshot and restores its rule list through the registry/store abstraction.
+- **`InteractionPolicyService.java`** — Activates a named profile by replacing the active registry with that profile's rules.
+- **`InteractionProfile.java`** — Stores an immutable named profile containing a copied list of interaction rules.
+- **`InteractionProfileApplier.java`** — Applies a profile by replacing the active rule registry contents.
+- **`InteractionProfileManager.java`** — Provides synchronized profile registration, lookup, removal, and listing.
+- **`InteractionProfileValidator.java`** — Validates profile identity and delegates validation of all contained rules and duplicate IDs.
+- **`InteractionRateLimiter.java`** — Optionally throttles repeated actor/world/block/action combinations using timestamps and a configured minimum interval.
+- **`InteractionReason.java`** — Defines stable result reasons for invalid context, disabled module, bypass, matched rules, fallback, and rate limiting.
+- **`InteractionRegion.java`** — Models an axis-aligned cuboid bound to a world and tests target coordinates inclusively.
+- **`InteractionRegionRegistry.java`** — Registers, retrieves, removes, and lists named region definitions.
+- **`InteractionReportFormatter.java`** — Formats policy statistics and individual audit entries into readable staff-facing text.
+- **`InteractionRequest.java`** — Represents a manual interaction request with requester, block, action, reason, and creation time.
+- **`InteractionRequestService.java`** — Tracks pending requests by unique ID and requires management permission to remove/review them.
+- **`InteractionResult.java`** — Carries ALLOW/DENY, reason code, matching rule ID, and a human-readable explanation.
+- **`InteractionRule.java`** — Provides an immutable rule with optional actor/group/world/dimension/block/region/action criteria, decision, priority, enabled state, and reason.
+- **`InteractionRuleBuilder.java`** — Offers fluent rule construction while keeping the final rule immutable.
+- **`InteractionRuleExplanation.java`** — Produces a compact readable explanation of a rule's ID, priority, action, decision, and reason.
+- **`InteractionRuleFactory.java`** — Creates common explicit allow/deny rules for a selected action and priority.
+- **`InteractionRuleImportService.java`** — Validates a complete rule set before replacing the active registry, preventing partial imports.
+- **`InteractionRuleMatcher.java`** — Requires every populated criterion to match the event context; unpopulated criteria act as wildcards.
+- **`InteractionRuleRegistry.java`** — Rejects invalid/duplicate registrations, supports removal, replaces rule sets, and sorts by priority then ID.
+- **`InteractionRuleSet.java`** — Stores a named immutable group of rules for import/export or profile reuse.
+- **`InteractionRuleSetValidator.java`** — Validates the rule-set ID, each contained rule, and uniqueness of rule IDs.
+- **`InteractionRuleValidation.java`** — Exposes immutable validation errors and a single validity result.
+- **`InteractionRuleValidator.java`** — Checks required rule ID/name/action/decision and rejects rules with no matching scope.
+- **`InteractionService.java`** — Coordinates disabled-state behavior, external bypass, rate limiting, evaluation, and configured allow/deny audit capture.
+- **`InteractionSettings.java`** — Stores module enablement, separate allow/deny audit switches, no-match fallback, and bounded history capacity.
+- **`InteractionSnapshot.java`** — Captures settings, ordered rules, and audit entries as immutable lists.
+- **`InteractionStatistics.java`** — Aggregates allow/deny counts and counts grouped by interaction action.
+- **`InteractionStatusService.java`** — Builds a compact status string from enablement, rule count, audit count, and diagnostics.
+- **`InteractionStore.java`** — Defines the persistence boundary for saving and loading interaction snapshots.
+- **`InteractionTarget.java`** — Stores world, dimension, block ID, integer coordinates, optional owner ID, and optional resolved region ID.
+
+### Architecture and behavior
+- Added a policy pipeline from event DTO and adapter through context validation, external bypass permission, optional rate limiting, priority-ordered rule matching, decision evaluation, and bounded audit capture.
+- Added right-click, left-click, open, toggle, item-on-block use, and generic block-interaction action types. Dedicated block-breaking and container-access responsibilities remain separate.
+- Added actor, target, world/dimension, block ID, coordinates, owner, region, and externally supplied group context models.
+- Added rule builders, validation, matching, registry ordering, profile/rule-set management, import validation, and human-readable rule explanations.
+- Added management permission gates, a deny-by-default permission adapter, manual request tracking, ownership helper, diagnostics, status reporting, statistics, filtered audit queries, retention, and export.
+- Added snapshot and configuration persistence interfaces with in-memory implementations only.
+- Added event bridge/controller contracts that return a vanilla-event cancellation recommendation; they do not install or register Forge hooks.
+- Added a dedicated README documenting all 62 Java files, the decision flow, example configuration, neighboring prototypes, and unverified integration boundaries. Updated the central StaffMod README with the complete file-by-file inventory.
+- Removed the original `staffops/ideas/BlockInteractions.java` only after preserving the original source byte-for-byte in the prototype folder.
+
+### Explicit limits
+- No Forge/Minecraft event registration, Mixin, concrete player/block adapter, GUI, keybind, or automatic lifecycle hookup was added.
+- No production identity/group/region/ownership provider or durable persistence was added. No Supabase, AlphaClient Core, `development`, AlphaLauncher, rank, or staff-permission integration was changed.
+- Unmatched interactions use the configured fallback, which defaults to ALLOW. Rules are opt-in; production enforcement must be explicitly configured and tested.
+- Compilation, automated tests, Java 8/Forge compatibility, and in-game behavior have not been verified.
