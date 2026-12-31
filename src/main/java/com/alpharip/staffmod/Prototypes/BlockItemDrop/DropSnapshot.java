@@ -1,20 +1,36 @@
 package com.alpharip.staffmod.prototypes.blockitemdrop;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/** Immutable snapshot of policy settings, rules and audit history. */
 public final class DropSnapshot {
     private final DropSettings settings;
-    private final java.util.List<DropRule> rules;
-    private final java.util.List<DropAuditEntry> audit;
-    public DropSnapshot(DropSettings s, java.util.List<DropRule> r, java.util.List<DropAuditEntry> a) {
-        settings=s;
-        rules=java.util.Collections.unmodifiableList(new java.util.ArrayList<DropRule>(r));
-        audit=java.util.Collections.unmodifiableList(new java.util.ArrayList<DropAuditEntry>(a));
+    private final List<DropRule> rules;
+    private final List<DropAuditEntry> audit;
+
+    public DropSnapshot(
+            DropSettings settings,
+            List<DropRule> rules,
+            List<DropAuditEntry> audit) {
+        if (settings == null || rules == null || audit == null) {
+            throw new IllegalArgumentException("Snapshot settings, rules and audit are required.");
+        }
+        this.settings = settings;
+        this.rules = Collections.unmodifiableList(new ArrayList<DropRule>(rules));
+        this.audit = Collections.unmodifiableList(new ArrayList<DropAuditEntry>(audit));
     }
+
     public DropSettings getSettings() {
         return settings;
     }
-    public java.util.List<DropRule> getRules() {
+
+    public List<DropRule> getRules() {
         return rules;
     }
-    public java.util.List<DropAuditEntry> getAudit() {
+
+    public List<DropAuditEntry> getAudit() {
         return audit;
     }
 }
