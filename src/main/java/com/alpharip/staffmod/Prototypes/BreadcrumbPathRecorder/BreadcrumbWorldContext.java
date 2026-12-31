@@ -14,6 +14,7 @@ public final class BreadcrumbWorldContext {
     public String getWorldName() { return worldName; }
     public int getDimensionId() { return dimensionId; }
     public boolean sameWorld(BreadcrumbWorldContext other) {
-        return other != null && dimensionId == other.dimensionId && serverKey.equals(other.serverKey);
+        return other != null && dimensionId == other.dimensionId && serverKey.equals(other.serverKey)
+                && worldName.equals(other.worldName);
     }
 }

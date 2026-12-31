@@ -6857,6 +6857,7 @@ Created `Prototypes/BreadcrumbPathRecorder/` with 32 Java files and a dedicated 
 - **BreadcrumbPathStatistics.java** — Point count, total and horizontal distance, largest segment and duration.
 - **BreadcrumbPathStore.java** — Storage contract for completed paths.
 - **InMemoryBreadcrumbPathStore.java** — Synchronized process-local store; not durable across restarts.
+- **FileBreadcrumbPathStore.java** — Versioned local Properties persistence with validation, defensive loading and atomic replacement; the caller supplies the file path.
 - **BreadcrumbClock.java** — Injectable time-source boundary.
 - **SystemBreadcrumbClock.java** — Default system wall-clock implementation.
 - **BreadcrumbPositionSource.java** — Adapter contract for player position and world context.
@@ -6881,4 +6882,4 @@ A caller-provided position source supplies the local player position and world c
 
 The existing `staffops/done/WayPoints` implementation was inspected and left unchanged. It manages named destinations, manually selected routes between waypoints, coordinate history and local waypoint storage. Breadcrumb Path Recorder instead records continuous player movement and does not call or mutate WayPoints.
 
-The included store is process-local and non-durable. No Forge tick listener, concrete Minecraft player adapter, command, keybind, GUI, HUD/world renderer, durable file storage, automatic route detection, disconnect handler, server upload, Supabase, AlphaClient Core, `development`, AlphaLauncher, rank or staff-permission integration was added. Compilation, Java 8/Forge compatibility and in-game behavior have not been verified.
+The in-memory store is process-local and non-durable. The optional FileBreadcrumbPathStore persists completed paths locally to a caller-supplied file using a versioned Properties format and atomic replacement. No Forge tick listener, concrete Minecraft player adapter, command, keybind, GUI, HUD/world renderer, durable file storage, automatic route detection, disconnect handler, server upload, Supabase, AlphaClient Core, `development`, AlphaLauncher, rank or staff-permission integration was added. Compilation, Java 8/Forge compatibility and in-game behavior have not been verified.

@@ -82,7 +82,7 @@ String csv = new BreadcrumbCsvExporter().export(saved);
 - The first accepted sample is immediate. After resume, the next observation establishes a new distance baseline.
 - Completed paths are immutable. Simplification returns a separate list.
 - GPX maps Minecraft x/z/y into longitude/latitude/elevation-shaped fields for generic interchange only. These are not geographic GPS coordinates.
-- The supplied store is in-memory and loses data on restart.
+- `InMemoryBreadcrumbPathStore` is process-local and loses data on restart. `FileBreadcrumbPathStore` provides durable local persistence when constructed with an explicit file path.
 - Listener callbacks are synchronous and should remain lightweight.
 
 ## Relationship to existing WayPoints
