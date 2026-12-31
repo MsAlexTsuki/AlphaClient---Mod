@@ -52,7 +52,7 @@ Rules can match actor ID, externally supplied group, world, dimension, block reg
 - `InteractionReason.java` — Implements the InteractionReason part of the standalone block-interaction policy system.
 - `InteractionRegion.java` — Models world-bound cuboid containment for block coordinates.
 - `InteractionRegionRegistry.java` — Implements the InteractionRegionRegistry part of the standalone block-interaction policy system.
-- `InteractionReportFormatter.java` — Implements the InteractionReportFormatter part of the standalone block-interaction policy system.
+`InteractionReportFormatter.java` — Formats statistics and individual audit entries into readable text and handles missing input safely.
 - `InteractionRequest.java` — Implements the InteractionRequest part of the standalone block-interaction policy system.
 - `InteractionRequestService.java` — Tracks pending manual requests and permission-gates review/removal.
 - `InteractionResult.java` — Implements the InteractionResult part of the standalone block-interaction policy system.
