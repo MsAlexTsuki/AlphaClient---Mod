@@ -8,6 +8,21 @@ This changelog records concrete code, modules, prototypes, UI, commands, support
 
 ### 2026-12-31
 
+#### BestMomentMarker — storage contract and state consistency remediation
+- Reformatted the supporting Java classes into readable, multi-line source while leaving the original `BestMomentMarker.java` compatibility class unchanged.
+- **MomentMarkerStore.java** — Corrected the storage contract to match the actual implementation: save a snapshot, load the latest snapshot, and clear storage.
+- **MomentMarkerService.java** — Restores and validates stored marker snapshots instead of overwriting existing stored state during construction. It derives the next ID from restored entries, rejects duplicate or invalid stored entries, and persists candidate snapshots before updating live state for mark, remove, and clear operations.
+- Updated the dedicated README to describe the corrected store contract and restoration behavior.
+- No automatic highlight detection, gameplay hooks, replay capture, GUI, durable storage implementation, Supabase, AlphaClient Core, or AlphaLauncher integration was added. Compilation and automated tests remain unverified.
+
+#### BedwarsOverlay — readable source and transactional state updates
+- Reformatted all supporting Java classes into readable, multi-line source while leaving the original `BedwarsOverlay.java` compatibility class unchanged.
+- **BedwarsOverlayService.java** — Reworked state changes to build and validate candidate snapshots first, persist them before publishing new in-memory state, and reject negative timestamps before mutation. Failed validation or storage writes therefore do not advance the service revision or publish a partial state change.
+- Updated the dedicated README to document the transactional update behavior.
+- No automatic BedWars match detection, scoreboard/chat parser, Forge/Mixin listener, HUD renderer, or Minecraft runtime adapter was added. Compilation, automated tests, Java 8/Forge compatibility, and in-game behavior remain unverified.
+
+
+
 #### BlockItemDrop — prototype readability and policy validation remediation
 - Reformatted the 64 supporting Java files in `Prototypes/BlockItemDrop/` into readable, multi-line Java source. The original `BlockItemDrop.java` facade was left byte-for-byte unchanged to preserve its original package and public API.
 - **DropRuleValidator.java** — Rejects blank optional text criteria and correctly determines whether a rule contains at least one meaningful match condition.
