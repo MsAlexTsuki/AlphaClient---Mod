@@ -14,7 +14,7 @@ Groups player identifiers only when a caller explicitly assigns them to a named 
 - **PlayerBehaviorProfile.java** — Immutable normalized feature set for one player.
 - **PlayerClusterAssignment.java** — Cluster assignment and similarity to the representative.
 - **PlayerBehaviorCluster.java** — Immutable cluster membership view.
-- **PlayerBehaviorClusteringService.java** — Deterministic greedy Jaccard clustering with full reclustering when a player's profile changes.
+- **PlayerBehaviorClusteringService.java** — Deterministic greedy Jaccard clustering with full reclustering when a player's profile changes; non-finite thresholds are rejected.
 
 ## Boundaries
 All data remains caller-supplied. No live Minecraft/Forge hooks, Mixin, automatic player monitoring, GUI, persistence, Supabase, AlphaClient Core, alerts, punishments or AlphaLauncher integration. Compilation and automated tests have not been performed.
