@@ -5,14 +5,19 @@ import java.util.Map;
 
 /** Per-actor/block/action cooldown guard using caller-supplied timestamps. */
 public final class InteractionRateLimiter {
-    private final long intervalMillis;
+    private long intervalMillis;
     private final Map<String, Long> lastAcceptedAt = new HashMap<String, Long>();
 
     public InteractionRateLimiter(long intervalMillis) {
+        setIntervalMillis(intervalMillis);
+    }
+
+    public synchronized void setIntervalMillis(long intervalMillis) {
         if (intervalMillis < 0L) {
             throw new IllegalArgumentException("Cooldown cannot be negative.");
         }
         this.intervalMillis = intervalMillis;
+        lastAcceptedAt.clear();
     }
 
     public synchronized boolean allow(InteractionContext context) {
