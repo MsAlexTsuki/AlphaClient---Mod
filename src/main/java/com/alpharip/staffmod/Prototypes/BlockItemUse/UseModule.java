@@ -5,6 +5,7 @@ public final class UseModule {
     private UseSettings settings;
     private final UseRuleRegistry rules = new UseRuleRegistry();
     private final UseAuditLog audit;
+    private final UsePermission permission;
     private final UseService service;
     private final UseEventBridge bridge;
     private final UseProfileManager profiles = new UseProfileManager();
@@ -19,6 +20,7 @@ public final class UseModule {
                 ? new DenyByDefaultUsePermission()
                 : permission;
 
+        this.permission = effectivePermission;
         audit = new InMemoryUseAuditLog(this.settings.getLimit());
         service = new UseService(
                 this.settings,
@@ -60,6 +62,10 @@ public final class UseModule {
 
     public UseSettings getSettings() {
         return settings;
+    }
+
+    public UsePermission getPermission() {
+        return permission;
     }
 
     public synchronized UseSnapshot snapshot() {
