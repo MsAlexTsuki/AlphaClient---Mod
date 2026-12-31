@@ -6567,37 +6567,43 @@ Created `Prototypes/BlockPlacementLog/` from `staffops/ideas/BlockPlacementLog.j
 
 Folder: `Prototypes/BlockPlacing/`
 
-Contains 27 Java files: the original idea source plus 26 supporting files.
+Contains 34 Java files: the original idea source plus 33 supporting files.
 
-### Java file-by-file inventory
+### Java file-by-file implementation
 
 - **BlockPlacing.java** — Original source preserved byte-for-byte, including original package and enabled/record API.
-- **PlacementAction.java** — Defines normalized placement operations.
-- **PlacementDecision.java** — Defines ALLOW and DENY policy outcomes.
+- **BlockPlacingModule.java** — Composition root wiring the rule registry, evaluator, service, permission boundary, event bridge and history.
+- **DenyByDefaultPlacementPermission.java** — Denies management and bypass until an approved external permission provider is connected.
+- **InMemoryPlacementAuditLog.java** — Implements bounded synchronized newest-first process-local audit history.
+- **PlacementAction.java** — Defines normalized placement operation types.
 - **PlacementActor.java** — Carries actor identity, display name, game mode and externally resolved groups.
-- **PlacementLocation.java** — Carries world, dimension, block coordinates and externally resolved region.
-- **PlacementItem.java** — Carries block/item registry ID, category, metadata and amount.
+- **PlacementAuditEntry.java** — Pairs a normalized placement context with its policy result.
+- **PlacementAuditLog.java** — Defines append and snapshot operations for audit storage.
 - **PlacementContext.java** — Validates and combines actor, item, location, action, event ID and timestamp.
-- **PlacementRule.java** — Immutable rule with actor/group/world/region/item/category/game-mode/dimension/height/action criteria, decision and priority.
-- **PlacementRuleBuilder.java** — Fluent placement-rule construction.
-- **PlacementRuleMatcher.java** — Matches all configured criteria against a placement context.
-- **PlacementRuleRegistry.java** — Stores unique rules and orders them by descending priority and stable ID.
-- **PlacementPermission.java** — Defines external management and runtime-bypass authorization.
-- **DenyByDefaultPlacementPermission.java** — Denies management and bypass until an approved provider is connected.
-- **PlacementSettings.java** — Holds enablement, audit switches, fallback decision, capacity and cooldown.
-- **PlacementResult.java** — Carries final decision, matched rule ID and explanation.
-- **PlacementEvaluator.java** — Applies first-match rule evaluation and configured fallback.
-- **PlacementAuditEntry.java** — Pairs a normalized context with its policy result.
-- **PlacementAuditLog.java** — Defines audit append and snapshot operations.
-- **InMemoryPlacementAuditLog.java** — Implements bounded synchronized newest-first in-memory history.
-- **PlacementService.java** — Coordinates enablement, bypass, cooldown, evaluation and audit.
-- **PlacementEventData.java** — Runtime-neutral event DTO for a future game adapter.
-- **PlacementEventAdapter.java** — Converts event data into normalized policy context.
-- **PlacementEventOutcome.java** — Exposes the result and future event-cancellation recommendation.
+- **PlacementCsvExporter.java** — Exports audit entries as CSV with escaped fields.
+- **PlacementDecision.java** — Defines ALLOW and DENY policy outcomes.
+- **PlacementDefaults.java** — Provides explicit defaults with ALLOW fallback and bounded audit capacity.
+- **PlacementDiagnostics.java** — Reports disabled state, empty rules, fallback behavior and missing runtime integration.
+- **PlacementEvaluator.java** — Evaluates rules in priority order and applies the configured fallback when none match.
+- **PlacementEventAdapter.java** — Converts runtime-neutral event DTO fields into normalized policy context.
 - **PlacementEventBridge.java** — Provides caller-driven event processing without registering Forge listeners.
-- **PlacementManagementService.java** — Permission-gates rule creation and removal.
+- **PlacementEventData.java** — Defines a runtime-neutral event DTO for a future Minecraft adapter.
+- **PlacementEventOutcome.java** — Exposes the policy result and whether a future adapter should cancel placement.
 - **PlacementHistoryService.java** — Queries newest-first audit history by actor, item and decision.
-- **PlacementProfile.java** — Groups an immutable set of placement rules under a profile ID.
+- **PlacementItem.java** — Carries block/item registry ID, category, metadata and amount.
+- **PlacementLocation.java** — Carries world, dimension, block coordinates and externally resolved region.
+- **PlacementManagementService.java** — Permission-gates rule creation and removal.
+- **PlacementPermission.java** — Defines external management and runtime-bypass authorization boundaries.
+- **PlacementProfile.java** — Groups an immutable collection of placement rules under a profile ID.
+- **PlacementProfileManager.java** — Stores named profiles without activating them implicitly.
+- **PlacementReportFormatter.java** — Formats readable staff-facing placement reports.
+- **PlacementResult.java** — Carries the final decision, matched rule ID and explanation.
+- **PlacementRule.java** — Defines immutable actor/group/world/region/item/category/game-mode/dimension/height/action criteria, decision and priority.
+- **PlacementRuleBuilder.java** — Provides fluent construction of placement rules.
+- **PlacementRuleMatcher.java** — Matches every configured criterion against one placement context.
+- **PlacementRuleRegistry.java** — Stores unique rules and orders them by descending priority then stable ID.
+- **PlacementService.java** — Coordinates module enablement, bypass checks, cooldown, evaluation and outcome-specific auditing.
+- **PlacementSettings.java** — Stores enablement, audit switches, fallback decision, audit capacity and cooldown.
 
 ### Architecture and behavior
 
