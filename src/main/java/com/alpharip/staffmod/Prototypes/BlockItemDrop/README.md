@@ -18,23 +18,23 @@ Drop actions distinguish manual drops, throw actions, Q-drop, command drops, dea
 - `DenyByDefaultDropPermission.java` — Denies management and bypass unless a trusted permission provider replaces it.
 - `DropAction.java` — Defines manual drop, throw, Q-drop, command, death, and plugin-originated drop actions.
 - `DropActor.java` — Stores validated actor identity, display name, immutable external group membership, and game mode.
-- `DropAdminService.java` — Requires management permission before adding or removing drop rules.
+- `DropAdminService.java` — Validates its permission and registry dependencies, and requires management permission before registering, replacing, or removing drop rules.
 - `DropAmountPolicy.java` — Provides reusable positive-stack and inclusive amount-range validation.
 - `DropAuditEntry.java` — Captures event identity, actor, item and amount, world/region/coordinates, action/cause, decision, reason, and rule ID.
 - `DropAuditExport.java` — Exports audit entries as CSV-style rows with basic comma sanitization.
 - `DropAuditLog.java` — Defines append, snapshot, and clear operations for drop audit storage.
-- `DropAuditQueryService.java` — Exposes filtered history and aggregate statistics from the audit log.
+- `DropAuditQueryService.java` — Validates the audit dependency and exposes filtered history and aggregate statistics from the audit log.
 - `DropCause.java` — Separates the cause of a drop from the action used to initiate it.
 - `DropConfig.java` — Holds the current settings object and rejects null replacements.
 - `DropConfigStore.java` — Defines a replaceable settings load/save contract.
-- `DropContext.java` — Combines event, actor, item, location, action, cause, and timestamp and validates required data.
+- `DropContext.java` — Normalizes the event ID and validates timestamp, actor, positive item amount, world, location, and action.
 - `DropController.java` — Provides a narrow entry point for callers that already have a normalized drop context.
 - `DropDecision.java` — Implements the DropDecision component of the item-drop policy system.
 - `DropDefaults.java` — Provides enabled defaults, audit enabled for both outcomes, ALLOW fallback, 1,500-entry history, and zero cooldown.
 - `DropDiagnostics.java` — Reports missing policy dependencies and warns when enabled policy has no configured rules.
 - `DropEvaluator.java` — Evaluates ordered rules and returns the first match or configured fallback.
-- `DropEventAdapter.java` — Rejects incomplete event DTOs before converting valid data into internal actor, item, location, and context models.
-- `DropEventBridge.java` — Forwards adapted event contexts to the policy service; it does not register Forge hooks.
+- `DropEventAdapter.java` — Rejects null or incomplete event DTOs, including missing world and invalid timestamps, before converting them into internal models.
+- `DropEventBridge.java` — Validates its dependencies and forwards only successfully adapted contexts to the policy service; it does not register Forge hooks.
 - `DropEventData.java` — Defines the Minecraft-independent event adapter input, including player, item, amount, location, game mode, action, and cause.
 - `DropEventOutcome.java` — Exposes the policy result and whether a future event adapter should cancel vanilla drop handling.
 - `DropGameMode.java` — Defines the game modes available as optional rule criteria.
@@ -44,15 +44,15 @@ Drop actions distinguish manual drops, throw actions, Q-drop, command drops, dea
 - `DropItemClassifier.java` — Offers a simple registry-ID heuristic for categorization; production classification must come from the Minecraft item adapter.
 - `DropLocation.java` — Stores world, dimension, coordinates, and externally resolved region ID for the drop location.
 - `DropManagementFacade.java` — Combines permission-gated rule administration with audit history and statistics.
-- `DropModule.java` — Composition root wiring settings, registry, evaluator, audit log, service, event bridge, and snapshot creation.
+- `DropModule.java` — Composes rule evaluation, permission-gated management, audit queries, request queue, profile activation, event bridge, snapshot persistence, and validated snapshot restoration.
 - `DropPermission.java` — Defines separate management and runtime bypass permission checks.
-- `DropPersistenceService.java` — Saves module snapshots and restores validated rule collections through storage abstractions.
+- `DropPersistenceService.java` — Validates its store/module dependencies and saves or restores complete validated module snapshots through the storage abstraction.
 - `DropProfile.java` — Stores a named immutable collection of item-drop rules.
 - `DropProfileApplier.java` — Replaces active rules with the selected profile's rule set.
-- `DropProfileManager.java` — Registers, retrieves, removes, and lists named policy profiles.
-- `DropProfileService.java` — Validates and activates a stored profile without partially applying invalid profiles.
+- `DropProfileManager.java` — Registers unique profiles and provides synchronized retrieval, removal, and immutable listing.
+- `DropProfileService.java` — Validates stored profiles and activates them only through the registry's atomic replacement path.
 - `DropProfileValidator.java` — Validates profile identity, contained rules, and duplicate rule IDs.
-- `DropRateLimiter.java` — Applies a configurable per-actor/item/action minimum interval using event timestamps.
+- `DropRateLimiter.java` — Applies a configurable per-actor/item/action interval, rejects timestamp rollback, and clears cooldown state when the interval changes.
 - `DropReason.java` — Implements the DropReason component of the item-drop policy system.
 - `DropReportFormatter.java` — Formats summary statistics and individual drop audit entries for staff-readable reports.
 - `DropRequest.java` — Represents a pending staff review request for an item-drop restriction.
@@ -64,12 +64,12 @@ Drop actions distinguish manual drops, throw actions, Q-drop, command drops, dea
 - `DropRuleExplanation.java` — Produces a readable summary of rule scope, amount range, priority, decision, and reason.
 - `DropRuleFactory.java` — Creates common deny-all-action, deny-category, and allow-specific-item rule templates.
 - `DropRuleImportService.java` — Replaces the active registry only after the entire imported rule set validates.
-- `DropRuleMatcher.java` — Matches every configured criterion conjunctively against a drop context.
-- `DropRuleRegistry.java` — Validates unique rules, supports removal, atomically validates complete replacement sets before applying them, and orders rules by priority then ID.
+- `DropRuleMatcher.java` — Matches every configured criterion conjunctively against a validated drop context, including inclusive amount bounds.
+- `DropRuleRegistry.java` — Validates unique rules, supports removal, atomically validates complete replacement sets, and orders rules by descending priority then ID.
 - `DropRuleSet.java` — Groups rules under an identifier for import/export workflows.
 - `DropRuleSetValidator.java` — Validates a complete rule set and rejects duplicate rule IDs before import.
 - `DropRuleValidation.java` — Returns immutable validation errors and a validity flag.
-- `DropRuleValidator.java` — Checks rule identity, decision, amount bounds, non-blank optional text criteria, and that at least one matching criterion exists.
+- `DropRuleValidator.java` — Checks rule identity, decision, amount bounds, non-blank optional text criteria, and at least one meaningful match condition.
 - `DropService.java` — Validates its dependencies and coordinates module state, bypass permissions, cooldown/rate limiting, rule evaluation, and outcome-specific audit logging, including bypass and rate-limit outcomes.
 - `DropSettings.java` — Stores enablement, audit switches, fallback decision, audit capacity, and cooldown duration.
 - `DropSnapshot.java` — Captures settings, rules, and audit history in immutable snapshot lists.
