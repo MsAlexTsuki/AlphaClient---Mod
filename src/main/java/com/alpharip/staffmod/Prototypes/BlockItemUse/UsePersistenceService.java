@@ -1,2 +1,27 @@
 package com.alpharip.staffmod.prototypes.blockitemuse;
-public final class UsePersistenceService {private final UseStore store;public UsePersistenceService(UseStore s){store=s;}public void save(UseModule m){store.save(m.snapshot());}public void restoreRules(UseSnapshot s,UseRuleRegistry r){if(s!=null&&r!=null)r.replaceAll(s.getRules());}}
+
+public final class UsePersistenceService {
+    private final UseStore store;
+
+    public UsePersistenceService(UseStore store) {
+        if (store == null) throw new IllegalArgumentException("Store is required.");
+        this.store = store;
+    }
+
+    public void save(UseModule module) {
+        if (module == null) throw new IllegalArgumentException("Module is required.");
+        store.save(module.snapshot());
+    }
+
+    public UseSnapshot load() { return store.load(); }
+
+    public UseRuleValidation restoreRules(UseSnapshot snapshot, UseRuleRegistry registry) {
+        if (snapshot == null || registry == null) {
+            return new UseRuleValidation(
+                    java.util.Collections.singletonList("Snapshot and registry are required."));
+        }
+        return registry.replaceAll(snapshot.getRules());
+    }
+
+    public void clear() { store.clear(); }
+}

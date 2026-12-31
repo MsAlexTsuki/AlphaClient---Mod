@@ -1,2 +1,34 @@
 package com.alpharip.staffmod.prototypes.blockitemuse;
-public final class UseProfileValidator {public java.util.List<String> validate(UseProfile p){java.util.List<String> e=new java.util.ArrayList<String>();if(p==null){e.add("Profile required");return e;}if(p.getId().trim().isEmpty())e.add("Profile ID required");if(p.getName().trim().isEmpty())e.add("Profile name required");java.util.Set<String> ids=new java.util.HashSet<String>();UseRuleValidator v=new UseRuleValidator();for(UseRule r:p.getRules()){e.addAll(v.validate(r).getErrors());if(r!=null&&!ids.add(r.getId()))e.add("Duplicate rule ID");}return java.util.Collections.unmodifiableList(e);}}
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/** Validates profile metadata and every contained rule. */
+public final class UseProfileValidator {
+    public List<String> validate(UseProfile profile) {
+        List<String> errors = new ArrayList<String>();
+        if (profile == null) {
+            errors.add("Profile is required.");
+            return errors;
+        }
+        if (blank(profile.getId())) errors.add("Profile ID is required.");
+        if (blank(profile.getName())) errors.add("Profile name is required.");
+
+        Set<String> ids = new HashSet<String>();
+        UseRuleValidator ruleValidator = new UseRuleValidator();
+        for (UseRule rule : profile.getRules()) {
+            UseRuleValidation validation = ruleValidator.validate(rule);
+            errors.addAll(validation.getErrors());
+            if (rule != null && !blank(rule.getId()) && !ids.add(rule.getId())) {
+                errors.add("Duplicate rule ID in profile: " + rule.getId());
+            }
+        }
+        return errors;
+    }
+
+    private boolean blank(String value) {
+        return value == null || value.trim().isEmpty();
+    }
+}

@@ -1,2 +1,21 @@
 package com.alpharip.staffmod.prototypes.blockitemuse;
-public final class UseProfileService {private final UseProfileManager profiles;private final UseRuleRegistry rules;public UseProfileService(UseProfileManager p,UseRuleRegistry r){profiles=p;rules=r;}public boolean activate(String id){UseProfile p=profiles.get(id);if(p==null||!new UseProfileValidator().validate(p).isEmpty())return false;new UseProfileApplier().apply(p,rules);return true;}}
+
+public final class UseProfileService {
+    private final UseProfileManager profiles;
+    private final UseProfileApplier applier;
+    private final UseRuleRegistry rules;
+
+    public UseProfileService(UseProfileManager profiles, UseRuleRegistry rules) {
+        if (profiles == null || rules == null) {
+            throw new IllegalArgumentException("Profile manager and rule registry are required.");
+        }
+        this.profiles = profiles;
+        this.rules = rules;
+        this.applier = new UseProfileApplier();
+    }
+
+    public boolean activate(String id) {
+        UseProfile profile = profiles.get(id);
+        return profile != null && applier.apply(profile, rules).isValid();
+    }
+}

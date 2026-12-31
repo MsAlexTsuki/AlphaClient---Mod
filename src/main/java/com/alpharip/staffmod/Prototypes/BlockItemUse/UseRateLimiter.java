@@ -1,2 +1,33 @@
 package com.alpharip.staffmod.prototypes.blockitemuse;
-public final class UseRateLimiter {private final long interval;private final java.util.Map<String,Long> last=new java.util.HashMap<String,Long>();public UseRateLimiter(long ms){if(ms<0)throw new IllegalArgumentException();interval=ms;}public synchronized boolean allow(UseContext c){String k=c.getActor().getId()+":"+c.getItem().getId()+":"+c.getAction()+":"+c.getHand();Long p=last.get(k);if(p!=null&&c.getTimestamp()-p.longValue()<interval)return false;last.put(k,c.getTimestamp());return true;}public synchronized void clear(){last.clear();}}
+
+import java.util.HashMap;
+import java.util.Map;
+
+/** Per-actor/item/target/action cooldown guard using event timestamps. */
+public final class UseRateLimiter {
+    private final long interval;
+    private final Map<String, Long> lastAcceptedAt = new HashMap<String, Long>();
+
+    public UseRateLimiter(long interval) {
+        if (interval < 0L) throw new IllegalArgumentException("Cooldown cannot be negative.");
+        this.interval = interval;
+    }
+
+    public synchronized boolean allow(UseContext context) {
+        if (context == null || !context.isValid()) return false;
+        if (interval == 0L) return true;
+        UseTarget target = context.getTarget();
+        String key = context.getActor().getId() + ":" + context.getItem().getId()
+                + ":" + target.getWorld() + ":" + target.getDimension() + ":" + target.getId()
+                + ":" + context.getAction() + ":" + context.getHand();
+        Long previous = lastAcceptedAt.get(key);
+        if (previous != null) {
+            long elapsed = context.getTimestamp() - previous.longValue();
+            if (elapsed < 0L || elapsed < interval) return false;
+        }
+        lastAcceptedAt.put(key, Long.valueOf(context.getTimestamp()));
+        return true;
+    }
+
+    public synchronized void clear() { lastAcceptedAt.clear(); }
+}
