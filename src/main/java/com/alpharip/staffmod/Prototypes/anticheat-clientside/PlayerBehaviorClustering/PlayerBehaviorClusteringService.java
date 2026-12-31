@@ -2,15 +2,18 @@ package com.alpharip.staffmod.staffops.ideas;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 /** Deterministic greedy clustering by Jaccard feature similarity. */
 public final class PlayerBehaviorClusteringService {
-    private final PlayerBehaviorClustering clustering;
+    private PlayerBehaviorClustering clustering;
     private final Map<String, PlayerBehaviorProfile> profiles =
             new LinkedHashMap<String, PlayerBehaviorProfile>();
+    private final Map<String, String> clusterByPlayer =
+            new LinkedHashMap<String, String>();
     private final Map<String, PlayerBehaviorProfile> representatives =
             new LinkedHashMap<String, PlayerBehaviorProfile>();
     private final double threshold;
@@ -31,9 +34,9 @@ public final class PlayerBehaviorClusteringService {
         if (profile == null) {
             return null;
         }
+
         PlayerBehaviorProfile best = null;
         double bestScore = -1.0D;
-
         for (PlayerBehaviorProfile representative : representatives.values()) {
             double score = similarity(profile, representative);
             if (score > bestScore) {
@@ -54,21 +57,18 @@ public final class PlayerBehaviorClusteringService {
         }
 
         profiles.put(profile.getPlayerId(), profile);
-        clustering.assign(profile.getPlayerId(), clusterId);
+        clusterByPlayer.put(profile.getPlayerId(), clusterId);
+        rebuildAssignments();
         return new PlayerClusterAssignment(profile.getPlayerId(), clusterId, score);
     }
 
     public synchronized List<PlayerBehaviorCluster> clusters() {
         Map<String, List<String>> members = new LinkedHashMap<String, List<String>>();
-        for (Map.Entry<String, PlayerBehaviorProfile> entry : profiles.entrySet()) {
-            String clusterId = clustering.clusterOf(entry.getKey());
-            if (clusterId == null) {
-                continue;
-            }
-            List<String> group = members.get(clusterId);
+        for (Map.Entry<String, String> entry : clusterByPlayer.entrySet()) {
+            List<String> group = members.get(entry.getValue());
             if (group == null) {
                 group = new ArrayList<String>();
-                members.put(clusterId, group);
+                members.put(entry.getValue(), group);
             }
             group.add(entry.getKey());
         }
@@ -82,8 +82,16 @@ public final class PlayerBehaviorClusteringService {
 
     public synchronized void clear() {
         profiles.clear();
+        clusterByPlayer.clear();
         representatives.clear();
-        clustering.clear();
+        clustering = new PlayerBehaviorClustering();
+    }
+
+    private void rebuildAssignments() {
+        clustering = new PlayerBehaviorClustering();
+        for (Map.Entry<String, String> entry : clusterByPlayer.entrySet()) {
+            clustering.assign(entry.getValue(), entry.getKey());
+        }
     }
 
     private double similarity(PlayerBehaviorProfile first, PlayerBehaviorProfile second) {
