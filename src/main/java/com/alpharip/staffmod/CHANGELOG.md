@@ -215,7 +215,7 @@ The supporting Java files in the ten client-side anticheat prototypes below were
 - **DropRateLimiter.java** — Rejects invalid contexts, handles zero cooldown directly, and prevents timestamp rollback from being treated as an accepted interval.
 - **DropEventAdapter.java** — Rejects incomplete event DTOs before constructing actor and item models, avoiding constructor failures for missing identity/item data.
 - Updated the BlockItemDrop README inventory and descriptions to match the corrected validation and service behavior.
-- Recalculated the branch inventory from the current recursive Git tree: 4,706 prototype Java files across 163 top-level prototype folders, 1,246 idea Java files, and 458 completed-idea Java files (6,410 total).
+- Recalculated the branch inventory from the current recursive Git tree: 4,707 prototype Java files across 163 top-level prototype folders, 1,246 idea Java files, and 458 completed-idea Java files (6,411 total).
 - This remediation does not add Forge/Minecraft event registration, persistent storage, UI, Supabase, AlphaClient Core, or AlphaLauncher integration. Compilation, automated tests, Java 8/Forge compatibility, and in-game behavior remain unverified.
 
 
