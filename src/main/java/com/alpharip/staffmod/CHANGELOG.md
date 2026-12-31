@@ -5670,3 +5670,28 @@ Expanded `staffops/ideas/BedwarsOverlay.java` into a 14-Java-file standalone pro
 - Automatic match recognition, server parsing, scoreboard/chat listeners, team identification, bed-state detection, kill-event observation, Forge/Mixin integration, actual HUD rendering, GUI/keybind registration, and runtime adapters are not included.
 - The store is in-memory only. No file persistence, Supabase, network calls, AlphaClient Core, `development`, Alpha Launcher, rank, or permission integration was added.
 - Compilation and automated tests have not been performed. Java 8/Forge compatibility, real match data accuracy, and in-game rendering remain unverified.
+
+
+## BestMomentMarker — user-marked moment timestamps
+
+Expanded `staffops/ideas/BestMomentMarker.java` into a 13-Java-file standalone prototype under `Prototypes/BestMomentMarker/`.
+
+- **BestMomentMarker.java** — Preserved the original source byte-for-byte, including its `com.alpharip.staffmod.staffops.ideas` package, `Marker` nested class, public timestamp and label fields, `mark`, `getMarkers`, `removeAt`, and `clear` methods. Existing behavior remains unchanged: insertion order is retained, null/blank labels become `Best moment`, returned lists are unmodifiable copies, invalid indexes return false, and timestamps are not range-restricted.
+- **MomentMarkerEntry.java** — Added an immutable marker record containing a prototype-local ID, original timestamp, normalized label, and insertion sequence.
+- **MomentMarkerSnapshot.java** — Added an immutable copy of the complete marker list and its revision number.
+- **MomentMarkerIssue.java** — Added stable diagnostic codes and readable validation messages.
+- **MomentMarkerValidation.java** — Added an immutable validation result with an issue collection and aggregate validity.
+- **MomentMarkerValidator.java** — Added structural checks for a non-null entry, positive marker ID and sequence, and a non-empty normalized label. It deliberately does not impose timestamp sign or game-specific assumptions.
+- **MomentMarkerStore.java** — Added a storage boundary with save, load-latest, and clear operations.
+- **InMemoryMomentMarkerStore.java** — Added synchronized process-local storage for the latest snapshot. Data is not persisted across process restarts.
+- **MomentMarkerResult.java** — Added a consistent operation result containing success state, result code, validation details, and the current snapshot.
+- **MomentMarkerService.java** — Added synchronized, caller-driven operations to create markers, remove markers by ID or list index, clear all markers, retrieve snapshots, load the latest stored snapshot, and find markers in an inclusive timestamp range. New entries receive monotonically increasing IDs and are stored as revised snapshots.
+- **MomentMarkerViewModel.java** — Added renderer-neutral display data for marker ID, timestamp, label, and timestamp text.
+- **MomentMarkerViewModelFactory.java** — Added conversion from a snapshot into an immutable list of display rows.
+- **MomentMarkerExportFormatter.java** — Added escaped tab-separated text export with header and marker rows. It returns text only and does not write files or transmit data.
+- **README.md** — Added a dedicated guide describing every Java file, preserved original behavior, data flow, example usage, boundaries, and verification status.
+
+- Removed the original `staffops/ideas/BestMomentMarker.java` after preserving its source byte-for-byte in the prototype folder.
+- Automatic highlight detection, gameplay event observation, replay/recorder integration, clip capture, screenshot capture, Forge listeners, Mixin hooks, HUD/GUI rendering, and keybind registration are not included.
+- The prototype uses process-local in-memory storage only. No Supabase, network service, AlphaClient Core, `development`, Alpha Launcher, rank, or permission integration was added.
+- Compilation and automated tests have not been performed. Java 8 compatibility and integration behavior remain unverified.
