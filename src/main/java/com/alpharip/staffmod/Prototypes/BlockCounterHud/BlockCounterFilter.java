@@ -46,40 +46,33 @@ public final class BlockCounterFilter {
         if (!included.isEmpty() && !included.contains(item.getItemId())) {
             return false;
         }
-        return categories.isEmpty() || categories.contains(item.getCategory());
+        if (!categories.isEmpty() && !categories.contains(item.getCategory())) {
+            return false;
+        }
+
+        switch (item.getSection()) {
+            case HOTBAR:
+                return includeHotbar;
+            case MAIN:
+                return includeMain;
+            case ARMOR:
+                return includeArmor;
+            case OFFHAND:
+                return includeOffhand;
+            case OTHER:
+            default:
+                return false;
+        }
     }
 
-    public Set<String> getIncluded() {
-        return included;
-    }
-
-    public Set<String> getExcluded() {
-        return excluded;
-    }
-
-    public Set<String> getCategories() {
-        return categories;
-    }
-
-    public boolean isBlocksOnly() {
-        return blocksOnly;
-    }
-
-    public boolean includesHotbar() {
-        return includeHotbar;
-    }
-
-    public boolean includesMain() {
-        return includeMain;
-    }
-
-    public boolean includesArmor() {
-        return includeArmor;
-    }
-
-    public boolean includesOffhand() {
-        return includeOffhand;
-    }
+    public Set<String> getIncluded() { return included; }
+    public Set<String> getExcluded() { return excluded; }
+    public Set<String> getCategories() { return categories; }
+    public boolean isBlocksOnly() { return blocksOnly; }
+    public boolean includesHotbar() { return includeHotbar; }
+    public boolean includesMain() { return includeMain; }
+    public boolean includesArmor() { return includeArmor; }
+    public boolean includesOffhand() { return includeOffhand; }
 
     private static Set<String> copy(Set<String> values) {
         Set<String> result = new LinkedHashSet<String>();
