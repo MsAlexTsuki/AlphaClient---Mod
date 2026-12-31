@@ -133,6 +133,35 @@ public final class BlockBreakService {
                 record);
     }
 
+    public synchronized boolean restore(BlockBreakSnapshot snapshot) {
+        if (snapshot == null) {
+            return false;
+        }
+
+        long highestSequence = 0L;
+        for (BlockBreakRecord record : snapshot.records) {
+            if (record == null || record.sequence < 1L) {
+                return false;
+            }
+            highestSequence = Math.max(highestSequence, record.sequence);
+        }
+
+        BlockBreakRuleValidation validation = registry.replaceAll(snapshot.rules);
+        if (!validation.isValid()) {
+            return false;
+        }
+
+        settings.setEnabled(snapshot.enabled);
+        settings.setDefaultAllow(snapshot.defaultAllow);
+        history.clear();
+        for (BlockBreakRecord record : snapshot.records) {
+            history.add(record, settings.getHistoryLimit());
+        }
+        sequence = highestSequence;
+        rateLimiter.clear();
+        return true;
+    }
+
     public synchronized List<BlockBreakRecord> history() {
         return history.list();
     }
