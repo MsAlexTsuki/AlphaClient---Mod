@@ -21,8 +21,8 @@ The previous repository-root `Prototypes/` directory has been moved into `src/ma
 This document is the implementation checklist for Java prototype source in `src/main/java/com/alpharip/staffmod/Prototypes/` on branch `mod-ideas`.
 
 - Scope inspected: the complete `src/main/java/com/alpharip/staffmod/Prototypes/` tree on `mod-ideas`.
-- Current inventory: **4,844 Java files across 164 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`, counted from the current recursive Git tree.
-- Current branch source inventory: **6,543 Java files** — 4,844 in `Prototypes/`, 1,241 in `staffops/ideas/`, and 458 in `staffops/done/`. No Java files are present directly at the `staffmod/` package root.
+- Current inventory: **4,875 Java files across 165 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`, counted from the current recursive Git tree.
+- Current branch source inventory: **6,543 Java files** — 4,875 in `Prototypes/`, 1,240 in `staffops/ideas/`, and 458 in `staffops/done/`. No Java files are present directly at the `staffmod/` package root.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -4654,3 +4654,48 @@ Contains 10 Java files: the original idea source plus 9 supporting files.
 - Amounts remain raw strings; numeric operations work only for plain decimal values. No currency or locale semantics are inferred.
 - No Supabase, AlphaClient Core, `development`, AlphaLauncher or rank/staff permission integration.
 - Compilation, tests, Java 8/Forge compatibility, regex performance and in-game behavior have not been verified.
+
+
+
+## Breadcrumb Path Recorder
+
+Folder: `Prototypes/BreadcrumbPathRecorder/`
+
+Expanded the original configuration-only idea into a standalone route recorder with 32 Java files and a dedicated README.
+
+- **BreadcrumbPathRecorder.java** — Exact byte-for-byte original idea copy; original package, public fields and defaults remain unchanged.
+- **BreadcrumbPosition.java** — Immutable finite x/y/z player position.
+- **BreadcrumbWorldContext.java** — Server key, dimension and world identity; prevents mixed-world recordings.
+- **BreadcrumbPoint.java** — Sequenced timestamped position sample.
+- **BreadcrumbRecordingStatus.java** — Explicit idle, recording, paused, completed and discarded lifecycle states.
+- **BreadcrumbRecorderSettings.java** — Immutable validated enablement, point cap, minimum distance and time interval settings.
+- **BreadcrumbSettingsValidator.java** — Validates and adapts the original mutable idea settings into typed settings.
+- **BreadcrumbDistanceCalculator.java** — Shared 3D and horizontal Euclidean distance calculations.
+- **BreadcrumbSampleDecision.java** — Explicit reasons for accepted and rejected observations.
+- **BreadcrumbSampleResult.java** — Sampling outcome, current point count and measured distance.
+- **BreadcrumbPointBuffer.java** — Bounded FIFO buffer that evicts oldest samples at capacity.
+- **BreadcrumbRecordingSession.java** — Session metadata, lifecycle transitions, bounded samples and counters.
+- **BreadcrumbPath.java** — Immutable completed route and metadata.
+- **BreadcrumbSessionSnapshot.java** — Immutable view of a live or closed session.
+- **BreadcrumbPathStatistics.java** — Point count, total and horizontal distance, largest segment and duration.
+- **BreadcrumbPathStore.java** — Storage contract for completed paths.
+- **InMemoryBreadcrumbPathStore.java** — Synchronized process-local store; not durable across restarts.
+- **BreadcrumbClock.java** — Injectable time-source boundary.
+- **SystemBreadcrumbClock.java** — Default system wall-clock implementation.
+- **BreadcrumbPositionSource.java** — Adapter contract for player position and world context.
+- **BreadcrumbRecorderEvent.java** — Typed lifecycle and sampling notifications.
+- **BreadcrumbRecorderListener.java** — Observer contract for recorder events.
+- **BreadcrumbRecorderService.java** — Coordinates lifecycle, sample filtering, world isolation, event dispatch and persistence.
+- **BreadcrumbRecorderController.java** — Caller-facing operations using the supplied position source.
+- **BreadcrumbPathQuery.java** — Optional server, dimension and name-substring filters.
+- **BreadcrumbPathQueryService.java** — Read-only filtering of stored paths.
+- **BreadcrumbPathSimplifier.java** — Ramer-Douglas-Peucker simplification without mutating saved paths.
+- **BreadcrumbExportFormat.java** — CSV and GPX format identifiers.
+- **BreadcrumbPathExporter.java** — Common path export contract.
+- **BreadcrumbCsvExporter.java** — Exports ordered samples as CSV.
+- **BreadcrumbGpxExporter.java** — Exports GPX track XML with UTC timestamps; Minecraft coordinates are placeholders, not GPS coordinates.
+- **BreadcrumbRecorderModule.java** — Composition root wiring settings, service, controller, store and clock.
+
+The recorder preserves the original 500-point / 2-block defaults. It accepts a first sample immediately, filters later observations by distance and optional interval, rejects server/dimension changes, supports pause/resume/complete/discard, and stores immutable completed paths. The cap evicts oldest points first. Existing `staffops/done/WayPoints` files are not changed: WayPoints continues to handle named destinations and manually connected waypoint routes; this prototype records continuous movement.
+
+The store is in-memory only. No Forge tick registration, concrete Minecraft adapter, command, keybind, GUI, HUD renderer, durable persistence, automatic route detection, server upload, Supabase, AlphaClient Core, `development`, AlphaLauncher, rank or staff-permission integration is included. Compilation and in-game behavior have not been verified.

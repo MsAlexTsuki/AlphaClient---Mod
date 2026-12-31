@@ -6833,3 +6833,52 @@ Contains 10 Java files: the original idea source plus 9 supporting files.
 - Amounts remain raw strings; numeric operations work only for plain decimal values. No currency or locale semantics are inferred.
 - No Supabase, AlphaClient Core, `development`, AlphaLauncher or rank/staff permission integration.
 - Compilation, tests, Java 8/Forge compatibility, regex performance and in-game behavior have not been verified.
+
+## Breadcrumb Path Recorder — standalone prototype
+
+Created `Prototypes/BreadcrumbPathRecorder/` with 32 Java files and a dedicated README. The original `staffops/ideas/BreadcrumbPathRecorder.java` was preserved byte-for-byte in the prototype and removed from the ideas folder only after the copy was created.
+
+### Java file-by-file implementation
+
+- **BreadcrumbPathRecorder.java** — Exact byte-for-byte original idea copy; original package, public fields and defaults remain unchanged.
+- **BreadcrumbPosition.java** — Immutable finite x/y/z player position.
+- **BreadcrumbWorldContext.java** — Server key, dimension and world identity; prevents mixed-world recordings.
+- **BreadcrumbPoint.java** — Sequenced timestamped position sample.
+- **BreadcrumbRecordingStatus.java** — Explicit idle, recording, paused, completed and discarded lifecycle states.
+- **BreadcrumbRecorderSettings.java** — Immutable validated enablement, point cap, minimum distance and time interval settings.
+- **BreadcrumbSettingsValidator.java** — Validates and adapts the original mutable idea settings into typed settings.
+- **BreadcrumbDistanceCalculator.java** — Shared 3D and horizontal Euclidean distance calculations.
+- **BreadcrumbSampleDecision.java** — Explicit reasons for accepted and rejected observations.
+- **BreadcrumbSampleResult.java** — Sampling outcome, current point count and measured distance.
+- **BreadcrumbPointBuffer.java** — Bounded FIFO buffer that evicts oldest samples at capacity.
+- **BreadcrumbRecordingSession.java** — Session metadata, lifecycle transitions, bounded samples and counters.
+- **BreadcrumbPath.java** — Immutable completed route and metadata.
+- **BreadcrumbSessionSnapshot.java** — Immutable view of a live or closed session.
+- **BreadcrumbPathStatistics.java** — Point count, total and horizontal distance, largest segment and duration.
+- **BreadcrumbPathStore.java** — Storage contract for completed paths.
+- **InMemoryBreadcrumbPathStore.java** — Synchronized process-local store; not durable across restarts.
+- **BreadcrumbClock.java** — Injectable time-source boundary.
+- **SystemBreadcrumbClock.java** — Default system wall-clock implementation.
+- **BreadcrumbPositionSource.java** — Adapter contract for player position and world context.
+- **BreadcrumbRecorderEvent.java** — Typed lifecycle and sampling notifications.
+- **BreadcrumbRecorderListener.java** — Observer contract for recorder events.
+- **BreadcrumbRecorderService.java** — Coordinates lifecycle, sample filtering, world isolation, event dispatch and persistence.
+- **BreadcrumbRecorderController.java** — Caller-facing operations using the supplied position source.
+- **BreadcrumbPathQuery.java** — Optional server, dimension and name-substring filters.
+- **BreadcrumbPathQueryService.java** — Read-only filtering of stored paths.
+- **BreadcrumbPathSimplifier.java** — Ramer-Douglas-Peucker simplification without mutating saved paths.
+- **BreadcrumbExportFormat.java** — CSV and GPX format identifiers.
+- **BreadcrumbPathExporter.java** — Common path export contract.
+- **BreadcrumbCsvExporter.java** — Exports ordered samples as CSV.
+- **BreadcrumbGpxExporter.java** — Exports GPX track XML with UTC timestamps; Minecraft coordinates are placeholders, not GPS coordinates.
+- **BreadcrumbRecorderModule.java** — Composition root wiring settings, service, controller, store and clock.
+
+### Runtime flow and behavior
+
+A caller-provided position source supplies the local player position and world context. The module validates the original configuration and builds immutable settings. The first observation is accepted immediately; later observations must satisfy the configured 3D minimum distance and optional sample interval. Observations from a different server key or dimension are rejected. The point buffer enforces the maximum by evicting oldest samples. Pause/resume/complete/discard are explicit transitions; resume resets the distance baseline so movement while paused cannot create an artificial segment. Completing creates an immutable path and writes it through the storage interface. Query, statistics, simplification and CSV/GPX export operate on saved immutable paths.
+
+### Relationship to existing code and limitations
+
+The existing `staffops/done/WayPoints` implementation was inspected and left unchanged. It manages named destinations, manually selected routes between waypoints, coordinate history and local waypoint storage. Breadcrumb Path Recorder instead records continuous player movement and does not call or mutate WayPoints.
+
+The included store is process-local and non-durable. No Forge tick listener, concrete Minecraft player adapter, command, keybind, GUI, HUD/world renderer, durable file storage, automatic route detection, disconnect handler, server upload, Supabase, AlphaClient Core, `development`, AlphaLauncher, rank or staff-permission integration was added. Compilation, Java 8/Forge compatibility and in-game behavior have not been verified.
