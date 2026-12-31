@@ -1,3 +1,33 @@
 package com.alpharip.staffmod.prototypes.blockcontaineraccess;
 
-import java.util.*;public final class ContainerAccessReportFormatter {public String format(ContainerAccessPolicy p,List<ContainerAccessRule>rules,List<ContainerAccessAuditEntry>audit){StringBuilder b=new StringBuilder("Container Access Policy\n");b.append("Enabled: ").append(p!=null&&p.isEnabled()).append('\n').append("Fallback: ").append(p==null?ContainerAccessDecision.ALLOW:p.getFallback()).append('\n').append("Rules: ").append(rules==null?0:rules.size()).append('\n').append("Audit records: ").append(audit==null?0:audit.size()).append('\n');if(rules!=null)for(ContainerAccessRule r:rules)b.append("- ").append(r.getId()).append(" [").append(r.getPriority()).append("] ").append(r.getDecision()).append(" ").append(r.getActions()).append('\n');return b.toString();}}
+import java.util.List;
+
+/** Formats container-access policy configuration and supplied audit history. */
+public final class ContainerAccessReportFormatter {
+    public String format(
+            ContainerAccessPolicy policy,
+            List<ContainerAccessRule> rules,
+            List<ContainerAccessAuditEntry> audit) {
+        StringBuilder report = new StringBuilder("Container Access Policy\n");
+        report.append("Enabled: ").append(policy != null && policy.isEnabled()).append('\n');
+        report.append("Fallback: ")
+                .append(policy == null ? ContainerAccessDecision.ALLOW : policy.getFallback())
+                .append('\n');
+        report.append("Rules: ").append(rules == null ? 0 : rules.size()).append('\n');
+        report.append("Audit records: ").append(audit == null ? 0 : audit.size()).append('\n');
+
+        if (rules != null) {
+            for (ContainerAccessRule rule : rules) {
+                if (rule == null) {
+                    continue;
+                }
+                report.append("- ").append(rule.getId())
+                        .append(" [").append(rule.getPriority()).append("] ")
+                        .append(rule.getDecision())
+                        .append(' ').append(rule.getActions())
+                        .append('\n');
+            }
+        }
+        return report.toString();
+    }
+}
