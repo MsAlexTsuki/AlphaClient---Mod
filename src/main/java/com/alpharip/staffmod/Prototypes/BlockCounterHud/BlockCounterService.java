@@ -1,37 +1,40 @@
 package com.alpharip.staffmod.prototypes.blockcounterhud;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /** Coordinates inventory aggregation, bounded history, alerts and snapshots. */
 public final class BlockCounterService {
     private final BlockCounterAggregator aggregator = new BlockCounterAggregator();
     private final BlockCounterHistory history = new BlockCounterHistory();
-    private final BlockCounterAlertService alerts = new BlockCounterAlertService();
+    private final BlockCounterAlertService alertService = new BlockCounterAlertService();
     private final BlockCounterSettingsValidator settingsValidator =
             new BlockCounterSettingsValidator();
+    private final List<BlockCounterAlert> alerts = new ArrayList<BlockCounterAlert>();
 
     private BlockCounterSettings settings = BlockCounterSettings.defaults();
     private BlockCounterInventorySnapshot inventory;
     private BlockCounterAggregate aggregate;
     private long sequence;
 
-    public synchronized void setSettings(BlockCounterSettings settings) {
-        if (settingsValidator.validate(settings).isValid()) {
-            this.settings = settings;
+    public synchronized void setSettings(BlockCounterSettings replacement) {
+        if (settingsValidator.validate(replacement).isValid()) {
+            settings = replacement;
         }
     }
 
-    public synchronized BlockCounterValidation updateSettings(BlockCounterSettings settings) {
-        BlockCounterValidation validation = settingsValidator.validate(settings);
+    public synchronized BlockCounterValidation updateSettings(BlockCounterSettings replacement) {
+        BlockCounterValidation validation = settingsValidator.validate(replacement);
         if (validation.isValid()) {
-            this.settings = settings;
+            settings = replacement;
         }
         return validation;
     }
 
     public synchronized void refresh(BlockCounterInventorySnapshot snapshot) {
-        if (snapshot == null || snapshot.getCapturedAt() < 0L || snapshot.getTick() < 0L
-                || sequence == Long.MAX_VALUE) {
+        if (snapshot == null || snapshot.getCapturedAt() < 0L
+                || snapshot.getTick() < 0L || sequence == Long.MAX_VALUE) {
             return;
         }
 
@@ -49,7 +52,13 @@ public final class BlockCounterService {
                         snapshot.getPlayerId(),
                         snapshot.getWorld()),
                 300);
-        alerts.evaluate(next, previous, settings, snapshot.getCapturedAt());
+
+        List<BlockCounterAlert> generated = alertService.evaluate(
+                next, previous, settings, snapshot.getCapturedAt());
+        alerts.addAll(generated);
+        while (alerts.size() > 300) {
+            alerts.remove(0);
+        }
     }
 
     public synchronized BlockCounterAggregate getAggregate() {
@@ -68,6 +77,14 @@ public final class BlockCounterService {
         return history.snapshot();
     }
 
+    public synchronized List<BlockCounterAlert> getAlerts() {
+        return Collections.unmodifiableList(new ArrayList<BlockCounterAlert>(alerts));
+    }
+
+    public synchronized void clearAlerts() {
+        alerts.clear();
+    }
+
     public synchronized BlockCounterSnapshot snapshot() {
         return new BlockCounterSnapshot(settings, inventory, aggregate, sequence);
     }
@@ -80,7 +97,8 @@ public final class BlockCounterService {
 
         BlockCounterInventorySnapshot restoredInventory = snapshot.getInventory();
         if (restoredInventory != null
-                && (restoredInventory.getCapturedAt() < 0L || restoredInventory.getTick() < 0L)) {
+                && (restoredInventory.getCapturedAt() < 0L
+                || restoredInventory.getTick() < 0L)) {
             return false;
         }
 
@@ -93,12 +111,7 @@ public final class BlockCounterService {
         aggregate = restoredAggregate;
         sequence = snapshot.getSequence();
         history.clear();
+        alerts.clear();
         return true;
-    }
-
-    public synchronized List<BlockCounterAlert> checkAlerts(
-            BlockCounterAggregate previous,
-            long now) {
-        return alerts.evaluate(aggregate, previous, settings, now);
     }
 }
