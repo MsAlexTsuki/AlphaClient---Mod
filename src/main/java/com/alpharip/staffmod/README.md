@@ -1,6 +1,11 @@
 # Alpha StaffMod Prototype Implementation Guide
 
 ### Recent prototype maintenance
+- Reformatted AttackRestrictionSettings and InteractionConfig for readable, explicit settings access.
+- Reformatted BlockCounterHud settings, inventory, aggregate, history, alert, formatter, render, and diagnostic models without changing the existing data-model semantics.
+- Corrected the duplicate package declaration in the BlockCounterHud compatibility copy and verified it is byte-for-byte identical to its original source; replaced all 43 `undefined` README entries with file-specific descriptions.
+- Hardened BestMomentMarker snapshot validation and guarded revision overflow in mark, remove, and clear operations.
+- Hardened BedwarsOverlay stored-state restoration and guarded revision overflow; reformatted its snapshot, validation, result, and in-memory store classes.
 - Hardened anticheat prototype threshold validation so similarity and clustering reject `NaN` and infinite values instead of silently returning misleading results or creating arbitrary clusters.
 - Standardized Combat, Movement and Packet anomaly history queries to return newest-first results whether or not a filter is supplied.
 - Kept Movement and Packet dashboard entry lists aligned with their configured bounded event histories, preventing the dashboard view from growing after old events are evicted.
@@ -17,7 +22,7 @@ This document is the implementation checklist for Java prototype source in `src/
 
 - Scope inspected: the complete `src/main/java/com/alpharip/staffmod/Prototypes/` tree on `mod-ideas`.
 - Current inventory: **4,707 Java files across 162 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`, counted from the current recursive Git tree.
-- Current branch source inventory: **6,411 Java files** — 4,672 in `Prototypes/`, 1,246 in `staffops/ideas/`, and 458 in `staffops/done/`. No Java files are present directly at the `staffmod/` package root.
+- Current branch source inventory: **6,411 Java files** — 4,707 in `Prototypes/`, 1,246 in `staffops/ideas/`, and 458 in `staffops/done/`. No Java files are present directly at the `staffmod/` package root.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
