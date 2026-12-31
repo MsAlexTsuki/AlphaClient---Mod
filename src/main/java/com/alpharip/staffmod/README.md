@@ -11,8 +11,8 @@ The previous repository-root `Prototypes/` directory has been moved into `src/ma
 This document is the implementation checklist for Java prototype source in `src/main/java/com/alpharip/staffmod/Prototypes/` on branch `mod-ideas`.
 
 - Scope inspected: the complete `src/main/java/com/alpharip/staffmod/Prototypes/` tree on `mod-ideas`.
-- Current inventory: **4,672 Java files across 162 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`, counted from the current recursive Git tree.
-- Current branch source inventory: **6,376 Java files** — 4,672 in `Prototypes/`, 1,246 in `staffops/ideas/`, and 458 in `staffops/done/`. No Java files are present directly at the `staffmod/` package root.
+- Current inventory: **4,706 Java files across 163 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`, counted from the current recursive Git tree.
+- Current branch source inventory: **6,410 Java files** — 4,672 in `Prototypes/`, 1,246 in `staffops/ideas/`, and 458 in `staffops/done/`. No Java files are present directly at the `staffmod/` package root.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -4400,3 +4400,21 @@ Expanded the original item-use record foundation into a standalone policy protot
 The runtime-neutral pipeline normalizes item-use event data, checks module state and external bypass permission, applies configurable rate limits, evaluates prioritized rules against item, actor, target, action, hand, phase, location, and amount criteria, applies the no-match fallback, and records configured outcomes in bounded audit history. Profiles, rule-set import validation, staff requests, snapshots, configuration contracts, reports, exports, cooldown helpers, and diagnostics are included.
 
 The module is distinct from item-drop restrictions, block-breaking rules, and anticheat interaction analysis. No live Forge/Minecraft hooks, Mixin, concrete item/player/target adapter, trusted identity/group/game-mode/region provider, durable persistence, Supabase, AlphaClient Core, `development`, AlphaLauncher, or rank/permission integration is included. Default no-match behavior is ALLOW. Compilation and runtime tests have not been performed.
+
+
+## Client-side anticheat analysis prototype expansions
+
+The following client-side anticheat folders now contain caller-driven analysis services in addition to their original compatibility facades. These services consume explicitly supplied observations; they do not capture live gameplay or issue automatic cheat verdicts.
+
+- **BehaviorPatternLibrary/** — `BehaviorPatternDefinition.java` models validated ordered-label patterns; `BehaviorPatternMatch.java` reports match positions; `BehaviorPatternMatcher.java` finds contiguous occurrences; `BehaviorPatternLibraryService.java` coordinates definitions and bounded observations.
+- **BehaviorSequenceEngine/** — `BehaviorSequenceEvent.java` validates player-scoped observations; `BehaviorSequenceMatch.java` represents repeated sequences; `BehaviorSequenceAnalyzer.java` counts contiguous subsequences; `BehaviorSequenceEngineService.java` maintains bounded per-player streams and rejects timestamp rollback.
+- **BehaviorSimilarityEngine/** — `BehaviorSimilarityProfile.java` stores normalized player features; `BehaviorSimilarityResult.java` reports pairwise scores and shared features; `BehaviorSimilarityCalculator.java` computes Jaccard similarity; `BehaviorSimilarityEngineService.java` stores profiles and ranks similar candidates.
+- **CombatAnomalyDashboard/** — `CombatAnomalyEvent.java` models validated observations; `CombatAnomalyQuery.java` filters history; `CombatAnomalyStatistics.java` summarizes event types and players; `CombatAnomalyDashboardService.java` maintains bounded event history and statistics.
+- **MovementAnomalyDashboard/** — `MovementAnomalyEvent.java` captures observed/baseline movement metrics; `MovementAnomalyQuery.java` filters history; `MovementAnomalyStatistics.java` reports metric counts and deviation; `MovementAnomalyDashboardService.java` maintains bounded observations.
+- **PacketAnomalyDashboard/** — `PacketAnomalyEvent.java` captures observed/expected packet metrics; `PacketAnomalyQuery.java` filters history; `PacketAnomalyStatistics.java` reports packet-type counts and deviation; `PacketAnomalyDashboardService.java` maintains bounded observations without packet interception.
+- **PlayerBehaviorClustering/** — `PlayerBehaviorProfile.java` stores normalized player features; `PlayerClusterAssignment.java` reports assignment similarity; `PlayerBehaviorCluster.java` represents membership; `PlayerBehaviorClusteringService.java` performs deterministic greedy Jaccard clustering and reclusters when profiles change.
+- **ScaffoldPatternDetector/** — `ScaffoldPatternAnalysis.java` exposes descriptive placement metrics; `ScaffoldPatternDetectorService.java` validates timestamped samples, bounds history, and calculates intervals, same-column ratio, and distance metrics.
+- **TargetAcquisitionAnalyzer/** — `TargetAcquisitionStatistics.java` models reaction-time distribution; `TargetAcquisitionAnalyzerService.java` validates and bounds samples and calculates descriptive statistics.
+- **TimerPatternAnalyzer/** — `TimerPatternStatistics.java` models interval distribution and coefficient of variation; `TimerPatternAnalyzerService.java` validates and bounds interval samples and calculates descriptive consistency metrics.
+
+These remain standalone Java prototypes. Forge/Mixin capture, live packet or movement hooks, HUD rendering, production persistence, automated enforcement, and AlphaClient Core integration are not included or verified.
