@@ -96,9 +96,13 @@ public final class UseModule {
 
         settings = snapshot.getSettings();
         service.updateSettings(settings);
+        if (audit instanceof InMemoryUseAuditLog) {
+            ((InMemoryUseAuditLog) audit).setLimit(settings.getLimit());
+        }
         audit.clear();
-        for (UseAuditEntry entry : snapshot.getAudit()) {
-            audit.append(entry);
+        // The audit log inserts newest entries at the front; restore oldest first.
+        for (int index = snapshot.getAudit().size() - 1; index >= 0; index--) {
+            audit.append(snapshot.getAudit().get(index));
         }
         return true;
     }
