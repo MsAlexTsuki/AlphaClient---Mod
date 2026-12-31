@@ -3769,3 +3769,29 @@ Folder: `Prototypes/BedStatusHUD/`
 - **BedStatusHUDReport.java** — Human-readable settings and render-data diagnostics.
 
 The original idea defines only three configuration fields. No bed detection, target ID semantics, style catalogue, visual design, Minecraft/Forge hooks, GUI, persistence, Supabase, Core, `development`, Alpha Launcher, or rank/permission integration is included. Compilation, tests, Java 8/Forge compatibility, and in-game behavior have not been verified.
+
+
+## BehaviorBaselineTracker — caller-supplied behavior baseline prototype
+
+Folder: `Prototypes/BehaviorBaselineTracker/`
+
+Expanded the original numeric observation collector into a 12-Java-file local baseline data prototype while preserving the original three-method API and its input/retrieval behavior.
+
+- **BehaviorBaselineTracker.java** — Keeps the original package and `record`, `getObservations`, and `clear` methods. Delegates to the structured service and adds an optional snapshot method.
+- **BehaviorObservation.java** — Represents one immutable observation with player ID, metric name, numeric value, capture timestamp, and insertion sequence.
+- **BehaviorMetricSeries.java** — Groups an ordered immutable list of observations for one exact player/metric pair.
+- **BehaviorBaselineSnapshot.java** — Captures all series in an immutable snapshot with a local revision and capture timestamp.
+- **BehaviorBaselineStatistics.java** — Stores count, minimum, maximum, arithmetic mean, median, and population standard deviation.
+- **BehaviorBaselineCalculator.java** — Calculates descriptive statistics from finite numeric observations without inventing detection thresholds or cheat classifications.
+- **BehaviorBaselineComparison.java** — Represents a caller-supplied current value compared with the historical mean, including its difference and standard-deviation distance when available.
+- **BehaviorBaselineStore.java** — Defines the storage boundary used by the service.
+- **InMemoryBehaviorBaselineStore.java** — Implements synchronized process-local observation storage with defensive-copy reads.
+- **BehaviorBaselineQuery.java** — Supports optional exact-match filtering by player ID and metric name.
+- **BehaviorBaselineService.java** — Validates caller input, records observations, preserves exact-key retrieval semantics, builds immutable snapshots, applies filters, calculates statistics, compares values, and tracks local revisions.
+- **BehaviorBaselineReportFormatter.java** — Formats snapshots and statistical summaries as readable plain-text diagnostics.
+
+- Added a dedicated README describing the original API, every Java file, data flow, and implementation boundaries.
+- Updated the central StaffMod README with the complete prototype inventory and limitations.
+- Removed the original `staffops/ideas/BehaviorBaselineTracker.java` after retaining its public API and behavior in the compatibility facade.
+
+The prototype still requires caller-supplied observations. It does not collect gameplay data, detect cheats, define detection thresholds, or issue alerts or punishments. Storage is process-local. No Minecraft/Forge hooks, Mixin, GUI, Supabase, AlphaClient Core, `development`, Alpha Launcher, or rank/permission integration was added. Compilation, automated tests, Java 8/Forge compatibility, and runtime behavior have not been verified.
