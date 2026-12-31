@@ -1,2 +1,14 @@
 package com.alpharip.staffmod.prototypes.blockitemuse;
-public final class DenyByDefaultUsePermission implements UsePermission {public boolean canManage(String id){return false;}public boolean canBypass(String id){return false;}}
+
+/** Denies management and bypass until an external trusted provider is supplied. */
+public final class DenyByDefaultUsePermission implements UsePermission {
+    @Override
+    public boolean canManage(String actorId) {
+        return false;
+    }
+
+    @Override
+    public boolean canBypass(String actorId) {
+        return false;
+    }
+}
