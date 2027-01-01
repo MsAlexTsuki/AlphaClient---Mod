@@ -6943,3 +6943,61 @@ Expanded the original local request foundation into a standalone, UI-neutral eme
 - The default reviewer authorizer denies every reviewer. A trusted server-backed authorization adapter is required before review can be enabled.
 - No GUI, command, keybind, Forge/Mixin hook, AlphaClient Core, `development`, AlphaLauncher, rank or staff-permission integration was added.
 - No compilation or automated tests were run. Java 8/Forge compatibility and in-game behavior remain unverified.
+
+
+## Break Reminder After Configurable Duration — Configurable Break Reminder Prototype
+
+Folder: `Prototypes/BreakReminderAfterConfigurableDuration/`
+
+Expanded the original four-field configuration foundation into a standalone session timer and break-reminder workflow. Added 35 Java files, a dedicated README and central documentation. The original source is preserved byte-for-byte and removed from `staffops/ideas/` only after the prototype copy was committed.
+
+### Java file-by-file implementation
+
+- **BreakReminderAfterConfigurableDuration.java** — Exact byte-for-byte copy of the original idea class, retaining its original package and four public configuration fields.
+- **BreakReminderClock.java** — Defines a monotonic millisecond clock boundary for elapsed session timing.
+- **SystemBreakReminderClock.java** — Provides monotonic elapsed time from System.nanoTime rather than wall-clock time.
+- **BreakReminderSettings.java** — Immutable settings for enablement, reminder interval, snooze duration/count, daily schedule, file path and post-reminder reset behavior.
+- **BreakReminderSettingsIssue.java** — Represents a field-specific settings validation problem.
+- **BreakReminderSettingsValidation.java** — Provides an immutable list of validation issues and a validity result.
+- **BreakReminderSettingsValidator.java** — Checks interval, snooze, snooze-count and schedule syntax limits.
+- **BreakReminderScheduleWindow.java** — Models one daily time window, including windows that cross midnight.
+- **BreakReminderSchedule.java** — Evaluates whether the current local time is within any configured window; an empty schedule means always active.
+- **BreakReminderScheduleParser.java** — Parses semicolon-separated HH:mm-HH:mm daily schedule windows.
+- **BreakReminderScheduleClock.java** — Separates local schedule time from monotonic elapsed-time measurement.
+- **SystemBreakReminderScheduleClock.java** — Reads the host's current local time for schedule checks.
+- **BreakReminderSessionStatus.java** — Defines idle, running, paused and stopped session states.
+- **BreakReminderSession.java** — Tracks elapsed active time, pause/resume transitions and session timestamps.
+- **BreakReminderTimerState.java** — Immutable timer snapshot for UI display and diagnostics.
+- **BreakReminderEventType.java** — Enumerates session and reminder lifecycle events.
+- **BreakReminderEvent.java** — Carries immutable event type, timestamp and message data.
+- **BreakReminderListener.java** — Observer interface for host UI and logging integrations.
+- **BreakReminderNotification.java** — Represents a UI-neutral break notification payload.
+- **BreakReminderNotificationSink.java** — Defines the adapter boundary for launcher, HUD or desktop notifications.
+- **BreakReminderHistoryEntry.java** — Records when a reminder was shown, snoozed or dismissed and the elapsed session duration.
+- **BreakReminderHistoryStore.java** — Defines history append and snapshot operations.
+- **InMemoryBreakReminderHistoryStore.java** — Provides bounded, synchronized in-memory history storage.
+- **BreakReminderTimerEngine.java** — Implements deterministic session timing, schedule gating, due detection, snoozing, dismissal and settings updates.
+- **BreakReminderService.java** — Coordinates timer transitions, tick-driven notifications, listener events and history records; it starts no thread.
+- **BreakReminderSettingsStore.java** — Defines settings load/save persistence operations.
+- **InMemoryBreakReminderSettingsStore.java** — Provides a process-local settings store with validation.
+- **PropertiesBreakReminderSettingsStore.java** — Persists validated settings in a caller-selected local Properties file using a temporary replacement file.
+- **BreakReminderDiagnostics.java** — Reports invalid settings and missing notification, persistence or host scheduler integrations.
+- **BreakReminderModule.java** — Composes settings, timer, service and history components using injected notification output.
+- **BreakReminderSettingsController.java** — Validates, saves and applies settings through one explicit update operation.
+- **BreakReminderHistoryQuery.java** — Carries an optional reminder-action filter.
+- **BreakReminderHistoryService.java** — Filters reminder history and provides action counts.
+- **BreakReminderHistoryCsvExporter.java** — Exports history as CSV with escaped text values.
+- **BreakReminderFacade.java** — Offers a compact UI-neutral API for host integrations.
+
+### Behavior delivered by the prototype
+
+- Validated configuration for enablement, interval, snooze duration/count, schedule and reminder reset behavior.
+- Monotonic elapsed-time tracking with session start, pause, resume and stop.
+- Daily schedule windows with semicolon-separated `HH:mm-HH:mm` syntax, including cross-midnight windows.
+- Host-driven `tick()` processing that emits at most one notification per due event; no background thread is created.
+- Snooze limits, dismiss behavior, listener events and bounded reminder history.
+- Local Properties settings persistence, in-memory history/settings stores, history queries, CSV export, diagnostics and a UI-neutral facade.
+
+### Explicit limits and verification
+
+A host scheduler and notification adapter must be connected before reminders can appear in the game or launcher. No Forge/Minecraft event hooks, HUD/UI, sound, operating-system notification, real gameplay monitoring, weekday calendar, persistent history, Supabase, AlphaClient Core, `development`, AlphaLauncher or rank/staff integration was added. No compilation or automated tests were run; Java 8 / Forge 1.8.9 compatibility and runtime behavior remain unverified.

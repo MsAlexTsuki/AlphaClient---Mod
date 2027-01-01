@@ -21,8 +21,8 @@ The previous repository-root `Prototypes/` directory has been moved into `src/ma
 This document is the implementation checklist for Java prototype source in `src/main/java/com/alpharip/staffmod/Prototypes/` on branch `mod-ideas`.
 
 - Scope inspected: the complete `src/main/java/com/alpharip/staffmod/Prototypes/` tree on `mod-ideas`.
-- Current inventory: **4,917 Java files across 171 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`, counted from the current recursive Git tree.
-- Current branch source inventory: **6,613 Java files** — 4,917 in `Prototypes/`, 1,238 in `staffops/ideas/`, and 458 in `staffops/done/`. No Java files are present directly at the `staffmod/` package root.
+- Current inventory: **4,952 Java files across 172 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`, counted from the current recursive Git tree.
+- Current branch source inventory: **6,647 Java files** — 4,952 in `Prototypes/`, 1,237 in `staffops/ideas/`, and 458 in `staffops/done/`. No Java files are present directly at the `staffmod/` package root.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -4746,3 +4746,60 @@ Expanded the original local emergency-review request into a standalone workflow 
 ### Workflow and security boundary
 
 The module validates and stores requests, records audit events, supports reviewer decisions, requester cancellation, filtering and CSV export. Reviewer authorization is a separate trusted adapter and the safe default denies all reviewers. A review approval is not an access grant: this prototype contains no privilege mutation, access token, emergency session or enforcement hook. Request and audit stores are in-memory only. Supabase, trusted server enforcement, MFA, UI, Forge hooks, AlphaClient Core, `development`, AlphaLauncher and rank/permission integration are not included. No compilation or automated tests were run.
+
+
+## Break Reminder After Configurable Duration
+
+Folder: `Prototypes/BreakReminderAfterConfigurableDuration/`
+
+Expanded the original settings-only idea into a configurable break reminder with 35 Java files and a dedicated README.
+
+### Java file-by-file inventory
+
+- **BreakReminderAfterConfigurableDuration.java** — Exact byte-for-byte copy of the original idea class, retaining its original package and four public configuration fields.
+- **BreakReminderClock.java** — Defines a monotonic millisecond clock boundary for elapsed session timing.
+- **SystemBreakReminderClock.java** — Provides monotonic elapsed time from System.nanoTime rather than wall-clock time.
+- **BreakReminderSettings.java** — Immutable settings for enablement, reminder interval, snooze duration/count, daily schedule, file path and post-reminder reset behavior.
+- **BreakReminderSettingsIssue.java** — Represents a field-specific settings validation problem.
+- **BreakReminderSettingsValidation.java** — Provides an immutable list of validation issues and a validity result.
+- **BreakReminderSettingsValidator.java** — Checks interval, snooze, snooze-count and schedule syntax limits.
+- **BreakReminderScheduleWindow.java** — Models one daily time window, including windows that cross midnight.
+- **BreakReminderSchedule.java** — Evaluates whether the current local time is within any configured window; an empty schedule means always active.
+- **BreakReminderScheduleParser.java** — Parses semicolon-separated HH:mm-HH:mm daily schedule windows.
+- **BreakReminderScheduleClock.java** — Separates local schedule time from monotonic elapsed-time measurement.
+- **SystemBreakReminderScheduleClock.java** — Reads the host's current local time for schedule checks.
+- **BreakReminderSessionStatus.java** — Defines idle, running, paused and stopped session states.
+- **BreakReminderSession.java** — Tracks elapsed active time, pause/resume transitions and session timestamps.
+- **BreakReminderTimerState.java** — Immutable timer snapshot for UI display and diagnostics.
+- **BreakReminderEventType.java** — Enumerates session and reminder lifecycle events.
+- **BreakReminderEvent.java** — Carries immutable event type, timestamp and message data.
+- **BreakReminderListener.java** — Observer interface for host UI and logging integrations.
+- **BreakReminderNotification.java** — Represents a UI-neutral break notification payload.
+- **BreakReminderNotificationSink.java** — Defines the adapter boundary for launcher, HUD or desktop notifications.
+- **BreakReminderHistoryEntry.java** — Records when a reminder was shown, snoozed or dismissed and the elapsed session duration.
+- **BreakReminderHistoryStore.java** — Defines history append and snapshot operations.
+- **InMemoryBreakReminderHistoryStore.java** — Provides bounded, synchronized in-memory history storage.
+- **BreakReminderTimerEngine.java** — Implements deterministic session timing, schedule gating, due detection, snoozing, dismissal and settings updates.
+- **BreakReminderService.java** — Coordinates timer transitions, tick-driven notifications, listener events and history records; it starts no thread.
+- **BreakReminderSettingsStore.java** — Defines settings load/save persistence operations.
+- **InMemoryBreakReminderSettingsStore.java** — Provides a process-local settings store with validation.
+- **PropertiesBreakReminderSettingsStore.java** — Persists validated settings in a caller-selected local Properties file using a temporary replacement file.
+- **BreakReminderDiagnostics.java** — Reports invalid settings and missing notification, persistence or host scheduler integrations.
+- **BreakReminderModule.java** — Composes settings, timer, service and history components using injected notification output.
+- **BreakReminderSettingsController.java** — Validates, saves and applies settings through one explicit update operation.
+- **BreakReminderHistoryQuery.java** — Carries an optional reminder-action filter.
+- **BreakReminderHistoryService.java** — Filters reminder history and provides action counts.
+- **BreakReminderHistoryCsvExporter.java** — Exports history as CSV with escaped text values.
+- **BreakReminderFacade.java** — Offers a compact UI-neutral API for host integrations.
+
+### Implemented prototype behavior
+
+- Added immutable validated settings, configurable reminder/snooze intervals and semicolon-separated daily time windows, including windows crossing midnight.
+- Added monotonic active-session timing with start, pause, resume and stop states.
+- Added tick-driven reminder delivery, snooze limits, dismiss/reset behavior, listener events and reminder history.
+- Added in-memory stores, local Properties settings persistence, history filtering, CSV export and integration diagnostics.
+- Added a UI-neutral facade and composition module. No scheduler or background thread is started; the host must call `tick()`.
+
+### Explicit limits
+
+No Forge/Minecraft hooks, launcher/HUD notification adapter, sound, real gameplay monitoring, weekday calendar, persistent history, Supabase, AlphaClient Core, `development`, AlphaLauncher or rank/staff integration was added. No compilation or automated tests were run; Java 8/Forge compatibility and runtime behavior are unverified.
