@@ -70,7 +70,7 @@ Created `Prototypes/ChatAndSignFormattingCheatSheet/` as a standalone legacy-for
 
 ### 2027-01-01 — KitMap & HCF prototype organization
 
-- Moved the `Cooldowns/` prototype into `Prototypes/kitmap & HCF/HCF/Cooldowns/` as requested.
+- Moved the `Cooldowns/` prototype into `Prototypes/Kitmap & HCF/HCF/Cooldowns/` as requested.
 - Preserved both Java files and their original Git blob contents; no Java implementation was edited.
 - Updated the central StaffMod README and current prototype inventory to show the new KitMap & HCF → HCF location.
 - The total prototype Java-file count remains 5,040; the first-level prototype directory count remains 152.
@@ -2219,7 +2219,7 @@ The following entries fill feature-level documentation gaps found when comparing
 ### 2026-11-06
 
 #### Shared Cooldowns Core
-- Added a lightweight shared cooldown registry under `Prototypes/kitmap & HCF/HCF/Cooldowns/`.
+- Added a lightweight shared cooldown registry under `Prototypes/Kitmap & HCF/HCF/Cooldowns/`.
 - Added named cooldown start/refresh, remaining-time queries, ready/active checks, cancellation, expired-entry cleanup, immutable deadline snapshots, and clear operations.
 - Cooldown IDs are validated, durations are non-negative, and deadline addition is protected against positive overflow.
 - Added a separate Ender Pearl cooldown foundation with configurable duration, start/refresh, remaining-time, ready/reset, options, and legacy record/search methods.
