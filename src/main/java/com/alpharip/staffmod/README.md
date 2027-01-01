@@ -4865,3 +4865,76 @@ Expanded the original request-state tracker into a standalone budget request, re
 ### Explicit limits
 
 No durable database adapter, Supabase, network API, UI, notifications, payment integration, currency conversion, multi-stage approval quorum, AlphaClient Core, `development`, AlphaLauncher or rank/staff-permission integration was added. No compilation or automated tests were run; Java 8 / Forge compatibility and runtime behavior are unverified.
+
+
+## Burnout Risk Indicator — Workload and Wellbeing Prototype
+
+Folder: `Prototypes/BurnoutRiskIndicator/`
+
+Expanded the original enabled-flag/string-record foundation into an opt-in, privacy-conscious workload indicator with **48 Java files** and a dedicated README. The original idea source is preserved byte-for-byte in the prototype folder and removed from `staffops/ideas/` only after the prototype tree is created.
+
+### Java file-by-file implementation
+
+- **AggregateReportCsvExporter.java** — Exports aggregate cohort totals only; individual data is deliberately excluded.
+- **AggregateReportService.java** — Builds latest-per-subject cohort totals and suppresses reports below a minimum group size of five.
+- **AggregateWellbeingReport.java** — Contains cohort-level counts and average score only, with no subject identifiers or individual scores.
+- **AssessmentPeriod.java** — Defines the inclusive period used for one risk calculation.
+- **BurnoutAccessAuthorizer.java** — Defines host authorization checks for personal reads/writes and aggregate reports.
+- **BurnoutClock.java** — Defines an injectable time source for deterministic behavior.
+- **BurnoutDashboardService.java** — Requires an affirmative host authorization decision before returning a subject's personal dashboard.
+- **BurnoutDashboardSnapshot.java** — Provides a personal dashboard view with latest assessment, trend and recommendations, without staff-ranking fields.
+- **BurnoutDiagnostics.java** — Reports invalid settings, in-memory storage, deny-all access and missing host integrations without mutating state.
+- **BurnoutObservation.java** — Stores one immutable numeric observation with subject, signal type, source and timestamp; validates basic bounds.
+- **BurnoutRecommendation.java** — Represents a non-clinical, actionable workload suggestion.
+- **BurnoutRiskIndicator.java** — Exact byte-for-byte copy of the original idea class, retaining its original package, enabled flag and record-management API.
+- **BurnoutRiskIndicatorController.java** — Exposes a small application-facing facade for consent, workload observations, check-ins, assessments and personal dashboard reads.
+- **BurnoutRiskIndicatorModule.java** — Composes the repositories, services, dashboard, aggregate reports, retention and diagnostics using safe defaults.
+- **BurnoutRiskIndicatorService.java** — Coordinates opt-in/out, consent checks, write authorization, observation validation, optional check-ins and assessment access.
+- **BurnoutScoreCalculator.java** — Calculates a transparent weighted-average score from the worst observed value per signal type; returns insufficient data below the configured evidence minimum.
+- **BurnoutSettings.java** — Groups module enablement, signal thresholds, retention days and minimum aggregate cohort size.
+- **BurnoutSettingsValidator.java** — Validates module settings and the complete threshold configuration.
+- **BurnoutSignalSource.java** — Identifies whether an observation came from self-report, manual entry or a future schedule/workload adapter.
+- **BurnoutSignalType.java** — Enumerates supported structured workload indicators and the optional self-reported stress rating.
+- **BurnoutSubject.java** — Represents a subject by an opaque internal ID rather than a display name.
+- **CheckInRepository.java** — Defines storage and retention operations for optional check-ins.
+- **ConsentService.java** — Grants, revokes and checks local opt-in consent for each subject.
+- **ConsentStatus.java** — Defines not-given, active and revoked consent states.
+- **DataRetentionPolicy.java** — Defines a validated retention duration and computes the cleanup cutoff.
+- **DataRetentionService.java** — Explicitly purges expired observations, assessments and check-ins without starting a background thread.
+- **DenyAllBurnoutAccessAuthorizer.java** — Fails closed by denying every personal and aggregate access request until a trusted provider is supplied.
+- **InMemoryCheckInRepository.java** — Provides duplicate-safe, synchronized process-local check-in storage.
+- **InMemoryObservationRepository.java** — Provides synchronized process-local observation storage, duplicate-ID rejection and defensive snapshots.
+- **InMemoryRiskAssessmentRepository.java** — Stores assessment snapshots in synchronized process-local history.
+- **ObservationQuery.java** — Carries an inclusive time interval and optional signal-type filter.
+- **ObservationQueryService.java** — Filters one subject's observations and returns chronologically ordered immutable results.
+- **ObservationRepository.java** — Defines the subject-scoped observation storage contract and explicit retention deletion.
+- **ObservationValidation.java** — Returns an immutable list of observation validation errors.
+- **ObservationValidator.java** — Checks timestamps and signal-specific value bounds before storage.
+- **RecommendationEngine.java** — Maps high-scoring workload factors to practical schedule, break and support suggestions.
+- **RiskAssessment.java** — Stores an immutable assessment, its period, factors, evidence count and timestamp.
+- **RiskAssessmentRepository.java** — Defines assessment-history storage and retention operations.
+- **RiskAssessmentService.java** — Coordinates consent, observation retrieval, score calculation and assessment persistence.
+- **RiskBand.java** — Defines insufficient-data, low, moderate and high workload-strain bands without medical labels.
+- **RiskFactor.java** — Stores one explainable signal contribution, observed value, score and rationale.
+- **RiskThresholdValidator.java** — Rejects invalid signal limits, score boundaries and evidence-count settings.
+- **RiskThresholds.java** — Holds configurable signal reference values, score boundaries and minimum evidence requirements.
+- **RiskTrend.java** — Represents the score delta between two comparable assessments.
+- **RiskTrendAnalyzer.java** — Compares the two newest assessments and withholds a trend when evidence is insufficient.
+- **SystemBurnoutClock.java** — Provides current epoch-millisecond timestamps.
+- **WellbeingCheckIn.java** — Stores an optional 1-to-5 self-reported stress rating without free-text or diagnostic questions.
+- **WellbeingConsent.java** — Stores immutable consent state and its change timestamp.
+
+### Behavior delivered by the prototype
+
+- Explicit opt-in and revocation; recording and assessment require active consent.
+- Structured workload inputs for weekly hours, consecutive work days, night shifts, missed breaks and an optional self-reported stress rating.
+- Configurable reference thresholds, evidence minimums and transparent per-signal explanations.
+- LOW, MODERATE, HIGH and INSUFFICIENT_DATA results; the score is arithmetic and is not a diagnosis or predictive model.
+- Personal dashboard access delegated to a host authorizer that defaults to deny-all.
+- Non-clinical recommendations focused on workload distribution, recovery time, breaks and voluntary support.
+- Aggregate reporting only for groups of at least five; exports contain aggregate counts only.
+- Explicit retention cleanup for observations, check-ins and assessment history.
+
+### Explicit limits and verification
+
+Repositories and consent are in-memory only. No real schedule/workload adapters, staff identity provider, durable persistence, access logging, automatic notifications, manager dashboard, Forge/Minecraft hooks, GUI/HUD/keybind, Supabase, AlphaClient Core, `development`, AlphaLauncher, rank or staff-permission integration was added. The existing WorkloadBalanceBoard, WorkloadBalanceView and WatchtowerShiftTimer ideas remain unchanged and are not connected. No compilation or automated tests were run; Java 8 / Forge compatibility and in-game behavior remain unverified.

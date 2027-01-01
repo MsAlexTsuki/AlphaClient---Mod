@@ -7064,3 +7064,75 @@ Expanded the original resource-request state tracker into a standalone request s
 ### Explicit limits and verification
 
 Repositories are in-memory only. No durable database, Supabase, network API, UI, notification, payment/bank integration, FX conversion, tax or multi-stage approval quorum was added. Existing Alpha ranks, staff roles and permission mappings were not changed. No compilation or automated tests were run; Java 8 / Forge 1.8.9 compatibility and runtime behavior remain unverified.
+
+
+## Burnout Risk Indicator — Workload and Wellbeing Prototype
+
+**Folder:** `Prototypes/BurnoutRiskIndicator/`  
+**Java files:** 48  
+**Source handling:** The original `staffops/ideas/BurnoutRiskIndicator.java` source was copied byte-for-byte into the prototype folder before its original path was removed.
+
+### Detailed Java file changes
+
+- **AggregateReportCsvExporter.java** — Added CSV export for cohort totals only.
+- **AggregateReportService.java** — Added latest-assessment-per-subject aggregation and a minimum cohort size of five.
+- **AggregateWellbeingReport.java** — Added an aggregate-only report model without individual identity or score fields.
+- **AssessmentPeriod.java** — Added an inclusive start/end interval model.
+- **BurnoutAccessAuthorizer.java** — Added trusted host authorization contracts for personal data and aggregate reports.
+- **BurnoutClock.java** — Added an injectable time abstraction.
+- **BurnoutDashboardService.java** — Added authorization-gated personal dashboard retrieval.
+- **BurnoutDashboardSnapshot.java** — Added a UI-neutral personal dashboard snapshot with latest assessment, trend and recommendations.
+- **BurnoutDiagnostics.java** — Added read-only diagnostics for settings, access defaults, storage durability and missing integrations.
+- **BurnoutObservation.java** — Added immutable numeric signal observations with ID, pseudonymous subject, provenance and timestamp validation.
+- **BurnoutRecommendation.java** — Added a typed non-clinical recommendation model.
+- **BurnoutRiskIndicator.java** — Preserved the original class exactly, including its original package, enabled state, record list, null/blank filtering, defensive-copy getter and clear method.
+- **BurnoutRiskIndicatorController.java** — Added application-facing methods for consent management, recording, assessment and personal dashboard operations.
+- **BurnoutRiskIndicatorModule.java** — Added a composition root that wires local repositories, scoring, dashboard, aggregation, retention and diagnostics.
+- **BurnoutRiskIndicatorService.java** — Added the main consent- and authorization-gated facade for opt-in/out, observations, check-ins and assessments.
+- **BurnoutScoreCalculator.java** — Added deterministic factor scoring, a weighted arithmetic mean, insufficient-data gating and explanatory factor output.
+- **BurnoutSettings.java** — Added grouped module enablement, thresholds, retention and cohort-size settings.
+- **BurnoutSettingsValidator.java** — Added complete module-settings validation.
+- **BurnoutSignalSource.java** — Added provenance labels for self-report, manual entry and future adapters.
+- **BurnoutSignalType.java** — Added five structured signals: weekly hours, consecutive days, night shifts, missed breaks and self-reported stress.
+- **BurnoutSubject.java** — Added a value object for pseudonymous subject IDs with validation, equality and hash-code behavior.
+- **CheckInRepository.java** — Added the check-in persistence and retention contract.
+- **ConsentService.java** — Added local grant, revoke, lookup and active-consent checks.
+- **ConsentStatus.java** — Added explicit NOT_GIVEN, ACTIVE and REVOKED consent states.
+- **DataRetentionPolicy.java** — Added validated retention duration and cutoff calculation.
+- **DataRetentionService.java** — Added explicit deletion of expired observations, assessments and check-ins.
+- **DenyAllBurnoutAccessAuthorizer.java** — Added a fail-closed implementation that grants no access by default.
+- **InMemoryCheckInRepository.java** — Added synchronized duplicate-safe check-in storage.
+- **InMemoryObservationRepository.java** — Added synchronized local storage, duplicate-ID protection, subject filtering and defensive snapshots.
+- **InMemoryRiskAssessmentRepository.java** — Added synchronized process-local assessment history and subject-scoped snapshots.
+- **ObservationQuery.java** — Added time-range and optional signal-type query parameters.
+- **ObservationQueryService.java** — Added chronological filtering for one subject without exposing mutable storage.
+- **ObservationRepository.java** — Added the observation persistence contract, including subject lookup, snapshots and retention deletion.
+- **ObservationValidation.java** — Added an immutable validation-result container.
+- **ObservationValidator.java** — Added signal-aware observation checks, including the 1-5 self-report bound.
+- **RecommendationEngine.java** — Added rule-based suggestions for workload hours, consecutive shifts, night rotations, missed breaks and optional self-report signals.
+- **RiskAssessment.java** — Added immutable assessment snapshots containing score, band, factors, evidence count and timestamp.
+- **RiskAssessmentRepository.java** — Added the assessment-history storage contract and retention operation.
+- **RiskAssessmentService.java** — Added consent-gated assessment calculation and persistence.
+- **RiskBand.java** — Added LOW, MODERATE, HIGH and INSUFFICIENT_DATA states.
+- **RiskFactor.java** — Added a per-signal score and human-readable explanation.
+- **RiskThresholdValidator.java** — Added validation for positive reference limits, ordered score boundaries and valid evidence minimums.
+- **RiskThresholds.java** — Added configurable reference limits and score/evidence boundaries with conservative defaults.
+- **RiskTrend.java** — Added previous/current score values and a signed score delta.
+- **RiskTrendAnalyzer.java** — Added newest-two-assessment comparison and suppression when either assessment lacks sufficient data.
+- **SystemBurnoutClock.java** — Added the system epoch-millisecond clock implementation.
+- **WellbeingCheckIn.java** — Added an optional numeric self-check-in without free-text fields or clinical questions.
+- **WellbeingConsent.java** — Added an immutable consent record with subject, state and timestamp.
+
+### Functional flow added
+
+- A subject must explicitly opt in before observations, check-ins or assessments are accepted.
+- The service validates the authenticated caller through a host authorization adapter; the default module uses deny-all access.
+- The scoring engine considers observations within the requested assessment period, uses the highest recorded value per signal type and calculates a transparent average.
+- At least two distinct signal types are required by default; otherwise the result is INSUFFICIENT_DATA.
+- Personal dashboard retrieval requires explicit read authorization.
+- Cohort reports omit subject identities and individual scores and are suppressed below five subjects.
+- Retention cleanup is an explicit caller-invoked operation.
+
+### Safety boundaries and verification status
+
+This is a workload-strain indicator only. It does not diagnose burnout or any health condition, provide treatment advice, rank staff, evaluate job performance, initiate disciplinary action, or notify management automatically. Consent and all repositories are local/in-memory. No real schedule adapter, identity provider, durable storage, access log, GUI, Forge/Minecraft hook, Supabase, AlphaClient Core, Launcher or rank/permission integration was added. No compile or automated tests were run; Java 8 / Forge compatibility remains unverified.
