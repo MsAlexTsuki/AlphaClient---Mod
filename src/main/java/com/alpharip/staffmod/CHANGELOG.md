@@ -1,5 +1,14 @@
 # AlphaClient — Branch Changelog
 
+### 2027-01-01 — KitMap & HCF SafeLogoutAdvisor organization
+
+- Moved the complete `SafeLogoutAdvisor/` prototype into `Prototypes/Kitmap & HCF/HCF/SafeLogoutAdvisor/`.
+- Relocated all 17 Java files while preserving their original Git blob contents.
+- Updated the central StaffMod README and prototype inventory to show the new HCF location.
+- The total prototype Java-file count remains 5,040; the first-level prototype directory count remains 152.
+- This was a folder-organization change only; compilation and runtime behavior were not tested.
+
+
 ### 2027-01-01 — Donator module organization
 
 - Moved the complete `EnchantGlintTuner/` prototype into `Prototypes/Donator Modules/EnchantGlintTuner/`.

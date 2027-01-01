@@ -1,6 +1,7 @@
 # Alpha StaffMod Prototype Implementation Guide
 
 ### Recent prototype maintenance
+- Moved the SafeLogoutAdvisor prototype into `Kitmap & HCF/HCF/` without changing its 17 Java source files.
 - Reformatted AttackRestrictionSettings and InteractionConfig for readable, explicit settings access.
 - Expanded BlockCounterHud inventory models with section-aware filtering, retained threshold alerts, and snapshots that include bounded history and alerts; the original Forge HUD class was left unchanged.
 - Replaced the BlockCounterHud README inventory with file-specific descriptions for all 44 Java files.
@@ -62,7 +63,7 @@ Prototype folder: `Prototypes/AlphaModules/AlphaCoinsSystem/`
 
 ## Safe Logout Advisor
 
-Folder: `SafeLogoutAdvisor/`
+Folder: `Kitmap & HCF/HCF/SafeLogoutAdvisor/`
 
 - **SafeLogoutAdvisor.java** — Preserves the original idea's enabled flag and record-management API while exposing the module metadata. Connect its enabled state to the module configuration before production use.
 - **SafeLogoutConfig.java** — Holds the enable state, estimated combat-tag duration, and nearby-enemy warning radius. The duration is a client-side estimate and must match the target server's actual combat-tag rules before it can be treated as reliable.
@@ -1323,7 +1324,7 @@ The following counts are taken from the current `mod-ideas` Git tree. There are 
 | `gui/` | 1 |
 | `hitbox/` | 4 |
 | `Indicators/` | 7 |
-| `Kitmap & HCF/` | 4 |
+| `Kitmap & HCF/` | 21 |
 | `Lifetime Stats Book/` | 4 |
 | `LootFeed/` | 4 |
 | `MinecraftWindowAlphaClient/` | 7 |
