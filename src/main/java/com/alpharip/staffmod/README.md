@@ -22,8 +22,8 @@ The previous repository-root `Prototypes/` directory has been moved into `src/ma
 This document is the implementation checklist for Java prototype source in `src/main/java/com/alpharip/staffmod/Prototypes/` on branch `mod-ideas`.
 
 - Scope inspected: the complete `src/main/java/com/alpharip/staffmod/Prototypes/` tree on `mod-ideas`.
-- Current inventory: **5,084 Java files across 153 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`, counted from the current recursive Git tree.
-- Current branch source inventory: **6,746 Java files** — 5,054 in `Prototypes/`, 1,234 in `staffops/ideas/`, and 458 in `staffops/done/`. No Java files are present directly at the `staffmod/` package root.
+- Current inventory: **5,106 Java files across 154 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`, counted from the current recursive Git tree.
+- Current branch source inventory: **6,795 Java files** — 5,106 in `Prototypes/`, 1,231 in `staffops/ideas/`, and 458 in `staffops/done/`. No Java files are present directly at the `staffmod/` package root.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -5013,3 +5013,33 @@ The prototype expands the original guarded arithmetic foundation into a standalo
 ### Boundaries
 
 The prototype does not register a Minecraft keybind, install a Mixin, open a GUI, or render an overlay. A Minecraft 1.8.9 GUI/input adapter and approved lifecycle registration are still required. The core uses no Supabase, network service, remote persistence, AlphaClient Core, or AlphaLauncher integration. History and memory are process-local. No compilation or automated tests have been run.
+
+
+## Calibration Session Mode
+
+Folder: `Prototypes/CalibrationSessionMode/`
+
+- **CalibrationSessionMode.java** — Preserves the original constants and put/get/remove/snapshot API; exposes the expanded service as an additional entry point.
+- **CalibrationSessionService.java** — Coordinates draft creation, sample setup, publishing, participant joining, validated submissions, closing, and report generation.
+- **CalibrationSession.java** — Owns the session lifecycle, rubric, samples, participants, and submissions.
+- **CalibrationSample.java** — Stores an anonymized prompt, evidence list, and hidden reference answer.
+- **CalibrationParticipant.java** — Stores participant identity, display label, and join timestamp.
+- **CalibrationSubmission.java** — Stores immutable per-criterion scores, rationale, and submission timestamp.
+- **CalibrationReferenceAnswer.java** — Stores hidden reference scores and explanatory rationale.
+- **CalibrationCriterion.java** — Defines a weighted criterion and accepted integer score range.
+- **CalibrationRubric.java** — Provides an immutable collection of uniquely identified scoring criteria.
+- **CalibrationScoreCalculator.java** — Compares submitted scores with reference scores and calculates weighted agreement.
+- **CalibrationAssessment.java** — Represents a valid or invalid assessment with percentage agreement and criterion deviations.
+- **CalibrationAgreementAnalyzer.java** — Calculates mean, median, minimum, and valid/invalid counts without ranking participants.
+- **CalibrationAgreementSummary.java** — Stores immutable aggregate agreement statistics.
+- **CalibrationSessionStatus.java** — Defines DRAFT, OPEN, and CLOSED lifecycle states.
+- **CalibrationSessionSettings.java** — Validates maximum participant and sample limits.
+- **CalibrationSessionValidation.java** — Carries immutable validation diagnostics.
+- **CalibrationSessionValidator.java** — Checks session setup, participant membership, sample IDs, and criterion score ranges.
+- **CalibrationSessionResult.java** — Carries operation status, message, session, and optional validation details.
+- **CalibrationSessionRepository.java** — Defines the session persistence boundary.
+- **InMemoryCalibrationSessionRepository.java** — Provides synchronized process-local storage.
+- **CalibrationSessionReport.java** — Combines session metadata, individual assessments, and aggregate agreement.
+- **CalibrationSessionReportFormatter.java** — Formats a readable report and clarifies that agreement is not a staff ranking.
+
+The prototype supports draft/open/closed sessions, shared sample cases, rubric-based participant submissions, weighted agreement scoring, criterion-level deviations, and aggregate reporting. It uses process-local storage only. Supabase, authentication, authorization, audit logging, durable storage, GUI, Forge hooks, and live moderation integration remain external requirements. Agreement statistics must not be used as staff rankings, promotion decisions, or disciplinary outcomes. See the prototype README for the full workflow and verification boundaries.

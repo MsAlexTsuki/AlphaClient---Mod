@@ -7311,3 +7311,58 @@ Created `Prototypes/CalculatorOverlay/` as a standalone expression-calculation c
 - No Supabase, remote persistence, AlphaClient Core, or AlphaLauncher changes were made.
 - Compilation, automated tests, Java 8/Forge compatibility, GUI integration, and in-game behavior have not been verified.
 - Updated inventory: 5,084 prototype Java files across 153 top-level prototype folders, 1,232 remaining idea Java files, 458 completed idea Java files, and 6,774 Java files total.
+
+
+### 2027-01-01 — Calibration Session Mode prototype
+
+Created `Prototypes/CalibrationSessionMode/` as a local reviewer-calibration workflow for shared sample cases, rubric criteria, participant submissions, reference-answer comparisons, and agreement reporting.
+
+**Java files created**
+
+- **CalibrationSessionMode.java** — Preserves the original constants and put/get/remove/snapshot API; exposes the expanded service as an additional entry point.
+- **CalibrationSessionService.java** — Coordinates draft creation, sample setup, publishing, participant joining, validated submissions, closing, and report generation.
+- **CalibrationSession.java** — Owns the session lifecycle, rubric, samples, participants, and submissions.
+- **CalibrationSample.java** — Stores an anonymized prompt, evidence list, and hidden reference answer.
+- **CalibrationParticipant.java** — Stores participant identity, display label, and join timestamp.
+- **CalibrationSubmission.java** — Stores immutable per-criterion scores, rationale, and submission timestamp.
+- **CalibrationReferenceAnswer.java** — Stores hidden reference scores and explanatory rationale.
+- **CalibrationCriterion.java** — Defines a weighted criterion and accepted integer score range.
+- **CalibrationRubric.java** — Provides an immutable collection of uniquely identified scoring criteria.
+- **CalibrationScoreCalculator.java** — Compares submitted scores with reference scores and calculates weighted agreement.
+- **CalibrationAssessment.java** — Represents a valid or invalid assessment with percentage agreement and criterion deviations.
+- **CalibrationAgreementAnalyzer.java** — Calculates mean, median, minimum, and valid/invalid counts without ranking participants.
+- **CalibrationAgreementSummary.java** — Stores immutable aggregate agreement statistics.
+- **CalibrationSessionStatus.java** — Defines DRAFT, OPEN, and CLOSED lifecycle states.
+- **CalibrationSessionSettings.java** — Validates maximum participant and sample limits.
+- **CalibrationSessionValidation.java** — Carries immutable validation diagnostics.
+- **CalibrationSessionValidator.java** — Checks session setup, participant membership, sample IDs, and criterion score ranges.
+- **CalibrationSessionResult.java** — Carries operation status, message, session, and optional validation details.
+- **CalibrationSessionRepository.java** — Defines the session persistence boundary.
+- **InMemoryCalibrationSessionRepository.java** — Provides synchronized process-local storage.
+- **CalibrationSessionReport.java** — Combines session metadata, individual assessments, and aggregate agreement.
+- **CalibrationSessionReportFormatter.java** — Formats a readable report and clarifies that agreement is not a staff ranking.
+
+**Workflow and behavior**
+
+- Draft sessions accept sample cases; publishing opens the session and prevents further sample setup.
+- Participants can join an open session and submit one scoring record per sample.
+- Submissions are checked against the session rubric, including unknown criteria and out-of-range scores.
+- The scoring calculator compares each criterion with its hidden reference answer, applies criterion weights, and calculates a normalized agreement percentage.
+- Reports include per-criterion deviations and aggregate mean, median, minimum, and valid/invalid assessment counts.
+- Agreement results are descriptive rubric comparisons. They do not rank staff, change ranks, grant permissions, or trigger moderation actions.
+
+**Documentation and source cleanup**
+
+- Added `Prototypes/CalibrationSessionMode/README.md` with the workflow, scoring model, full Java-file inventory, integration boundaries, and verification status.
+- Updated the central StaffMod README with the prototype location and descriptions of all 22 Java files.
+- Added this detailed changelog entry.
+- Removed the original `staffops/ideas/CalibrationSessionMode.java` after preserving its public constants and `put`, `get`, `remove`, and `snapshot` API in the compatibility facade. The original source blob was verified before removal.
+- Removed the invalid plain-text Supabase TODO from executable Java source. The `REQUIRES_SUPABASE` metadata flag remains unchanged.
+
+**Scope and verification**
+
+- The included repository is in-memory only. No Supabase calls, database changes, migrations, credentials, or remote persistence were added.
+- Authentication, authorization, audit logging, durable storage, sample anonymization, and server-side enforcement remain requirements for production integration.
+- No GUI, Forge hook, Mixin, live moderation command, rank/permission integration, AlphaClient Core change, or AlphaLauncher change was made.
+- Compilation, automated tests, Java 8/Forge compatibility, scoring edge cases, persistence, authorization, and in-game behavior have not been verified.
+- Updated inventory: 5,106 prototype Java files across 154 top-level prototype folders, 1,231 remaining idea Java files, 458 completed idea Java files, and 6,795 Java files total.
