@@ -41,7 +41,7 @@ public final class BurnoutRiskIndicatorModule {
         this.dashboard = new BurnoutDashboardService(assessments, authorizer,
                 new RiskTrendAnalyzer(), new RecommendationEngine());
         this.aggregateReports = new AggregateReportService(
-                assessments, settings.getMinimumAggregateGroupSize());
+                assessments, settings.getMinimumAggregateGroupSize(), authorizer);
         this.retention = new DataRetentionService(observations, assessments, checkIns);
         this.diagnostics = new BurnoutDiagnostics();
     }
@@ -52,9 +52,4 @@ public final class BurnoutRiskIndicatorModule {
     public DataRetentionService getRetention() { return retention; }
     public BurnoutDiagnostics getDiagnostics() { return diagnostics; }
     public BurnoutSettings getSettings() { return settings; }
-    public ConsentService getConsent() { return consent; }
-    public ObservationRepository getObservations() { return observations; }
-    public RiskAssessmentRepository getAssessments() { return assessments; }
-    public CheckInRepository getCheckIns() { return checkIns; }
-    public BurnoutAccessAuthorizer getAuthorizer() { return authorizer; }
 }

@@ -67,7 +67,7 @@ This folder contains **48 Java files**. The original source is preserved byte-fo
 4. `BurnoutScoreCalculator` selects observations inside an assessment period, calculates one explainable factor per signal type, and assigns LOW, MODERATE, HIGH or INSUFFICIENT_DATA.
 5. `RiskAssessmentService` stores an immutable assessment snapshot.
 6. `BurnoutDashboardService` requires a positive host authorization decision before exposing a person's own dashboard and recommendations.
-7. `AggregateReportService` exposes cohort totals only when the sample size is at least five. Its report and CSV exporter contain no subject identifiers or individual scores.
+7. `AggregateReportService` requires explicit aggregate-read authorization and exposes cohort totals only when the sample size is at least five. Its report and CSV exporter contain no subject identifiers or individual scores.
 8. `DataRetentionService` removes expired local observations, check-ins and assessments when explicitly invoked.
 
 ## Supported signal types
@@ -124,7 +124,7 @@ The example requires a real `trustedAuthorizer`; no permissive production implem
 - No Supabase, AlphaClient Core, `development` branch or AlphaLauncher integration is included.
 - The prototype does not change Alpha ranks, staff roles or permissions.
 - Retention cleanup is explicit; no automatic timer runs.
-- The default access authorizer denies every operation requiring personal or aggregate access.
+- The default access authorizer denies every operation requiring personal or aggregate access. Aggregate report generation is also authorization-gated, and raw repositories are not exposed through the module facade.
 - Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
 
 The existing `WorkloadBalanceBoard`, `WorkloadBalanceView` and `WatchtowerShiftTimer` idea files remain separate. This prototype does not consume their data or modify them.

@@ -7075,7 +7075,7 @@ Repositories are in-memory only. No durable database, Supabase, network API, UI,
 ### Detailed Java file changes
 
 - **AggregateReportCsvExporter.java** — Added CSV export for cohort totals only.
-- **AggregateReportService.java** — Added latest-assessment-per-subject aggregation and a minimum cohort size of five.
+- **AggregateReportService.java** — Added latest-assessment-per-subject aggregation, an explicit aggregate-read authorization check and a minimum cohort size of five.
 - **AggregateWellbeingReport.java** — Added an aggregate-only report model without individual identity or score fields.
 - **AssessmentPeriod.java** — Added an inclusive start/end interval model.
 - **BurnoutAccessAuthorizer.java** — Added trusted host authorization contracts for personal data and aggregate reports.
@@ -7087,7 +7087,7 @@ Repositories are in-memory only. No durable database, Supabase, network API, UI,
 - **BurnoutRecommendation.java** — Added a typed non-clinical recommendation model.
 - **BurnoutRiskIndicator.java** — Preserved the original class exactly, including its original package, enabled state, record list, null/blank filtering, defensive-copy getter and clear method.
 - **BurnoutRiskIndicatorController.java** — Added application-facing methods for consent management, recording, assessment and personal dashboard operations.
-- **BurnoutRiskIndicatorModule.java** — Added a composition root that wires local repositories, scoring, dashboard, aggregation, retention and diagnostics.
+- **BurnoutRiskIndicatorModule.java** — Added a composition root that wires local repositories, scoring, dashboard, aggregation, retention and diagnostics while keeping raw repositories private.
 - **BurnoutRiskIndicatorService.java** — Added the main consent- and authorization-gated facade for opt-in/out, observations, check-ins and assessments. Revocation removes only that subject's observations, check-ins and assessment history.
 - **BurnoutScoreCalculator.java** — Added deterministic factor scoring, a weighted arithmetic mean, insufficient-data gating and explanatory factor output.
 - **BurnoutSettings.java** — Added grouped module enablement, thresholds, retention and cohort-size settings.
@@ -7130,7 +7130,7 @@ Repositories are in-memory only. No durable database, Supabase, network API, UI,
 - The scoring engine considers observations within the requested assessment period, uses the highest recorded value per signal type and calculates a transparent average.
 - At least two distinct signal types are required by default; otherwise the result is INSUFFICIENT_DATA.
 - Personal dashboard retrieval requires explicit read authorization.
-- Cohort reports omit subject identities and individual scores and are suppressed below five subjects.
+- Cohort reports require an explicit aggregate-read authorization, omit subject identities and individual scores, and are suppressed below five subjects.
 - Retention cleanup is an explicit caller-invoked operation.
 
 ### Safety boundaries and verification status

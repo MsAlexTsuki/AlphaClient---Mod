@@ -6,16 +6,22 @@ import java.util.List;
 public final class AggregateReportService {
     private final RiskAssessmentRepository repository;
     private final int minimumGroupSize;
+    private final BurnoutAccessAuthorizer authorizer;
 
-    public AggregateReportService(RiskAssessmentRepository repository, int minimumGroupSize) {
-        if (repository == null || minimumGroupSize < 5) {
-            throw new IllegalArgumentException("Repository and minimum cohort of at least five are required.");
+    public AggregateReportService(RiskAssessmentRepository repository, int minimumGroupSize,
+                                  BurnoutAccessAuthorizer authorizer) {
+        if (repository == null || minimumGroupSize < 5 || authorizer == null) {
+            throw new IllegalArgumentException("Repository, minimum cohort of at least five and authorizer are required.");
         }
         this.repository = repository;
         this.minimumGroupSize = minimumGroupSize;
+        this.authorizer = authorizer;
     }
 
-    public AggregateWellbeingReport buildLatestPerSubject() {
+    public AggregateWellbeingReport buildLatestPerSubject(String requesterId) {
+        if (!authorizer.canViewAggregate(requesterId)) {
+            throw new SecurityException("Aggregate wellbeing access is denied.");
+        }
         List<RiskAssessment> all = repository.findAll();
         java.util.Map<String, RiskAssessment> latest = new java.util.LinkedHashMap<String, RiskAssessment>();
         for (RiskAssessment value : all) {

@@ -4876,7 +4876,7 @@ Expanded the original enabled-flag/string-record foundation into an opt-in, priv
 ### Java file-by-file implementation
 
 - **AggregateReportCsvExporter.java** — Exports aggregate cohort totals only; individual data is deliberately excluded.
-- **AggregateReportService.java** — Builds latest-per-subject cohort totals and suppresses reports below a minimum group size of five.
+- **AggregateReportService.java** — Requires explicit aggregate-read authorization, builds latest-per-subject cohort totals and suppresses reports below a minimum group size of five.
 - **AggregateWellbeingReport.java** — Contains cohort-level counts and average score only, with no subject identifiers or individual scores.
 - **AssessmentPeriod.java** — Defines the inclusive period used for one risk calculation.
 - **BurnoutAccessAuthorizer.java** — Defines host authorization checks for personal reads/writes and aggregate reports.
@@ -4888,7 +4888,7 @@ Expanded the original enabled-flag/string-record foundation into an opt-in, priv
 - **BurnoutRecommendation.java** — Represents a non-clinical, actionable workload suggestion.
 - **BurnoutRiskIndicator.java** — Exact byte-for-byte copy of the original idea class, retaining its original package, enabled flag and record-management API.
 - **BurnoutRiskIndicatorController.java** — Exposes a small application-facing facade for consent, workload observations, check-ins, assessments and personal dashboard reads.
-- **BurnoutRiskIndicatorModule.java** — Composes the repositories, services, dashboard, aggregate reports, retention and diagnostics using safe defaults.
+- **BurnoutRiskIndicatorModule.java** — Composes the repositories, services, dashboard, aggregate reports, retention and diagnostics using safe defaults; it does not expose raw repositories through its public facade.
 - **BurnoutRiskIndicatorService.java** — Coordinates opt-in/out, consent checks, write authorization, observation validation, optional check-ins and assessment access.
 - **BurnoutScoreCalculator.java** — Calculates a transparent weighted-average score from the worst observed value per signal type; returns insufficient data below the configured evidence minimum.
 - **BurnoutSettings.java** — Groups module enablement, signal thresholds, retention days and minimum aggregate cohort size.
@@ -4930,7 +4930,7 @@ Expanded the original enabled-flag/string-record foundation into an opt-in, priv
 - Structured workload inputs for weekly hours, consecutive work days, night shifts, missed breaks and an optional self-reported stress rating.
 - Configurable reference thresholds, evidence minimums and transparent per-signal explanations.
 - LOW, MODERATE, HIGH and INSUFFICIENT_DATA results; the score is arithmetic and is not a diagnosis or predictive model.
-- Personal dashboard access delegated to a host authorizer that defaults to deny-all.
+- Personal dashboard and aggregate report access delegated to a host authorizer that defaults to deny-all.
 - Non-clinical recommendations focused on workload distribution, recovery time, breaks and voluntary support.
 - Aggregate reporting only for groups of at least five; exports contain aggregate counts only.
 - Explicit retention cleanup for observations, check-ins and assessment history.
