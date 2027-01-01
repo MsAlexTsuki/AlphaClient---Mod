@@ -6884,3 +6884,62 @@ A caller-provided position source supplies the local player position and world c
 The existing `staffops/done/WayPoints` implementation was inspected and left unchanged. It manages named destinations, manually selected routes between waypoints, coordinate history and local waypoint storage. Breadcrumb Path Recorder instead records continuous player movement and does not call or mutate WayPoints.
 
 The in-memory store is process-local and non-durable. The optional FileBreadcrumbPathStore persists completed paths locally to a caller-supplied file using a versioned Properties format and atomic replacement. No Forge tick listener, concrete Minecraft player adapter, command, keybind, GUI, HUD/world renderer, durable file storage, automatic route detection, disconnect handler, server upload, Supabase, AlphaClient Core, `development`, AlphaLauncher, rank or staff-permission integration was added. Compilation, Java 8/Forge compatibility and in-game behavior have not been verified.
+
+
+## Break-Glass Action Request — Emergency Review Workflow Prototype
+
+Folder: `Prototypes/BreakGlassActionRequest/`
+
+Expanded the original local request foundation into a standalone, UI-neutral emergency-access review workflow with 31 Java files and a dedicated README. The original source is preserved byte-for-byte; the original idea file is removed only after the prototype copy is present.
+
+### Java file-by-file implementation
+
+- **BreakGlassActionRequest.java** — Exact byte-for-byte copy of the original idea class, retaining its original package, constants, nested Request API, local map behavior, validation and synchronized methods.
+- **BreakGlassStatus.java** — Defines pending, approved, rejected and cancelled lifecycle states; approval is a review result only, never access activation.
+- **BreakGlassScope.java** — Enumerates requested emergency-operation categories as review metadata only; no scope is mapped to a permission.
+- **BreakGlassDecisionType.java** — Defines approve, reject and request-changes outcomes for an authorized reviewer.
+- **BreakGlassRequester.java** — Immutable requester identity supplied by an external trusted account adapter.
+- **BreakGlassReviewDecision.java** — Stores reviewer identity, decision, note and timestamp in an immutable value object.
+- **BreakGlassRequestRecord.java** — Immutable request aggregate with requester, reason, requested scopes, timestamps, status and decision history; guards review and cancellation transitions.
+- **BreakGlassSettings.java** — Validates configurable local limits for open requests, reason length and decisions per request; these are workflow limits, not security policy.
+- **BreakGlassClock.java** — Injectable timestamp boundary for deterministic behavior.
+- **SystemBreakGlassClock.java** — Provides JVM wall-clock timestamps.
+- **BreakGlassIdGenerator.java** — Separates request identity generation from storage and workflow.
+- **UuidBreakGlassIdGenerator.java** — Generates UUID request identifiers.
+- **BreakGlassValidationIssue.java** — Represents one field-specific validation message.
+- **BreakGlassValidationResult.java** — Exposes an immutable collection of validation issues and a validity check.
+- **BreakGlassRequestValidator.java** — Validates requester, reason, configured reason length and requested scopes before persistence.
+- **BreakGlassStore.java** — Defines request lookup, insertion, update and snapshot persistence operations.
+- **InMemoryBreakGlassStore.java** — Implements synchronized process-local storage, duplicate-ID prevention and immutable snapshots.
+- **BreakGlassAuditType.java** — Defines audit categories for creation, approval, rejection, changes requested and cancellation.
+- **BreakGlassAuditEntry.java** — Stores immutable actor-attributed audit metadata without credentials or access tokens.
+- **BreakGlassAuditStore.java** — Defines append-only audit persistence operations.
+- **InMemoryBreakGlassAuditStore.java** — Implements bounded synchronized process-local audit history.
+- **BreakGlassReviewerAuthorizer.java** — Defines the trusted reviewer authorization boundary; the adapter must use authenticated authority.
+- **DenyAllBreakGlassReviewerAuthorizer.java** — Provides a fail-closed default that rejects every reviewer until a trusted adapter is supplied.
+- **BreakGlassOperationResult.java** — Returns structured success/failure codes, messages and optional updated request state.
+- **BreakGlassRequestQuery.java** — Carries optional status, requester and requested-scope filters.
+- **BreakGlassQueryService.java** — Filters stored requests and returns newest-first immutable results.
+- **BreakGlassService.java** — Coordinates request creation, validation, reviewer authorization, self-review prevention, state transitions, cancellation and audit entries; it never grants access.
+- **BreakGlassCsvExporter.java** — Exports request metadata with CSV-escaped text cells and no secrets.
+- **BreakGlassDiagnostics.java** — Reports missing storage, reviewer authorization, Supabase and trusted server-side review integrations without changing state.
+- **BreakGlassModule.java** — Wires local repositories, service, query, export and diagnostics; safe defaults deny all reviewers.
+- **BreakGlassWorkflowFacade.java** — Provides UI-neutral submit, review, cancel and list operations.
+
+### Workflow and behavior
+
+- Added immutable request aggregates with requester identity, reason, requested-scope metadata, timestamps, lifecycle status and ordered review decisions.
+- Added field validation, configurable local limits, UUID identity generation and injectable time.
+- Added request and append-only audit storage contracts, with bounded synchronized in-memory implementations.
+- Added a trusted reviewer authorization boundary with a deny-all default, requester self-review prevention, pending-only review/cancellation transitions and structured operation results.
+- Added filtering, newest-first query results, CSV export and non-mutating integration diagnostics.
+- Added a composition root and UI-neutral workflow facade.
+- Approval is explicitly a review outcome only. This prototype does not grant, activate, issue or enforce emergency access.
+
+### Explicit limits
+
+- Request and audit repositories are in-memory only; data is lost when the process ends.
+- No Supabase schema/RPC, remote storage, trusted server plugin, MFA, approval quorum, emergency session, expiry/revocation enforcement or notification transport is included.
+- The default reviewer authorizer denies every reviewer. A trusted server-backed authorization adapter is required before review can be enabled.
+- No GUI, command, keybind, Forge/Mixin hook, AlphaClient Core, `development`, AlphaLauncher, rank or staff-permission integration was added.
+- No compilation or automated tests were run. Java 8/Forge compatibility and in-game behavior remain unverified.
