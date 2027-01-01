@@ -1137,9 +1137,8 @@ The entries below describe the source currently present for each named prototype
 
 ### Exact standalone prototype folder inventory
 
-Current first-level directory inventory under `Prototypes/`. Each count includes Java files in nested packages beneath that directory. The complete prototype tree contains 2,057 Java files across 136 first-level directories.
+Current first-level directory inventory under `Prototypes/`. Each count includes Java files in nested packages beneath that directory. The complete prototype tree contains 2,057 Java files across 135 first-level directories.
 
-- `AccelerationAnalyzer/` — 20 Java files
 - `AccessibilityTheme/` — 2 Java files
 - `AccessReviewReminder/` — 4 Java files
 - `account/` — 8 Java files
@@ -4209,9 +4208,10 @@ Files relocated:
 ## Client-side anti-cheat detection collection — prototype organization
 
 - Created `Prototypes/anticheat-clientside/` as the central category for existing client-side cheat-detection and analysis work.
-- Relocated **1109 existing files across 23 prototype folders** by reusing their existing Git blobs. No Java source contents were rewritten during the move.
+- Relocated **1130 existing files across 24 prototype folders** by reusing their existing Git blobs. No Java source contents were rewritten during the move.
 - **Aim Pattern Library/** — relocated 9 existing files.
 - **AimAccelerationAnalyzer/** — relocated 21 existing files.
+- **AccelerationAnalyzer/** — relocated 21 existing files from the top level of `Prototypes/` into this client-side anti-cheat category; all 20 Java files and its README retain their original blob contents.
 - **AimAnalyzer/** — relocated 24 existing files.
 - **AimChangeAnalyzer/** — relocated 24 existing files.
 - **AimDecelerationAnalyzer/** — relocated 23 existing files.

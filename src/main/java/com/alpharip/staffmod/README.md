@@ -2930,6 +2930,7 @@ This category groups the existing client-side cheat-detection and analysis proto
 
 - **Aim Pattern Library/** — 9 existing files relocated.
 - **AimAccelerationAnalyzer/** — 21 existing files relocated.
+- **AccelerationAnalyzer/** — 21 existing files relocated.
 - **AimAnalyzer/** — 24 existing files relocated.
 - **AimChangeAnalyzer/** — 24 existing files relocated.
 - **AimDecelerationAnalyzer/** — 23 existing files relocated.
