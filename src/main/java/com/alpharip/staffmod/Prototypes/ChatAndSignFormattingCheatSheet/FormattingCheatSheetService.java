@@ -8,7 +8,7 @@ public final class FormattingCheatSheetService {
     private final FormattingCatalog catalog;
     private final FormattingSearchService searchService;
     private final FormattingPreview preview;
-    private final FormattingValidator validator;
+    private FormattingValidator validator;
     private CheatSheetSettings settings;
 
     public FormattingCheatSheetService(CheatSheetSettings settings) {
@@ -23,6 +23,7 @@ public final class FormattingCheatSheetService {
     public synchronized void updateSettings(CheatSheetSettings settings) {
         if (settings == null) throw new IllegalArgumentException("settings cannot be null");
         this.settings = settings;
+        this.validator = new FormattingValidator(settings.getMaximumInputLength());
     }
 
     public synchronized CheatSheetSettings getSettings() { return settings; }
