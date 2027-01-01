@@ -7751,8 +7751,8 @@ Created Prototypes/ChatDetectedEventTimers/ as a standalone rule-driven chat-eve
 
 **Java files created**
 
-- **ChatDetectedEventTimers.java** — Compatibility facade preserving the original manual start, remaining-time, remove and end-time API while exposing caller-driven message processing.
-- **ChatDetectedEventTimersService.java** — Coordinates ordered rule evaluation, timer upsert, message validation, timer capacity, expiry cleanup and immutable snapshots; deadline addition is overflow-guarded.
+- **ChatDetectedEventTimers.java** — Compatibility facade preserving the original case-sensitive manual timer map, its live unmodifiable end-time view, and the original start, remaining-time and remove behavior while exposing caller-driven message processing.
+- **ChatDetectedEventTimersService.java** — Coordinates ordered rule evaluation, timer upsert, message validation, timer capacity, expiry cleanup and immutable snapshots; it uses an injectable clock, removes expired timers before capacity checks and guards deadline addition against overflow.
 - **ChatEventRule.java** — Immutable rule containing ID, timer name, regular expression, positive duration, enabled state and case-sensitivity option; rejects malformed expressions.
 - **ChatEventRuleMatch.java** — Immutable match metadata containing the matched rule ID, timer name and duration without retaining raw chat text.
 - **ChatEventRuleMatcher.java** — Evaluates a rule expression against supplied text using the configured case-sensitivity behavior.
@@ -7762,8 +7762,8 @@ Created Prototypes/ChatDetectedEventTimers/ as a standalone rule-driven chat-eve
 - **ChatEventTimerRepository.java** — Storage contract for timer upsert, case-insensitive lookup, existence, removal and snapshots.
 - **InMemoryChatEventTimerRepository.java** — Synchronized insertion-ordered timer repository keyed by normalized case-insensitive names.
 - **ChatEventDetectionRequest.java** — Immutable chat-message text and receive timestamp supplied by an external adapter.
-- **ChatEventDetectionStatus.java** — Stable processing outcomes for match, no match, disabled state, invalid input and timer-capacity exhaustion.
-- **ChatEventDetectionResult.java** — Immutable processing outcome, diagnostic message and defensive list of created or refreshed timers.
+- **ChatEventDetectionStatus.java** — Stable processing outcomes for full match, partial match, no match, disabled state, invalid input and timer-capacity exhaustion.
+- **ChatEventDetectionResult.java** — Immutable processing outcome, diagnostic message and defensive list of created or refreshed timers; partial matches remain identifiable as matched results.
 - **ChatEventTimerSettings.java** — Immutable validated settings for enable state, source-message retention, maximum timer count and message length.
 - **ChatEventTimerSnapshot.java** — Immutable snapshot of rules, timers, enable state and capture timestamp, with a derived active-timer view.
 - **ChatEventTimerController.java** — UI-neutral entry point for rule management, supplied message handling, timer removal and snapshot retrieval.
@@ -7779,11 +7779,11 @@ Created Prototypes/ChatDetectedEventTimers/ as a standalone rule-driven chat-eve
 - Added deterministic insertion-order evaluation. Each enabled matching rule can create or refresh its associated named timer.
 - Added case-insensitive timer-name identity, so repeated matches update the existing named countdown.
 - Added validation for blank messages, maximum message length, rule fields, positive rule durations and malformed regular expressions.
-- Added a configurable maximum timer count and a stable capacity outcome when further matches cannot be stored.
+- Added a configurable maximum timer count and distinct capacity outcomes for a full rejection or a partial match. Expired timers are purged before the capacity check.
 - Added explicit expiry cleanup, active-timer snapshots, timer removal and remaining-time queries.
 - Added optional source-message retention, disabled by default; rule-match metadata does not carry the full message.
 - Added countdown formatting as MM:SS or H:MM:SS without Minecraft rendering dependencies.
-- Preserved the original manual facade API and exposed the expanded service without requiring callers to adopt a Minecraft event listener.
+- Preserved the original manual facade semantics, including case-sensitive keys and the live unmodifiable end-time map view. The rule-generated timer store remains separate and is exposed through the service. Added a system clock default plus an injectable clock overload, while retaining explicit-timestamp processing.
 
 **Documentation and source cleanup**
 

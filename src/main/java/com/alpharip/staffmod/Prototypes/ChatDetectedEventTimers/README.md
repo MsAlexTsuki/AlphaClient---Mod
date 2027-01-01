@@ -33,7 +33,7 @@ This standalone prototype converts configured chat-message patterns into named c
 2. The service checks that the feature is enabled and that the supplied message is non-empty and within the configured length.
 3. Enabled rules are evaluated in insertion order. Each matching rule creates or refreshes its named timer.
 4. Timer names are case-insensitive in storage. A later matching event with the same name replaces its deadline.
-5. The configured timer limit is enforced. When the limit is reached, remaining rules are skipped and the processing result reports the capacity condition.
+5. Expired timers are removed before the configured capacity is checked. When the limit is reached, remaining rules are skipped and the result distinguishes a full rejection from a partial match.
 6. Callers request snapshots using an explicit timestamp. Expired timers can be removed through the service.
 
 ## Example
@@ -53,7 +53,7 @@ The expression and duration above are illustrative only. They are not a verified
 
 ## Compatibility and overlap
 
-- The original facade methods remain available: start(String,long,long), getRemainingMillis(String,long), remove(String) and getEndTimes().
+- The original facade methods remain available with their prior manual-map semantics: case-sensitive keys, start(String,long,long), getRemainingMillis(String,long), remove(String), and a live unmodifiable getEndTimes() view. Rule-generated timers are stored separately and accessed through the service.
 - Existing staffops/ideas/ChatEventTimers.java is a separate manual named-timer foundation and was inspected but not changed.
 - Existing staffops/ideas/ChatTimerHud.java is a separate HUD-oriented timer foundation and was inspected but not changed.
 - This prototype does not replace either of those files or silently merge their APIs.

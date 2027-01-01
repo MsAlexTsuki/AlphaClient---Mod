@@ -22,8 +22,8 @@ The previous repository-root `Prototypes/` directory has been moved into `src/ma
 This document is the implementation checklist for Java prototype source in `src/main/java/com/alpharip/staffmod/Prototypes/` on branch `mod-ideas`.
 
 - Scope inspected: the complete `src/main/java/com/alpharip/staffmod/Prototypes/` tree on `mod-ideas`.
-- Current inventory: **5,232 Java files across 159 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`, counted from the current recursive Git tree.
-- Current branch source inventory: **6,915 Java files** — 5,232 in `Prototypes/`, 1,225 in `staffops/ideas/`, and 458 in `staffops/done/`. No Java files are present directly at the `staffmod/` package root.
+- Current inventory: **5,252 Java files across 160 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`, counted from the current recursive Git tree.
+- Current branch source inventory: **6,934 Java files** — 5,232 in `Prototypes/`, 1,224 in `staffops/ideas/`, and 458 in `staffops/done/`. No Java files are present directly at the `staffmod/` package root.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -5300,8 +5300,8 @@ A standalone model and service for retaining text that another caller explicitly
 
 Folder: Prototypes/ChatDetectedEventTimers/
 
-- **ChatDetectedEventTimers.java** — Compatibility facade preserving the original manual start, remaining-time, remove and end-time API while exposing caller-driven message processing.
-- **ChatDetectedEventTimersService.java** — Coordinates ordered rule evaluation, timer upsert, message validation, timer capacity, expiry cleanup and immutable snapshots; deadline addition is overflow-guarded.
+- **ChatDetectedEventTimers.java** — Compatibility facade preserving the original case-sensitive manual timer map, its live unmodifiable end-time view, and the original start, remaining-time and remove behavior while exposing caller-driven message processing.
+- **ChatDetectedEventTimersService.java** — Coordinates ordered rule evaluation, timer upsert, message validation, timer capacity, expiry cleanup and immutable snapshots; it uses an injectable clock, removes expired timers before capacity checks and guards deadline addition against overflow.
 - **ChatEventRule.java** — Immutable rule containing ID, timer name, regular expression, positive duration, enabled state and case-sensitivity option; rejects malformed expressions.
 - **ChatEventRuleMatch.java** — Immutable match metadata containing the matched rule ID, timer name and duration without retaining raw chat text.
 - **ChatEventRuleMatcher.java** — Evaluates a rule expression against supplied text using the configured case-sensitivity behavior.
