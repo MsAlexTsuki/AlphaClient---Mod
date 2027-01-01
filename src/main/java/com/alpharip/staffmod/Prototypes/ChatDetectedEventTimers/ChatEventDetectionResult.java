@@ -28,5 +28,8 @@ public final class ChatEventDetectionResult {
     public ChatEventDetectionStatus getStatus() { return status; }
     public String getMessage() { return message; }
     public List<ChatEventTimer> getTimers() { return timers; }
-    public boolean isMatched() { return status == ChatEventDetectionStatus.MATCHED; }
+    public boolean isMatched() {
+        return status == ChatEventDetectionStatus.MATCHED
+                || status == ChatEventDetectionStatus.PARTIALLY_MATCHED;
+    }
 }

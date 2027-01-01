@@ -5,44 +5,56 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** Compatibility facade retaining the original manual timer API. */
+/**
+ * Compatibility facade for the original detected-chat-event timer idea.
+ * Its original manual timer map remains independent from rule-generated timers.
+ */
 public final class ChatDetectedEventTimers {
+    private final Map<String, Long> endTimes = new LinkedHashMap<String, Long>();
     private final ChatDetectedEventTimersService service;
 
-    public ChatDetectedEventTimers() { this(new ChatDetectedEventTimersService()); }
+    public ChatDetectedEventTimers() {
+        this(new ChatDetectedEventTimersService());
+    }
 
     public ChatDetectedEventTimers(ChatDetectedEventTimersService service) {
         if (service == null) throw new IllegalArgumentException("service cannot be null");
         this.service = service;
     }
 
-    /** Blank event names are ignored, as in the original idea. */
+    /** Retains the original case-sensitive manual timer behavior. */
     public void start(String event, long nowMillis, long durationMillis) {
-        if (event == null || event.trim().isEmpty()) return;
-        service.startTimer(event, nowMillis, Math.max(0L, durationMillis), null);
+        if (event != null && !event.trim().isEmpty()) {
+            endTimes.put(event, nowMillis + Math.max(0L, durationMillis));
+        }
     }
 
     public long getRemainingMillis(String event, long nowMillis) {
-        return service.getRemainingMillis(event, nowMillis);
+        Long end = endTimes.get(event);
+        return end == null ? 0L : Math.max(0L, end.longValue() - nowMillis);
     }
 
-    public boolean remove(String event) { return service.removeTimer(event); }
+    public boolean remove(String event) {
+        return endTimes.remove(event) != null;
+    }
 
-    /** Returns a stable, read-only snapshot of timer deadlines. */
+    /** Preserves the original live, unmodifiable map view. */
     public Map<String, Long> getEndTimes() {
-        Map<String, Long> result = new LinkedHashMap<String, Long>();
-        for (ChatEventTimer timer : service.getTimers()) {
-            result.put(timer.getName(), timer.getEndAtMillis());
-        }
-        return Collections.unmodifiableMap(result);
+        return Collections.unmodifiableMap(endTimes);
     }
 
     public ChatDetectedEventTimersService getService() { return service; }
 
-    /** Processes text supplied by an external chat adapter; no listener is installed. */
+    /** Processes text supplied by an external adapter; no listener is installed. */
     public ChatEventDetectionResult onChatMessage(String message, long receivedAtMillis) {
         return service.processMessage(message, receivedAtMillis);
     }
 
-    public void setSettings(ChatEventTimerSettings settings) { service.setSettings(settings); }
+    public ChatEventDetectionResult onChatMessage(String message) {
+        return service.processMessage(message);
+    }
+
+    public void setSettings(ChatEventTimerSettings settings) {
+        service.setSettings(settings);
+    }
 }

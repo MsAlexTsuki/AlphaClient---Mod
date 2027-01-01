@@ -9,22 +9,36 @@ public final class ChatDetectedEventTimersService {
     private final ChatEventRuleRepository rules;
     private final ChatEventTimerRepository timers;
     private final ChatEventRuleMatcher matcher;
+    private final ChatEventTimerValidator validator;
+    private final ChatEventTimerClock clock;
     private ChatEventTimerSettings settings;
 
     public ChatDetectedEventTimersService() {
         this(new InMemoryChatEventRuleRepository(),
                 new InMemoryChatEventTimerRepository(),
-                new ChatEventRuleMatcher(), ChatEventTimerSettings.defaults());
+                new ChatEventRuleMatcher(), new ChatEventTimerValidator(),
+                new SystemChatEventTimerClock(), ChatEventTimerSettings.defaults());
     }
 
     public ChatDetectedEventTimersService(ChatEventRuleRepository rules,
             ChatEventTimerRepository timers, ChatEventRuleMatcher matcher,
             ChatEventTimerSettings settings) {
-        if (rules == null || timers == null || matcher == null || settings == null)
+        this(rules, timers, matcher, new ChatEventTimerValidator(),
+                new SystemChatEventTimerClock(), settings);
+    }
+
+    public ChatDetectedEventTimersService(ChatEventRuleRepository rules,
+            ChatEventTimerRepository timers, ChatEventRuleMatcher matcher,
+            ChatEventTimerValidator validator, ChatEventTimerClock clock,
+            ChatEventTimerSettings settings) {
+        if (rules == null || timers == null || matcher == null
+                || validator == null || clock == null || settings == null)
             throw new IllegalArgumentException("Dependencies cannot be null");
         this.rules = rules;
         this.timers = timers;
         this.matcher = matcher;
+        this.validator = validator;
+        this.clock = clock;
         this.settings = settings;
     }
 
@@ -36,7 +50,14 @@ public final class ChatDetectedEventTimersService {
 
     public synchronized ChatEventTimerSettings getSettings() { return settings; }
     public ChatEventRuleRepository getRuleRepository() { return rules; }
-    public synchronized void addRule(ChatEventRule rule) { rules.put(rule); }
+
+    public synchronized void addRule(ChatEventRule rule) {
+        if (rule == null || !validator.isValidRule(rule.getId(), rule.getName(),
+                rule.getExpression(), rule.getDurationMillis()))
+            throw new IllegalArgumentException("Invalid chat event rule");
+        rules.put(rule);
+    }
+
     public synchronized boolean removeRule(String id) { return rules.remove(id); }
     public synchronized List<ChatEventRule> getRules() { return rules.snapshot(); }
 
@@ -49,27 +70,34 @@ public final class ChatDetectedEventTimersService {
         trimToCapacity();
     }
 
+    public synchronized ChatEventDetectionResult processMessage(String message) {
+        return processMessage(message, clock.nowMillis());
+    }
+
     public synchronized ChatEventDetectionResult processMessage(String message, long receivedAt) {
+        ChatEventDetectionRequest request = new ChatEventDetectionRequest(message, receivedAt);
         if (!settings.isEnabled())
             return ChatEventDetectionResult.of(ChatEventDetectionStatus.DISABLED,
                     "Chat event timers are disabled");
-        if (message == null || message.trim().isEmpty()
-                || message.length() > settings.getMaximumMessageLength())
+        if (!validator.isValidRequest(request, settings))
             return ChatEventDetectionResult.of(ChatEventDetectionStatus.INVALID_MESSAGE,
                     "Message is empty or exceeds the configured length");
 
+        removeExpired(receivedAt);
         List<ChatEventTimer> created = new ArrayList<ChatEventTimer>();
         for (ChatEventRule rule : rules.snapshot()) {
-            if (!matcher.matches(rule, message)) continue;
+            ChatEventRuleMatch match = matcher.match(rule, message);
+            if (match == null) continue;
             if (timers.snapshot().size() >= settings.getMaximumTimers()
-                    && !timers.contains(rule.getName())) {
-                return new ChatEventDetectionResult(
-                        created.isEmpty() ? ChatEventDetectionStatus.TIMER_LIMIT_REACHED
-                                : ChatEventDetectionStatus.MATCHED,
+                    && !timers.contains(match.getTimerName())) {
+                ChatEventDetectionStatus status = created.isEmpty()
+                        ? ChatEventDetectionStatus.TIMER_LIMIT_REACHED
+                        : ChatEventDetectionStatus.PARTIALLY_MATCHED;
+                return new ChatEventDetectionResult(status,
                         "Timer capacity reached; later matching rules were skipped", created);
             }
-            startTimer(rule.getName(), receivedAt, rule.getDurationMillis(), message);
-            ChatEventTimer timer = timers.get(rule.getName());
+            startTimer(match.getTimerName(), receivedAt, match.getDurationMillis(), message);
+            ChatEventTimer timer = timers.get(match.getTimerName());
             if (timer != null) created.add(timer);
         }
         if (created.isEmpty())
