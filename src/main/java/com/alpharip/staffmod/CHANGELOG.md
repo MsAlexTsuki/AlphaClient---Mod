@@ -7273,3 +7273,41 @@ Created `Prototypes/ButtonHoverSounds/` as a standalone GUI-hover audio prototyp
 - No disk persistence, Supabase, AlphaClient Core integration, or AlphaLauncher changes were made.
 - Updated inventory: 5,069 prototype Java files across 152 top-level prototype folders, 1,233 remaining idea Java files, 458 completed idea Java files, and 6,760 Java files total.
 - Compilation, automated tests, Java 8/Forge compatibility, actual sound playback, GUI event detection, and in-game behavior have not been verified.
+
+
+### 2027-01-01 — Calculator Overlay prototype
+
+Created `Prototypes/CalculatorOverlay/` as a standalone expression-calculation core.
+
+**Java files created**
+
+- **CalculatorOverlay.java** — Preserves the original public class, feature constants, enabled flag, option map, record list, option accessors, record/search/clear methods, and add/subtract/multiply/divide methods. Adds a structured calculate(String) result API.
+- **CalculatorEngine.java** — Validates expressions, invokes the parser, returns typed success/failure values, and rejects NaN or infinite results.
+- **ExpressionParser.java** — Adds recursive-descent arithmetic parsing with standard precedence, unary signs, decimal literals, parentheses, modulo, and explicit division/modulo-by-zero errors.
+- **CalcResult.java** — Adds immutable calculation success/failure data and diagnostic messages.
+- **CalcInputValidator.java** — Rejects blank, overlong, or unsupported expression input before parsing.
+- **CalcHistoryEntry.java** — Adds validated immutable expression/result/timestamp entries.
+- **CalcHistory.java** — Adds synchronized bounded history, newest-first ordering, defensive snapshots, and clearing.
+- **CalcSettings.java** — Adds immutable enable/history preferences and validates history capacity from 1 to 1000.
+- **CalcMemory.java** — Adds finite-number memory storage, recall, populated-state inspection, and clear behavior.
+- **CalcFormatter.java** — Adds locale-stable decimal result formatting and rejects non-finite values.
+- **CalcController.java** — Coordinates enabled-state checks, calculations, optional history recording, memory, formatting, and history access.
+- **CalcSnapshot.java** — Provides immutable presentation data for a future overlay screen.
+- **CalcOperation.java** — Defines the five supported binary arithmetic operator symbols.
+- **CalcHistoryQuery.java** — Adds case-insensitive filtering of calculation history by expression text.
+- **CalculatorOverlayModule.java** — Provides a composition root with default settings and a controller.
+
+**Documentation and source cleanup**
+
+- Added a dedicated prototype README with the complete file inventory, expression behavior, and integration boundaries.
+- Updated the central StaffMod README with all 15 Java-file descriptions.
+- Added this detailed changelog entry.
+- Removed the original `staffops/ideas/CalculatorOverlay.java` after preserving its public API through the compatibility facade.
+
+**Scope and verification**
+
+- The parser supports decimal arithmetic, parentheses, unary signs, addition, subtraction, multiplication, division, and modulo.
+- The prototype does not register a Minecraft keybind, open or render a GUI, or install a Mixin. A concrete Minecraft 1.8.9 input/render adapter remains unimplemented.
+- No Supabase, remote persistence, AlphaClient Core, or AlphaLauncher changes were made.
+- Compilation, automated tests, Java 8/Forge compatibility, GUI integration, and in-game behavior have not been verified.
+- Updated inventory: 5,084 prototype Java files across 153 top-level prototype folders, 1,232 remaining idea Java files, 458 completed idea Java files, and 6,774 Java files total.
