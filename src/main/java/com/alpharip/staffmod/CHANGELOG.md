@@ -7197,3 +7197,39 @@ Repositories are in-memory only. No durable database, Supabase, network API, UI,
 ### Safety boundaries and verification status
 
 This is a workload-strain indicator only. It does not diagnose burnout or any health condition, provide treatment advice, rank staff, evaluate job performance, initiate disciplinary action, or notify management automatically. Consent and all repositories are local/in-memory. No real schedule adapter, identity provider, durable storage, access log, GUI, Forge/Minecraft hook, Supabase, AlphaClient Core, Launcher or rank/permission integration was added. No compile or automated tests were run; Java 8 / Forge compatibility remains unverified.
+
+
+### 2027-01-01 — Burn Rate Tracker prototype
+
+Created Prototypes/BurnRateTracker/ as a standalone KitMap/HCF resource-consumption prototype. The implementation separates event input, per-life counters, session aggregation, history, statistics, and presentation data.
+
+**Java files created**
+
+- BurnRateTracker.java — Preserves the original public manual API: default construction, resetLife(), recordGap(), recordPotion(), recordPearl(), recordKill(), all four counter getters, and getItemsPerKill(). Delegates to BurnRateTrackerService so the compatibility API and expanded state model do not maintain separate counters.
+- BurnRateTrackerService.java — Coordinates typed event processing, duplicate event-ID rejection within a bounded 2,048-ID window, life start/end transitions, session-wide resource and kill totals, completed-life history, history filtering, retained-history statistics, and explicit session reset.
+- BurnRateLifeTracker.java — Owns the mutable counters for one life. Records resource quantities and kills, rejects updates after closure, protects against integer overflow, and creates immutable snapshots.
+- BurnRateLifeSnapshot.java — Stores the life sequence number, start/end timestamps, gap/potion/pearl counts, kill count, total consumables, and consumables-per-kill ratio. An end timestamp of -1 represents an active life.
+- BurnRateItem.java — Defines the tracked resource categories: golden apples, potions, and ender pearls.
+- BurnRateEvent.java — Defines validated immutable observations and factory methods for confirmed item consumption, kills, life starts, and life ends. Consumption events require a resource category and positive amount.
+- BurnRateEventSource.java — Defines a listener registration boundary for a future Minecraft/Forge adapter. It does not import Forge classes or register a listener itself.
+- BurnRateSettings.java — Holds immutable enable state, kill-counting preference, and bounded history capacity. Defaults enable tracking and kill counts and retain up to 100 completed lives.
+- BurnRateSessionSummary.java — Exposes session-wide totals and the current-life snapshot. Session counters are independent of history eviction.
+- BurnRateHistory.java — Stores completed lives in a synchronized bounded collection and returns defensive, unmodifiable snapshots in newest-first order.
+- BurnRateQuery.java — Validates and applies minimum-kill, maximum-consumable, and result-limit filters to completed-life history.
+- BurnRateStatistics.java — Calculates immutable aggregate totals and average consumables per kill over retained completed lives.
+- BurnRateHudModel.java — Exposes current-life values and visibility as renderer-independent presentation data; it does not draw an in-game HUD.
+- BurnRateReportFormatter.java — Formats life and session summaries with locale-independent numeric formatting for a future chat, debug, or HUD adapter.
+
+**Documentation and source cleanup**
+
+- Added a dedicated prototype README with the complete Java-file inventory, event flow, accuracy requirements, integration boundaries, and verification status.
+- Updated the central StaffMod README with the prototype location and per-file descriptions.
+- Added this detailed changelog entry describing every Java file created.
+- Removed the original staffops/ideas/BurnRateTracker.java after preserving its manual API in the prototype facade. The original source blob was verified before removal.
+
+**Scope and verification**
+
+- The prototype accepts explicit observations. It does not implement automatic item-consumption detection, automatic kill attribution, a concrete Minecraft/Forge event adapter, a HUD renderer, persistence, Supabase, or AlphaClient Core integration.
+- A future adapter must report confirmed consumption rather than item selection or attempted use, provide reliable kill observations, and define correct life boundaries for death, respawn, and server transitions.
+- No AlphaLauncher files were changed.
+- Compilation, automated tests, Java 8/Forge compatibility, event accuracy, HUD rendering, and in-game behavior have not been verified.

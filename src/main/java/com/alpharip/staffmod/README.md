@@ -4940,3 +4940,25 @@ Expanded the original enabled-flag/string-record foundation into an opt-in, priv
 ### Explicit limits and verification
 
 Repositories and consent are in-memory only. No real schedule/workload adapters, staff identity provider, durable persistence, access logging, automatic notifications, manager dashboard, Forge/Minecraft hooks, GUI/HUD/keybind, Supabase, AlphaClient Core, `development`, AlphaLauncher, rank or staff-permission integration was added. The existing WorkloadBalanceBoard, WorkloadBalanceView and WatchtowerShiftTimer ideas remain unchanged and are not connected. No compilation or automated tests were run; Java 8 / Forge compatibility and in-game behavior remain unverified.
+
+
+## Burn Rate Tracker
+
+Folder: Prototypes/BurnRateTracker/
+
+- BurnRateTracker.java — Preserves the original manual-counter API and delegates to the expanded service.
+- BurnRateTrackerService.java — Coordinates validated events, event de-duplication, life transitions, session totals, bounded history, filtered history queries, and retained-history statistics.
+- BurnRateLifeTracker.java — Tracks per-life gap, potion, pearl, and kill counters with closed-life and overflow protection.
+- BurnRateLifeSnapshot.java — Immutable per-life statistics and consumables-per-kill calculation.
+- BurnRateItem.java — Defines the supported resource categories.
+- BurnRateEvent.java — Validated immutable event model for confirmed consumption, kills, and life boundaries.
+- BurnRateEventSource.java — Future game-event adapter interface; no concrete Forge listener is registered.
+- BurnRateSettings.java — Local enable, kill-counting, and history-capacity settings.
+- BurnRateSessionSummary.java — Session-wide aggregate snapshot, separate from bounded history.
+- BurnRateHistory.java — Thread-safe bounded completed-life history with newest-first defensive reads.
+- BurnRateQuery.java — Filters history by minimum kills, maximum consumables, and result limit.
+- BurnRateStatistics.java — Aggregate metrics over retained completed lives.
+- BurnRateHudModel.java — Renderer-independent current-life presentation data.
+- BurnRateReportFormatter.java — Plain-text life/session summary formatting.
+
+The prototype accepts explicit observations; it does not detect item use or kills automatically. A future adapter must provide reliable consumption and kill signals and correct death/respawn/server-transition boundaries. No Forge event registration, HUD renderer, persistence, Supabase, or AlphaClient Core integration is included. Compilation and in-game behavior remain unverified.
