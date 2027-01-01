@@ -7001,3 +7001,66 @@ Expanded the original four-field configuration foundation into a standalone sess
 ### Explicit limits and verification
 
 A host scheduler and notification adapter must be connected before reminders can appear in the game or launcher. No Forge/Minecraft event hooks, HUD/UI, sound, operating-system notification, real gameplay monitoring, weekday calendar, persistent history, Supabase, AlphaClient Core, `development`, AlphaLauncher or rank/staff integration was added. No compilation or automated tests were run; Java 8 / Forge 1.8.9 compatibility and runtime behavior remain unverified.
+
+
+## Budget Request Tracker — Budget Management Workflow Prototype
+
+Folder: `Prototypes/BudgetRequestTracker/`
+
+Expanded the original resource-request state tracker into a standalone request submission, review, budget allocation and expenditure workflow. Added 39 Java files, a dedicated README and central documentation. The original source file was preserved byte-for-byte and removed from `staffops/ideas/` after the prototype copy was committed.
+
+### Java file-by-file implementation
+
+- **BudgetRequestTracker.java** — Exact byte-for-byte copy of the original idea class, retaining its original package, constants, nested Request API and synchronized add/review/snapshot methods.
+- **BudgetMoney.java** — Represents monetary values with BigDecimal and a normalized currency code; arithmetic and comparisons reject mixed currencies.
+- **BudgetCategory.java** — Defines the request classification categories used by filters and reports.
+- **BudgetRequestStatus.java** — Defines the explicit pending, review, changes, approved, rejected and cancelled workflow states.
+- **BudgetRequest.java** — Immutable request aggregate containing requester, description, amount, category, timestamps and review metadata.
+- **BudgetRequestDraft.java** — Carries untrusted submission fields before validation and persistence.
+- **BudgetValidationIssue.java** — Represents one field-specific validation failure.
+- **BudgetValidationResult.java** — Provides an immutable collection of validation issues.
+- **BudgetRequestValidator.java** — Validates required request fields, non-negative amounts and category selection.
+- **BudgetRequestRepository.java** — Defines insert, update, lookup and listing operations for request storage.
+- **InMemoryBudgetRequestRepository.java** — Provides synchronized in-memory storage and rejects duplicate request IDs.
+- **BudgetApprovalPolicy.java** — Defines the policy boundary for checking whether a request can be approved against available funds.
+- **DefaultBudgetApprovalPolicy.java** — Requires a positive request amount, matching currency and sufficient available budget.
+- **BudgetReviewerAuthorizer.java** — Delegates review and budget-management authorization to a host permission provider.
+- **DenyAllBudgetReviewerAuthorizer.java** — Secure default that refuses every review or budget-management action until a real provider is supplied.
+- **BudgetTransitionPolicy.java** — Restricts requests to explicit legal state transitions and prevents reopening terminal decisions.
+- **BudgetAuditAction.java** — Enumerates request, review, allocation and expenditure audit event types.
+- **BudgetAuditEntry.java** — Stores immutable actor, subject, action, detail and timestamp information for audit history.
+- **BudgetAuditRepository.java** — Defines append-only audit storage.
+- **InMemoryBudgetAuditRepository.java** — Stores audit records in process memory and returns defensive snapshots.
+- **BudgetAllocation.java** — Tracks one budget's limit, reserved approvals, recorded spending and available balance.
+- **BudgetAllocationRepository.java** — Defines budget allocation lookup and save operations.
+- **InMemoryBudgetAllocationRepository.java** — Provides synchronized in-memory budget allocation storage.
+- **BudgetRequestResult.java** — Returns operation success, message, request and optional validation report.
+- **BudgetRequestService.java** — Validates submissions, rejects duplicate IDs, creates pending requests and records creation audit events.
+- **BudgetReviewService.java** — Authorizes reviewers, enforces legal transitions, validates approvals against available budget, reserves funds and audits decisions.
+- **BudgetAdministrationService.java** — Creates and adjusts budget limits after host authorization and records audit events.
+- **BudgetExpenditureService.java** — Converts reserved budget into recorded spending after authorization and balance checks.
+- **BudgetRequestQuery.java** — Carries optional status, category, requester and currency filters.
+- **BudgetRequestQueryService.java** — Filters request snapshots without exposing mutable repository collections.
+- **BudgetStatistics.java** — Holds request counts and monetary totals for a single currency.
+- **BudgetStatisticsService.java** — Aggregates requested and approved totals by currency without implicit currency conversion.
+- **BudgetAuditQueryService.java** — Filters append-only audit records by subject and actor.
+- **BudgetCsvExporter.java** — Exports request details in CSV format with escaped text cells.
+- **BudgetReportFormatter.java** — Formats a readable budget limit, reserved, spent and available summary.
+- **BudgetRequestController.java** — Provides an application-facing submit, review, list and export facade.
+- **BudgetDiagnostics.java** — Checks missing integrations, deny-all authorization and basic budget consistency.
+- **BudgetRequestModule.java** — Wires repositories and services into a complete in-memory prototype composition root.
+- **BudgetRequestDefaults.java** — Centralizes stable module metadata and conservative initial status/access defaults.
+
+### Behavior delivered by the prototype
+
+- Typed request states and legal transitions, validation, duplicate-ID rejection and immutable request records.
+- `BigDecimal`-based monetary values with strict currency matching and no implicit FX conversion.
+- Reviewer authorization contract with deny-all default; review decisions are only possible when the host authorizes the reviewer.
+- Approval checks against available budget and reserves funds; expenditure is a separate authorized operation that moves reserved funds into spent totals.
+- Append-only audit history for request, review, allocation and expenditure actions.
+- Request filtering, audit filtering, per-currency statistics, CSV export, budget summaries and diagnostics.
+- In-memory repositories and a composition module for exercising the complete prototype flow.
+
+### Explicit limits and verification
+
+Repositories are in-memory only. No durable database, Supabase, network API, UI, notification, payment/bank integration, FX conversion, tax or multi-stage approval quorum was added. Existing Alpha ranks, staff roles and permission mappings were not changed. No compilation or automated tests were run; Java 8 / Forge 1.8.9 compatibility and runtime behavior remain unverified.

@@ -1,0 +1,8 @@
+package com.alpharip.staffmod.prototypes.budget;
+
+/** Auditable request and budget actions. */
+public enum BudgetAuditAction {
+    REQUEST_CREATED, REVIEW_STARTED, CHANGES_REQUESTED, REQUEST_APPROVED,
+    REQUEST_REJECTED, REQUEST_CANCELLED, BUDGET_CREATED, BUDGET_UPDATED,
+    ALLOCATION_RESERVED, ALLOCATION_RELEASED, EXPENDITURE_RECORDED
+}
