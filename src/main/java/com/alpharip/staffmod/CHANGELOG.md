@@ -5,7 +5,7 @@
 - Moved the complete `SafeLogoutAdvisor/` prototype into `Prototypes/Kitmap & HCF/HCF/SafeLogoutAdvisor/`.
 - Relocated all 17 Java files while preserving their original Git blob contents.
 - Updated the central StaffMod README and prototype inventory to show the new HCF location.
-- The total prototype Java-file count remains 5,040; the first-level prototype directory count remains 152.
+- The total prototype Java-file count remains 5,040; the first-level prototype directory count decreases from 151 to 150 because the former top-level SafeLogoutAdvisor folder is now nested under HCF.
 - This was a folder-organization change only; compilation and runtime behavior were not tested.
 
 
