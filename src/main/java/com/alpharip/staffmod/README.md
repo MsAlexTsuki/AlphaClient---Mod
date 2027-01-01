@@ -5294,3 +5294,31 @@ A standalone model and service for retaining text that another caller explicitly
 - No Forge event, GUI, keybind, operating-system clipboard API, chat integration, persistent storage, Supabase, telemetry, rank/permission changes, AlphaClient Core integration or AlphaLauncher changes are included.
 - Compilation, automated tests, Java 8/Forge compatibility, sanitizer edge cases and in-game behavior have not been verified.
 
+
+
+## ChatDetectedEventTimers
+
+Folder: Prototypes/ChatDetectedEventTimers/
+
+- **ChatDetectedEventTimers.java** — Compatibility facade preserving the original manual start, remaining-time, remove and end-time API while exposing caller-driven message processing.
+- **ChatDetectedEventTimersService.java** — Coordinates ordered rule evaluation, timer upsert, message validation, timer capacity, expiry cleanup and immutable snapshots; deadline addition is overflow-guarded.
+- **ChatEventRule.java** — Immutable rule containing ID, timer name, regular expression, positive duration, enabled state and case-sensitivity option; rejects malformed expressions.
+- **ChatEventRuleMatch.java** — Immutable match metadata containing the matched rule ID, timer name and duration without retaining raw chat text.
+- **ChatEventRuleMatcher.java** — Evaluates a rule expression against supplied text using the configured case-sensitivity behavior.
+- **ChatEventRuleRepository.java** — Storage contract for ordered rule insertion, lookup, removal and snapshots.
+- **InMemoryChatEventRuleRepository.java** — Synchronized insertion-ordered process-local rule repository with immutable defensive snapshots.
+- **ChatEventTimer.java** — Immutable countdown record containing name, start time, duration, deadline and optional source-message text.
+- **ChatEventTimerRepository.java** — Storage contract for timer upsert, case-insensitive lookup, existence, removal and snapshots.
+- **InMemoryChatEventTimerRepository.java** — Synchronized insertion-ordered timer repository keyed by normalized case-insensitive names.
+- **ChatEventDetectionRequest.java** — Immutable chat-message text and receive timestamp supplied by an external adapter.
+- **ChatEventDetectionStatus.java** — Stable processing outcomes for match, no match, disabled state, invalid input and timer-capacity exhaustion.
+- **ChatEventDetectionResult.java** — Immutable processing outcome, diagnostic message and defensive list of created or refreshed timers.
+- **ChatEventTimerSettings.java** — Immutable validated settings for enable state, source-message retention, maximum timer count and message length.
+- **ChatEventTimerSnapshot.java** — Immutable snapshot of rules, timers, enable state and capture timestamp, with a derived active-timer view.
+- **ChatEventTimerController.java** — UI-neutral entry point for rule management, supplied message handling, timer removal and snapshot retrieval.
+- **ChatEventTimerFormatter.java** — Formats countdowns as MM:SS or H:MM:SS without Minecraft renderer dependencies.
+- **ChatEventTimerValidator.java** — Reusable validation for rule fields, regular-expression syntax and bounded chat input.
+- **ChatEventTimerClock.java** — Injectable clock interface for deterministic tests and future integrations.
+- **SystemChatEventTimerClock.java** — Default clock implementation backed by System.currentTimeMillis().
+
+The prototype uses caller-supplied messages and configurable regular expressions; no server-specific message formats are assumed. Existing ChatEventTimers.java and ChatTimerHud.java idea files were inspected and left unchanged. No Forge listener, GUI, HUD, persistence, Supabase, AlphaClient Core or AlphaLauncher integration is included. Compilation and in-game behavior have not been verified.

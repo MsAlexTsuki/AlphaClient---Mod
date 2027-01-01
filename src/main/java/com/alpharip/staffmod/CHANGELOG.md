@@ -7743,3 +7743,58 @@ Created `Prototypes/ChatClipboardHistory/` as an explicit-input, local clipboard
 - Entries remain in memory only and are lost when the process exits.
 - Compilation, automated tests, Java 8/Forge compatibility, sanitizer edge cases and in-game behavior have not been verified.
 
+
+
+### 2027-01-01 — ChatDetectedEventTimers prototype
+
+Created Prototypes/ChatDetectedEventTimers/ as a standalone rule-driven chat-event countdown prototype. A caller supplies chat messages; configured regular-expression rules detect matching events and create or refresh named timers. The implementation separates compatibility, rule definitions, matching, repositories, timer state, validation, processing results, settings, snapshots, formatting and controller operations.
+
+**Java files created**
+
+- **ChatDetectedEventTimers.java** — Compatibility facade preserving the original manual start, remaining-time, remove and end-time API while exposing caller-driven message processing.
+- **ChatDetectedEventTimersService.java** — Coordinates ordered rule evaluation, timer upsert, message validation, timer capacity, expiry cleanup and immutable snapshots; deadline addition is overflow-guarded.
+- **ChatEventRule.java** — Immutable rule containing ID, timer name, regular expression, positive duration, enabled state and case-sensitivity option; rejects malformed expressions.
+- **ChatEventRuleMatch.java** — Immutable match metadata containing the matched rule ID, timer name and duration without retaining raw chat text.
+- **ChatEventRuleMatcher.java** — Evaluates a rule expression against supplied text using the configured case-sensitivity behavior.
+- **ChatEventRuleRepository.java** — Storage contract for ordered rule insertion, lookup, removal and snapshots.
+- **InMemoryChatEventRuleRepository.java** — Synchronized insertion-ordered process-local rule repository with immutable defensive snapshots.
+- **ChatEventTimer.java** — Immutable countdown record containing name, start time, duration, deadline and optional source-message text.
+- **ChatEventTimerRepository.java** — Storage contract for timer upsert, case-insensitive lookup, existence, removal and snapshots.
+- **InMemoryChatEventTimerRepository.java** — Synchronized insertion-ordered timer repository keyed by normalized case-insensitive names.
+- **ChatEventDetectionRequest.java** — Immutable chat-message text and receive timestamp supplied by an external adapter.
+- **ChatEventDetectionStatus.java** — Stable processing outcomes for match, no match, disabled state, invalid input and timer-capacity exhaustion.
+- **ChatEventDetectionResult.java** — Immutable processing outcome, diagnostic message and defensive list of created or refreshed timers.
+- **ChatEventTimerSettings.java** — Immutable validated settings for enable state, source-message retention, maximum timer count and message length.
+- **ChatEventTimerSnapshot.java** — Immutable snapshot of rules, timers, enable state and capture timestamp, with a derived active-timer view.
+- **ChatEventTimerController.java** — UI-neutral entry point for rule management, supplied message handling, timer removal and snapshot retrieval.
+- **ChatEventTimerFormatter.java** — Formats countdowns as MM:SS or H:MM:SS without Minecraft renderer dependencies.
+- **ChatEventTimerValidator.java** — Reusable validation for rule fields, regular-expression syntax and bounded chat input.
+- **ChatEventTimerClock.java** — Injectable clock interface for deterministic tests and future integrations.
+- **SystemChatEventTimerClock.java** — Default clock implementation backed by System.currentTimeMillis().
+
+**Implemented behavior**
+
+- Added caller-driven chat-message detection using configurable regular expressions; no server wording is guessed or hardcoded.
+- Added rule-level timer names, durations, enable flags and case-sensitivity configuration.
+- Added deterministic insertion-order evaluation. Each enabled matching rule can create or refresh its associated named timer.
+- Added case-insensitive timer-name identity, so repeated matches update the existing named countdown.
+- Added validation for blank messages, maximum message length, rule fields, positive rule durations and malformed regular expressions.
+- Added a configurable maximum timer count and a stable capacity outcome when further matches cannot be stored.
+- Added explicit expiry cleanup, active-timer snapshots, timer removal and remaining-time queries.
+- Added optional source-message retention, disabled by default; rule-match metadata does not carry the full message.
+- Added countdown formatting as MM:SS or H:MM:SS without Minecraft rendering dependencies.
+- Preserved the original manual facade API and exposed the expanded service without requiring callers to adopt a Minecraft event listener.
+
+**Documentation and source cleanup**
+
+- Added Prototypes/ChatDetectedEventTimers/README.md with the full Java inventory, architecture, example usage, compatibility notes, overlap notes and integration boundaries.
+- Updated the central StaffMod README with descriptions of all 20 Java files.
+- Added this detailed changelog entry describing every Java file created.
+- Removed the original staffops/ideas/ChatDetectedEventTimers.java after verifying its original blob SHA: 917b631450069814b088fbb565e824b4e6b29ac9.
+
+**Scope and verification**
+
+- Inspected staffops/ideas/ChatEventTimers.java and staffops/ideas/ChatTimerHud.java; both were left unchanged. They are separate manual-timer and HUD-foundation ideas.
+- No Forge chat listener, event-bus registration, GUI, HUD renderer, keybind, automatic rule defaults, persistent storage, Supabase, telemetry, rank/permission changes, AlphaClient Core integration or AlphaLauncher changes were added.
+- Rule and timer repositories are in-memory only. Timers and configured rules are lost when the process exits.
+- Compilation, automated tests, Java 8/Forge compatibility, real server message patterns, in-game behavior and GUI/HUD integration have not been verified.
