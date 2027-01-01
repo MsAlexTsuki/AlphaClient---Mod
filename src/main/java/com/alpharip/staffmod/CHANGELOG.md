@@ -1,5 +1,13 @@
 # AlphaClient — Branch Changelog
 
+### 2027-01-01 — Client-side anticheat prototype organization
+
+- Moved `Combo Analysis/` and `Target/` from `Prototypes/Analystics/` into `Prototypes/anticheat-clientside/` without changing their contents.
+- Relocated all 10 Java files across the two folders; the existing prototype files and their Git blob contents were preserved.
+- Updated the central StaffMod README and current prototype inventory to remove the obsolete `Analystics/` directory and include the moved files in `anticheat-clientside/`.
+- The total prototype Java-file count remains 5,040; the first-level prototype directory count decreases from 153 to 152 because `Analystics/` is now empty and removed.
+- No Java source logic was modified. Compilation and runtime behavior were not tested as part of this folder-only move.
+
 ### 2026-12-31 — Prototype readability and state-integrity audit
 
 - **BlockCounterHud.java** — Removed the accidental duplicate package declaration and restored the exact original source from the pre-prototype idea commit. Verified that the prototype copy and original source have the same Git blob SHA.
@@ -1137,7 +1145,7 @@ The entries below describe the source currently present for each named prototype
 
 ### Exact standalone prototype folder inventory
 
-Current first-level directory inventory under `Prototypes/`. Each count includes Java files in nested packages beneath that directory. The complete prototype tree contains 5,040 Java files across 153 first-level directories. The `AlphaModules/` category contains 21 relocated prototype folders.
+Current first-level directory inventory under `Prototypes/`. Each count includes Java files in nested packages beneath that directory. The complete prototype tree contains 5,040 Java files across 152 first-level directories. The `AlphaModules/` category contains 21 relocated prototype folders.
 
 - `AccessibilityTheme/` — 2 Java files
 - `AccessReviewReminder/` — 4 Java files
@@ -1152,7 +1160,7 @@ Current first-level directory inventory under `Prototypes/`. Each count includes
 - `AfkCamera/` — 7 Java files
 - `AirHud/` — 7 Java files
 - `AlphaModules/` — 479 Java files
-- `Analystics/` — 10 Java files
+- `anticheat-clientside/` — 1923 Java files
 - `animalbreedingcooldowntimer/` — 8 Java files
 - `AnimatedProfileFrame/` — 14 Java files
 - `AnniversaryFireworks/` — 15 Java files
@@ -1277,7 +1285,7 @@ Current first-level directory inventory under `Prototypes/`. Each count includes
 - Created `Prototypes/AlphaModules/` as a category folder for prototype directories whose names begin with `Alpha`.
 - Moved 21 complete prototype folders into the category, preserving all files and their Git blob contents.
 - The category contains 479 Java files across these folders: `AlphaCheatInvestigationSuite`, `AlphaClans`, `AlphaCoinsSystem`, `AlphaCommunicationCore`, `AlphaControlCenter`, `AlphaCrashReporter`, `AlphaDailyChallenges`, `AlphaFeatureFlags`, `AlphaFriends`, `AlphaGenesisIntro`, `AlphaInvestigationStudio`, `AlphaLevelSystem`, `AlphaMediaCore`, `AlphaModuleManager`, `AlphaReplayCore`, `AlphaServerCore`, `AlphaSocialNetworkClient`, `AlphaStaffCenter`, `AlphaStaffUtilitiesCore`, `AlphaSystemMonitor`, `AlphaUpdateChecker`.
-- Updated the central StaffMod README and this changelog's current prototype inventory. The inventory now reflects 5,040 Java files across 153 first-level prototype directories, including `AlphaModules/`.
+- Updated the central StaffMod README and this changelog's current prototype inventory. The inventory now reflects 5,040 Java files across 152 first-level prototype directories, including `AlphaModules/`.
 - Only prototype folders were moved. No `staffops/ideas` or `staffops/done` folders, loose prototype-root files, Java source contents, package declarations, runtime logic, ranks, or permissions were changed.
 
 **Verification:** The current branch tree, moved file paths, file counts and blob identities were checked after the commit. Compilation and runtime behavior were not part of this organizational change.

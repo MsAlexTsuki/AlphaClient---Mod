@@ -21,7 +21,7 @@ The previous repository-root `Prototypes/` directory has been moved into `src/ma
 This document is the implementation checklist for Java prototype source in `src/main/java/com/alpharip/staffmod/Prototypes/` on branch `mod-ideas`.
 
 - Scope inspected: the complete `src/main/java/com/alpharip/staffmod/Prototypes/` tree on `mod-ideas`.
-- Current inventory: **5,040 Java files across 153 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`, counted from the current recursive Git tree.
+- Current inventory: **5,040 Java files across 152 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`, counted from the current recursive Git tree.
 - Current branch source inventory: **6,733 Java files** — 5,040 in `Prototypes/`, 1,235 in `staffops/ideas/`, and 458 in `staffops/done/`. No Java files are present directly at the `staffmod/` package root.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
@@ -210,7 +210,7 @@ Folder: `AdjustThirdPerson/`
 
 ## Analytics — Combo Analysis
 
-Folder: `Analystics/Combo Analysis/`
+Folder: `anticheat-clientside/Combo Analysis/`
 
 - **ComboAnalysisAfterFight.java** — Records hit timestamps and derives combo lengths from the configured hit-gap rule. Connect it to the correct combat hit events, define fight/session boundaries, handle duplicate/out-of-order timestamps, and test empty, single-hit, and long-gap cases.
 - **ComboConfig.java** — Holds the maximum allowed gap between hits. Validate the configured range and define the exact boundary rule (equal to the threshold versus greater than it); expose approved settings if a GUI is added.
@@ -220,7 +220,7 @@ Folder: `Analystics/Combo Analysis/`
 
 ## Analytics — Target Switch
 
-Folder: `Analystics/Target/`
+Folder: `anticheat-clientside/Target/`
 
 - **TargetSwitchAnalyzer.java** — Stores target-switch events and exposes event/stat snapshots. Connect it to the actual target-selection source; define what counts as a target change, ignore null/self/duplicate transitions where appropriate, and enforce the configured event limit.
 - **TargetSwitchConfig.java** — Holds the maximum retained event count. Validate the limit and define behavior when it is reduced below the current event count.
@@ -1302,7 +1302,7 @@ The following counts are taken from the current `mod-ideas` Git tree. There are 
 | `AlphaClans/` | 16 |
 | `AlphaCoinsSystem/` | 8 |
 | `AlphaCrashReporter/` | 33 |
-| `Analystics/` | 10 |
+| `anticheat-clientside/` | 1923 |
 | `animalbreedingcooldowntimer/` | 8 |
 | `armorbreakwarning/` | 6 |
 | `ArrowCounter/` | 7 |
@@ -1552,7 +1552,7 @@ This manifest is retained as a historical snapshot and is not the current branch
 - `SuggestedFix.java`
 - `UncaughtExceptionHandlerAdapter.java`
 
-### `Analystics/`
+### `anticheat-clientside/`
 
 - `ComboAnalysisAfterFight.java`
 - `ComboConfig.java`
