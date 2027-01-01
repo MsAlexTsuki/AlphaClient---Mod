@@ -7419,3 +7419,61 @@ Created `Prototypes/CallWheel/` as an expanded quick-callout model with an immut
 - No rank or permission rules were changed. No AlphaLauncher files were modified.
 - Compilation, automated tests, Java/Forge compatibility, GUI behavior, keybind behavior, and real multiplayer delivery have not been verified.
 - Updated inventory: 5,125 prototype Java files across 155 top-level prototype folders, 1,230 remaining idea Java files, 458 completed idea Java files, and 6,813 Java files total.
+
+
+### 2027-01-01 — CameraPaths prototype
+
+Created `Prototypes/CameraPaths/` as an expanded camera keyframe and playback model.
+
+**Java files created**
+
+- **CameraPathPoint.java** — Stores validated finite coordinates, yaw, pitch, and non-negative hold duration; calculates 3D distance.
+- **CameraPath.java** — Owns an identified path and ordered keyframes with rename, insert, replace, remove, clear, revision, and defensive-copy operations.
+- **CameraPathRegistry.java** — Provides synchronized path registration, lookup, update, removal, and defensive listing.
+- **CameraPathSettings.java** — Defines path and keyframe limits, minimum segment time, movement speed, and smoothing.
+- **CameraPathValidation.java** — Returns an immutable list of validation issues.
+- **CameraPathValidator.java** — Checks minimum keyframe count and configured keyframe limits.
+- **CameraPathInterpolation.java** — Selects linear or smooth-step interpolation.
+- **CameraPathSample.java** — Carries an evaluated camera pose and playback position.
+- **CameraPathInterpolator.java** — Interpolates XYZ and shortest-arc yaw/pitch between keyframes.
+- **CameraPathTimelineEntry.java** — Describes one segment's start, movement duration, and hold duration.
+- **CameraPathTimeline.java** — Builds deterministic movement/hold timing from distance and configured speed.
+- **CameraPathPlaybackState.java** — Defines stopped, playing, paused, and completed states.
+- **CameraPathPlaybackSnapshot.java** — Exposes immutable playback state, duration, position, and evaluated pose.
+- **CameraPathPlaybackController.java** — Handles load, play, pause, stop, seek, time advancement, completion, and pose evaluation without moving Minecraft's camera.
+- **CameraPathRecorderState.java** — Defines the manual recording lifecycle.
+- **CameraPathRecorder.java** — Records caller-provided poses with bounded capacity and pause/resume/complete/discard operations.
+- **CameraPathStore.java** — Defines a replaceable path persistence interface.
+- **InMemoryCameraPathStore.java** — Provides synchronized process-local storage with defensive copies.
+- **CameraPathResultCode.java** — Defines stable path operation result identifiers.
+- **CameraPathResult.java** — Carries operation status, result code, message, and optional defensive path copy.
+- **CameraPathSnapshot.java** — Provides immutable registry and playback data for a future UI.
+- **CameraPathService.java** — Coordinates path creation, editing, validation, storage, and playback.
+- **CameraPathReplayAdapter.java** — Exports keyframes into AlphaReplayCore custom replay events and timeline markers.
+- **CameraPaths.java** — Preserves the original nested Point public fields and named-path add/get/list/remove/clear API; adapts legacy points to the expanded model.
+
+**Workflow and behavior**
+
+- Preserved the original nested `CameraPaths.Point` constructor and public final fields, including the legacy negative-hold normalization.
+- Preserved `addPoint`, `getPoints`, `getNames`, `remove`, and `clearPoints`.
+- Added identified paths, ordered keyframes, path registry, validation, configurable limits, and defensive snapshots.
+- Added distance-based segment timing, hold durations, linear/smooth-step interpolation, and shortest-arc yaw interpolation.
+- Added bounded manual recording and playback load/play/pause/stop/seek/advance/completion operations.
+- Added process-local storage and an adapter exporting keyframes to AlphaReplayCore CUSTOM events and markers.
+
+**Documentation and source cleanup**
+
+- Added `Prototypes/CameraPaths/README.md` with workflow, compatibility API, file inventory, integration boundaries, and verification status.
+- Updated the central StaffMod README with descriptions of all 23 Java files.
+- Added this detailed changelog entry.
+- Removed the original `staffops/ideas/CameraPaths.java` after preserving its public API and point data shape.
+
+**Scope and verification**
+
+- Playback computes poses but does not apply them to Minecraft's camera. A concrete camera adapter and safe view restoration remain required.
+- Recording accepts caller-supplied poses; no automatic sampling, Forge listener, Mixin, GUI, keybind, or module registration was added.
+- AlphaReplayCore export writes custom replay events and markers; it does not implement camera rendering during replay.
+- Storage is process-local only. No Supabase, remote persistence, AlphaClient Core, development branch, or AlphaLauncher changes were made.
+- No rank or permission rules were changed.
+- Compilation, automated tests, Java 8/Forge compatibility, runtime replay integration, and in-game camera behavior have not been verified.
+- Updated inventory: 5,148 prototype Java files across 156 top-level prototype folders, 1,229 remaining idea Java files, 458 completed idea Java files, and 6,836 Java files total.

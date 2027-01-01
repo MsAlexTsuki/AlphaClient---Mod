@@ -22,8 +22,8 @@ The previous repository-root `Prototypes/` directory has been moved into `src/ma
 This document is the implementation checklist for Java prototype source in `src/main/java/com/alpharip/staffmod/Prototypes/` on branch `mod-ideas`.
 
 - Scope inspected: the complete `src/main/java/com/alpharip/staffmod/Prototypes/` tree on `mod-ideas`.
-- Current inventory: **5,125 Java files across 155 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`, counted from the current recursive Git tree.
-- Current branch source inventory: **6,813 Java files** — 5,125 in `Prototypes/`, 1,230 in `staffops/ideas/`, and 458 in `staffops/done/`. No Java files are present directly at the `staffmod/` package root.
+- Current inventory: **5,148 Java files across 156 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`, counted from the current recursive Git tree.
+- Current branch source inventory: **6,836 Java files** — 5,148 in `Prototypes/`, 1,229 in `staffops/ideas/`, and 458 in `staffops/done/`. No Java files are present directly at the `staffmod/` package root.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -5070,3 +5070,35 @@ Folder: `Prototypes/CallWheel/`
 - **CallWheelHistoryEntry.java** — Captures a timestamped record of a callout activation attempt.
 
 CallWheel provides configurable quick-callouts, deterministic radial positions, input and selection boundaries, immutable activation actions, and an adapter to the existing AlphaCommunicationCore GENERAL message service. The communication core is an in-process logical channel; real Minecraft team chat transport, keybind registration, GUI rendering, authentication, and multiplayer delivery are not implemented. See the prototype README for workflow and verification limits.
+
+
+## CameraPaths
+
+Folder: `Prototypes/CameraPaths/`
+
+- **CameraPathPoint.java** — Stores validated finite coordinates, yaw, pitch, and non-negative hold duration; calculates 3D distance.
+- **CameraPath.java** — Owns an identified path and ordered keyframes with rename, insert, replace, remove, clear, revision, and defensive-copy operations.
+- **CameraPathRegistry.java** — Provides synchronized path registration, lookup, update, removal, and defensive listing.
+- **CameraPathSettings.java** — Defines path and keyframe limits, minimum segment time, movement speed, and smoothing.
+- **CameraPathValidation.java** — Returns an immutable list of validation issues.
+- **CameraPathValidator.java** — Checks minimum keyframe count and configured keyframe limits.
+- **CameraPathInterpolation.java** — Selects linear or smooth-step interpolation.
+- **CameraPathSample.java** — Carries an evaluated camera pose and playback position.
+- **CameraPathInterpolator.java** — Interpolates XYZ and shortest-arc yaw/pitch between keyframes.
+- **CameraPathTimelineEntry.java** — Describes one segment's start, movement duration, and hold duration.
+- **CameraPathTimeline.java** — Builds deterministic movement/hold timing from distance and configured speed.
+- **CameraPathPlaybackState.java** — Defines stopped, playing, paused, and completed states.
+- **CameraPathPlaybackSnapshot.java** — Exposes immutable playback state, duration, position, and evaluated pose.
+- **CameraPathPlaybackController.java** — Handles load, play, pause, stop, seek, time advancement, completion, and pose evaluation without moving Minecraft's camera.
+- **CameraPathRecorderState.java** — Defines the manual recording lifecycle.
+- **CameraPathRecorder.java** — Records caller-provided poses with bounded capacity and pause/resume/complete/discard operations.
+- **CameraPathStore.java** — Defines a replaceable path persistence interface.
+- **InMemoryCameraPathStore.java** — Provides synchronized process-local storage with defensive copies.
+- **CameraPathResultCode.java** — Defines stable path operation result identifiers.
+- **CameraPathResult.java** — Carries operation status, result code, message, and optional defensive path copy.
+- **CameraPathSnapshot.java** — Provides immutable registry and playback data for a future UI.
+- **CameraPathService.java** — Coordinates path creation, editing, validation, storage, and playback.
+- **CameraPathReplayAdapter.java** — Exports keyframes into AlphaReplayCore custom replay events and timeline markers.
+- **CameraPaths.java** — Preserves the original nested Point public fields and named-path add/get/list/remove/clear API; adapts legacy points to the expanded model.
+
+CameraPaths preserves the original named-path and nested Point API while adding validated keyframes, configurable limits, timeline construction, linear/smooth-step interpolation, shortest-arc yaw handling, bounded manual recording, playback lifecycle and pose snapshots, an in-memory storage boundary, and an adapter exporting keyframes into AlphaReplayCore custom events and markers. Playback evaluates poses but does not control the Minecraft camera. Automatic sampling, GUI/keybind registration, and durable persistence are not implemented. See the prototype README for details.
