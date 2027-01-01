@@ -7581,3 +7581,53 @@ Created `Prototypes/anticheat-clientside/CPSTestWithHistory/` as a standalone, c
 - The prototype does not install a Forge listener, render a HUD/GUI, register keybinds, persist data, connect to Supabase, or integrate with AlphaClient Core.
 - No rank/permission rules or AlphaLauncher files were changed.
 - Compilation, automated tests, Java 8/Forge compatibility, timing edge cases and in-game behavior have not been verified.
+
+
+### 2027-01-01 — ChatAutocomplete prototype
+
+Created `Prototypes/ChatAutocomplete/` as a standalone local chat autocomplete suggestion engine. It stores raw candidate strings, matches the text before the cursor, ranks suggestions and exposes explicit UI-neutral selection state.
+
+**Java files created**
+
+- **`ChatAutocomplete.java`** — Compatibility facade preserving enabled=true and the original record-management API.
+- **`ChatAutocompleteRecord.java`** — Immutable candidate value, identity, creation timestamp and insertion order.
+- **`ChatAutocompleteRepository.java`** — Storage contract for adding, snapshotting and clearing candidates.
+- **`InMemoryChatAutocompleteRepository.java`** — Synchronized insertion-ordered storage preserving duplicate values.
+- **`ChatAutocompleteMatchMode.java`** — Prefix, word-prefix and contains matching strategies.
+- **`ChatAutocompleteSettings.java`** — Validated matching options and suggestion limits.
+- **`ChatAutocompleteQuery.java`** — Full input and cursor-aware prefix model.
+- **`ChatAutocompleteMatch.java`** — Matched candidate, match offset and relevance score.
+- **`ChatAutocompleteMatcher.java`** — Case-aware matching implementation for the three matching modes.
+- **`ChatAutocompleteRanker.java`** — Deterministic score and insertion-order ranking with a result cap.
+- **`ChatAutocompleteSuggestion.java`** — Immutable UI-facing suggestion data.
+- **`ChatAutocompleteResultCode.java`** — Stable autocomplete outcome codes.
+- **`ChatAutocompleteResult.java`** — Immutable search status, message and suggestions.
+- **`ChatAutocompleteSnapshot.java`** — UI-neutral enabled state, count, suggestions and selected index.
+- **`ChatAutocompleteSelection.java`** — Explicit candidate selection without insertion or sending.
+- **`ChatAutocompleteSession.java`** — Suggestion list and wraparound highlighted-index navigation.
+- **`ChatAutocompleteController.java`** — Open, navigate, select and close suggestion sessions.
+- **`ChatAutocompleteValidator.java`** — Validation boundary for records, queries and settings.
+- **`ChatAutocompleteService.java`** — Record management, matching, ranking, search outcomes and snapshots.
+
+**Implemented behavior**
+
+- Preserved the original facade default `enabled = true` and the public `isEnabled()`, `setEnabled(boolean)`, `addRecord(String)`, `getRecords()` and `clearRecords()` methods.
+- Preserved raw candidate values, duplicate entries and empty strings. Null values remain ignored by the facade, as in the original source.
+- Added prefix, word-prefix and contains matching modes, optional case sensitivity, exact-match suppression, a minimum query length and a maximum suggestion count.
+- Added cursor-aware query data. Matching is performed against the input prefix before the cursor; the service does not rewrite the chat input.
+- Added deterministic ranking based on match position/length and stable insertion order.
+- Added immutable result, suggestion, snapshot and selection models, plus an explicit navigation controller with wraparound movement.
+- Added a repository interface and synchronized in-memory implementation. Candidate storage is process-local only.
+
+**Documentation and source cleanup**
+
+- Added `Prototypes/ChatAutocomplete/README.md` with the full file inventory, matching rules, example usage, preserved behavior and integration boundaries.
+- Updated the central StaffMod README with descriptions of all 19 Java files.
+- Added this detailed changelog entry describing every Java file created.
+- Removed the original `staffops/ideas/ChatAutocomplete.java` after preserving its public methods and default enabled state in the compatibility facade. Original source blob SHA checked before removal.
+
+**Scope and verification**
+
+- Existing `Prototypes/AutoText/` files were inspected and left unchanged. AutoText remains a snippet-management system; ChatAutocomplete is a separate candidate matching and suggestion-navigation system.
+- No Forge chat listener, GUI, keybind, automatic insertion, message sending, command discovery, persistent storage, Supabase, telemetry, AlphaClient Core integration, rank/permission changes or AlphaLauncher changes were added.
+- Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.

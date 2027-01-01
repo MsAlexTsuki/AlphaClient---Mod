@@ -5170,3 +5170,41 @@ Expanded the original CPS result/history foundation into a standalone, caller-dr
 - The original `CPSTestWithHistory.Result` fields, `getCps()`, `addResult` and `getHistory()` API are retained.
 - No Forge listener, GUI, HUD, keybind, persistent storage, Supabase, AlphaClient Core integration, rank/permission changes or AlphaLauncher changes are included.
 - Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
+
+
+## ChatAutocomplete — Local Chat Suggestion Engine
+
+Folder: `Prototypes/ChatAutocomplete/`
+
+A standalone candidate-matching and suggestion-navigation prototype. It is separate from AutoText and does not insert or send chat messages.
+
+**Java files**
+
+- **`ChatAutocomplete.java`** — Compatibility facade preserving enabled=true and the original record-management API.
+- **`ChatAutocompleteRecord.java`** — Immutable candidate value, identity, creation timestamp and insertion order.
+- **`ChatAutocompleteRepository.java`** — Storage contract for adding, snapshotting and clearing candidates.
+- **`InMemoryChatAutocompleteRepository.java`** — Synchronized insertion-ordered storage preserving duplicate values.
+- **`ChatAutocompleteMatchMode.java`** — Prefix, word-prefix and contains matching strategies.
+- **`ChatAutocompleteSettings.java`** — Validated matching options and suggestion limits.
+- **`ChatAutocompleteQuery.java`** — Full input and cursor-aware prefix model.
+- **`ChatAutocompleteMatch.java`** — Matched candidate, match offset and relevance score.
+- **`ChatAutocompleteMatcher.java`** — Case-aware matching implementation for the three matching modes.
+- **`ChatAutocompleteRanker.java`** — Deterministic score and insertion-order ranking with a result cap.
+- **`ChatAutocompleteSuggestion.java`** — Immutable UI-facing suggestion data.
+- **`ChatAutocompleteResultCode.java`** — Stable autocomplete outcome codes.
+- **`ChatAutocompleteResult.java`** — Immutable search status, message and suggestions.
+- **`ChatAutocompleteSnapshot.java`** — UI-neutral enabled state, count, suggestions and selected index.
+- **`ChatAutocompleteSelection.java`** — Explicit candidate selection without insertion or sending.
+- **`ChatAutocompleteSession.java`** — Suggestion list and wraparound highlighted-index navigation.
+- **`ChatAutocompleteController.java`** — Open, navigate, select and close suggestion sessions.
+- **`ChatAutocompleteValidator.java`** — Validation boundary for records, queries and settings.
+- **`ChatAutocompleteService.java`** — Record management, matching, ranking, search outcomes and snapshots.
+
+**Behavior and boundaries**
+
+- Preserves the original `enabled = true` default and the original record-management API.
+- Supports prefix, word-prefix and contains matching, optional case sensitivity, exact-match suppression, minimum query length and a maximum suggestion count.
+- Matches only the text before the supplied cursor position. Candidate values and the actual chat input are not modified.
+- Ranks matches deterministically and exposes explicit selection/navigation models.
+- Uses in-memory storage only. No Forge listener, GUI, keybind, insertion, message sending, server lookup, Supabase or AlphaLauncher integration is included.
+- Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
