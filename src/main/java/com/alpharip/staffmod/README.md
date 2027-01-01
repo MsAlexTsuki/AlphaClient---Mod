@@ -1,6 +1,7 @@
 # Alpha StaffMod Prototype Implementation Guide
 
 ### Recent prototype maintenance
+- Added the `ChatDetectedEventTimers expansion` folder with 16 dedicated `ChatEventTimers*.java` files for manual named countdown management; the existing chat-detection prototype remains separate and unchanged.
 - Moved the SafeLogoutAdvisor prototype into `Kitmap & HCF/HCF/` without changing its 17 Java source files.
 - Reformatted AttackRestrictionSettings and InteractionConfig for readable, explicit settings access.
 - Expanded BlockCounterHud inventory models with section-aware filtering, retained threshold alerts, and snapshots that include bounded history and alerts; the original Forge HUD class was left unchanged.
@@ -22,8 +23,8 @@ The previous repository-root `Prototypes/` directory has been moved into `src/ma
 This document is the implementation checklist for Java prototype source in `src/main/java/com/alpharip/staffmod/Prototypes/` on branch `mod-ideas`.
 
 - Scope inspected: the complete `src/main/java/com/alpharip/staffmod/Prototypes/` tree on `mod-ideas`.
-- Current inventory: **5,271 Java files across 161 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`, counted from the current recursive Git tree.
-- Current branch source inventory: **6,953 Java files** — 5,232 in `Prototypes/`, 1,224 in `staffops/ideas/`, and 458 in `staffops/done/`. No Java files are present directly at the `staffmod/` package root.
+- Current inventory: **5,309 Java files across 162 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`, counted from the current recursive Git tree.
+- Current branch source inventory: **6,988 Java files** — 5,309 in `Prototypes/`, 1,221 in `staffops/ideas/`, and 458 in `staffops/done/`. No Java files are present directly at the `staffmod/` package root.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.

@@ -1,3 +1,37 @@
+
+### ChatDetectedEventTimers expansion — ChatEventTimers manual timer management
+
+Created `Prototypes/ChatDetectedEventTimers expansion/` as an additive manual timer-management expansion. The existing `Prototypes/ChatDetectedEventTimers/` prototype and its chat-driven rule detection implementation were left unchanged.
+
+**Java files created**
+
+- **ChatEventTimers.java** — Compatibility facade retaining the original set, get, active and remove method shapes while delegating storage and countdown behavior to the expanded service.
+- **ChatEventTimersClock.java** — Provides an injectable millisecond clock boundary for deterministic tests and future integrations.
+- **ChatEventTimersController.java** — Exposes UI-neutral operations for a future timer GUI, HUD or keybind adapter without importing Minecraft classes.
+- **ChatEventTimersFormatter.java** — Formats countdowns as MM:SS or HH:MM:SS and adds PAUSED or EXPIRED labels without Minecraft rendering dependencies.
+- **ChatEventTimersRepository.java** — Defines the storage contract for insertion, case-insensitive lookup, removal and immutable timer snapshots.
+- **ChatEventTimersResult.java** — Carries an immutable operation status, readable message and optional affected timer.
+- **ChatEventTimersResultCode.java** — Defines stable result codes for successful operations, missing timers, invalid input, capacity limits and invalid state transitions.
+- **ChatEventTimersService.java** — Coordinates manual timer creation and refresh, lookup, pause/resume, time adjustment, active sorting, expiry cleanup, capacity enforcement and immutable snapshots.
+- **ChatEventTimersSettings.java** — Defines validated maximum timer count, maximum name length and whether expired timers remain visible in storage.
+- **ChatEventTimersSnapshot.java** — Captures an immutable timer collection at one timestamp and derives active and expired subsets.
+- **ChatEventTimersSortOrder.java** — Defines insertion, alphabetical, shortest-remaining and longest-remaining timer-list ordering.
+- **ChatEventTimersState.java** — Defines RUNNING, PAUSED and EXPIRED lifecycle states for manually managed timers.
+- **ChatEventTimersTimer.java** — Immutable timer entity containing its name, start time, original duration, deadline, pause remainder and lifecycle state; provides remaining-time, expiry, pause, resume and adjustment calculations.
+- **ChatEventTimersValidator.java** — Centralizes name, timestamp and duration validation using configured name-length limits.
+- **InMemoryChatEventTimersRepository.java** — Implements synchronized, insertion-ordered, process-local timer storage with Locale.ROOT case-insensitive keys and defensive list snapshots.
+- **SystemChatEventTimersClock.java** — Supplies the default system wall-clock implementation.
+
+**Behavior and scope**
+
+- Added manual creation and refresh of named countdowns, case-insensitive name lookup, retrieval, active-list views and removal.
+- Added pause/resume state transitions and positive or negative time adjustments, with expired-state protection and overflow-safe deadline arithmetic.
+- Added insertion, alphabetical, shortest-remaining and longest-remaining ordering, immutable snapshots, active/expired filtering and configurable expiry retention.
+- Added bounded timer capacity and name-length settings, centralized validation, operation result codes, a formatter and an injectable clock.
+- Added a compatibility facade using the original `ChatEventTimers` method signatures; the original source file was removed only after its blob SHA was recorded.
+- The implementation remains a process-local prototype. It does not add Forge listeners, HUD/GUI/keybind integration, persistent storage, Supabase, telemetry, rank changes, Core integration or AlphaLauncher changes.
+- Compilation, automated tests, Java 8/Forge compatibility and in-game behavior were not verified.
+
 ### 2027-01-01 — Chat and Sign Formatting Cheat Sheet prototype
 
 Created `Prototypes/ChatAndSignFormattingCheatSheet/` as a standalone legacy-formatting reference, catalog search, parser, validation, and preview model.
