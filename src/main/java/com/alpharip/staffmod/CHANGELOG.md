@@ -5,7 +5,7 @@ Created `Prototypes/ChatDetectedEventTimers expansion/` as an additive manual ti
 
 **Java files created**
 
-- **ChatEventTimers.java** — Compatibility facade retaining the original set, get, active and remove method shapes while delegating storage and countdown behavior to the expanded service.
+- **ChatEventTimers.java** — Compatibility facade preserving the original set, get, active and remove method shapes and case-insensitive manual timer map behavior; exposes the separate expansion service.
 - **ChatEventTimersClock.java** — Provides an injectable millisecond clock boundary for deterministic tests and future integrations.
 - **ChatEventTimersController.java** — Exposes UI-neutral operations for a future timer GUI, HUD or keybind adapter without importing Minecraft classes.
 - **ChatEventTimersFormatter.java** — Formats countdowns as MM:SS or HH:MM:SS and adds PAUSED or EXPIRED labels without Minecraft rendering dependencies.
@@ -28,7 +28,8 @@ Created `Prototypes/ChatDetectedEventTimers expansion/` as an additive manual ti
 - Added pause/resume state transitions and positive or negative time adjustments, with expired-state protection and overflow-safe deadline arithmetic.
 - Added insertion, alphabetical, shortest-remaining and longest-remaining ordering, immutable snapshots, active/expired filtering and configurable expiry retention.
 - Added bounded timer capacity and name-length settings, centralized validation, operation result codes, a formatter and an injectable clock.
-- Added a compatibility facade using the original `ChatEventTimers` method signatures; the original source file was removed only after its blob SHA was recorded.
+- Preserved the original `ChatEventTimers` method signatures and public timer fields in a compatibility facade; its manual timer map remains independent from the new expansion service.
+- Removed the original `staffops/ideas/ChatEventTimers.java` only after recording its source blob SHA: `86e5a401befef1a7714b128852148ee8ea5698c8`.
 - The implementation remains a process-local prototype. It does not add Forge listeners, HUD/GUI/keybind integration, persistent storage, Supabase, telemetry, rank changes, Core integration or AlphaLauncher changes.
 - Compilation, automated tests, Java 8/Forge compatibility and in-game behavior were not verified.
 

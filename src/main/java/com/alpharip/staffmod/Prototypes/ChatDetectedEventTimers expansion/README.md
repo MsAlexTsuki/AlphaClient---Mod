@@ -8,7 +8,7 @@ The original idea source is `staffops/ideas/ChatEventTimers.java`. Its public op
 
 ## Java file inventory
 
-- **ChatEventTimers.java** — Compatibility facade retaining the original set, get, active and remove method shapes while delegating storage and countdown behavior to the expanded service.
+- **ChatEventTimers.java** — Compatibility facade preserving the original set, get, active and remove method shapes and case-insensitive manual timer map behavior; exposes the separate expansion service.
 - **ChatEventTimersClock.java** — Provides an injectable millisecond clock boundary for deterministic tests and future integrations.
 - **ChatEventTimersController.java** — Exposes UI-neutral operations for a future timer GUI, HUD or keybind adapter without importing Minecraft classes.
 - **ChatEventTimersFormatter.java** — Formats countdowns as MM:SS or HH:MM:SS and adds PAUSED or EXPIRED labels without Minecraft rendering dependencies.
@@ -52,7 +52,7 @@ This expansion is the manual-management side: callers explicitly start, pause, r
 4. Use `listActive()` or `snapshot()` to retrieve read-only views.
 5. Use `remove(name)` or `cleanupExpired()` to remove timers.
 
-The compatibility facade `ChatEventTimers` keeps the original `set(name, now, duration)`, `get(name)`, `active(now)` and `remove(name)` method signatures. It also exposes `getService()` for expanded operations.
+The compatibility facade `ChatEventTimers` keeps the original `set(name, now, duration)`, `get(name)`, `active(now)` and `remove(name)` method signatures. It also exposes `getService()` for expanded operations. The compatibility facade maintains its original independent manual timer collection; the expanded service is a separate API.
 
 ## Boundaries and verification
 
