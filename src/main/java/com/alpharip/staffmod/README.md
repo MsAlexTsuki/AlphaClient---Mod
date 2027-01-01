@@ -1282,7 +1282,7 @@ The following work is still outstanding. It is not represented as already implem
 
 ## Sibling module directory inventory
 
-The following counts are taken from the current `mod-ideas` Git tree. There are **63 top-level sibling directories** inside `Prototypes/`; **62 contain Java source files** and `Donator Modules/` currently contains no Java source file. The counts do not imply that any folder is a complete or tested feature.
+The following counts are taken from the current `mod-ideas` Git tree. There are **63 top-level sibling directories** inside `Prototypes/`; all 63 contain Java source files, including the `Donator Modules/` collection. The counts do not imply that any folder is a complete or tested feature.
 
 | Sibling folder | Java files |
 |---|---:|
@@ -1319,7 +1319,7 @@ The following counts are taken from the current `mod-ideas` Git tree. There are 
 | `Combo/` | 2 |
 | `kitmap & HCF/` | 2 |
 | `Customization/` | 33 |
-| `Donator Modules/` | 0 |
+| `Donator Modules/` | 18 |
 | `gui/` | 1 |
 | `hitbox/` | 4 |
 | `Indicators/` | 7 |

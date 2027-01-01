@@ -1,5 +1,13 @@
 # AlphaClient — Branch Changelog
 
+### 2027-01-01 — Donator module organization
+
+- Moved the complete `EnchantGlintTuner/` prototype into `Prototypes/Donator Modules/EnchantGlintTuner/`.
+- Relocated all 18 Java files and the prototype README without changing their contents.
+- Updated the central StaffMod README and prototype inventory to show the new Donator Modules location.
+- The total prototype Java-file count remains 5,040 and the first-level prototype directory count remains 152.
+- This was a folder-organization change only; compilation and runtime behavior were not tested.
+
 ### 2027-01-01 — KitMap & HCF prototype organization
 
 - Moved the `Cooldowns/` prototype into `Prototypes/kitmap & HCF/HCF/Cooldowns/` as requested.
@@ -1261,8 +1269,7 @@ Current first-level directory inventory under `Prototypes/`. Each count includes
 - `DataBoundaryViewer/` — 20 Java files
 - `DateDisplayHud/` — 20 Java files
 - `DateTimeHud/` — 20 Java files
-- `Donator Modules/` — 0 Java files
-- `EnchantGlintTuner/` — 18 Java files
+- `Donator Modules/` — 18 Java files (includes `EnchantGlintTuner/`)
 - `EnemyPearlThrownAlert/` — 17 Java files
 - `FishingBiteAlarm/` — 8 Java files
 - `gui/` — 1 Java files
