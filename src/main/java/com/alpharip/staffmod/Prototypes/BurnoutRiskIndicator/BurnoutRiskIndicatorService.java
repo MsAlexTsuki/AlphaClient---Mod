@@ -39,8 +39,10 @@ public final class BurnoutRiskIndicatorService {
     public WellbeingConsent revokeConsent(BurnoutSubject subject, String requesterId) {
         requireWrite(requesterId, subject);
         WellbeingConsent revoked = consent.revoke(subject, clock.now());
-        observations.deleteBefore(Long.MAX_VALUE);
-        // Re-add nothing: this local prototype removes all collected observations on revocation.
+        observations.deleteBySubject(subject);
+        checkIns.deleteBySubject(subject);
+        // Remove prior assessment snapshots for this subject as well.
+        assessmentService.deleteSubjectHistory(subject);
         return revoked;
     }
 

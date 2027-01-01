@@ -83,9 +83,10 @@ The default thresholds are configurable reference values, not medical or employm
 ## Privacy and safety rules
 
 - Subjects are represented by pseudonymous internal IDs; do not use display names as IDs.
-- Consent is explicit and revocable. Revocation in this prototype removes the subject's stored observations.
+- Consent is explicit and revocable. Revocation removes that subject's observations, check-ins and prior assessment snapshots from the local repositories.
 - Access is delegated to `BurnoutAccessAuthorizer`; the default implementation denies all access.
 - Personal dashboards require an affirmative read authorization.
+- Revocation is subject-scoped; it never deletes another subject's records.
 - Aggregate reports require a cohort of at least five and never include individual identifiers.
 - Individual exports, manager alerts, public leaderboards, staff ranking and disciplinary workflows are intentionally absent.
 - No medical diagnosis, treatment recommendation or mental-health inference is made.

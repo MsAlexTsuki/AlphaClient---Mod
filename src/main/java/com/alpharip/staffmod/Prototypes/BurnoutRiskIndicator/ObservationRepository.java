@@ -8,4 +8,5 @@ public interface ObservationRepository {
     List<BurnoutObservation> findBySubject(BurnoutSubject subject);
     List<BurnoutObservation> findAll();
     int deleteBefore(long cutoff);
+    int deleteBySubject(BurnoutSubject subject);
 }

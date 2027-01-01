@@ -12,11 +12,13 @@ public final class RiskThresholdValidator {
             errors.add("Thresholds are required.");
             return Collections.unmodifiableList(errors);
         }
-        if (value.getWeeklyHours() <= 0 || value.getConsecutiveDays() <= 0
-                || value.getNightShifts() <= 0 || value.getMissedBreaks() <= 0) {
+        if (!finitePositive(value.getWeeklyHours()) || !finitePositive(value.getConsecutiveDays())
+                || !finitePositive(value.getNightShifts()) || !finitePositive(value.getMissedBreaks())) {
             errors.add("All workload thresholds must be positive.");
         }
-        if (value.getModerateScore() < 0 || value.getHighScore() > 100
+        if (Double.isNaN(value.getModerateScore()) || Double.isInfinite(value.getModerateScore())
+                || Double.isNaN(value.getHighScore()) || Double.isInfinite(value.getHighScore())
+                || value.getModerateScore() < 0 || value.getHighScore() > 100
                 || value.getModerateScore() >= value.getHighScore()) {
             errors.add("Risk score thresholds must satisfy 0 <= moderate < high <= 100.");
         }
@@ -25,5 +27,9 @@ public final class RiskThresholdValidator {
             errors.add("Minimum distinct signal count is out of range.");
         }
         return Collections.unmodifiableList(errors);
+    }
+
+    private boolean finitePositive(double value) {
+        return value > 0.0D && !Double.isNaN(value) && !Double.isInfinite(value);
     }
 }

@@ -35,4 +35,17 @@ public final class InMemoryRiskAssessmentRepository implements RiskAssessmentRep
         }
         return removed;
     }
+
+    @Override public synchronized int deleteBySubject(BurnoutSubject subject) {
+        if (subject == null) throw new IllegalArgumentException("Subject is required.");
+        int removed = 0;
+        Iterator<RiskAssessment> iterator = values.iterator();
+        while (iterator.hasNext()) {
+            if (iterator.next().getSubject().equals(subject)) {
+                iterator.remove();
+                removed++;
+            }
+        }
+        return removed;
+    }
 }

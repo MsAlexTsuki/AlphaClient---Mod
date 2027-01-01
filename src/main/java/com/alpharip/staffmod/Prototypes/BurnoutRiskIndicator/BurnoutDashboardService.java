@@ -26,7 +26,10 @@ public final class BurnoutDashboardService {
         List<RiskAssessment> history = assessments.findBySubject(subject);
         if (history.isEmpty()) return new BurnoutDashboardSnapshot(null, null,
                 java.util.Collections.<BurnoutRecommendation>emptyList());
-        RiskAssessment latest = history.get(history.size() - 1);
+        RiskAssessment latest = history.get(0);
+        for (RiskAssessment candidate : history) {
+            if (candidate.getAssessedAt() > latest.getAssessedAt()) latest = candidate;
+        }
         return new BurnoutDashboardSnapshot(latest, trends.analyze(history),
                 recommendations.recommend(latest));
     }

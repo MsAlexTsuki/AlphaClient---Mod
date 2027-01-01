@@ -10,6 +10,7 @@ public final class InMemoryCheckInRepository implements CheckInRepository {
     private final List<WellbeingCheckIn> values = new ArrayList<WellbeingCheckIn>();
 
     @Override public synchronized boolean add(WellbeingCheckIn value) {
+        if (value == null) throw new IllegalArgumentException("Check-in is required.");
         for (WellbeingCheckIn existing : values) if (existing.getId().equals(value.getId())) return false;
         values.add(value);
         return true;
@@ -26,6 +27,19 @@ public final class InMemoryCheckInRepository implements CheckInRepository {
         Iterator<WellbeingCheckIn> iterator = values.iterator();
         while (iterator.hasNext()) {
             if (iterator.next().getCreatedAt() < cutoff) {
+                iterator.remove();
+                removed++;
+            }
+        }
+        return removed;
+    }
+
+    @Override public synchronized int deleteBySubject(BurnoutSubject subject) {
+        if (subject == null) throw new IllegalArgumentException("Subject is required.");
+        int removed = 0;
+        Iterator<WellbeingCheckIn> iterator = values.iterator();
+        while (iterator.hasNext()) {
+            if (iterator.next().getSubject().equals(subject)) {
                 iterator.remove();
                 removed++;
             }

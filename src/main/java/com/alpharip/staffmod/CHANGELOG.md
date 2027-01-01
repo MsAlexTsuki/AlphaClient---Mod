@@ -7080,7 +7080,7 @@ Repositories are in-memory only. No durable database, Supabase, network API, UI,
 - **AssessmentPeriod.java** — Added an inclusive start/end interval model.
 - **BurnoutAccessAuthorizer.java** — Added trusted host authorization contracts for personal data and aggregate reports.
 - **BurnoutClock.java** — Added an injectable time abstraction.
-- **BurnoutDashboardService.java** — Added authorization-gated personal dashboard retrieval.
+- **BurnoutDashboardService.java** — Added authorization-gated personal dashboard retrieval and selects the latest assessment by timestamp rather than relying on insertion order.
 - **BurnoutDashboardSnapshot.java** — Added a UI-neutral personal dashboard snapshot with latest assessment, trend and recommendations.
 - **BurnoutDiagnostics.java** — Added read-only diagnostics for settings, access defaults, storage durability and missing integrations.
 - **BurnoutObservation.java** — Added immutable numeric signal observations with ID, pseudonymous subject, provenance and timestamp validation.
@@ -7088,14 +7088,14 @@ Repositories are in-memory only. No durable database, Supabase, network API, UI,
 - **BurnoutRiskIndicator.java** — Preserved the original class exactly, including its original package, enabled state, record list, null/blank filtering, defensive-copy getter and clear method.
 - **BurnoutRiskIndicatorController.java** — Added application-facing methods for consent management, recording, assessment and personal dashboard operations.
 - **BurnoutRiskIndicatorModule.java** — Added a composition root that wires local repositories, scoring, dashboard, aggregation, retention and diagnostics.
-- **BurnoutRiskIndicatorService.java** — Added the main consent- and authorization-gated facade for opt-in/out, observations, check-ins and assessments.
+- **BurnoutRiskIndicatorService.java** — Added the main consent- and authorization-gated facade for opt-in/out, observations, check-ins and assessments. Revocation removes only that subject's observations, check-ins and assessment history.
 - **BurnoutScoreCalculator.java** — Added deterministic factor scoring, a weighted arithmetic mean, insufficient-data gating and explanatory factor output.
 - **BurnoutSettings.java** — Added grouped module enablement, thresholds, retention and cohort-size settings.
 - **BurnoutSettingsValidator.java** — Added complete module-settings validation.
 - **BurnoutSignalSource.java** — Added provenance labels for self-report, manual entry and future adapters.
 - **BurnoutSignalType.java** — Added five structured signals: weekly hours, consecutive days, night shifts, missed breaks and self-reported stress.
 - **BurnoutSubject.java** — Added a value object for pseudonymous subject IDs with validation, equality and hash-code behavior.
-- **CheckInRepository.java** — Added the check-in persistence and retention contract.
+- **CheckInRepository.java** — Added the check-in persistence, retention and subject-scoped deletion contract.
 - **ConsentService.java** — Added local grant, revoke, lookup and active-consent checks.
 - **ConsentStatus.java** — Added explicit NOT_GIVEN, ACTIVE and REVOKED consent states.
 - **DataRetentionPolicy.java** — Added validated retention duration and cutoff calculation.
@@ -7106,12 +7106,12 @@ Repositories are in-memory only. No durable database, Supabase, network API, UI,
 - **InMemoryRiskAssessmentRepository.java** — Added synchronized process-local assessment history and subject-scoped snapshots.
 - **ObservationQuery.java** — Added time-range and optional signal-type query parameters.
 - **ObservationQueryService.java** — Added chronological filtering for one subject without exposing mutable storage.
-- **ObservationRepository.java** — Added the observation persistence contract, including subject lookup, snapshots and retention deletion.
+- **ObservationRepository.java** — Added the observation persistence contract, including subject lookup, snapshots, retention deletion and subject-scoped deletion on consent revocation.
 - **ObservationValidation.java** — Added an immutable validation-result container.
 - **ObservationValidator.java** — Added signal-aware observation checks, including the 1-5 self-report bound.
 - **RecommendationEngine.java** — Added rule-based suggestions for workload hours, consecutive shifts, night rotations, missed breaks and optional self-report signals.
 - **RiskAssessment.java** — Added immutable assessment snapshots containing score, band, factors, evidence count and timestamp.
-- **RiskAssessmentRepository.java** — Added the assessment-history storage contract and retention operation.
+- **RiskAssessmentRepository.java** — Added the assessment-history storage contract, retention operation and subject-scoped deletion.
 - **RiskAssessmentService.java** — Added consent-gated assessment calculation and persistence.
 - **RiskBand.java** — Added LOW, MODERATE, HIGH and INSUFFICIENT_DATA states.
 - **RiskFactor.java** — Added a per-signal score and human-readable explanation.

@@ -24,6 +24,9 @@ public final class BurnoutRiskIndicatorModule {
                                       BurnoutClock clock) {
         java.util.List<String> errors = new BurnoutSettingsValidator().validate(settings);
         if (!errors.isEmpty()) throw new IllegalArgumentException(errors.toString());
+        if (authorizer == null || clock == null) {
+            throw new IllegalArgumentException("Authorizer and clock are required.");
+        }
         this.settings = settings;
         this.authorizer = authorizer;
         this.consent = new ConsentService();

@@ -8,4 +8,5 @@ public interface RiskAssessmentRepository {
     List<RiskAssessment> findBySubject(BurnoutSubject subject);
     List<RiskAssessment> findAll();
     int deleteBefore(long cutoff);
+    int deleteBySubject(BurnoutSubject subject);
 }

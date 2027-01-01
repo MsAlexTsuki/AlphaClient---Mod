@@ -22,6 +22,10 @@ public final class RiskAssessmentService {
         this.clock = clock;
     }
 
+    public int deleteSubjectHistory(BurnoutSubject subject) {
+        return assessments.deleteBySubject(subject);
+    }
+
     public RiskAssessment assess(BurnoutSubject subject, AssessmentPeriod period) {
         if (!consent.hasActiveConsent(subject)) {
             throw new SecurityException("Active wellbeing consent is required.");

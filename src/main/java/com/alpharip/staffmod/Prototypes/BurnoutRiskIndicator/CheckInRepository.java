@@ -7,4 +7,5 @@ public interface CheckInRepository {
     boolean add(WellbeingCheckIn checkIn);
     List<WellbeingCheckIn> findBySubject(BurnoutSubject subject);
     int deleteBefore(long cutoff);
+    int deleteBySubject(BurnoutSubject subject);
 }
