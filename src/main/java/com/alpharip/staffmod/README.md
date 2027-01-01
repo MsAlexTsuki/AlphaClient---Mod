@@ -297,7 +297,7 @@ Folder: `Combo/`
 
 ## Cooldowns
 
-Folder: `Cooldowns/`
+Folder: `kitmap & HCF/HCF/Cooldowns/`
 
 - **Cooldowns.java** — Provides shared deadline-based cooldown tracking (start, remaining, ready/active, cancel, expiry cleanup). Verify clock handling, identifier uniqueness, cleanup, and behavior after world/server changes; do not let it overwrite unrelated cooldown keys.
 - **enderpearl/PearlCooldown.java** — Holds pearl cooldown settings, option/record helpers, and remaining-time calculations. Connect it to actual pearl throw events and the correct HUD/menu display; define whether the timer is client-estimated or server-confirmed and avoid presenting estimates as authoritative.
@@ -1317,7 +1317,7 @@ The following counts are taken from the current `mod-ideas` Git tree. There are 
 | `ChestItemTotal/` | 9 |
 | `Clutch/` | 4 |
 | `Combo/` | 2 |
-| `Cooldowns/` | 2 |
+| `kitmap & HCF/` | 2 |
 | `Customization/` | 33 |
 | `Donator Modules/` | 0 |
 | `gui/` | 1 |
@@ -1802,7 +1802,7 @@ This manifest is retained as a historical snapshot and is not the current branch
 - `ComboBreakerConfig.java`
 - `ComboBreakerCue.java`
 
-### `Cooldowns/`
+### `kitmap & HCF/HCF/Cooldowns/`
 
 - `Cooldowns.java`
 - `PearlCooldown.java`

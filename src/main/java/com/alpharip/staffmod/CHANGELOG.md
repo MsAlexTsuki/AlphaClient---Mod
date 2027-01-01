@@ -1,5 +1,13 @@
 # AlphaClient — Branch Changelog
 
+### 2027-01-01 — KitMap & HCF prototype organization
+
+- Moved the `Cooldowns/` prototype into `Prototypes/kitmap & HCF/HCF/Cooldowns/` as requested.
+- Preserved both Java files and their original Git blob contents; no Java implementation was edited.
+- Updated the central StaffMod README and current prototype inventory to show the new KitMap & HCF → HCF location.
+- The total prototype Java-file count remains 5,040; the first-level prototype directory count remains 152.
+- This was a folder-organization change only; compilation and runtime behavior were not tested.
+
 ### 2027-01-01 — Client-side anticheat prototype organization
 
 - Moved `Combo Analysis/` and `Target/` from `Prototypes/Analystics/` into `Prototypes/anticheat-clientside/` without changing their contents.
@@ -1243,7 +1251,7 @@ Current first-level directory inventory under `Prototypes/`. Each count includes
 - `ChunkBorders/` — 8 Java files
 - `Clutch/` — 4 Java files
 - `Combo/` — 2 Java files
-- `Cooldowns/` — 2 Java files
+- `kitmap & HCF/` — 2 Java files
 - `CraftabilityTooltip/` — 16 Java files
 - `Customization/` — 33 Java files
 - `DailyBestKillStreak/` — 28 Java files
@@ -2144,7 +2152,7 @@ The following entries fill feature-level documentation gaps found when comparing
 ### 2026-11-06
 
 #### Shared Cooldowns Core
-- Added a lightweight shared cooldown registry under `Prototypes/Cooldowns/`.
+- Added a lightweight shared cooldown registry under `Prototypes/kitmap & HCF/HCF/Cooldowns/`.
 - Added named cooldown start/refresh, remaining-time queries, ready/active checks, cancellation, expired-entry cleanup, immutable deadline snapshots, and clear operations.
 - Cooldown IDs are validated, durations are non-negative, and deadline addition is protected against positive overflow.
 - Added a separate Ender Pearl cooldown foundation with configurable duration, start/refresh, remaining-time, ready/reset, options, and legacy record/search methods.
