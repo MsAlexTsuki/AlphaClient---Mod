@@ -7528,3 +7528,56 @@ Created `Prototypes/CameraPaths/` as an expanded camera keyframe and playback mo
 - No rank or permission rules were changed.
 - Compilation, automated tests, Java 8/Forge compatibility, runtime replay integration, and in-game camera behavior have not been verified.
 - Updated inventory: 5,149 prototype Java files across 156 top-level prototype folders, 1,229 remaining idea Java files, 458 completed idea Java files, and 6,836 Java files total.
+
+
+### 2027-01-01 — CPSTestWithHistory prototype
+
+Created `Prototypes/anticheat-clientside/CPSTestWithHistory/` as a standalone, caller-driven timed CPS test and result-history workflow.
+
+**Java files created**
+
+- **`CPSTestWithHistory.java`** — Compatibility facade retaining the original Result fields, CPS calculation, addResult and defensive getHistory methods, while exposing the expanded service.
+- **`CpsTestClock.java`** — Injectable time-source contract used to make test timing deterministic in future tests.
+- **`SystemCpsTestClock.java`** — Default system clock implementation for elapsed-time measurement.
+- **`CpsTestState.java`** — Defines IDLE, RUNNING, COMPLETED and CANCELLED test lifecycle states.
+- **`CpsTestResultCode.java`** — Defines stable operation and validation codes for CPS test feedback.
+- **`CpsTestSettings.java`** — Validates and stores maximum test duration, click count and bounded history capacity.
+- **`CpsTestValidation.java`** — Immutable validation outcome containing validity, result code and diagnostic message.
+- **`CpsTestValidator.java`** — Validates settings, positive durations, maximum duration and click-count limits.
+- **`CpsTestSession.java`** — Tracks one active test, its start/end timestamps, click count and lifecycle transitions.
+- **`CpsTestResult.java`** — Immutable completed result containing session identity, timestamps, duration, clicks and calculated CPS.
+- **`CpsTestHistory.java`** — Defines replaceable add, snapshot and clear operations for completed test history.
+- **`InMemoryCpsTestHistory.java`** — Provides synchronized, bounded, newest-first process-local result history.
+- **`CpsTestStatistics.java`** — Stores test count, total clicks, arithmetic average CPS, best CPS and lowest CPS.
+- **`CpsTestStatisticsCalculator.java`** — Calculates descriptive history statistics from completed results.
+- **`CpsTestSnapshot.java`** — Provides immutable current-test and history data for a future UI.
+- **`CpsTestOperationResult.java`** — Carries operation success, stable result code, diagnostic text and optional completed result.
+- **`CpsTestService.java`** — Coordinates test start, click recording, finish/cancel, validation, snapshots and bounded history.
+- **`CpsTestHistoryQuery.java`** — Defines minimum/maximum CPS filters and a result-count limit.
+- **`CpsTestHistoryFilter.java`** — Filters newest-first history snapshots without mutating stored history.
+- **`CpsTestReportFormatter.java`** — Formats individual results and aggregate history into locale-stable plain-text reports.
+- **`CpsTestInputAdapter.java`** — Defines the caller-driven boundary for forwarding accepted mouse clicks into the service.
+
+**Implemented behavior**
+
+- Added explicit start, click-recording, finish and cancel operations for one active test.
+- Calculated CPS from the accepted click count and exact elapsed milliseconds.
+- Added configurable maximum duration, maximum click count and bounded history capacity.
+- Added immutable completed results, operation outcomes, validation messages and UI-neutral snapshots.
+- Added newest-first process-local history, CPS-range filtering, aggregate average/best/lowest statistics and plain-text reports.
+- Added an injectable clock boundary for deterministic timing tests and a caller-driven input adapter. The adapter does not register Minecraft input events.
+- Preserved the original nested `Result` public fields, `getCps()`, `addResult` and defensive `getHistory()` methods in the compatibility facade.
+
+**Documentation and source cleanup**
+
+- Added `Prototypes/anticheat-clientside/CPSTestWithHistory/README.md` with the full file inventory, workflow, formula, example, boundaries and verification status.
+- Updated the central StaffMod README with descriptions of all 21 Java files.
+- Added this detailed changelog entry describing every Java file created.
+- Removed the original `staffops/ideas/CPSTestWithHistory.java` after retaining its public result data shape and history API in the compatibility facade. The original source blob SHA was checked before removal.
+
+**Scope and verification**
+
+- Existing CPSMod, AverageCombatCps, ClickAnalyzer, ClickIntervalAnalyzer, ClickRhythmAnalyzer and other click-related modules were not modified.
+- The prototype does not install a Forge listener, render a HUD/GUI, register keybinds, persist data, connect to Supabase, or integrate with AlphaClient Core.
+- No rank/permission rules or AlphaLauncher files were changed.
+- Compilation, automated tests, Java 8/Forge compatibility, timing edge cases and in-game behavior have not been verified.

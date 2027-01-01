@@ -22,8 +22,8 @@ The previous repository-root `Prototypes/` directory has been moved into `src/ma
 This document is the implementation checklist for Java prototype source in `src/main/java/com/alpharip/staffmod/Prototypes/` on branch `mod-ideas`.
 
 - Scope inspected: the complete `src/main/java/com/alpharip/staffmod/Prototypes/` tree on `mod-ideas`.
-- Current inventory: **5,149 Java files across 156 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`, counted from the current recursive Git tree.
-- Current branch source inventory: **6,836 Java files** — 5,149 in `Prototypes/`, 1,229 in `staffops/ideas/`, and 458 in `staffops/done/`. No Java files are present directly at the `staffmod/` package root.
+- Current inventory: **5,189 Java files across 157 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`, counted from the current recursive Git tree.
+- Current branch source inventory: **6,874 Java files** — 5,189 in `Prototypes/`, 1,227 in `staffops/ideas/`, and 458 in `staffops/done/`. No Java files are present directly at the `staffmod/` package root.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -5129,3 +5129,44 @@ Folder: `Prototypes/ChatAndSignFormattingCheatSheet/`
 - **ChatAndSignFormattingCheatSheet.java** — Preserves the original public enabled and searchQuery fields and exposes the expanded service and chat/sign context descriptions.
 
 The prototype provides a searchable reference for the 16 legacy colors, five style codes, and reset code, plus a parser and UI-neutral preview model. The canonical prefix is `§`; optional `&` parsing is disabled by default. It does not send chat, edit signs, install a GUI or Forge hook, or verify server acceptance. Existing ColorCodePreview and PerPlayerChatColors were not modified. See the prototype README for the full workflow and verification boundaries.
+
+
+## CPSTestWithHistory — Timed CPS Test and Result History
+
+Folder: `Prototypes/anticheat-clientside/CPSTestWithHistory/`
+
+Expanded the original CPS result/history foundation into a standalone, caller-driven timed test workflow. The prototype does not replace or modify the existing CPSMod HUD, AverageCombatCps, ClickAnalyzer or other click-analysis modules.
+
+**Java files**
+
+- **`CPSTestWithHistory.java`** — Compatibility facade retaining the original Result fields, CPS calculation, addResult and defensive getHistory methods, while exposing the expanded service.
+- **`CpsTestClock.java`** — Injectable time-source contract used to make test timing deterministic in future tests.
+- **`SystemCpsTestClock.java`** — Default system clock implementation for elapsed-time measurement.
+- **`CpsTestState.java`** — Defines IDLE, RUNNING, COMPLETED and CANCELLED test lifecycle states.
+- **`CpsTestResultCode.java`** — Defines stable operation and validation codes for CPS test feedback.
+- **`CpsTestSettings.java`** — Validates and stores maximum test duration, click count and bounded history capacity.
+- **`CpsTestValidation.java`** — Immutable validation outcome containing validity, result code and diagnostic message.
+- **`CpsTestValidator.java`** — Validates settings, positive durations, maximum duration and click-count limits.
+- **`CpsTestSession.java`** — Tracks one active test, its start/end timestamps, click count and lifecycle transitions.
+- **`CpsTestResult.java`** — Immutable completed result containing session identity, timestamps, duration, clicks and calculated CPS.
+- **`CpsTestHistory.java`** — Defines replaceable add, snapshot and clear operations for completed test history.
+- **`InMemoryCpsTestHistory.java`** — Provides synchronized, bounded, newest-first process-local result history.
+- **`CpsTestStatistics.java`** — Stores test count, total clicks, arithmetic average CPS, best CPS and lowest CPS.
+- **`CpsTestStatisticsCalculator.java`** — Calculates descriptive history statistics from completed results.
+- **`CpsTestSnapshot.java`** — Provides immutable current-test and history data for a future UI.
+- **`CpsTestOperationResult.java`** — Carries operation success, stable result code, diagnostic text and optional completed result.
+- **`CpsTestService.java`** — Coordinates test start, click recording, finish/cancel, validation, snapshots and bounded history.
+- **`CpsTestHistoryQuery.java`** — Defines minimum/maximum CPS filters and a result-count limit.
+- **`CpsTestHistoryFilter.java`** — Filters newest-first history snapshots without mutating stored history.
+- **`CpsTestReportFormatter.java`** — Formats individual results and aggregate history into locale-stable plain-text reports.
+- **`CpsTestInputAdapter.java`** — Defines the caller-driven boundary for forwarding accepted mouse clicks into the service.
+
+**Workflow and boundaries**
+
+- A test is explicitly started, receives click events through `CpsTestInputAdapter`, and is explicitly finished or cancelled.
+- Completed results are validated and stored newest-first in a bounded in-memory history. Cancelled tests are not added as completed results.
+- CPS is calculated as clicks × 1000 / elapsed milliseconds. History statistics include arithmetic average, best and lowest CPS, plus total clicks.
+- History can be filtered by CPS range and result limit. Immutable snapshots and plain-text reports are provided for a future UI.
+- The original `CPSTestWithHistory.Result` fields, `getCps()`, `addResult` and `getHistory()` API are retained.
+- No Forge listener, GUI, HUD, keybind, persistent storage, Supabase, AlphaClient Core integration, rank/permission changes or AlphaLauncher changes are included.
+- Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
