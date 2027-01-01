@@ -7688,3 +7688,58 @@ Created `Prototypes/ChatBeacon/` as a standalone chat-coordinate parsing and loc
 - No Forge chat listener, clickable chat component, map or beacon renderer, automatic player-position lookup, world/dimension identity, server-specific format handling, persistent storage, Supabase, multiplayer synchronization, rank/permission changes, AlphaClient Core integration or AlphaLauncher changes were added.
 - Capture of multiple matches is not transactional: if the storage limit is reached, earlier successful additions remain stored and are returned in the result.
 - Compilation, automated tests, Java 8/Forge compatibility, parser edge cases and in-game behavior have not been verified.
+
+### 2027-01-01 — ChatClipboardHistory prototype
+
+Created `Prototypes/ChatClipboardHistory/` as an explicit-input, local clipboard-history prototype. The implementation separates capture requests, immutable history entries, privacy processing, repository storage, search, sorting, navigation and export formatting.
+
+**Java files created**
+
+- **`ClipboardHistoryEntry.java`** — Immutable copied-text record with ID, source label and capture timestamp.
+- **`ClipboardCaptureRequest.java`** — Explicit caller-supplied capture request; does not access the operating-system clipboard.
+- **`ClipboardCaptureStatus.java`** — Stable result codes for disabled, invalid, duplicate, oversized and successful captures.
+- **`ClipboardCaptureResult.java`** — Immutable capture status, diagnostic message and optional stored entry.
+- **`ClipboardHistorySettings.java`** — Immutable enable, retention, entry-size, search-limit and privacy settings.
+- **`ClipboardHistorySettingsValidation.java`** — Immutable settings validation report.
+- **`ClipboardHistorySettingsValidator.java`** — Validates retention, entry-length and search-result bounds.
+- **`ClipboardHistoryRepository.java`** — Storage contract for adding, looking up, listing, removing and clearing entries.
+- **`InMemoryClipboardHistoryRepository.java`** — Synchronized insertion-ordered repository with defensive snapshots.
+- **`ClipboardContentSanitizer.java`** — Pluggable text-sanitization contract.
+- **`DefaultClipboardContentSanitizer.java`** — Best-effort redaction of labelled secrets, email addresses and IPv4-looking values.
+- **`ClipboardHistoryQuery.java`** — Search criteria including case sensitivity, source-label search and result limit.
+- **`ClipboardHistoryMatch.java`** — Matched entry plus an indicator of whether the source label matched.
+- **`ClipboardHistorySearchService.java`** — Newest-first bounded text search that leaves stored values unchanged.
+- **`ClipboardHistorySortOrder.java`** — Newest-first, oldest-first and alphabetical display-order options.
+- **`ClipboardHistorySorter.java`** — Deterministic sorting of defensive list copies.
+- **`ClipboardHistorySnapshot.java`** — Immutable UI-neutral snapshot with enabled state, count and entries.
+- **`ClipboardHistorySelection.java`** — Explicit entry-selection result; does not write to the system clipboard.
+- **`ClipboardHistoryController.java`** — UI-neutral index selection and wraparound navigation for a future history view.
+- **`ClipboardHistoryExportFormatter.java`** — Formats selected entries as timestamped plain text for caller-controlled export.
+- **`ChatClipboardHistoryService.java`** — Coordinates explicit capture, redaction, deduplication, bounded retention, search and entry management.
+- **`ClipboardHistory.java`** — Service-oriented prototype entry point that exposes the history service.
+
+**Implemented behavior**
+
+- Added a caller-driven capture API. The service accepts a `ClipboardCaptureRequest`; it does not inspect or monitor the operating-system clipboard.
+- Added configurable enable state, whitespace trimming, consecutive duplicate suppression, source-label retention, best-effort sensitive-value redaction, maximum entry size, bounded history capacity and maximum search results.
+- Added capture outcomes for disabled state, invalid input, empty input, duplicates, oversized entries, repository rejection and successful capture.
+- Added synchronized in-memory storage, defensive snapshots, ID lookup, removal and clearing.
+- Added newest-first bounded text search, optional source-label matching, case-sensitive or case-insensitive matching, and deterministic newest/oldest/alphabetical sorting.
+- Added UI-neutral selection and wraparound navigation models.
+- Added timestamped plain-text export formatting. Formatting does not itself write to a clipboard or file.
+- Default privacy processing redacts common labelled secret values, email addresses and IPv4-looking strings. This is heuristic redaction and must not be treated as a security boundary.
+
+**Documentation and source cleanup**
+
+- Added `Prototypes/ChatClipboardHistory/README.md` with the full file inventory, capture contract, privacy behavior, examples, storage model and integration boundaries.
+- Updated the central StaffMod README with descriptions of all 22 Java files.
+- Added this detailed changelog entry describing every Java file created.
+- Removed the original `staffops/ideas/ChatClipboardHistory.java` only after preserving its original public fields and enabled/search-query defaults in the final compatibility layer. The original source blob SHA was checked before deletion.
+
+**Scope and verification**
+
+- Existing `ChatHistory.java`, `ChatHistorySearch.java` and `ClipboardSanitizer.java` were inspected and left unchanged. This prototype does not duplicate chat transcript capture; it models explicitly supplied clipboard text as a separate history.
+- No operating-system clipboard polling/listener, Forge listener, chat capture, GUI, keybind, clipboard write-back, persistent storage, Supabase, telemetry, rank/permission changes, AlphaClient Core integration or AlphaLauncher changes were added.
+- Entries remain in memory only and are lost when the process exits.
+- Compilation, automated tests, Java 8/Forge compatibility, sanitizer edge cases and in-game behavior have not been verified.
+

@@ -5251,3 +5251,46 @@ A standalone chat-coordinate parser and local waypoint model. The compatibility 
 - Supports waypoint name filtering and alphabetical or nearest-first ordering.
 - No Forge chat listener, clickable chat component, map/beam renderer, automatic player-position lookup, persistent storage, Supabase, multiplayer synchronization or AlphaLauncher integration is included.
 - Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
+
+## ChatClipboardHistory — Explicit Local Clipboard History
+
+Folder: `Prototypes/ChatClipboardHistory/`
+
+A standalone model and service for retaining text that another caller explicitly submits as copied content. The prototype does not monitor the operating-system clipboard, read clipboard contents, or automatically capture chat messages. A future integration must deliberately pass text to `ChatClipboardHistoryService.capture(...)`.
+
+**Java files**
+
+- **`ClipboardHistoryEntry.java`** — Immutable copied-text record with ID, source label and capture timestamp.
+- **`ClipboardCaptureRequest.java`** — Explicit caller-supplied capture request; does not access the operating-system clipboard.
+- **`ClipboardCaptureStatus.java`** — Stable result codes for disabled, invalid, duplicate, oversized and successful captures.
+- **`ClipboardCaptureResult.java`** — Immutable capture status, diagnostic message and optional stored entry.
+- **`ClipboardHistorySettings.java`** — Immutable enable, retention, entry-size, search-limit and privacy settings.
+- **`ClipboardHistorySettingsValidation.java`** — Immutable settings validation report.
+- **`ClipboardHistorySettingsValidator.java`** — Validates retention, entry-length and search-result bounds.
+- **`ClipboardHistoryRepository.java`** — Storage contract for adding, looking up, listing, removing and clearing entries.
+- **`InMemoryClipboardHistoryRepository.java`** — Synchronized insertion-ordered repository with defensive snapshots.
+- **`ClipboardContentSanitizer.java`** — Pluggable text-sanitization contract.
+- **`DefaultClipboardContentSanitizer.java`** — Best-effort redaction of labelled secrets, email addresses and IPv4-looking values.
+- **`ClipboardHistoryQuery.java`** — Search criteria including case sensitivity, source-label search and result limit.
+- **`ClipboardHistoryMatch.java`** — Matched entry plus an indicator of whether the source label matched.
+- **`ClipboardHistorySearchService.java`** — Newest-first bounded text search that leaves stored values unchanged.
+- **`ClipboardHistorySortOrder.java`** — Newest-first, oldest-first and alphabetical display-order options.
+- **`ClipboardHistorySorter.java`** — Deterministic sorting of defensive list copies.
+- **`ClipboardHistorySnapshot.java`** — Immutable UI-neutral snapshot with enabled state, count and entries.
+- **`ClipboardHistorySelection.java`** — Explicit entry-selection result; does not write to the system clipboard.
+- **`ClipboardHistoryController.java`** — UI-neutral index selection and wraparound navigation for a future history view.
+- **`ClipboardHistoryExportFormatter.java`** — Formats selected entries as timestamped plain text for caller-controlled export.
+- **`ChatClipboardHistoryService.java`** — Coordinates explicit capture, redaction, deduplication, bounded retention, search and entry management.
+- **`ClipboardHistory.java`** — Service-oriented prototype entry point that exposes the history service.
+
+**Behavior and boundaries**
+
+- Keeps the original idea's enabled default and search-query concept in the source idea file until the final source-removal step; the new prototype uses explicit service settings and query objects.
+- Captures only caller-supplied text. No polling, clipboard listener, chat listener or automatic capture is implemented.
+- Applies configurable whitespace trimming, consecutive duplicate suppression, maximum entry length and bounded entry count.
+- Enables best-effort redaction of labelled secrets, email addresses and IPv4-looking values by default. Pattern matching is not a guarantee that every sensitive value is removed.
+- Supports bounded text search, optional source-label search, case sensitivity, deterministic sorting, explicit selection, deletion, clearing and plain-text export formatting.
+- Uses synchronized in-memory storage only. Entries are not persisted and are lost when the process exits.
+- No Forge event, GUI, keybind, operating-system clipboard API, chat integration, persistent storage, Supabase, telemetry, rank/permission changes, AlphaClient Core integration or AlphaLauncher changes are included.
+- Compilation, automated tests, Java 8/Forge compatibility, sanitizer edge cases and in-game behavior have not been verified.
+
