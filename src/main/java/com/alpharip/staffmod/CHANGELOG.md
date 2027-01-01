@@ -1,3 +1,54 @@
+### 2027-01-01 — Chat and Sign Formatting Cheat Sheet prototype
+
+Created `Prototypes/ChatAndSignFormattingCheatSheet/` as a standalone legacy-formatting reference, catalog search, parser, validation, and preview model.
+
+**Java files created**
+
+- **FormattingCategory.java** — Defines the COLOR, TEXT_STYLE, and RESET groups used to organize the reference catalog.
+- **FormattingCode.java** — Defines the 16 legacy color codes, five style codes, and reset code, including canonical section-sign sequences, labels, category metadata, and case-insensitive lookup.
+- **FormattingEntry.java** — Stores one immutable catalog entry with its code, description, display name, category, and example.
+- **FormattingCatalog.java** — Builds the ordered 22-entry catalog, supports direct code lookup, and exposes immutable entry collections.
+- **FormattingSearchQuery.java** — Carries optional text and category filters without coupling search state to a UI.
+- **FormattingSearchService.java** — Searches by code character, legacy sequence, display name, description, example, or category and returns an immutable result list.
+- **FormattingToken.java** — Represents either a plain-text token or a recognized formatting-code token.
+- **FormattingParser.java** — Parses section-sign codes and optionally ampersand-prefixed codes; preserves unknown and incomplete sequences as literal text.
+- **FormattingStyle.java** — Tracks immutable active color and decorations; applying a color clears previous decorations and reset clears all active formatting.
+- **FormattingPreviewSegment.java** — Pairs a plain-text segment with the immutable style active at that position.
+- **FormattingPreview.java** — Converts parser tokens into UI-neutral styled segments without using Minecraft rendering classes.
+- **FormattingValidation.java** — Carries immutable validation errors and a simple validity result.
+- **FormattingValidator.java** — Validates null input, configured maximum length, and unsupported control characters while leaving the supplied text unchanged.
+- **ChatFormattingContext.java** — Describes chat reference scope and explicitly notes that actual acceptance depends on the client, server, and chat component path.
+- **SignFormattingContext.java** — Describes sign reference scope and explicitly leaves sign editor, serialization, rendering, and server validation behavior to runtime verification.
+- **CheatSheetSettings.java** — Stores immutable enable, optional ampersand parsing, example visibility, and maximum input length preferences.
+- **CheatSheetSnapshot.java** — Packages enabled state, search text, matching entries, and preview segments into immutable UI-facing data.
+- **FormattingCheatSheetService.java** — Coordinates catalog construction, search, validation, preview generation, settings updates, and snapshot creation.
+- **ChatAndSignFormattingCheatSheet.java** — Preserves the original public enabled and searchQuery fields and exposes the expanded service plus separate chat and sign context descriptions.
+
+**Behavior and reference coverage**
+
+- Catalog includes 16 colors (`0`–`9`, `a`–`f`), five style codes (`k`–`o`), and reset (`r`).
+- The canonical legacy prefix is the section sign (`§`). Optional ampersand parsing is configurable and disabled by default.
+- Color codes clear active style decorations; style codes add decorations; reset clears the active color and decorations.
+- Unknown and incomplete formatting sequences remain literal text rather than being silently discarded.
+- Search supports text and category filters. Preview output is a list of text segments with immutable style state.
+- The original `enabled` and `searchQuery` public fields are retained by the compatibility facade.
+
+**Documentation and source cleanup**
+
+- Added `Prototypes/ChatAndSignFormattingCheatSheet/README.md` with the full file inventory, catalog coverage, parser behavior, intended flow, integration boundaries, and verification status.
+- Updated the central StaffMod README with descriptions of all 19 Java files.
+- Added this detailed changelog entry next to `staffops`.
+- Removed the original `staffops/ideas/ChatAndSignFormattingCheatSheet.java` after preserving its public class name and public `enabled` and `searchQuery` fields in the compatibility facade. The original source blob was verified before removal.
+
+**Scope and verification**
+
+- No GUI, keybind, Forge event, Mixin, chat sender, sign editor, sign packet, or server-side validation integration was added.
+- Chat and sign context descriptions do not claim that all codes are accepted by every server or sign path. Actual sign serialization, rendering, and server restrictions still require target-runtime verification.
+- Existing `ColorCodePreview` and `PerPlayerChatColors` were not modified.
+- No Supabase, network service, disk persistence, AlphaClient Core, or AlphaLauncher changes were made.
+- Compilation, automated tests, Java 8/Forge compatibility, GUI behavior, chat behavior, sign rendering, and server acceptance have not been verified.
+
+
 # AlphaClient — Branch Changelog
 
 ### 2027-01-01 — KitMap & HCF SafeLogoutAdvisor organization

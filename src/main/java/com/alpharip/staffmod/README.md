@@ -5102,3 +5102,30 @@ Folder: `Prototypes/CameraPaths/`
 - **CameraPaths.java** — Preserves the original nested Point public fields and named-path add/get/list/remove/clear API; adapts legacy points to the expanded model.
 
 CameraPaths preserves the original named-path and nested Point API while adding validated keyframes, configurable limits, timeline construction, linear/smooth-step interpolation, shortest-arc yaw handling, bounded manual recording, playback lifecycle and pose snapshots, an in-memory storage boundary, and an adapter exporting keyframes into AlphaReplayCore custom events and markers. Playback evaluates poses but does not control the Minecraft camera. Automatic sampling, GUI/keybind registration, and durable persistence are not implemented. See the prototype README for details.
+
+
+## Chat and Sign Formatting Cheat Sheet
+
+Folder: `Prototypes/ChatAndSignFormattingCheatSheet/`
+
+- **FormattingCategory.java** — Defines color, text-style, and reset catalog groups.
+- **FormattingCode.java** — Defines all 22 legacy codes, display labels, categories, canonical section-sign sequences, and case-insensitive lookup.
+- **FormattingEntry.java** — Stores one immutable code entry with its description and human-readable example.
+- **FormattingCatalog.java** — Builds the fixed ordered reference catalog and provides code lookup and immutable listing.
+- **FormattingSearchQuery.java** — Carries optional text and category criteria for catalog searches.
+- **FormattingSearchService.java** — Searches code, name, description, example, and category without mutating catalog data.
+- **FormattingToken.java** — Represents parsed plain-text and formatting-code tokens.
+- **FormattingParser.java** — Recognizes section-sign sequences and optionally ampersand sequences while preserving unknown or incomplete input.
+- **FormattingStyle.java** — Tracks immutable active color and decoration state and applies color/reset semantics.
+- **FormattingPreviewSegment.java** — Associates a text segment with the style active at that point.
+- **FormattingPreview.java** — Builds UI-neutral styled text segments from parser tokens.
+- **FormattingValidation.java** — Returns immutable validation diagnostics.
+- **FormattingValidator.java** — Checks null input, configurable maximum length, and unsupported control characters without silently rewriting input.
+- **ChatFormattingContext.java** — Documents chat-specific applicability and the dependency on the actual client/server chat path.
+- **SignFormattingContext.java** — Documents sign-specific applicability and the dependency on sign editor, serialization, and server validation.
+- **CheatSheetSettings.java** — Stores immutable enable, ampersand parsing, example visibility, and input-length preferences.
+- **CheatSheetSnapshot.java** — Provides immutable search and preview data for a future screen.
+- **FormattingCheatSheetService.java** — Coordinates catalog search, input validation, preview generation, settings, and snapshots.
+- **ChatAndSignFormattingCheatSheet.java** — Preserves the original public enabled and searchQuery fields and exposes the expanded service and chat/sign context descriptions.
+
+The prototype provides a searchable reference for the 16 legacy colors, five style codes, and reset code, plus a parser and UI-neutral preview model. The canonical prefix is `§`; optional `&` parsing is disabled by default. It does not send chat, edit signs, install a GUI or Forge hook, or verify server acceptance. Existing ColorCodePreview and PerPlayerChatColors were not modified. See the prototype README for the full workflow and verification boundaries.
