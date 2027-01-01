@@ -7798,3 +7798,60 @@ Created Prototypes/ChatDetectedEventTimers/ as a standalone rule-driven chat-eve
 - No Forge chat listener, event-bus registration, GUI, HUD renderer, keybind, automatic rule defaults, persistent storage, Supabase, telemetry, rank/permission changes, AlphaClient Core integration or AlphaLauncher changes were added.
 - Rule and timer repositories are in-memory only. Timers and configured rules are lost when the process exits.
 - Compilation, automated tests, Java 8/Forge compatibility, real server message patterns, in-game behavior and GUI/HUD integration have not been verified.
+
+
+### 2027-01-01 — ChatEmojiShortcodes prototype
+
+Created `Prototypes/ChatEmojiShortcodes/` as an explicit local shortcode catalogue and text-conversion prototype. The original facade API and record behavior are preserved, while the catalogue, parser, settings, import/export helpers and UI-neutral controller are implemented as separate classes.
+
+**Java files created**
+
+- **ChatEmojiShortcodes.java** — Compatibility facade preserving the original disabled-by-default state, exact nonblank record storage, live unmodifiable record view, and clear operation; exposes the new service and controller separately.
+- **EmojiShortcode.java** — Immutable shortcode definition with normalized key, token formatting, replacement value, description and category metadata.
+- **EmojiShortcodeCategory.java** — Stable category enum for faces, people, nature, food, activities, travel, objects, symbols and custom definitions.
+- **EmojiShortcodeRepository.java** — Storage contract for adding, retrieving, removing, clearing and snapshotting shortcode definitions.
+- **InMemoryEmojiShortcodeRepository.java** — Synchronized insertion-ordered repository that normalizes keys, replaces duplicate definitions by key and returns immutable snapshots.
+- **EmojiShortcodeSettings.java** — Immutable parsing settings for enable state, case sensitivity, unknown-code preservation, token boundaries and maximum input length.
+- **EmojiShortcodeResultCode.java** — Stable parser/import outcome codes covering disabled, invalid, oversized, unchanged and successful operations.
+- **EmojiShortcodeMatch.java** — Immutable match metadata recording the matched definition and original input start/end offsets.
+- **EmojiShortcodeParseResult.java** — Immutable parse result containing original text, converted text, replacement metadata, status and a diagnostic message.
+- **EmojiShortcodeValidator.java** — Validates shortcode keys, replacement values and bounded parser input before service operations.
+- **EmojiShortcodeParser.java** — Single-pass token parser supporting configurable case sensitivity, boundary checks and unknown-token preservation without recursively parsing replacement values.
+- **EmojiShortcodeService.java** — Coordinates definition management, settings, repository snapshots and parsing; provides dependency injection for future storage or parser implementations.
+- **EmojiShortcodeController.java** — UI-neutral facade for catalogue changes, preview parsing, clearing and snapshot retrieval.
+- **EmojiShortcodeSnapshot.java** — Immutable catalogue/settings snapshot intended for a future configuration screen.
+- **EmojiShortcodeImportResult.java** — Immutable import summary containing imported-entry count and per-line validation errors.
+- **EmojiShortcodeImportService.java** — Imports simple key=value lines, skips blank/comment lines and reports malformed or invalid definitions without aborting the entire import.
+- **EmojiShortcodeExportFormatter.java** — Exports definitions into a stable key=value text format without file-system access.
+- **EmojiShortcodeCatalogSearch.java** — Performs deterministic case-insensitive substring search across shortcode keys, replacement values and descriptions.
+- **EmojiShortcodeTextPreview.java** — Provides a read-only before/after preview and replacement count without mutating or sending chat text.
+
+**Implemented behavior**
+
+- Added shortcode definitions using a normalized `:key:` token format and arbitrary nonblank replacement text.
+- Added categories for common emoji groups and custom definitions.
+- Added a synchronized in-memory repository with insertion-order snapshots and replacement of duplicate keys.
+- Added a single-pass parser with case-insensitive matching by default, optional case-sensitive matching and optional token-boundary enforcement.
+- Added preservation of unknown tokens by default, with a setting to omit unknown well-formed tokens.
+- Ensured replacement text is appended as literal output and is not recursively parsed.
+- Added a configurable maximum input length, defaulting to 12,000 characters, and distinct statuses for disabled, invalid, oversized, unchanged and converted input.
+- Added immutable match metadata with original input offsets, parse results and before/after preview data.
+- Added catalogue search across keys, replacement values and descriptions.
+- Added line-oriented `key=value` import and export formatting. Import reports invalid lines individually and continues processing other lines; helpers do not access the file system.
+- Added a UI-neutral controller and immutable catalogue snapshot for future configuration UI work.
+- Kept the shortcode feature disabled by default and added no preconfigured server-specific mappings.
+
+**Compatibility and documentation**
+
+- Preserved the original `ChatEmojiShortcodes` facade: disabled-by-default state, `isEnabled()`, `setEnabled(boolean)`, `addRecord(String)`, `getRecords()` and `clearRecords()`.
+- Preserved exact accepted record strings, ignored null/blank records and retained the live unmodifiable list view. The legacy records list is independent of the new shortcode catalogue.
+- Added `Prototypes/ChatEmojiShortcodes/README.md` with the full Java inventory, parsing rules, usage example, import/export format, compatibility notes and integration boundaries.
+- Updated the central StaffMod README with all 19 Java file descriptions and refreshed repository inventory counts.
+- Added this detailed changelog entry with a description of every Java file created.
+- Removed the original `staffops/ideas/ChatEmojiShortcodes.java` after verifying its original blob SHA: `60783ce5a71934571e26a3825ec95e0e90a07090`.
+
+**Scope and verification**
+
+- No Minecraft/Forge chat listener, keybind, GUI, live typing interception, automatic chat-field replacement, message sending, permission integration, built-in server mappings, disk persistence, Supabase, telemetry, AlphaClient Core or AlphaLauncher changes were added.
+- The catalogue and settings are process-local and are lost when the process exits.
+- Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.

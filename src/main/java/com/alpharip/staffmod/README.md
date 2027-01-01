@@ -22,8 +22,8 @@ The previous repository-root `Prototypes/` directory has been moved into `src/ma
 This document is the implementation checklist for Java prototype source in `src/main/java/com/alpharip/staffmod/Prototypes/` on branch `mod-ideas`.
 
 - Scope inspected: the complete `src/main/java/com/alpharip/staffmod/Prototypes/` tree on `mod-ideas`.
-- Current inventory: **5,252 Java files across 160 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`, counted from the current recursive Git tree.
-- Current branch source inventory: **6,934 Java files** — 5,232 in `Prototypes/`, 1,224 in `staffops/ideas/`, and 458 in `staffops/done/`. No Java files are present directly at the `staffmod/` package root.
+- Current inventory: **5,271 Java files across 161 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`, counted from the current recursive Git tree.
+- Current branch source inventory: **6,953 Java files** — 5,232 in `Prototypes/`, 1,224 in `staffops/ideas/`, and 458 in `staffops/done/`. No Java files are present directly at the `staffmod/` package root.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
@@ -5322,3 +5322,30 @@ Folder: Prototypes/ChatDetectedEventTimers/
 - **SystemChatEventTimerClock.java** — Default clock implementation backed by System.currentTimeMillis().
 
 The prototype uses caller-supplied messages and configurable regular expressions; no server-specific message formats are assumed. Existing ChatEventTimers.java and ChatTimerHud.java idea files were inspected and left unchanged. No Forge listener, GUI, HUD, persistence, Supabase, AlphaClient Core or AlphaLauncher integration is included. Compilation and in-game behavior have not been verified.
+
+
+## ChatEmojiShortcodes
+
+Folder: `Prototypes/ChatEmojiShortcodes/`
+
+- **ChatEmojiShortcodes.java** — Compatibility facade preserving the original disabled-by-default state, exact nonblank record storage, live unmodifiable record view, and clear operation; exposes the new service and controller separately.
+- **EmojiShortcode.java** — Immutable shortcode definition with normalized key, token formatting, replacement value, description and category metadata.
+- **EmojiShortcodeCategory.java** — Stable category enum for faces, people, nature, food, activities, travel, objects, symbols and custom definitions.
+- **EmojiShortcodeRepository.java** — Storage contract for adding, retrieving, removing, clearing and snapshotting shortcode definitions.
+- **InMemoryEmojiShortcodeRepository.java** — Synchronized insertion-ordered repository that normalizes keys, replaces duplicate definitions by key and returns immutable snapshots.
+- **EmojiShortcodeSettings.java** — Immutable parsing settings for enable state, case sensitivity, unknown-code preservation, token boundaries and maximum input length.
+- **EmojiShortcodeResultCode.java** — Stable parser/import outcome codes covering disabled, invalid, oversized, unchanged and successful operations.
+- **EmojiShortcodeMatch.java** — Immutable match metadata recording the matched definition and original input start/end offsets.
+- **EmojiShortcodeParseResult.java** — Immutable parse result containing original text, converted text, replacement metadata, status and a diagnostic message.
+- **EmojiShortcodeValidator.java** — Validates shortcode keys, replacement values and bounded parser input before service operations.
+- **EmojiShortcodeParser.java** — Single-pass token parser supporting configurable case sensitivity, boundary checks and unknown-token preservation without recursively parsing replacement values.
+- **EmojiShortcodeService.java** — Coordinates definition management, settings, repository snapshots and parsing; provides dependency injection for future storage or parser implementations.
+- **EmojiShortcodeController.java** — UI-neutral facade for catalogue changes, preview parsing, clearing and snapshot retrieval.
+- **EmojiShortcodeSnapshot.java** — Immutable catalogue/settings snapshot intended for a future configuration screen.
+- **EmojiShortcodeImportResult.java** — Immutable import summary containing imported-entry count and per-line validation errors.
+- **EmojiShortcodeImportService.java** — Imports simple key=value lines, skips blank/comment lines and reports malformed or invalid definitions without aborting the entire import.
+- **EmojiShortcodeExportFormatter.java** — Exports definitions into a stable key=value text format without file-system access.
+- **EmojiShortcodeCatalogSearch.java** — Performs deterministic case-insensitive substring search across shortcode keys, replacement values and descriptions.
+- **EmojiShortcodeTextPreview.java** — Provides a read-only before/after preview and replacement count without mutating or sending chat text.
+
+The original facade remains disabled by default and preserves its record-list semantics. The new shortcode catalogue is separate, in-memory and explicitly parsed. Unknown tokens are preserved by default. No Minecraft chat listener, live input replacement, GUI, chat sending, persistence, Supabase, AlphaClient Core or AlphaLauncher integration is included. Compilation and in-game behavior have not been verified.
