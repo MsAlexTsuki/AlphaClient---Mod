@@ -7234,3 +7234,42 @@ Created Prototypes/BurnRateTracker/ as a standalone KitMap/HCF resource-consumpt
 - A future adapter must report confirmed consumption rather than item selection or attempted use, provide reliable kill observations, and define correct life boundaries for death, respawn, and server transitions.
 - No AlphaLauncher files were changed.
 - Compilation, automated tests, Java 8/Forge compatibility, event accuracy, HUD rendering, and in-game behavior have not been verified.
+
+
+### 2027-01-01 — Button Hover Sounds prototype
+
+Created `Prototypes/ButtonHoverSounds/` as a standalone GUI-hover audio prototype. It separates pointer transition detection, category-based sound mapping, settings, cooldown handling, playback requests, and persistence/backend contracts. The existing AudioPresets and Sounds/Alert Sound prototypes were inspected and left unchanged.
+
+**Java files created**
+
+- **ButtonHoverSounds.java** — Retains the original public class name and its public `enabled` and `volume` fields. It delegates to ButtonHoverSoundService and provides setter methods that synchronize the compatibility fields with immutable settings. The no-argument constructor deliberately uses a placeholder backend that rejects playback; a real audio backend must be supplied before sound can play.
+- **ButtonHoverSoundService.java** — Implements the central state machine. It receives pointer updates, resets state when the screen changes, detects entry into a different control, ignores repeated updates while the pointer remains over the same control, resolves the configured category mapping, checks the global enabled state, applies cooldown, calls the backend, handles preview requests, and returns immutable snapshots.
+- **ButtonHoverCategory.java** — Defines the supported semantic categories: PRIMARY, SECONDARY, NAVIGATION, TOGGLE, MODULE, TAB, DESTRUCTIVE, and CUSTOM.
+- **ButtonHoverTarget.java** — Stores stable screen ID, control ID, and category. Equality and hashing use screen/control identity so frame-by-frame updates for one button do not cause repeated hover playback.
+- **ButtonHoverEvent.java** — Defines ENTER, EXIT, and SCREEN_CHANGED transitions with validated timestamps. ButtonHoverSoundService.handleEvent consumes these events and routes them through the same transition logic.
+- **ButtonHoverMapping.java** — Stores one sound identifier per category, a per-mapping volume multiplier, and pitch. Constructor validation rejects blank sound IDs, non-finite values, volume multipliers outside 0–1, and pitch outside 0.5–2.0.
+- **ButtonHoverSettings.java** — Stores immutable global enable state, master volume, and cooldown duration. It validates volume and cooldown bounds and supplies copy-style methods for changing individual settings without mutating an existing instance.
+- **ButtonHoverMappingValidator.java** — Provides a central validation check for mappings before the service stores them.
+- **ButtonHoverCooldownTracker.java** — Tracks the last accepted playback timestamp per control, rejects events inside the configured cooldown, handles backwards timestamps conservatively, and bounds the in-memory map to 512 entries.
+- **ButtonHoverAudioBackend.java** — Defines the narrow playback contract receiving sound ID, effective volume, and pitch. It intentionally contains no Minecraft or Forge implementation.
+- **ButtonHoverSettingsRepository.java** — Defines load/save/remove operations for settings and category mappings, leaving the storage format and file location to a future approved adapter.
+- **InMemoryButtonHoverSettingsRepository.java** — Implements the repository with synchronized in-memory settings and an EnumMap of mappings. Returned mappings are defensive, unmodifiable copies; no disk or network writes occur.
+- **ButtonHoverSoundResult.java** — Represents an immutable operation outcome and diagnostic message and identifies successful playback/preview results.
+- **ButtonHoverSoundResultCode.java** — Defines stable result states for playback, preview, disabled operation, missing mapping, cooldown, missing target, invalid event, and backend rejection.
+- **ButtonHoverSoundSnapshot.java** — Exposes immutable current settings, configured category mappings, and the active hover target for diagnostics or future UI presentation.
+
+**Documentation and source cleanup**
+
+- Added `Prototypes/ButtonHoverSounds/README.md` with the full Java-file inventory, event flow, separation from existing audio modules, integration boundaries, and verification status.
+- Updated the central StaffMod README with the prototype location, per-file descriptions, and refreshed branch inventory.
+- Added this detailed changelog entry describing every Java file created.
+- Removed the original `staffops/ideas/ButtonHoverSounds.java` after retaining its public class name and public `enabled` and `volume` fields in the compatibility facade. The original source blob was checked before removal.
+
+**Scope and verification**
+
+- The prototype does not install a Mixin, modify existing GUI screens, or detect hover events automatically. A future adapter must supply stable target IDs and correct pointer/screen lifecycle transitions.
+- No concrete Minecraft sound backend or default sound identifiers are included. The no-argument facade intentionally rejects playback until a real backend is supplied.
+- AudioPresets and Sounds/Alert Sound were not modified or connected.
+- No disk persistence, Supabase, AlphaClient Core integration, or AlphaLauncher changes were made.
+- Updated inventory: 5,069 prototype Java files across 152 top-level prototype folders, 1,233 remaining idea Java files, 458 completed idea Java files, and 6,760 Java files total.
+- Compilation, automated tests, Java 8/Forge compatibility, actual sound playback, GUI event detection, and in-game behavior have not been verified.

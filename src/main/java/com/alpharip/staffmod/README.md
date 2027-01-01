@@ -22,7 +22,7 @@ The previous repository-root `Prototypes/` directory has been moved into `src/ma
 This document is the implementation checklist for Java prototype source in `src/main/java/com/alpharip/staffmod/Prototypes/` on branch `mod-ideas`.
 
 - Scope inspected: the complete `src/main/java/com/alpharip/staffmod/Prototypes/` tree on `mod-ideas`.
-- Current inventory: **5,054 Java files across 151 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`, counted from the current recursive Git tree.
+- Current inventory: **5,069 Java files across 152 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`, counted from the current recursive Git tree.
 - Current branch source inventory: **6,746 Java files** — 5,054 in `Prototypes/`, 1,234 in `staffops/ideas/`, and 458 in `staffops/done/`. No Java files are present directly at the `staffmod/` package root.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
@@ -4962,3 +4962,25 @@ Folder: Prototypes/BurnRateTracker/
 - BurnRateReportFormatter.java — Plain-text life/session summary formatting.
 
 The prototype accepts explicit observations; it does not detect item use or kills automatically. A future adapter must provide reliable consumption and kill signals and correct death/respawn/server-transition boundaries. No Forge event registration, HUD renderer, persistence, Supabase, or AlphaClient Core integration is included. Compilation and in-game behavior remain unverified.
+
+
+## Button Hover Sounds
+
+Folder: `Prototypes/ButtonHoverSounds/`
+
+- **ButtonHoverSounds.java** — Preserves the original public class name and public `enabled` and `volume` fields. Delegates to the expanded service; its no-argument constructor uses a rejecting placeholder backend until a real playback adapter is supplied.
+- **ButtonHoverSoundService.java** — Coordinates pointer transitions, detects entry into a different control, resolves category mappings, checks enable state and cooldown, requests sound playback, handles previews, and exposes immutable state snapshots.
+- **ButtonHoverCategory.java** — Defines primary, secondary, navigation, toggle, module, tab, destructive, and custom hover categories.
+- **ButtonHoverTarget.java** — Identifies an interactive control by stable screen/control IDs and associates its semantic category.
+- **ButtonHoverEvent.java** — Represents enter, exit, and screen-change transitions for a future GUI adapter.
+- **ButtonHoverMapping.java** — Defines a category sound ID with validated volume multiplier and pitch.
+- **ButtonHoverSettings.java** — Stores immutable global enable, master volume, and cooldown settings.
+- **ButtonHoverMappingValidator.java** — Validates category mappings before they are stored.
+- **ButtonHoverCooldownTracker.java** — Prevents repeated playback for the same control within the configured cooldown and bounds its timestamp map.
+- **ButtonHoverAudioBackend.java** — Defines the adapter boundary for actual audio playback; no Minecraft sound engine implementation is included.
+- **ButtonHoverSettingsRepository.java** — Defines settings and mapping persistence operations without selecting a storage path or format.
+- **InMemoryButtonHoverSettingsRepository.java** — Provides synchronized in-memory settings and mapping storage for prototype use.
+- **ButtonHoverSoundResult.java** and **ButtonHoverSoundResultCode.java** — Return typed outcomes for successful playback, preview, disabled state, missing mapping, cooldown, invalid events, and backend rejection.
+- **ButtonHoverSoundSnapshot.java** — Exposes an immutable snapshot of settings, configured mappings, and the active hover target.
+
+The prototype is not automatically connected to any Minecraft GUI. A future adapter must provide accurate pointer transitions, stable control identifiers, screen lifecycle callbacks, and a real audio backend. It does not modify or replace AudioPresets or Sounds/Alert Sound. No concrete GUI hook, Mixin, playback implementation, disk persistence, Supabase integration, or AlphaClient Core integration is included. Compilation and in-game behavior remain unverified.
