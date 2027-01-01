@@ -5208,3 +5208,46 @@ A standalone candidate-matching and suggestion-navigation prototype. It is separ
 - Ranks matches deterministically and exposes explicit selection/navigation models.
 - Uses in-memory storage only. No Forge listener, GUI, keybind, insertion, message sending, server lookup, Supabase or AlphaLauncher integration is included.
 - Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
+
+
+## ChatBeacon — Chat Coordinate Waypoints
+
+Folder: `Prototypes/ChatBeacon/`
+
+A standalone chat-coordinate parser and local waypoint model. The compatibility facade preserves the original `ChatBeacon` package and `parseFirst` API. It supports multiple coordinate matches, named waypoint capture, distance calculation, filtering and sorting.
+
+**Java files**
+
+- **`BeaconCoordinate.java`** — Immutable integer coordinate, including whether the source supplied a vertical Y axis.
+- **`BeaconWaypoint.java`** — Immutable named destination with ID, coordinate, source message and timestamp.
+- **`BeaconCoordinateMatch.java`** — Stores one coordinate occurrence and its source-message character offsets.
+- **`BeaconParseStatus.java`** — Stable coordinate parser outcome identifiers.
+- **`BeaconParseResult.java`** — Immutable parser status, diagnostic message and extracted coordinate matches.
+- **`BeaconCoordinateParser.java`** — Extracts bounded two-axis and three-axis signed integer coordinates, supports multiple matches and safely handles numeric overflow.
+- **`BeaconPlayerPosition.java`** — Validates finite player coordinates for distance calculations.
+- **`BeaconDistance.java`** — Carries horizontal and spatial distances and whether vertical distance was included.
+- **`BeaconDistanceCalculator.java`** — Calculates X/Z horizontal distance and optional X/Y/Z spatial distance.
+- **`BeaconSettings.java`** — Stores enable state, parser match limit, waypoint capacity, multi-capture and source-message retention options.
+- **`BeaconSettingsValidation.java`** — Immutable settings validation report.
+- **`BeaconSettingsValidator.java`** — Checks settings presence and supported numeric bounds.
+- **`BeaconWaypointRepository.java`** — Defines waypoint add, lookup, snapshot, remove and clear operations.
+- **`InMemoryBeaconWaypointRepository.java`** — Synchronized process-local waypoint storage with duplicate-ID protection, capacity enforcement and defensive snapshots.
+- **`BeaconCaptureStatus.java`** — Stable outcomes for capture, disabled state, invalid input and storage limits.
+- **`BeaconCaptureResult.java`** — Immutable capture status, diagnostic message and successfully stored waypoints.
+- **`BeaconWaypointQuery.java`** — Defines name filtering, optional player-position origin and maximum result count.
+- **`BeaconWaypointView.java`** — Combines a waypoint with optional calculated distance information.
+- **`BeaconWaypointSorter.java`** — Provides deterministic alphabetical and nearest-first ordering.
+- **`BeaconWaypointSnapshot.java`** — Immutable enabled state, stored count and filtered waypoint views.
+- **`BeaconChatMessage.java`** — Plain chat message model with sender label and receive timestamp, independent of Minecraft classes.
+- **`BeaconMessageScanner.java`** — Connects plain chat-message data to the coordinate parser without registering a Forge event.
+- **`BeaconWaypointService.java`** — Coordinates capture, parser outcomes, repository storage, filtering, distance calculations and snapshots.
+- **`ChatBeacon.java`** — Compatibility facade retaining the original package name, nested Waypoint public fields and parseFirst signature.
+
+**Behavior and boundaries**
+
+- Preserves the original signed one-to-seven-digit coordinate grammar and the original first-match API.
+- Interprets two values as X/Z and three values as X/Y/Z; calculates horizontal or spatial distance accordingly.
+- Adds multiple-match parsing, source offsets, bounded capture, immutable results, a repository boundary and in-memory storage.
+- Supports waypoint name filtering and alphabetical or nearest-first ordering.
+- No Forge chat listener, clickable chat component, map/beam renderer, automatic player-position lookup, persistent storage, Supabase, multiplayer synchronization or AlphaLauncher integration is included.
+- Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.

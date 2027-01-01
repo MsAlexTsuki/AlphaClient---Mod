@@ -7631,3 +7631,60 @@ Created `Prototypes/ChatAutocomplete/` as a standalone local chat autocomplete s
 - Existing `Prototypes/AutoText/` files were inspected and left unchanged. AutoText remains a snippet-management system; ChatAutocomplete is a separate candidate matching and suggestion-navigation system.
 - No Forge chat listener, GUI, keybind, automatic insertion, message sending, command discovery, persistent storage, Supabase, telemetry, AlphaClient Core integration, rank/permission changes or AlphaLauncher changes were added.
 - Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
+
+
+### 2027-01-01 — ChatBeacon prototype
+
+Created `Prototypes/ChatBeacon/` as a standalone chat-coordinate parsing and local waypoint workflow. The prototype extracts coordinate pairs/triples, retains source offsets, calculates distances from supplied player positions and provides named waypoint capture, filtering and sorting.
+
+**Java files created**
+
+- **`BeaconCoordinate.java`** — Immutable integer coordinate, including whether the source supplied a vertical Y axis.
+- **`BeaconWaypoint.java`** — Immutable named destination with ID, coordinate, source message and timestamp.
+- **`BeaconCoordinateMatch.java`** — Stores one coordinate occurrence and its source-message character offsets.
+- **`BeaconParseStatus.java`** — Stable coordinate parser outcome identifiers.
+- **`BeaconParseResult.java`** — Immutable parser status, diagnostic message and extracted coordinate matches.
+- **`BeaconCoordinateParser.java`** — Extracts bounded two-axis and three-axis signed integer coordinates, supports multiple matches and safely handles numeric overflow.
+- **`BeaconPlayerPosition.java`** — Validates finite player coordinates for distance calculations.
+- **`BeaconDistance.java`** — Carries horizontal and spatial distances and whether vertical distance was included.
+- **`BeaconDistanceCalculator.java`** — Calculates X/Z horizontal distance and optional X/Y/Z spatial distance.
+- **`BeaconSettings.java`** — Stores enable state, parser match limit, waypoint capacity, multi-capture and source-message retention options.
+- **`BeaconSettingsValidation.java`** — Immutable settings validation report.
+- **`BeaconSettingsValidator.java`** — Checks settings presence and supported numeric bounds.
+- **`BeaconWaypointRepository.java`** — Defines waypoint add, lookup, snapshot, remove and clear operations.
+- **`InMemoryBeaconWaypointRepository.java`** — Synchronized process-local waypoint storage with duplicate-ID protection, capacity enforcement and defensive snapshots.
+- **`BeaconCaptureStatus.java`** — Stable outcomes for capture, disabled state, invalid input and storage limits.
+- **`BeaconCaptureResult.java`** — Immutable capture status, diagnostic message and successfully stored waypoints.
+- **`BeaconWaypointQuery.java`** — Defines name filtering, optional player-position origin and maximum result count.
+- **`BeaconWaypointView.java`** — Combines a waypoint with optional calculated distance information.
+- **`BeaconWaypointSorter.java`** — Provides deterministic alphabetical and nearest-first ordering.
+- **`BeaconWaypointSnapshot.java`** — Immutable enabled state, stored count and filtered waypoint views.
+- **`BeaconChatMessage.java`** — Plain chat message model with sender label and receive timestamp, independent of Minecraft classes.
+- **`BeaconMessageScanner.java`** — Connects plain chat-message data to the coordinate parser without registering a Forge event.
+- **`BeaconWaypointService.java`** — Coordinates capture, parser outcomes, repository storage, filtering, distance calculations and snapshots.
+- **`ChatBeacon.java`** — Compatibility facade retaining the original package name, nested Waypoint public fields and parseFirst signature.
+
+**Implemented behavior**
+
+- Preserved the original fully qualified facade class name, nested `Waypoint` public final fields, public constructor and `parseFirst(String, double, double, double)` method.
+- Preserved the original coordinate grammar: signed one-to-seven-digit integers separated by a comma or whitespace; two values are X/Z and three values are X/Y/Z.
+- Added extraction of multiple coordinate occurrences, source-message offsets and bounded match counts.
+- Added finite player-position validation, horizontal X/Z distance and optional full spatial X/Y/Z distance.
+- Added named waypoint records with generated IDs, capture timestamps and optional source-message retention.
+- Added configurable parsing/capture limits, multiple-match capture, immutable operation results and a repository interface.
+- Added synchronized in-memory storage, duplicate-ID protection, capacity enforcement, name filtering and alphabetical/nearest-first sorting.
+- Added plain chat-message and scanner abstractions without importing Minecraft or Forge types.
+
+**Documentation and source cleanup**
+
+- Added `Prototypes/ChatBeacon/README.md` with the full 24-file inventory, preserved API, coordinate interpretation, examples, capture behavior, boundaries and verification status.
+- Updated the central StaffMod README with descriptions of all 24 Java files.
+- Added this detailed changelog entry describing every Java file created.
+- Removed the original `staffops/ideas/ChatBeacon.java` after retaining its public API and nested waypoint data shape in the compatibility facade. The original source blob SHA was checked before removal.
+
+**Scope and verification**
+
+- Existing BeaconBeamSettings and BuildSymmetryGuides coordinate classes were inspected and left unchanged.
+- No Forge chat listener, clickable chat component, map or beacon renderer, automatic player-position lookup, world/dimension identity, server-specific format handling, persistent storage, Supabase, multiplayer synchronization, rank/permission changes, AlphaClient Core integration or AlphaLauncher changes were added.
+- Capture of multiple matches is not transactional: if the storage limit is reached, earlier successful additions remain stored and are returned in the result.
+- Compilation, automated tests, Java 8/Forge compatibility, parser edge cases and in-game behavior have not been verified.
