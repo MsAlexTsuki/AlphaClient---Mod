@@ -7716,7 +7716,7 @@ Created `Prototypes/ChatClipboardHistory/` as an explicit-input, local clipboard
 - **`ClipboardHistoryController.java`** — UI-neutral index selection and wraparound navigation for a future history view.
 - **`ClipboardHistoryExportFormatter.java`** — Formats selected entries as timestamped plain text for caller-controlled export.
 - **`ChatClipboardHistoryService.java`** — Coordinates explicit capture, redaction, deduplication, bounded retention, search and entry management.
-- **`ClipboardHistory.java`** — Service-oriented prototype entry point that exposes the history service.
+- **`ChatClipboardHistory.java`** — Compatibility facade in the original package, preserving the public `enabled` and `searchQuery` fields and defaults.
 
 **Implemented behavior**
 
