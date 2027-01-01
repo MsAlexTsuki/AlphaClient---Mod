@@ -7366,3 +7366,56 @@ Created `Prototypes/CalibrationSessionMode/` as a local reviewer-calibration wor
 - No GUI, Forge hook, Mixin, live moderation command, rank/permission integration, AlphaClient Core change, or AlphaLauncher change was made.
 - Compilation, automated tests, Java 8/Forge compatibility, scoring edge cases, persistence, authorization, and in-game behavior have not been verified.
 - Updated inventory: 5,106 prototype Java files across 154 top-level prototype folders, 1,232 remaining idea Java files, 458 completed idea Java files, and 6,796 Java files total.
+
+
+### 2027-01-01 — CallWheel prototype
+
+Created `Prototypes/CallWheel/` as an expanded quick-callout model with an immutable callout definition, categorized registry, validation, configurable limits, radial layout calculation, input boundary, selection state, activation results, and a communication adapter.
+
+**Java files created**
+
+- **CallWheel.java** — Retains the original constructor, default messages, addCallout, setCallout, getCallout, and getCallouts API while delegating to the new service.
+- **Callout.java** — Defines an immutable callout with stable ID, message, category, enabled state, and display order.
+- **CalloutCategory.java** — Groups callouts into combat, movement, supplies, teamwork, status, and custom categories.
+- **CalloutRegistry.java** — Provides synchronized ID-based storage, replacement, removal, lookup, and deterministic ordered listing.
+- **CalloutValidator.java** — Rejects blank, oversized, multiline, and control-character callout content.
+- **CallWheelSettings.java** — Defines bounded callout count, message/ID lengths, radial radius, and close-after-send behavior.
+- **CallWheelPoint.java** — Stores one radial position and its angle relative to the wheel center.
+- **CallWheelLayout.java** — Calculates evenly spaced coordinates for enabled callouts without binding to a GUI library.
+- **CallWheelState.java** — Exposes immutable wheel visibility and selection state.
+- **CallWheelSelectionController.java** — Controls opening, closing, and index-based selection of enabled callouts.
+- **CallWheelAction.java** — Captures the immutable callout content and timestamp for an activation attempt.
+- **CallWheelDeliveryResult.java** — Reports whether a selected callout was accepted and includes the attempted action.
+- **CallWheelMessageSender.java** — Defines the pluggable boundary for sending a callout to a team communication system.
+- **CallWheelCommunicationAdapter.java** — Connects callout delivery to the existing AlphaCommunicationCore GENERAL message pipeline.
+- **CallWheelSnapshot.java** — Provides GUI-ready callout, selection, and radial-position data.
+- **CallWheelService.java** — Coordinates registry, validation, selection, layout, and optional message delivery.
+- **CallWheelInputHandler.java** — Defines open, close, slot-select, and confirm input callbacks for future keybind integration.
+- **CallWheelResultCode.java** — Defines stable result identifiers for future UI feedback and telemetry.
+- **CallWheelHistoryEntry.java** — Captures a timestamped record of a callout activation attempt.
+
+**Workflow and behavior**
+
+- Preserved the original default messages: `Enemy at my coordinates` and `Need pots`.
+- Preserved the original public facade methods `addCallout`, `setCallout`, `getCallout`, and `getCallouts`.
+- Added stable callout IDs, categories, enabled state, and deterministic display order.
+- Added validation for empty, oversized, multiline, and control-character messages.
+- Added configurable limits and GUI-independent radial position calculations.
+- Added open, close, select, and confirm input boundaries.
+- Added an adapter that invokes the existing AlphaCommunicationCore GENERAL channel using its normal message type and priority.
+- Added immutable action, delivery-result, snapshot, and history-entry models.
+
+**Documentation and source cleanup**
+
+- Added `Prototypes/CallWheel/README.md` with workflow, compatibility details, integration boundaries, and verification status.
+- Updated the central StaffMod README with descriptions of all 19 Java files.
+- Added this detailed changelog entry.
+- Removed the original `staffops/ideas/CallWheel.java` after preserving its public facade API and default messages.
+
+**Scope and verification**
+
+- The adapter calls AlphaCommunicationCore's in-process GENERAL channel. That channel is not a Minecraft server/team chat transport and does not establish multiplayer delivery.
+- No Forge keybind registration, GUI renderer, Mixin, server chat command, authentication, or team membership integration was added.
+- No rank or permission rules were changed. No AlphaLauncher files were modified.
+- Compilation, automated tests, Java/Forge compatibility, GUI behavior, keybind behavior, and real multiplayer delivery have not been verified.
+- Updated inventory: 5,125 prototype Java files across 155 top-level prototype folders, 1,231 remaining idea Java files, 458 completed idea Java files, and 6,814 Java files total.

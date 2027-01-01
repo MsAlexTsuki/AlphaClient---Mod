@@ -5043,3 +5043,30 @@ Folder: `Prototypes/CalibrationSessionMode/`
 - **CalibrationSessionReportFormatter.java** — Formats a readable report and clarifies that agreement is not a staff ranking.
 
 The prototype supports draft/open/closed sessions, shared sample cases, rubric-based participant submissions, weighted agreement scoring, criterion-level deviations, and aggregate reporting. It uses process-local storage only. Supabase, authentication, authorization, audit logging, durable storage, GUI, Forge hooks, and live moderation integration remain external requirements. Agreement statistics must not be used as staff rankings, promotion decisions, or disciplinary outcomes. See the prototype README for the full workflow and verification boundaries.
+
+
+## CallWheel
+
+Folder: `Prototypes/CallWheel/`
+
+- **CallWheel.java** — Retains the original constructor, default messages, addCallout, setCallout, getCallout, and getCallouts API while delegating to the new service.
+- **Callout.java** — Defines an immutable callout with stable ID, message, category, enabled state, and display order.
+- **CalloutCategory.java** — Groups callouts into combat, movement, supplies, teamwork, status, and custom categories.
+- **CalloutRegistry.java** — Provides synchronized ID-based storage, replacement, removal, lookup, and deterministic ordered listing.
+- **CalloutValidator.java** — Rejects blank, oversized, multiline, and control-character callout content.
+- **CallWheelSettings.java** — Defines bounded callout count, message/ID lengths, radial radius, and close-after-send behavior.
+- **CallWheelPoint.java** — Stores one radial position and its angle relative to the wheel center.
+- **CallWheelLayout.java** — Calculates evenly spaced coordinates for enabled callouts without binding to a GUI library.
+- **CallWheelState.java** — Exposes immutable wheel visibility and selection state.
+- **CallWheelSelectionController.java** — Controls opening, closing, and index-based selection of enabled callouts.
+- **CallWheelAction.java** — Captures the immutable callout content and timestamp for an activation attempt.
+- **CallWheelDeliveryResult.java** — Reports whether a selected callout was accepted and includes the attempted action.
+- **CallWheelMessageSender.java** — Defines the pluggable boundary for sending a callout to a team communication system.
+- **CallWheelCommunicationAdapter.java** — Connects callout delivery to the existing AlphaCommunicationCore GENERAL message pipeline.
+- **CallWheelSnapshot.java** — Provides GUI-ready callout, selection, and radial-position data.
+- **CallWheelService.java** — Coordinates registry, validation, selection, layout, and optional message delivery.
+- **CallWheelInputHandler.java** — Defines open, close, slot-select, and confirm input callbacks for future keybind integration.
+- **CallWheelResultCode.java** — Defines stable result identifiers for future UI feedback and telemetry.
+- **CallWheelHistoryEntry.java** — Captures a timestamped record of a callout activation attempt.
+
+CallWheel provides configurable quick-callouts, deterministic radial positions, input and selection boundaries, immutable activation actions, and an adapter to the existing AlphaCommunicationCore GENERAL message service. The communication core is an in-process logical channel; real Minecraft team chat transport, keybind registration, GUI rendering, authentication, and multiplayer delivery are not implemented. See the prototype README for workflow and verification limits.
