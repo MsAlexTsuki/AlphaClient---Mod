@@ -38,8 +38,10 @@ public final class ChatClipboardHistoryService {
         if (!settings.isEnabled()) {
             return result(ClipboardCaptureStatus.DISABLED, "Clipboard history is disabled.", null);
         }
-        if (request == null || request.getText() == null) {
-            return result(ClipboardCaptureStatus.INVALID_INPUT, "Capture request or text is null.", null);
+        if (request == null || request.getText() == null
+                || request.getCapturedAtMillis() < 0L) {
+            return result(ClipboardCaptureStatus.INVALID_INPUT,
+                "Capture request, text or timestamp is invalid.", null);
         }
         String value = request.getText();
         if (settings.isTrimWhitespace()) value = value.trim();
