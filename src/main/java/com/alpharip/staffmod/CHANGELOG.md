@@ -1137,7 +1137,7 @@ The entries below describe the source currently present for each named prototype
 
 ### Exact standalone prototype folder inventory
 
-Current first-level directory inventory under `Prototypes/`. Each count includes Java files in nested packages beneath that directory. The complete prototype tree contains 2,057 Java files across 135 first-level directories.
+Current first-level directory inventory under `Prototypes/`. Each count includes Java files in nested packages beneath that directory. The complete prototype tree contains 5,040 Java files across 153 first-level directories. The `AlphaModules/` category contains 21 relocated prototype folders.
 
 - `AccessibilityTheme/` — 2 Java files
 - `AccessReviewReminder/` — 4 Java files
@@ -1150,39 +1150,14 @@ Current first-level directory inventory under `Prototypes/`. Each count includes
 - `AdjustThirdPerson/` — 3 Java files
 - `Adventure Diary/` — 4 Java files
 - `AfkCamera/` — 7 Java files
-- `Aim Pattern Library/` — 9 Java files
-- `AimAccelerationAnalyzer/` — 20 Java files
-- `AimAnalyzer/` — 23 Java files
-- `AimChangeAnalyzer/` — 23 Java files
-- `AimDecelerationAnalyzer/` — 22 Java files
-- `AimSequenceAnalyzer/` — 21 Java files
-- `AimSmoothnessAnalyzer/` — 21 Java files
 - `AirHud/` — 7 Java files
-- `AlphaClans/` — 16 Java files
-- `AlphaCoinsSystem/` — 12 Java files
-- `AlphaCommunicationCore/` — 24 Java files
-- `AlphaControlCenter/` — 22 Java files
-- `AlphaCrashReporter/` — 33 Java files
-- `AlphaDailyChallenges/` — 18 Java files
-- `AlphaFeatureFlags/` — 22 Java files
-- `AlphaFriends/` — 26 Java files
-- `AlphaGenesisIntro/` — 20 Java files
-- `AlphaInvestigationStudio/` — 29 Java files
-- `AlphaLevelSystem/` — 27 Java files
-- `AlphaMediaCore/` — 30 Java files
-- `AlphaModuleManager/` — 31 Java files
-- `AlphaReplayCore/` — 25 Java files
-- `AlphaServerCore/` — 15 Java files
-- `AlphaSocialNetworkClient/` — 25 Java files
-- `AlphaStaffCenter/` — 26 Java files
-- `AlphaStaffUtilitiesCore/` — 19 Java files
-- `AlphaSystemMonitor/` — 19 Java files
-- `AlphaUpdateChecker/` — 19 Java files
+- `AlphaModules/` — 479 Java files
 - `Analystics/` — 10 Java files
 - `animalbreedingcooldowntimer/` — 8 Java files
 - `AnimatedProfileFrame/` — 14 Java files
 - `AnniversaryFireworks/` — 15 Java files
 - `AnonymousStaffFeedback/` — 18 Java files
+- `anticheat-clientside/` — 1913 Java files
 - `AntiPhishingWarningForFakeVerificationMessages/` — 23 Java files
 - `AppealAssignment/` — 18 Java files
 - `AppealDecisionLog/` — 17 Java files
@@ -1203,18 +1178,58 @@ Current first-level directory inventory under `Prototypes/`. Each count includes
 - `AttackIndicator/` — 15 Java files
 - `AttackTimingAnalyzer/` — 10 Java files
 - `AttackTimingMod/` — 18 Java files
+- `AuctionPriceHistoryFromChat/` — 21 Java files
+- `AudioPresets/` — 17 Java files
 - `AuditFindingsBoard/` — 22 Java files
+- `AuthorityDelegation/` — 21 Java files
+- `AutoCommandsOnJoin/` — 23 Java files
+- `AutoHideHud/` — 20 Java files
 - `AutoLoadingServerProfiles/` — 10 Java files
-- `autosave/` — 8 Java files
+- `AutomaticMinecraftUsernameUpdates/` — 19 Java files
+- `AutomaticReadyMessage/` — 17 Java files
+- `AutomaticSessionJournal/` — 20 Java files
+- `AutoSprint/` — 22 Java files
+- `AutoText/` — 20 Java files
+- `AutoTip/` — 24 Java files
+- `AutoWalk/` — 24 Java files
+- `Back/` — 20 Java files
+- `BackgroundFPSLimit/` — 21 Java files
+- `backup/` — 55 Java files
 - `Badges/` — 15 Java files
+- `BanDurationReview/` — 24 Java files
+- `BanManager/` — 20 Java files
 - `basestorageledger/` — 5 Java files
+- `BasicGamepadSupport/` — 20 Java files
+- `BeaconBeamSettings/` — 10 Java files
+- `BedStatusHUD/` — 11 Java files
+- `BedwarsOverlay/` — 14 Java files
 - `Bestiary/` — 5 Java files
+- `BestMomentMarker/` — 13 Java files
 - `BiomeHud/` — 6 Java files
+- `BiomeSpecificAmbientMusic/` — 16 Java files
 - `Block Break Ring/` — 7 Java files
+- `BlockAttacks/` — 37 Java files
+- `BlockBreaking/` — 37 Java files
+- `BlockContainerAccess/` — 44 Java files
+- `BlockCounterHud/` — 44 Java files
 - `BlockGuide/` — 12 Java files
+- `BlockInteractions/` — 62 Java files
+- `BlockItemDrop/` — 65 Java files
+- `BlockItemUse/` — 73 Java files
+- `BlockPlacementLog/` — 16 Java files
+- `BlockPlacing/` — 34 Java files
+- `BlockStateViewer/` — 22 Java files
+- `BookmarkStickers/` — 34 Java files
+- `BorderlessFullscreenMode/` — 31 Java files
+- `BountyBoardParser/` — 10 Java files
 - `BowAccuracyTracker/` — 15 Java files
+- `BreadcrumbPathRecorder/` — 33 Java files
+- `BreakGlassActionRequest/` — 31 Java files
+- `BreakReminderAfterConfigurableDuration/` — 35 Java files
+- `BudgetRequestTracker/` — 39 Java files
 - `BuilderGridAndRulerOverlay/` — 10 Java files
 - `BuildSymmetryGuides/` — 12 Java files
+- `BurnoutRiskIndicator/` — 48 Java files
 - `cases/` — 88 Java files
 - `ChestItemTotal/` — 9 Java files
 - `ChunkBorders/` — 8 Java files
@@ -1223,11 +1238,14 @@ Current first-level directory inventory under `Prototypes/`. Each count includes
 - `Cooldowns/` — 2 Java files
 - `CraftabilityTooltip/` — 16 Java files
 - `Customization/` — 33 Java files
+- `DailyBestKillStreak/` — 28 Java files
+- `DailyMissions/` — 21 Java files
 - `DamageNumbers/` — 17 Java files
 - `DamageStatisticsByWeapon/` — 6 Java files
 - `DataBoundaryViewer/` — 20 Java files
 - `DateDisplayHud/` — 20 Java files
 - `DateTimeHud/` — 20 Java files
+- `Donator Modules/` — 0 Java files
 - `EnchantGlintTuner/` — 18 Java files
 - `EnemyPearlThrownAlert/` — 17 Java files
 - `FishingBiteAlarm/` — 8 Java files
@@ -1253,7 +1271,18 @@ Current first-level directory inventory under `Prototypes/`. Each count includes
 - `RiskMitigationBoard/` — 16 Java files
 - `RodCooldown/` — 17 Java files
 - `RootCauseReview/` — 17 Java files
-- `RuleReferenceOverlay/` — 17 Java files
+- `
+## AlphaModules — prototype folder organization
+
+- Created `Prototypes/AlphaModules/` as a category folder for prototype directories whose names begin with `Alpha`.
+- Moved 21 complete prototype folders into the category, preserving all files and their Git blob contents.
+- The category contains 479 Java files across these folders: `AlphaCheatInvestigationSuite`, `AlphaClans`, `AlphaCoinsSystem`, `AlphaCommunicationCore`, `AlphaControlCenter`, `AlphaCrashReporter`, `AlphaDailyChallenges`, `AlphaFeatureFlags`, `AlphaFriends`, `AlphaGenesisIntro`, `AlphaInvestigationStudio`, `AlphaLevelSystem`, `AlphaMediaCore`, `AlphaModuleManager`, `AlphaReplayCore`, `AlphaServerCore`, `AlphaSocialNetworkClient`, `AlphaStaffCenter`, `AlphaStaffUtilitiesCore`, `AlphaSystemMonitor`, `AlphaUpdateChecker`.
+- Updated the central StaffMod README and this changelog's current prototype inventory. The inventory now reflects 5,040 Java files across 153 first-level prototype directories, including `AlphaModules/`.
+- Only prototype folders were moved. No `staffops/ideas` or `staffops/done` folders, loose prototype-root files, Java source contents, package declarations, runtime logic, ranks, or permissions were changed.
+
+**Verification:** The current branch tree, moved file paths, file counts and blob identities were checked after the commit. Compilation and runtime behavior were not part of this organizational change.
+
+RuleReferenceOverlay/` — 17 Java files
 - `SafeLogoutAdvisor/` — 17 Java files
 - `SafePointPointer/` — 15 Java files
 - `screenshotcomparison/` — 11 Java files
@@ -1277,7 +1306,7 @@ Current first-level directory inventory under `Prototypes/`. Each count includes
 
 ## StaffOps idea-source foundations
 
-The current branch snapshot contains **1,423 Java source files** under `staffops/ideas`. These are idea/source foundations and are not represented as finished client features. The complete branch snapshot contains **3,939 Java source files**: 2,057 under `Prototypes`, 1,423 under `staffops/ideas`, 458 under `staffops/done`, and the root `StaffMod.java`.
+The current branch snapshot contains **1,235 Java source files** under `staffops/ideas`. These are idea/source foundations and are not represented as finished client features. The complete branch snapshot contains **6,733 Java source files**: 5,040 under `Prototypes`, 1,235 under `staffops/ideas`, and 458 under `staffops/done`. No Java files are present directly at the `staffmod/` package root.
 
 The idea-source work covers:
 - Combat and PvP: aim, rotation, movement, click-pattern, attack timing, reach, knockback, target switching, combat statistics, training, and opponent analysis.
