@@ -189,7 +189,19 @@ public final class TriageService {
     }
 
     public synchronized TriageKillGroup recordKill(TriageKillEvent event) {
+        if (event == null) {
+            throw new IllegalArgumentException("event");
+        }
+        if (!settings.isCollapseKills()) {
+            return new TriageKillGroup(
+                    event.getPlayer(),
+                    Collections.singletonList(event));
+        }
         return kills.add(event);
+    }
+
+    public synchronized List<TriageSearchMatch> search(TriageSearchQuery query) {
+        return new TriageSearchService().search(messages.all(), query);
     }
 
     public synchronized TriageSnapshot snapshot() {

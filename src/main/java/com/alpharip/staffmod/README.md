@@ -5867,7 +5867,7 @@ Folder: `Prototypes/ChatTriage/`
 - **InMemoryTriageRuleRepository.java** — Stores ordered classification rules with synchronized add, lookup, removal and snapshots.
 - **SystemTriageClock.java** — Provides system wall-clock timestamps through the injectable clock contract.
 - **TriageClock.java** — Defines the time source used by triage operations and deterministic integrations.
-- **TriageController.java** — Provides UI-neutral routing, lane/rule management, search-facing reads, validation, snapshots and clearing operations.
+- **TriageController.java** — Provides UI-neutral routing, lane/rule management, search, validation, statistics, snapshots and clearing operations.
 - **TriageFormatter.java** — Formats a triage message with local time, lane, optional sender and original text.
 - **TriageKillAggregator.java** — Groups recent kill events by player within a configured time window and bounds retained events.
 - **TriageKillEvent.java** — Represents a structured kill event with player, victim, optional weapon and timestamp.
@@ -5887,7 +5887,7 @@ Folder: `Prototypes/ChatTriage/`
 - **TriageSearchMatch.java** — Carries a matching message and the matching text range.
 - **TriageSearchQuery.java** — Defines optional text, sender, lane, inclusive time range and result limit filters.
 - **TriageSearchService.java** — Searches supplied triage messages by text, sender, lane and time, returning newest-first matches.
-- **TriageService.java** — Coordinates classification, priority ordering, multi-lane routing, retention, unread counts, kill aggregation and snapshots.
+- **TriageService.java** — Coordinates classification, priority ordering, multi-lane routing, retention, unread counts, configurable kill aggregation, search and snapshots.
 - **TriageSettings.java** — Defines global enablement, message bounds, lane capacity, multi-match routing and kill aggregation limits.
 - **TriageSettingsValidation.java** — Carries an immutable list of triage settings validation errors.
 - **TriageSettingsValidator.java** — Validates triage configuration and positive capacity/time-window limits.

@@ -10,7 +10,7 @@ ChatTriage organizes caller-supplied chat messages into five lanes: FACTION, SYS
 - Rule routing uses the highest-priority matching enabled rule; ties retain repository insertion order.
 - First matching destination only by default; optional multi-match routing can send one message to multiple lanes.
 - Messages without a matching enabled rule go to OTHER.
-- Kill aggregation groups events for the same player within 2,500 ms and retains at most 100 events per player.
+- Kill aggregation groups events for the same player within 2,500 ms and retains at most 100 events per player when collapse is enabled; when disabled, each event is returned as a one-event group.
 - Unread counters are incremented for destinations not considered active by the caller.
 
 ## Architecture
@@ -22,7 +22,7 @@ ChatTriage organizes caller-supplied chat messages into five lanes: FACTION, SYS
 6. TriageUnreadTracker tracks unread counts; the caller explicitly marks a lane as read.
 7. TriageSearchService searches supplied snapshots by text, sender, lane and inclusive time range.
 8. TriageKillAggregator groups structured kill events by player and time window.
-9. TriageController exposes UI-neutral operations and TriageSnapshot provides immutable views.
+9. TriageController exposes UI-neutral routing, lane/rule management, search and statistics operations; TriageSnapshot provides immutable views.
 
 ## Important semantics
 - Rules are evaluated by descending priority. Equal priorities preserve insertion order through stable list sorting.
@@ -30,7 +30,7 @@ ChatTriage organizes caller-supplied chat messages into five lanes: FACTION, SYS
 - If no rule matches, OTHER is selected as fallback.
 - Disabled target lanes are skipped. If no enabled destination remains, routing returns LANE_DISABLED.
 - A lane's history is bounded independently; oldest entries are evicted first. Duplicate message IDs are rejected across the retained message set.\n- Search sorts all matching results newest-first before applying the requested result limit.
-- Kill aggregation accepts structured TriageKillEvent values; it does not parse kill messages or infer victims from arbitrary chat text.
+- Kill aggregation accepts structured TriageKillEvent values; it does not parse kill messages or infer victims from arbitrary chat text. Disabling collapse returns each submitted event as a single-event group.
 - The active-lane flag is supplied by the caller. There is no built-in GUI focus or active-tab detection.
 - The legacy facade stores its original Message objects in a compatibility list and separately forwards message text to the expanded service using its default rules (there are no default classification rules, so those forwarded messages route to OTHER).
 
@@ -51,7 +51,7 @@ The expanded engine is available from `getController()`. The legacy facade's lan
 - **InMemoryTriageRuleRepository.java** — Stores ordered classification rules with synchronized add, lookup, removal and snapshots.
 - **SystemTriageClock.java** — Provides system wall-clock timestamps through the injectable clock contract.
 - **TriageClock.java** — Defines the time source used by triage operations and deterministic integrations.
-- **TriageController.java** — Provides UI-neutral routing, lane/rule management, search-facing reads, validation, snapshots and clearing operations.
+- **TriageController.java** — Provides UI-neutral routing, lane/rule management, search, validation, statistics, snapshots and clearing operations.
 - **TriageFormatter.java** — Formats a triage message with local time, lane, optional sender and original text.
 - **TriageKillAggregator.java** — Groups recent kill events by player within a configured time window and bounds retained events.
 - **TriageKillEvent.java** — Represents a structured kill event with player, victim, optional weapon and timestamp.
@@ -71,7 +71,7 @@ The expanded engine is available from `getController()`. The legacy facade's lan
 - **TriageSearchMatch.java** — Carries a matching message and the matching text range.
 - **TriageSearchQuery.java** — Defines optional text, sender, lane, inclusive time range and result limit filters.
 - **TriageSearchService.java** — Searches supplied triage messages by text, sender, lane and time, returning newest-first matches.
-- **TriageService.java** — Coordinates classification, priority ordering, multi-lane routing, retention, unread counts, kill aggregation and snapshots.
+- **TriageService.java** — Coordinates classification, priority ordering, multi-lane routing, retention, unread counts, configurable kill aggregation, search and snapshots.
 - **TriageSettings.java** — Defines global enablement, message bounds, lane capacity, multi-match routing and kill aggregation limits.
 - **TriageSettingsValidation.java** — Carries an immutable list of triage settings validation errors.
 - **TriageSettingsValidator.java** — Validates triage configuration and positive capacity/time-window limits.

@@ -24,6 +24,10 @@ public final class TriageController {
     public void markRead(TriageLane lane) {
         service.markRead(lane);
     }
+    public List<TriageSearchMatch> search(TriageSearchQuery query) {
+        return service.search(query);
+    }
+
     public TriageSnapshot snapshot() {
         return service.snapshot();
     }

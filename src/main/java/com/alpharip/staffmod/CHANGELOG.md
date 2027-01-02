@@ -1,4 +1,10 @@
 ## ChatTriage prototype
+
+**Follow-up integration refinement**
+- Exposed the existing newest-first message search service through `TriageService.search` and `TriageController.search`, making the documented search feature directly accessible from the controller.
+- Honored the `collapseKills` setting in `TriageService.recordKill`: enabled aggregation groups recent events; disabled aggregation returns a one-event group without combining it with earlier events.
+- Corrected the prototype README line break and clarified the controller/search and kill-collapse behavior.
+
 **Follow-up correctness refinements**
 - Reformatted the central routing and search services into expanded, consistently indented Java source with explicit control-flow blocks.
 - `TriageService.java` now rejects a message ID already present in retained lane history with the explicit `DUPLICATE_ID` result, preventing the same ID from being routed repeatedly.
