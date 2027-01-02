@@ -1,7 +1,9 @@
 package com.alpharip.staffmod.accentcolorpicker;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public final class AccentColorService {
     private final AccentColorRepository colors;
@@ -30,14 +32,17 @@ public final class AccentColorService {
     }
 
     public synchronized AccentColorResult addColor(AccentColor color) {
-        if (!settings.isEnabled()) { return result(AccentColorResultCode.DISABLED, "Picker is disabled.", 0); }
+        if (!settings.isEnabled()) {
+            return result(AccentColorResultCode.DISABLED, "Picker is disabled.", 0);
+        }
         String error = validator.validate(color, settings.getMaximumNameLength());
         if (error != null) { return result(AccentColorResultCode.INVALID_INPUT, error, 0); }
         if (colors.get(color.getId()) == null && colors.size() >= settings.getMaximumColors()) {
             return result(AccentColorResultCode.CAPACITY_REACHED, "Color capacity reached.", 0);
         }
-        if (settings.isRequireUniqueHex() && duplicateHex(color)) {
-            return result(AccentColorResultCode.DUPLICATE_COLOR, "An identical RGB color already exists.", 0);
+        if (settings.isRequireUniqueHex() && duplicateHex(color, null)) {
+            return result(AccentColorResultCode.DUPLICATE_COLOR,
+                "An identical RGBA color already exists.", 0);
         }
         boolean added = colors.put(color);
         return result(added ? AccentColorResultCode.CREATED : AccentColorResultCode.UPDATED,
@@ -45,22 +50,27 @@ public final class AccentColorService {
     }
 
     public synchronized AccentColorResult removeColor(String id) {
-        if (!colors.remove(id)) { return result(AccentColorResultCode.NOT_FOUND, "Color not found.", 0); }
+        if (!colors.remove(id)) {
+            return result(AccentColorResultCode.NOT_FOUND, "Color not found.", 0);
+        }
         if (id.equals(selections.getSelectedId())) { selections.setSelectedId(null); }
         selections.setFavorite(id, false);
         return result(AccentColorResultCode.REMOVED, "Color removed.", 1);
     }
 
     public synchronized AccentColorResult selectColor(String id) {
-        AccentColor color = colors.get(id);
-        if (color == null) { return result(AccentColorResultCode.NOT_FOUND, "Color not found.", 0); }
+        if (colors.get(id) == null) {
+            return result(AccentColorResultCode.NOT_FOUND, "Color not found.", 0);
+        }
         selections.setSelectedId(id);
         selections.addRecent(id, settings.getMaximumRecentColors());
         return result(AccentColorResultCode.SELECTED, "Color selected.", 1);
     }
 
     public synchronized AccentColorResult setFavorite(String id, boolean favorite) {
-        if (colors.get(id) == null) { return result(AccentColorResultCode.NOT_FOUND, "Color not found.", 0); }
+        if (colors.get(id) == null) {
+            return result(AccentColorResultCode.NOT_FOUND, "Color not found.", 0);
+        }
         selections.setFavorite(id, favorite);
         return result(favorite ? AccentColorResultCode.FAVORITED
             : AccentColorResultCode.UNFAVORITED, "Favorite state updated.", 1);
@@ -69,8 +79,9 @@ public final class AccentColorService {
     public synchronized AccentColorResult createPalette(String id, String name,
             List<String> colorIds) {
         if (id == null || id.trim().isEmpty() || name == null || name.trim().isEmpty()
+                || name.length() > settings.getMaximumNameLength()
                 || colorIds == null || colorIds.isEmpty()) {
-            return result(AccentColorResultCode.INVALID_INPUT, "Palette fields are required.", 0);
+            return result(AccentColorResultCode.INVALID_INPUT, "Palette fields are invalid.", 0);
         }
         if (palettes.get(id) == null && palettes.getAll().size() >= settings.getMaximumPalettes()) {
             return result(AccentColorResultCode.CAPACITY_REACHED, "Palette capacity reached.", 0);
@@ -94,21 +105,41 @@ public final class AccentColorService {
     }
 
     public synchronized AccentColorResult importPalette(String text) {
+        if (!settings.isEnabled()) {
+            return result(AccentColorResultCode.DISABLED, "Picker is disabled.", 0);
+        }
         try {
             AccentPalette palette = codec.importPalette(text);
-            if (palette.getColors().size() + colors.size() > settings.getMaximumColors()) {
-                return result(AccentColorResultCode.CAPACITY_REACHED, "Color capacity reached.", 0);
+            if (palette.getName().length() > settings.getMaximumNameLength()) {
+                return result(AccentColorResultCode.INVALID_INPUT, "Palette name is too long.", 0);
             }
+            if (palettes.get(palette.getId()) == null
+                    && palettes.getAll().size() >= settings.getMaximumPalettes()) {
+                return result(AccentColorResultCode.CAPACITY_REACHED, "Palette capacity reached.", 0);
+            }
+            int newColorCount = 0;
+            Set<String> importedIds = new HashSet<String>();
+            List<AccentColor> existingColors = colors.getAll();
             for (AccentColor color : palette.getColors()) {
                 String error = validator.validate(color, settings.getMaximumNameLength());
                 if (error != null) { return result(AccentColorResultCode.INVALID_INPUT, error, 0); }
-                if (settings.isRequireUniqueHex() && duplicateHex(color)) {
-                    return result(AccentColorResultCode.DUPLICATE_COLOR, "Duplicate RGB value.", 0);
+                if (!importedIds.add(color.getId())) {
+                    return result(AccentColorResultCode.INVALID_INPUT,
+                        "Palette contains duplicate color IDs.", 0);
                 }
+                if (colors.get(color.getId()) == null) { newColorCount++; }
+                if (settings.isRequireUniqueHex() && duplicateHex(color, palette.getColors())) {
+                    return result(AccentColorResultCode.DUPLICATE_COLOR,
+                        "Palette contains a duplicate RGBA color.", 0);
+                }
+            }
+            if (colors.size() + newColorCount > settings.getMaximumColors()) {
+                return result(AccentColorResultCode.CAPACITY_REACHED, "Color capacity reached.", 0);
             }
             for (AccentColor color : palette.getColors()) { colors.put(color); }
             palettes.put(palette);
-            return result(AccentColorResultCode.IMPORTED, "Palette imported.", palette.getColors().size());
+            return result(AccentColorResultCode.IMPORTED, "Palette imported.",
+                palette.getColors().size());
         } catch (IllegalArgumentException exception) {
             return result(AccentColorResultCode.INVALID_INPUT, exception.getMessage(), 0);
         }
@@ -144,7 +175,13 @@ public final class AccentColorService {
     }
 
     public synchronized void applyPreset(AccentPreset preset, String paletteId) {
-        if (preset == null) { throw new IllegalArgumentException("Preset is required."); }
+        if (preset == null || paletteId == null || paletteId.trim().isEmpty()) {
+            throw new IllegalArgumentException("Preset and palette ID are required.");
+        }
+        if (palettes.get(paletteId) == null
+                && palettes.getAll().size() >= settings.getMaximumPalettes()) {
+            throw new IllegalArgumentException("Palette capacity reached.");
+        }
         List<AccentColor> presetColors = new ArrayList<AccentColor>();
         int index = 0;
         for (String hex : preset.getHexColors()) {
@@ -152,7 +189,11 @@ public final class AccentColorService {
                 preset.getDisplayName() + " " + (index + 1), hex));
             index++;
         }
-        if (colors.size() + presetColors.size() > settings.getMaximumColors()) {
+        int newCount = 0;
+        for (AccentColor color : presetColors) {
+            if (colors.get(color.getId()) == null) { newCount++; }
+        }
+        if (colors.size() + newCount > settings.getMaximumColors()) {
             throw new IllegalArgumentException("Color capacity reached.");
         }
         for (AccentColor color : presetColors) { colors.put(color); }
@@ -167,15 +208,24 @@ public final class AccentColorService {
         settings = next;
     }
 
-    private boolean duplicateHex(AccentColor candidate) {
+    private boolean duplicateHex(AccentColor candidate, List<AccentColor> incoming) {
         for (AccentColor existing : colors.getAll()) {
-            if (!existing.getId().equals(candidate.getId())
-                    && existing.getRed() == candidate.getRed()
-                    && existing.getGreen() == candidate.getGreen()
-                    && existing.getBlue() == candidate.getBlue()
-                    && existing.getAlpha() == candidate.getAlpha()) { return true; }
+            if (!existing.getId().equals(candidate.getId()) && sameRgba(existing, candidate)) {
+                return true;
+            }
+        }
+        if (incoming != null) {
+            for (AccentColor other : incoming) {
+                if (other != candidate && !other.getId().equals(candidate.getId())
+                        && sameRgba(other, candidate)) { return true; }
+            }
         }
         return false;
+    }
+
+    private boolean sameRgba(AccentColor first, AccentColor second) {
+        return first.getRed() == second.getRed() && first.getGreen() == second.getGreen()
+            && first.getBlue() == second.getBlue() && first.getAlpha() == second.getAlpha();
     }
 
     private AccentColorResult result(AccentColorResultCode code, String message, int count) {
