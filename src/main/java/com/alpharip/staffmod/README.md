@@ -5855,3 +5855,44 @@ Folder: `Prototypes/ChatTimestampMod/`
 - **SystemChatTimestampClock.java** — Supplies the system wall clock through the injectable clock interface.
 
 The prototype decorates incoming chat through a pure timestamp service and a Forge event adapter. It preserves the original AlphaModule enabled/unlocked gate. The adapter defaults to the system local time zone and classifies Forge system/action-bar message types separately. It still requires event-bus registration; compilation and in-game behavior have not been verified.
+
+
+## ChatTriage prototype
+
+Folder: `Prototypes/ChatTriage/`
+
+- **ChatTriage.java** — Preserves the original Lane, Message, add, getMessages and clear facade while exposing the expanded controller.
+- **InMemoryTriageLaneRepository.java** — Stores the five built-in lane definitions in a synchronized enum-keyed repository.
+- **InMemoryTriageMessageRepository.java** — Stores bounded per-lane message lists and returns defensive, read-only snapshots.
+- **InMemoryTriageRuleRepository.java** — Stores ordered classification rules with synchronized add, lookup, removal and snapshots.
+- **SystemTriageClock.java** — Provides system wall-clock timestamps through the injectable clock contract.
+- **TriageClock.java** — Defines the time source used by triage operations and deterministic integrations.
+- **TriageController.java** — Provides UI-neutral routing, lane/rule management, search-facing reads, validation, snapshots and clearing operations.
+- **TriageFormatter.java** — Formats a triage message with local time, lane, optional sender and original text.
+- **TriageKillAggregator.java** — Groups recent kill events by player within a configured time window and bounds retained events.
+- **TriageKillEvent.java** — Represents a structured kill event with player, victim, optional weapon and timestamp.
+- **TriageKillGroup.java** — Provides an immutable view of grouped kill events and their count/last timestamp.
+- **TriageLane.java** — Defines FACTION, SYSTEM, KILLS, STAFF and OTHER destinations.
+- **TriageLaneDefinition.java** — Defines a lane's display name, enabled state and message-retention capacity.
+- **TriageLaneRepository.java** — Defines lane-definition lookup, update and snapshot operations.
+- **TriageMatchMode.java** — Defines CONTAINS, EXACT, PREFIX and REGEX classification strategies.
+- **TriageMessage.java** — Stores immutable message identity, text, sender, source, destination lane and timestamp.
+- **TriageMessageRepository.java** — Defines per-lane message insertion, retrieval, global snapshots and clearing.
+- **TriageResultCode.java** — Defines stable routing outcomes including disabled, invalid, routed and disabled-lane states.
+- **TriageRouteResult.java** — Returns routing status, primary message, all selected destinations and explanatory detail.
+- **TriageRule.java** — Defines an immutable classification rule with pattern, lane, matching mode, priority and flags.
+- **TriageRuleMatch.java** — Stores the matched rule and the first matched character range.
+- **TriageRuleMatcher.java** — Evaluates exact, prefix, substring and regular-expression rules with optional case sensitivity.
+- **TriageRuleRepository.java** — Defines rule insertion, removal, lookup and ordered snapshot operations.
+- **TriageSearchMatch.java** — Carries a matching message and the matching text range.
+- **TriageSearchQuery.java** — Defines optional text, sender, lane, inclusive time range and result limit filters.
+- **TriageSearchService.java** — Searches supplied triage messages by text, sender, lane and time, returning newest-first matches.
+- **TriageService.java** — Coordinates classification, priority ordering, multi-lane routing, retention, unread counts, kill aggregation and snapshots.
+- **TriageSettings.java** — Defines global enablement, message bounds, lane capacity, multi-match routing and kill aggregation limits.
+- **TriageSettingsValidation.java** — Carries an immutable list of triage settings validation errors.
+- **TriageSettingsValidator.java** — Validates triage configuration and positive capacity/time-window limits.
+- **TriageSnapshot.java** — Captures immutable settings, lane definitions, rules, messages and unread counters.
+- **TriageStatistics.java** — Reports retained message counts per lane.
+- **TriageUnreadTracker.java** — Tracks unread counts per lane and resets counts when a lane is marked read.
+
+Provides caller-driven classification and routing into FACTION, SYSTEM, KILLS, STAFF and OTHER lanes, bounded per-lane history, unread counts, search, structured kill-event aggregation and immutable snapshots. No Forge listener or live chat UI is included; see the prototype README for exact semantics and limitations.

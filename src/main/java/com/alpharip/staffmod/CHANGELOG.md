@@ -1,3 +1,66 @@
+## ChatTriage prototype
+
+**Created 33 Java files**
+
+- **ChatTriage.java** — Preserves the original Lane, Message, add, getMessages and clear facade while exposing the expanded controller.
+- **InMemoryTriageLaneRepository.java** — Stores the five built-in lane definitions in a synchronized enum-keyed repository.
+- **InMemoryTriageMessageRepository.java** — Stores bounded per-lane message lists and returns defensive, read-only snapshots.
+- **InMemoryTriageRuleRepository.java** — Stores ordered classification rules with synchronized add, lookup, removal and snapshots.
+- **SystemTriageClock.java** — Provides system wall-clock timestamps through the injectable clock contract.
+- **TriageClock.java** — Defines the time source used by triage operations and deterministic integrations.
+- **TriageController.java** — Provides UI-neutral routing, lane/rule management, search-facing reads, validation, snapshots and clearing operations.
+- **TriageFormatter.java** — Formats a triage message with local time, lane, optional sender and original text.
+- **TriageKillAggregator.java** — Groups recent kill events by player within a configured time window and bounds retained events.
+- **TriageKillEvent.java** — Represents a structured kill event with player, victim, optional weapon and timestamp.
+- **TriageKillGroup.java** — Provides an immutable view of grouped kill events and their count/last timestamp.
+- **TriageLane.java** — Defines FACTION, SYSTEM, KILLS, STAFF and OTHER destinations.
+- **TriageLaneDefinition.java** — Defines a lane's display name, enabled state and message-retention capacity.
+- **TriageLaneRepository.java** — Defines lane-definition lookup, update and snapshot operations.
+- **TriageMatchMode.java** — Defines CONTAINS, EXACT, PREFIX and REGEX classification strategies.
+- **TriageMessage.java** — Stores immutable message identity, text, sender, source, destination lane and timestamp.
+- **TriageMessageRepository.java** — Defines per-lane message insertion, retrieval, global snapshots and clearing.
+- **TriageResultCode.java** — Defines stable routing outcomes including disabled, invalid, routed and disabled-lane states.
+- **TriageRouteResult.java** — Returns routing status, primary message, all selected destinations and explanatory detail.
+- **TriageRule.java** — Defines an immutable classification rule with pattern, lane, matching mode, priority and flags.
+- **TriageRuleMatch.java** — Stores the matched rule and the first matched character range.
+- **TriageRuleMatcher.java** — Evaluates exact, prefix, substring and regular-expression rules with optional case sensitivity.
+- **TriageRuleRepository.java** — Defines rule insertion, removal, lookup and ordered snapshot operations.
+- **TriageSearchMatch.java** — Carries a matching message and the matching text range.
+- **TriageSearchQuery.java** — Defines optional text, sender, lane, inclusive time range and result limit filters.
+- **TriageSearchService.java** — Searches supplied triage messages by text, sender, lane and time, returning newest-first matches.
+- **TriageService.java** — Coordinates classification, priority ordering, multi-lane routing, retention, unread counts, kill aggregation and snapshots.
+- **TriageSettings.java** — Defines global enablement, message bounds, lane capacity, multi-match routing and kill aggregation limits.
+- **TriageSettingsValidation.java** — Carries an immutable list of triage settings validation errors.
+- **TriageSettingsValidator.java** — Validates triage configuration and positive capacity/time-window limits.
+- **TriageSnapshot.java** — Captures immutable settings, lane definitions, rules, messages and unread counters.
+- **TriageStatistics.java** — Reports retained message counts per lane.
+- **TriageUnreadTracker.java** — Tracks unread counts per lane and resets counts when a lane is marked read.
+
+**Behavior added**
+- Preserved the original ChatTriage facade and its nested Lane and Message types, including add, getMessages and clear.
+- Added the five built-in lane definitions and configurable per-lane enablement, display names and retention capacities.
+- Added immutable message, rule, request-result and snapshot models.
+- Added rule-based classification with CONTAINS, EXACT, PREFIX and REGEX matching, optional case sensitivity and descending priority.
+- Added single-destination routing by default and optional multi-destination routing.
+- Added OTHER as the fallback lane when no enabled rule matches.
+- Added bounded in-memory message retention per lane, with oldest-entry eviction.
+- Added unread counters and explicit mark-read operations.
+- Added text/sender/lane/time search with newest-first results and match offsets.
+- Added structured kill-event aggregation per player using a configurable time window and bounded event capacity.
+- Added settings validation, statistics, formatting and controller operations.
+- Kept the prototype separate from ChatFilter, ChatSpamFilter, ChatManager, ChatHistory, ChatHistorySearch and ChatTabs.
+
+**Documentation and original source**
+- Added `Prototypes/ChatTriage/README.md` with defaults, architecture, routing semantics, API compatibility, example usage, limitations and a complete per-file inventory.
+- Updated the central StaffMod README with the prototype and individual descriptions of all 33 Java files.
+- Added this detailed CHANGELOG entry, describing every Java file separately.
+- Removed the original `staffops/ideas/ChatTriage.java` after recording its original blob SHA: `af975ce1fc6d74d4657204b5b4ba34e41f5a7616`.
+
+**Scope and verification**
+- No other prototype or existing chat module was modified.
+- No Forge listener, Mixin, event-bus registration, live chat UI, server-specific classification patterns, automatic kill-feed parser, persistent storage, Supabase, telemetry, rank/permission change, AlphaClient Core integration or AlphaLauncher change was added.
+- Compilation, automated tests, Java 8 / Forge compatibility, regex performance and in-game behavior have not been verified.
+
 ## ChatTimestampMod prototype
 
 **Follow-up refinement**
