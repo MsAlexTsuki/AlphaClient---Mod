@@ -1,5 +1,6 @@
 ## ChatTriage prototype
 **Follow-up correctness refinements**
+- Reformatted the central routing and search services into expanded, consistently indented Java source with explicit control-flow blocks.
 - `TriageService.java` now rejects a message ID already present in retained lane history with the explicit `DUPLICATE_ID` result, preventing the same ID from being routed repeatedly.
 - `TriageService.java` rebuilds the kill aggregator when settings are replaced, so changed aggregation window and capacity values take effect.
 - `TriageSearchService.java` now collects all matches, sorts them newest-first, and only then applies the result limit; the limit no longer depends on the order in which lane snapshots were concatenated.
