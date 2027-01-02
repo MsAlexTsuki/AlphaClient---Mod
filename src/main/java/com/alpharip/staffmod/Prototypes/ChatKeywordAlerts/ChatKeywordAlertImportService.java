@@ -49,7 +49,7 @@ public final class ChatKeywordAlertImportService {
                 else if (current == 'r') field.append('\r');
                 else field.append(current);
                 escaped = false;
-            } else if (current == '\\\\') {
+            } else if (current == '\\') {
                 escaped = true;
             } else if (current == '|') {
                 fields.add(field.toString());
@@ -58,7 +58,7 @@ public final class ChatKeywordAlertImportService {
                 field.append(current);
             }
         }
-        if (escaped) field.append('\\\\');
+        if (escaped) field.append('\\');
         fields.add(field.toString());
         return fields;
     }
