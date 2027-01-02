@@ -1,3 +1,59 @@
+### 2027-01-02 — ChatEvidenceSnippetCutter prototype
+
+Created `Prototypes/ChatEvidenceSnippetCutter/` as an expanded, caller-driven transcript buffer and evidence-snippet selection prototype. The original idea's public facade shape is preserved in the original package, while the domain model, repository, selection service, search, export formatting and controller are separated into dedicated classes.
+
+**Java files created**
+
+- **ChatEvidenceSnippetCutter.java** — Compatibility facade preserving the original constants, constructors, caller-driven append method, zero-based end-exclusive cut behavior, immutable text snapshot, and invalid-range exception while exposing the expanded service.
+- **EvidenceLine.java** — Immutable transcript line with monotonic sequence number, text, optional retained source label and non-negative capture timestamp.
+- **EvidenceSnippet.java** — Immutable selected transcript fragment with capture time and range description; provides newline-joined plain text and line count.
+- **EvidenceSnippetClock.java** — Injectable time source for capture timestamps and deterministic test setup.
+- **EvidenceSnippetController.java** — Exposes UI-neutral capture, snippet creation, search, export, removal and clear operations for a future client UI.
+- **EvidenceSnippetExportFormatter.java** — Formats selected snippets with optional timestamps and source labels as plain text without file or clipboard access.
+- **EvidenceSnippetRepository.java** — Defines the storage boundary for ordered transcript insertion, sequence lookup, snapshots, removal, clearing and count.
+- **EvidenceSnippetRequest.java** — Immutable index-range or inclusive timestamp-range request with optional context lines before and after the matching range.
+- **EvidenceSnippetResult.java** — Immutable selection outcome with a stable status, diagnostic message and optional snippet payload.
+- **EvidenceSnippetSearchMatch.java** — Carries a matching transcript line and identifies whether text or retained source label matched.
+- **EvidenceSnippetSearchQuery.java** — Defines bounded search text, case sensitivity, source-label matching and result count.
+- **EvidenceSnippetSearchService.java** — Searches immutable transcript snapshots in chronological order without mutating stored records.
+- **EvidenceSnippetService.java** — Coordinates caller-supplied line capture, rolling retention, index/time range selection, context expansion, bounded search, line removal and snapshots.
+- **EvidenceSnippetSettings.java** — Defines enable state, rolling transcript capacity, maximum line length, maximum selected snippet size and source-label retention.
+- **EvidenceSnippetSettingsValidation.java** — Returns an immutable list of settings validation errors.
+- **EvidenceSnippetSettingsValidator.java** — Validates transcript capacity, line length and snippet-size limits against explicit supported bounds.
+- **EvidenceSnippetSnapshot.java** — Provides an immutable view of enabled state, configured capacity, current count and transcript lines.
+- **EvidenceSnippetStatus.java** — Defines stable outcomes for success, disabled capture, invalid input/range, empty selection, size limits and repository rejection.
+- **InMemoryEvidenceSnippetRepository.java** — Provides synchronized insertion-ordered process-local storage with duplicate sequence protection and defensive immutable snapshots.
+- **SystemEvidenceSnippetClock.java** — Default clock implementation backed by the system wall clock.
+
+**Implemented behavior**
+
+- Added caller-supplied transcript capture with monotonic sequence numbers and timestamps. The prototype does not read Minecraft chat automatically.
+- Added configurable rolling retention. When the transcript reaches capacity, the oldest entries are evicted.
+- Added validation for null input, negative timestamps, maximum line length, transcript capacity and maximum snippet size.
+- Added snippet selection by zero-based, end-exclusive line indexes and by inclusive timestamp ranges.
+- Added optional context lines before and after a selected range. Context is bounded by the available transcript and the configured maximum snippet size.
+- Added bounded text search with configurable case sensitivity and optional source-label matching.
+- Added source-label retention as an opt-in setting; labels are discarded by default.
+- Added immutable line, snippet, search-match, result and snapshot models.
+- Added plain-text formatting with optional timestamps and source labels. Formatting does not write to a file, clipboard or remote service.
+- Added explicit line removal, transcript clearing, a repository abstraction and an injectable clock.
+- Preserved the original facade constants, constructors, `append(String)`, `cut(int, int)` and `snapshot()` method behavior. Null append input remains ignored, cut ranges remain zero-based and end-exclusive, output remains newline-separated, and invalid ranges throw `IndexOutOfBoundsException`.
+
+**Documentation and source cleanup**
+
+- Added `Prototypes/ChatEvidenceSnippetCutter/README.md` with the full 20-file inventory, preserved API, usage example, range semantics, privacy behavior and integration boundaries.
+- Updated the central StaffMod README with the prototype entry and descriptions of all 20 Java files.
+- Added this detailed changelog entry describing every Java file created.
+- Removed the original `staffops/ideas/ChatEvidenceSnippetCutter.java` after recording its original source blob SHA: `ec7902f0a214d9604f21e53bb7cb666d553ef8f7`.
+
+**Scope and verification**
+
+- Inspected the existing `ChatHistory.java`, `ChatHistorySearch.java` and `ChatClipboardHistory` prototype; they were left unchanged.
+- The prototype is a separate transcript-snippet workflow and does not replace existing chat history or clipboard history.
+- No Forge chat listener, automatic chat capture, Mixin, event-bus registration, GUI, keybind, file-system export, clipboard write-back, network transport, Supabase, telemetry, rank changes, AlphaClient Core integration or AlphaLauncher changes were added.
+- Transcript data is stored in memory only and is lost when the process exits.
+- Compilation, automated tests, Java 8 / Forge compatibility and in-game behavior have not been verified.
+
 
 ### ChatDetectedEventTimers expansion — ChatEventTimers manual timer management
 

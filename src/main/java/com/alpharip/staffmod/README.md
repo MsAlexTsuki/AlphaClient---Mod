@@ -1,6 +1,7 @@
 # Alpha StaffMod Prototype Implementation Guide
 
 ### Recent prototype maintenance
+- Added `Prototypes/ChatEvidenceSnippetCutter/` with 19 Java files for bounded caller-driven chat transcript capture, snippet selection by index or time, context lines, search and plain-text formatting.
 - Added the `ChatDetectedEventTimers expansion` folder with 16 dedicated `ChatEventTimers*.java` files for manual named countdown management; the existing chat-detection prototype remains separate and unchanged.
 - Moved the SafeLogoutAdvisor prototype into `Kitmap & HCF/HCF/` without changing its 17 Java source files.
 - Reformatted AttackRestrictionSettings and InteractionConfig for readable, explicit settings access.
@@ -11,6 +12,28 @@
 - Hardened anticheat prototype threshold validation so similarity and clustering reject `NaN` and infinite values instead of silently returning misleading results or creating arbitrary clusters.
 - Standardized Combat, Movement and Packet anomaly history queries to return newest-first results whether or not a filter is supplied.
 - Kept Movement and Packet dashboard entry lists aligned with their configured bounded event histories, preventing the dashboard view from growing after old events are evicted.
+
+## ChatEvidenceSnippetCutter prototype
+
+Folder: `Prototypes/ChatEvidenceSnippetCutter/`
+
+- **ChatEvidenceSnippetCutter.java** — Preserves the original constants, constructors, caller-driven append method, zero-based end-exclusive cut behavior, immutable text snapshot and invalid-range exception while exposing the expanded service.
+- **EvidenceLine.java** — Immutable transcript line with sequence number, text, optional source label and capture timestamp.
+- **EvidenceSnippet.java** — Immutable selected transcript fragment with capture time, selection description, plain-text conversion and line count.
+- **EvidenceSnippetRequest.java** — Selects by zero-based index range or inclusive timestamp range, with optional context lines before and after the selected range.
+- **EvidenceSnippetResult.java** and **EvidenceSnippetStatus.java** — Represent immutable selection outcomes and stable status codes for invalid input, empty ranges and configured limits.
+- **EvidenceSnippetSettings.java**, **EvidenceSnippetSettingsValidation.java** and **EvidenceSnippetSettingsValidator.java** — Define and validate enable state, rolling capacity, line length, snippet length and source-label retention.
+- **EvidenceSnippetRepository.java** and **InMemoryEvidenceSnippetRepository.java** — Define and implement ordered, synchronized process-local transcript storage with defensive snapshots.
+- **EvidenceSnippetClock.java** and **SystemEvidenceSnippetClock.java** — Provide an injectable clock boundary and its system-clock implementation.
+- **EvidenceSnippetSearchQuery.java**, **EvidenceSnippetSearchMatch.java** and **EvidenceSnippetSearchService.java** — Provide bounded case-sensitive or case-insensitive transcript search, optionally including retained source labels.
+- **EvidenceSnippetExportFormatter.java** — Formats selected snippets with optional timestamps and source labels; it does not write files or access the clipboard.
+- **EvidenceSnippetSnapshot.java** — Exposes an immutable transcript view with enabled state, configured capacity and current lines.
+- **EvidenceSnippetService.java** — Coordinates caller-driven capture, rolling retention, index/time selection, context expansion, bounded search, line removal and snapshots.
+- **EvidenceSnippetController.java** — Exposes UI-neutral capture, snippet creation, search, formatting, removal and clear operations.
+
+The prototype stores transcript lines in memory and requires a caller to supply chat content. It does not install a Forge listener, capture chat automatically, submit evidence, enforce ranks or integrate with AlphaClient Core. Compilation and in-game behavior remain unverified.
+
+---
 
 ## Prototype location — required folder
 
@@ -23,8 +46,8 @@ The previous repository-root `Prototypes/` directory has been moved into `src/ma
 This document is the implementation checklist for Java prototype source in `src/main/java/com/alpharip/staffmod/Prototypes/` on branch `mod-ideas`.
 
 - Scope inspected: the complete `src/main/java/com/alpharip/staffmod/Prototypes/` tree on `mod-ideas`.
-- Current inventory: **5,309 Java files across 162 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`, counted from the current recursive Git tree.
-- Current branch source inventory: **6,989 Java files** — 5,309 in `Prototypes/`, 1,221 in `staffops/ideas/`, and 458 in `staffops/done/`. No Java files are present directly at the `staffmod/` package root.
+- Current inventory: **5,328 Java files across 163 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`, counted from the current recursive Git tree.
+- Current branch source inventory: **7,007 Java files** — 5,328 in `Prototypes/`, 1,220 in `staffops/ideas/`, and 458 in `staffops/done/`. No Java files are present directly at the `staffmod/` package root.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
