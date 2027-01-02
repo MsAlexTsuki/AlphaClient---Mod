@@ -1,4 +1,4 @@
-package com.alpharip.staffmod.chathistorysearch;
+package com.alpharip.staffmod.staffops.ideas;
 import java.util.*;
 /** Compatibility facade preserving the original bounded add/search/getAll behavior. */
 public class ChatHistorySearch  {
