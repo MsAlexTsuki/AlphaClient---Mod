@@ -5618,7 +5618,7 @@ Folder: `Prototypes/ChatSearch/`
 - **ChatSearchEntry.java** — Immutable searchable chat entry with stable ID, text, sender, channel and timestamp.
 - **ChatSearchExportFormatter.java** — Formats matches as plain text without file I/O.
 - **ChatSearchField.java** — Defines ANY, TEXT, SENDER and CHANNEL search scopes.
-- **ChatSearchHighlight.java** — Represents an original-text highlight range.
+- **ChatSearchHighlight.java** — Represents a field-aware half-open highlight range, so text, sender and channel offsets remain distinguishable.
 - **ChatSearchHistory.java** — Maintains bounded recent-query history.
 - **ChatSearchMatch.java** — Combines an entry, relevance score and highlight ranges.
 - **ChatSearchMatchMode.java** — Defines contains, exact and prefix matching modes.

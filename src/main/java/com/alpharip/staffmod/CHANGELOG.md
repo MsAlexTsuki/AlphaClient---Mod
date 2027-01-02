@@ -8388,3 +8388,8 @@ Created `Prototypes/ChatKeywordAlerts/` as an expanded, caller-driven keyword al
 - Search entries and recent queries are stored in memory only.
 - Compilation, automated tests, Java 8 / Forge compatibility and in-game behavior have not been verified.
 
+
+**Highlight-range correction**
+
+- Updated `ChatSearchHighlight.java` to retain the matched field alongside its half-open offsets.
+- Updated `ChatSearchMatcher.java` to label text, sender and channel matches separately, preventing a sender/channel offset from being misinterpreted as an offset into the chat message.
