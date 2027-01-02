@@ -8393,3 +8393,65 @@ Created `Prototypes/ChatKeywordAlerts/` as an expanded, caller-driven keyword al
 
 - Updated `ChatSearchHighlight.java` to retain the matched field alongside its half-open offsets.
 - Updated `ChatSearchMatcher.java` to label text, sender and channel matches separately, preventing a sender/channel offset from being misinterpreted as an offset into the chat message.
+
+
+## ChatSpamFilter prototype
+
+**Files created — 30 Java files**
+
+- `ChatSpamFilter.java` — Compatibility facade in the original idea package; preserves enabled and record methods and exposes the expanded spam controller.
+- `InMemorySpamHistoryRepository.java` — Implements synchronized bounded history with oldest-entry eviction and defensive snapshots.
+- `InMemorySpamRuleRepository.java` — Provides synchronized process-local rule storage and initializes a default rule for every category.
+- `SpamCategory.java` — Defines duplicate, flood, similarity, repeated-character, excessive-caps and link-flood detection categories.
+- `SpamController.java` — Exposes UI-neutral message processing, rule management, history search/clear, player reset and snapshots.
+- `SpamCooldownTracker.java` — Tracks per-player alert cooldown timestamps and supports targeted or global clearing.
+- `SpamDecision.java` — Returns an immutable per-message decision, score, findings and diagnostic message.
+- `SpamDetector.java` — Evaluates duplicate, near-duplicate, flood, repeated-character, caps and link-flood signals from caller-supplied messages and player state.
+- `SpamFinding.java` — Stores a final category, severity, weighted score and human-readable detection detail.
+- `SpamHistoryEntry.java` — Stores immutable alert history with player, original message, timestamp, score and findings.
+- `SpamHistoryFormatter.java` — Formats alert entries and individual findings as readable timestamped plain text.
+- `SpamHistoryQuery.java` — Defines optional player and inclusive timestamp filters plus a result limit.
+- `SpamHistoryRepository.java` — Defines append, snapshot, clear and count operations for alert history.
+- `SpamHistorySearchService.java` — Searches retained alert history newest-first by player and time range.
+- `SpamPlayerState.java` — Tracks a player's rolling message timestamps, previous message and aggregate message/detection counters.
+- `SpamPlayerTracker.java` — Maintains bounded per-player states and evicts the oldest tracked player when capacity is reached.
+- `SpamRequest.java` — Validates and carries a caller-supplied player ID, chat message and timestamp.
+- `SpamResultCode.java` — Defines stable processing outcomes for accepted, detected, disabled, invalid, cooldown and limit cases.
+- `SpamRule.java` — Defines per-category enablement, minimum raw signal threshold and score weight.
+- `SpamRuleRepository.java` — Defines storage operations for category-specific spam rules.
+- `SpamService.java` — Coordinates validation, per-player state, detection, rule thresholds/weights, cooldowns, history and aggregate statistics.
+- `SpamSettings.java` — Defines global enablement and bounds for score, message length, players, history, flood window, duplicate window, similarity, caps, links and cooldown.
+- `SpamSettingsValidation.java` — Carries an immutable list of settings validation errors.
+- `SpamSettingsValidator.java` — Validates numeric ranges and rejects NaN or infinite similarity/caps ratios.
+- `SpamSeverity.java` — Defines LOW, MEDIUM, HIGH and CRITICAL severity levels.
+- `SpamSignal.java` — Represents a raw detector signal before configurable rule threshold and weight are applied.
+- `SpamSimilarity.java` — Calculates token-set Jaccard similarity to detect near-duplicate messages without external libraries.
+- `SpamSnapshot.java` — Combines settings, rule definitions, alert history and statistics in an immutable snapshot.
+- `SpamStatistics.java` — Reports tracked players, retained alerts, processed messages and detected messages.
+- `SpamTextAnalyzer.java` — Counts links, finds repeated character runs, calculates uppercase ratio and normalizes message text.
+
+**Implemented behavior**
+
+- Added six independent heuristic detection categories: duplicate messages, message flooding, near-duplicate similarity, repeated-character runs, excessive uppercase usage and link flooding.
+- Added per-player rolling message-window state and previous-message comparison.
+- Added configurable category enablement, minimum signal thresholds and score weights.
+- Added aggregate scoring and LOW/MEDIUM/HIGH/CRITICAL severity classification.
+- Added per-player alert cooldowns, bounded tracked-player capacity and bounded in-memory alert history.
+- Added history filtering by player and inclusive time range, plus readable text formatting.
+- Added settings validation, immutable decisions/findings/history entries, snapshots and aggregate statistics.
+- Preserved the original ChatSpamFilter facade methods and connected legacy record capture to the expanded service.
+
+**Documentation and source handling**
+
+- Added `Prototypes/ChatSpamFilter/README.md` with detection definitions, defaults, architecture, example usage, limitations and a complete per-file inventory.
+- Updated the central StaffMod README with a dedicated ChatSpamFilter section and individual descriptions of all 30 Java files.
+- Added this detailed entry to the central CHANGELOG.md, documenting every Java file separately.
+- Removed the original `staffops/ideas/ChatSpamFilter.java` after recording its original blob SHA: `f81418a80d3b6b7f36c5ef295510c8c88d817ee2`.
+
+**Scope and verification**
+
+- Inspected the existing ChatFilter, ChatKeywordAlerts, ChatManager, ChatHistory and ChatSearch prototype boundaries; those prototypes were not modified.
+- No Forge listener, event-bus registration, Mixin, GUI, HUD, keybind, automatic message cancellation, mute/kick/ban action, persistent storage, Supabase, telemetry, rank/permission change, AlphaClient Core integration or AlphaLauncher change was added.
+- The detector uses caller-supplied messages and timestamps; all state is process-local.
+- Compilation, automated tests, Java 8 / Forge compatibility and in-game behavior have not been verified.
+
