@@ -8821,3 +8821,61 @@ Created `Prototypes/ChatKeywordAlerts/` as an expanded, caller-driven keyword al
 - No Forge effect listener, potion inventory inspection, golden-apple consumption detection, HUD renderer, keybind, persistence, Supabase, telemetry, rank/permission changes, AlphaClient Core integration or AlphaLauncher changes were added.
 - All effect observations and timestamps are caller-supplied; repositories are process-local.
 - Compilation, automated tests, Java 8 / Forge 1.8.9 compatibility and in-game behavior have not been verified.
+
+
+## AccentColorPicker prototype
+
+**Created 28 Java files**
+
+- **AccentColor.java** — Immutable RGBA color model with stable ID and display name.
+- **AccentColorController.java** — Exposes UI-neutral color, palette, favorite, selection, import/export, search, preset and snapshot operations.
+- **AccentColorFormat.java** — Provides #RRGGBB and #AARRGGBB parsing and formatting.
+- **AccentColorMath.java** — Pure RGB-to-HSV and HSV-to-RGB conversion with bounded channel conversion.
+- **AccentColorPicker.java** — Retains the original idea class name and descriptive constants as a compatibility entry point; the expanded implementation is isolated in the accentcolorpicker package.
+- **AccentColorRepository.java** — Defines color lookup, insertion, removal, listing, counting and clearing.
+- **AccentColorResult.java** — Carries a stable result code, diagnostic message and affected-item count.
+- **AccentColorResultCode.java** — Defines stable outcomes for color/palette management, selection, favorites, imports, validation and capacity.
+- **AccentColorSearch.java** — Provides case-insensitive lookup by color ID and display name.
+- **AccentColorSelectionRepository.java** — Defines selected-color, recent-color and favorite-color state operations.
+- **AccentColorService.java** — Coordinates validation, color and palette storage, duplicate checks, selection, recents, favorites, presets, variants, import/export and snapshots.
+- **AccentColorSettings.java** — Immutable picker configuration for enablement, color/palette/recent capacities, name length and duplicate RGB policy.
+- **AccentColorSettingsValidation.java** — Carries immutable settings validation errors.
+- **AccentColorSettingsValidator.java** — Validates all configured capacities and name-length bounds.
+- **AccentColorSnapshot.java** — Provides an immutable aggregate view for a future picker screen.
+- **AccentColorValidator.java** — Validates color identity, display name and RGBA channel ranges.
+- **AccentContrastChecker.java** — Calculates WCAG relative luminance and contrast ratio for two opaque sRGB colors.
+- **AccentContrastResult.java** — Reports contrast ratio and 4.5:1 small-text / 3:1 large-text threshold outcomes.
+- **AccentPalette.java** — Immutable named palette containing a defensive color list.
+- **AccentPaletteCodec.java** — Imports/exports a bounded, escaped, line-oriented palette text format.
+- **AccentPaletteRepository.java** — Defines named palette storage operations.
+- **AccentPreset.java** — Defines built-in Ocean, Sunset, Forest, Violet and Monochrome palette presets.
+- **AccentThemeVariant.java** — Defines ORIGINAL, LIGHTER, DARKER and MUTED variant operations.
+- **AccentThemeVariantGenerator.java** — Creates derived lighter, darker or muted colors without mutating the source.
+- **HsvColor.java** — Immutable HSV value with documented hue, saturation and value ranges.
+- **InMemoryAccentColorRepository.java** — Provides synchronized insertion-ordered process-local color storage with defensive snapshots.
+- **InMemoryAccentColorSelectionRepository.java** — Stores current selection, bounded recent IDs and favorites in process memory.
+- **InMemoryAccentPaletteRepository.java** — Provides synchronized insertion-ordered process-local palette storage.
+
+**Implemented behavior**
+
+- Expanded the planning-only idea marker into an independent color-management prototype.
+- Added immutable RGBA and HSV models, RGB/HSV conversion, and HEX parsing/formatting for `#RRGGBB` and `#AARRGGBB`.
+- Added named palettes, five built-in presets, and lighter/darker/muted derived variants.
+- Added custom color creation, update, removal, selection, case-insensitive search, favorites and bounded recent selections.
+- Added palette creation/removal and bounded text import/export with escaped delimiters and line breaks.
+- Added WCAG relative-luminance contrast calculations with small-text and large-text threshold reporting.
+- Added configurable limits, validation, synchronized in-memory repositories, service/controller separation, result codes and immutable snapshots.
+- Added a dedicated README and central documentation with individual descriptions for all 28 Java files.
+
+**Original source handling**
+
+- Original source: `staffops/ideas/AccentColorPicker.java`.
+- Original blob SHA recorded before deletion: `d22f9e88b7492f20805842cb81372703d519e32e`.
+- The original file was a planning marker with no runtime behavior; the compatibility entry point retains its class name and feature description.
+
+**Scope and verification**
+
+- Inspected the related `ProfileThemeColors.java` and `SignColorPicker.java` planning markers; both were left unchanged.
+- No Minecraft GUI, Forge listener, settings-page registration, disk persistence, cross-device synchronization, Supabase, telemetry, rank/permission changes, AlphaClient Core integration or AlphaLauncher changes were added.
+- Color and palette repositories are process-local. Contrast checks use opaque sRGB channels; alpha compositing is not performed.
+- Compilation, automated tests, Java 8 / Forge 1.8.9 compatibility and in-game behavior have not been verified.

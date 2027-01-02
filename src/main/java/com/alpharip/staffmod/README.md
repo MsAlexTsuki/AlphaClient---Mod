@@ -5963,3 +5963,39 @@ Folder: `Prototypes/AbsorptionTimer/`
 - **SystemAbsorptionTimerClock.java** — Supplies wall-clock milliseconds through the injectable clock interface.
 
 Caller-driven absorption-effect timer model with independent effect tracking, pause/resume, warning state, expiry handling, bounded history and immutable snapshots. No Minecraft event detection or HUD integration is included; see the prototype README.
+
+
+## AccentColorPicker prototype
+
+Folder: `Prototypes/AccentColorPicker/`
+
+- **AccentColor.java** — Immutable RGBA color model with stable ID and display name.
+- **AccentColorController.java** — Exposes UI-neutral color, palette, favorite, selection, import/export, search, preset and snapshot operations.
+- **AccentColorFormat.java** — Provides #RRGGBB and #AARRGGBB parsing and formatting.
+- **AccentColorMath.java** — Pure RGB-to-HSV and HSV-to-RGB conversion with bounded channel conversion.
+- **AccentColorPicker.java** — Retains the original idea class name and descriptive constants as a compatibility entry point; the expanded implementation is isolated in the accentcolorpicker package.
+- **AccentColorRepository.java** — Defines color lookup, insertion, removal, listing, counting and clearing.
+- **AccentColorResult.java** — Carries a stable result code, diagnostic message and affected-item count.
+- **AccentColorResultCode.java** — Defines stable outcomes for color/palette management, selection, favorites, imports, validation and capacity.
+- **AccentColorSearch.java** — Provides case-insensitive lookup by color ID and display name.
+- **AccentColorSelectionRepository.java** — Defines selected-color, recent-color and favorite-color state operations.
+- **AccentColorService.java** — Coordinates validation, color and palette storage, duplicate checks, selection, recents, favorites, presets, variants, import/export and snapshots.
+- **AccentColorSettings.java** — Immutable picker configuration for enablement, color/palette/recent capacities, name length and duplicate RGB policy.
+- **AccentColorSettingsValidation.java** — Carries immutable settings validation errors.
+- **AccentColorSettingsValidator.java** — Validates all configured capacities and name-length bounds.
+- **AccentColorSnapshot.java** — Provides an immutable aggregate view for a future picker screen.
+- **AccentColorValidator.java** — Validates color identity, display name and RGBA channel ranges.
+- **AccentContrastChecker.java** — Calculates WCAG relative luminance and contrast ratio for two opaque sRGB colors.
+- **AccentContrastResult.java** — Reports contrast ratio and 4.5:1 small-text / 3:1 large-text threshold outcomes.
+- **AccentPalette.java** — Immutable named palette containing a defensive color list.
+- **AccentPaletteCodec.java** — Imports/exports a bounded, escaped, line-oriented palette text format.
+- **AccentPaletteRepository.java** — Defines named palette storage operations.
+- **AccentPreset.java** — Defines built-in Ocean, Sunset, Forest, Violet and Monochrome palette presets.
+- **AccentThemeVariant.java** — Defines ORIGINAL, LIGHTER, DARKER and MUTED variant operations.
+- **AccentThemeVariantGenerator.java** — Creates derived lighter, darker or muted colors without mutating the source.
+- **HsvColor.java** — Immutable HSV value with documented hue, saturation and value ranges.
+- **InMemoryAccentColorRepository.java** — Provides synchronized insertion-ordered process-local color storage with defensive snapshots.
+- **InMemoryAccentColorSelectionRepository.java** — Stores current selection, bounded recent IDs and favorites in process memory.
+- **InMemoryAccentPaletteRepository.java** — Provides synchronized insertion-ordered process-local palette storage.
+
+The prototype provides a UI-neutral RGBA/HSV/HEX color engine, named palettes, built-in presets, derived variants, contrast analysis, favorites, recent selections, search, palette import/export, validation and immutable snapshots. Minecraft GUI registration and persistent storage are not included; see the dedicated README.
