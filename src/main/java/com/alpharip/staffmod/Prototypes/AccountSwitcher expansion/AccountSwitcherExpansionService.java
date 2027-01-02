@@ -88,6 +88,42 @@ public final class AccountSwitcherExpansionService {
         return new AccountSwitcherHistoryService(activity).search(query);
     }
 
+    public synchronized String exportMetadata() {
+        return new AccountSwitcherExportFormatter().format(metadata.getAll());
+    }
+
+    /** Validates the complete import before changing the metadata repository. */
+    public synchronized AccountSwitcherExpansionResult importMetadata(String text) {
+        if (!enabled()) return result(AccountSwitcherExpansionResultCode.DISABLED, "Expansion is disabled.", "");
+        final List<AccountMetadata> imported;
+        try {
+            imported = new AccountSwitcherMetadataCodec().parse(text, settings.getMaximumAccounts());
+        } catch (IllegalArgumentException exception) {
+            return result(AccountSwitcherExpansionResultCode.INVALID_INPUT, exception.getMessage(), "");
+        }
+        java.util.Set<String> keys = new java.util.HashSet<String>();
+        int newEntries = 0;
+        for (AccountMetadata item : imported) {
+            if (!keys.add(item.getAccountKey())) {
+                return result(AccountSwitcherExpansionResultCode.INVALID_INPUT,
+                        "Import contains duplicate account keys.", item.getAccountKey());
+            }
+            if (item.getAlias().length() > settings.getMaximumAliasLength()
+                    || item.getGroup().length() > settings.getMaximumAliasLength()) {
+                return result(AccountSwitcherExpansionResultCode.INVALID_INPUT,
+                        "An imported alias or group is too long.", item.getAccountKey());
+            }
+            if (metadata.get(item.getAccountKey()) == null) newEntries++;
+        }
+        if (metadata.size() + newEntries > settings.getMaximumAccounts()) {
+            return result(AccountSwitcherExpansionResultCode.CAPACITY_REACHED,
+                    "Metadata capacity would be exceeded.", "");
+        }
+        for (AccountMetadata item : imported) metadata.put(item);
+        return result(AccountSwitcherExpansionResultCode.RECORDED,
+                "Imported " + imported.size() + " metadata entries.", "");
+    }
+
     public synchronized AccountSwitcherExpansionSnapshot snapshot() {
         return new AccountSwitcherExpansionSnapshot(settings, metadata.getAll(), activity.getAll());
     }

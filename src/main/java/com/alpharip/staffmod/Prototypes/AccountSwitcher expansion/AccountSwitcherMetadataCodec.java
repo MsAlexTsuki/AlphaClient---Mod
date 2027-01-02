@@ -10,6 +10,9 @@ public final class AccountSwitcherMetadataCodec {
             throw new IllegalArgumentException("Import text or entry limit is invalid.");
         }
         String[] lines = text.split("\\r?\\n");
+        if (lines.length == 0 || !"account-key\\talias\\tgroup\\tfavorite\\thidden\\tpinned\\tlast-used\\tsuccesses\\tfailures".equals(lines[0])) {
+            throw new IllegalArgumentException("Metadata export header is invalid.");
+        }
         List<AccountMetadata> result = new ArrayList<AccountMetadata>();
         for (int i = 1; i < lines.length; i++) {
             if (lines[i].trim().isEmpty()) continue;
@@ -18,12 +21,17 @@ public final class AccountSwitcherMetadataCodec {
             String key = unescape(cells[0]);
             if (key.trim().isEmpty()) throw new IllegalArgumentException("Account key is missing.");
             result.add(new AccountMetadata(key, unescape(cells[1]), unescape(cells[2]),
-                    Boolean.parseBoolean(cells[3]), Boolean.parseBoolean(cells[4]),
-                    Boolean.parseBoolean(cells[5]), parseLong(cells[6]), parseInt(cells[7]),
-                    parseInt(cells[8]), "", java.util.Collections.<String>emptyList()));
+                    parseBoolean(cells[3]), parseBoolean(cells[4]), parseBoolean(cells[5]),
+                    parseLong(cells[6]), parseInt(cells[7]), parseInt(cells[8]),
+                    "", java.util.Collections.<String>emptyList()));
             if (result.size() > maximumEntries) throw new IllegalArgumentException("Import capacity exceeded.");
         }
         return result;
+    }
+    private boolean parseBoolean(String value) {
+        if ("true".equalsIgnoreCase(value)) return true;
+        if ("false".equalsIgnoreCase(value)) return false;
+        throw new IllegalArgumentException("Invalid boolean value.");
     }
     private long parseLong(String value) {
         try { long parsed = Long.parseLong(value); if (parsed < 0) throw new NumberFormatException(); return parsed; }

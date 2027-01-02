@@ -31,5 +31,9 @@ public final class AccountSwitcherExpansionController {
     public List<AccountActivityEvent> history(AccountSwitcherHistoryQuery query) {
         return service.history(query);
     }
+    public String exportMetadata() { return service.exportMetadata(); }
+    public AccountSwitcherExpansionResult importMetadata(String text) {
+        return service.importMetadata(text);
+    }
     public AccountSwitcherExpansionSnapshot snapshot() { return service.snapshot(); }
 }
