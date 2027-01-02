@@ -1,3 +1,51 @@
+## ChatTimestampMod prototype
+
+**Created 20 Java files**
+
+- **ChatTimestampClock.java** — Defines an injectable millisecond clock for deterministic timestamp formatting and snapshots.
+- **ChatTimestampConfig.java** — Provides immutable enablement, format, time-zone, visual-style, duplicate-protection and message-type settings.
+- **ChatTimestampController.java** — Exposes configuration reads, updates, validation and immutable state snapshots.
+- **ChatTimestampDuplicateDetector.java** — Recognizes supported timestamp prefixes at the beginning of formatted chat text to avoid repeated decoration.
+- **ChatTimestampEventAdapter.java** — Bridges Forge ClientChatReceivedEvent to the pure service while preserving the original AlphaModule enabled/unlocked gate.
+- **ChatTimestampFormat.java** — Defines 24-hour, 12-hour and relative timestamp format choices.
+- **ChatTimestampFormatter.java** — Formats a timestamp using the selected pattern and validated time zone, without sharing mutable SimpleDateFormat instances.
+- **ChatTimestampMessageType.java** — Classifies player, system and action-bar messages for independent inclusion settings.
+- **ChatTimestampMod.java** — Provides a compatibility entry point in the original package and exposes the expanded service and event adapter.
+- **ChatTimestampModuleGate.java** — Defines a small module-availability contract for alternate integrations and isolated tests.
+- **ChatTimestampRequest.java** — Carries original formatted text, message classification and receipt time into the transformation service.
+- **ChatTimestampResult.java** — Returns a typed transformation outcome and either the original or timestamp-prefixed message.
+- **ChatTimestampResultCode.java** — Defines prefixed, duplicate, disabled, excluded-message and invalid-request outcomes.
+- **ChatTimestampService.java** — Applies configuration, duplicate detection, type filtering and timestamp decoration without depending on Forge.
+- **ChatTimestampSettingsValidation.java** — Stores immutable validation errors for timestamp settings.
+- **ChatTimestampSettingsValidator.java** — Validates that timestamp configuration and its required format, zone and style are present.
+- **ChatTimestampSnapshot.java** — Captures immutable configuration and capture time for settings screens or diagnostics.
+- **ChatTimestampStyle.java** — Defines Minecraft color code and prefix/suffix delimiters with length and format validation.
+- **ChatTimestampZone.java** — Validates a Java time-zone identifier and provides a fresh TimeZone instance.
+- **SystemChatTimestampClock.java** — Supplies the system wall clock through the injectable clock interface.
+
+**Behavior added**
+- Introduced immutable timestamp configuration covering enablement, supported format, time zone, visual prefix/suffix, duplicate protection and message-type inclusion.
+- Added 24-hour and 12-hour format options and a relative-format enum option. The current relative formatter deliberately returns the literal `now`; relative elapsed labels are not implemented.
+- Added time-zone validation and fresh formatter instances to avoid shared mutable SimpleDateFormat state.
+- Added configurable Minecraft color code and delimiters, with input validation.
+- Added a pure transformation service that returns typed outcomes for successful prefixing, existing prefixes, disabled state, excluded message types and invalid requests.
+- Added a duplicate-prefix detector that recognizes common HH:mm and HH:mm:ss bracketed prefixes, including an optional leading Minecraft color code.
+- Added a Forge event adapter which preserves the original AlphaModuleRegistry lookup and the enabled/unlocked checks before transforming incoming messages.
+- Added a compatibility entry point in the original package, exposing the expanded service and adapter.
+- Kept the implementation separate from ChatHistory, ChatHistorySearch and ChatTabs; no history or routing behavior was added.
+
+**Documentation and original source**
+- Added `Prototypes/ChatTimestampMod/README.md` with architecture, defaults, format behavior, integration notes, boundaries and a per-file inventory.
+- Updated the central StaffMod README with the prototype and descriptions of all 20 Java files.
+- Added this CHANGELOG entry with a separate explanation for every Java file.
+- Removed the original `staffops/ideas/ChatTimestampMod.java` after recording its original blob SHA: `0cfeb36f3162f2addae7a9a282e1ff02464e724c`.
+
+**Verification and limitations**
+- Forge event-bus registration remains the caller's responsibility.
+- The original Alpha module enabled/unlocked gate is retained, but compilation and runtime compatibility are not verified.
+- No settings GUI, persistent settings, Supabase, telemetry, rank/permission changes, AlphaClient Core integration or AlphaLauncher changes were added.
+- Compilation, automated tests, Java 8 / Forge compatibility, exact event-type semantics and in-game formatting have not been verified.
+
 ## ChatTimerHud prototype
 
 **Files created — 22 Java files**
