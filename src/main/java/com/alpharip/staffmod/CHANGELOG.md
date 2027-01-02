@@ -8071,3 +8071,62 @@ Created `Prototypes/ChatHistory/` as an expanded, caller-driven local chat trans
 - The repository is in-memory only; captured entries are lost when the process exits.
 - Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
 
+
+
+### 2027-01-02 — ChatHistorySearch prototype
+
+Created `Prototypes/ChatHistorySearch/` as an expanded search layer for caller-supplied chat transcript records. The original facade is preserved. The expanded design separates query parsing, term evaluation, highlights, results, paging, sorting, context, saved queries and controller operations.
+
+**Java files created**
+
+- **ChatHistorySearch.java** — Compatibility facade preserving the original 5,000-line bounded add/search/getAll API, case-insensitive substring matching and immutable snapshots; synchronized accessors are added..
+- **ChatHistorySearchController.java** — Coordinates advanced query parsing, execution, recent-query history, saved searches and immutable snapshots without owning transcript storage..
+- **ChatHistorySearchService.java** — Executes bounded Boolean searches over caller-supplied transcript projections and applies time, pin, term and result limits..
+- **ChatSavedSearch.java** — Immutable named query definition with stable ID and update timestamp..
+- **ChatSavedSearchRepository.java** — Defines saved-query persistence operations..
+- **ChatSearchContext.java** — Combines one search hit with immutable neighboring transcript entries..
+- **ChatSearchContextBuilder.java** — Builds bounded context windows around a matched stable entry ID..
+- **ChatSearchEntry.java** — Immutable searchable projection containing ID, message, source, sender, timestamp and pin state..
+- **ChatSearchField.java** — Defines ANY, TEXT, SOURCE and SENDER search scopes..
+- **ChatSearchHighlight.java** — Represents a half-open character range in the matched entry..
+- **ChatSearchHistory.java** — Maintains bounded recent query history in newest-first order..
+- **ChatSearchJoin.java** — Defines AND and OR Boolean joins..
+- **ChatSearchMatch.java** — Stores an immutable hit, relevance score and highlight positions..
+- **ChatSearchMatcher.java** — Evaluates scoped terms, negation, Boolean joins and matching modes while returning highlight offsets..
+- **ChatSearchMode.java** — Defines substring, exact, prefix and regular-expression term modes..
+- **ChatSearchPage.java** — Carries one immutable page and navigation metadata..
+- **ChatSearchPaginator.java** — Slices result lists into bounded zero-based pages..
+- **ChatSearchQuery.java** — Stores immutable terms, inclusive time bounds, pinned-only filtering and result limit..
+- **ChatSearchQueryParser.java** — Parses quoted phrases, field prefixes, exact/prefix/regex modifiers, negation and OR joins..
+- **ChatSearchResult.java** — Carries stable status, diagnostic text, bounded hits and total count..
+- **ChatSearchResultFormatter.java** — Formats result hits as plain text with optional timestamps and sender labels..
+- **ChatSearchSettings.java** — Defines enable state and limits for query length, terms, results and saved queries..
+- **ChatSearchSettingsValidator.java** — Validates supported settings ranges and returns immutable error messages..
+- **ChatSearchSnapshot.java** — Provides immutable settings and saved-query state..
+- **ChatSearchSorter.java** — Sorts defensive copies by time, relevance or sender with timestamp tie-breaking..
+- **ChatSearchStatus.java** — Defines stable search and validation outcomes..
+- **ChatSearchTerm.java** — Represents one immutable field-scoped term with mode, Boolean join, negation and case policy..
+- **InMemoryChatSavedSearchRepository.java** — Provides synchronized insertion-ordered process-local saved-query storage..
+
+**Implemented behavior**
+
+- Preserved `setCapacity(int)`, `add(String)`, `search(String)` and `getAll()`, including the original 5,000-entry default, case-insensitive substring matching, null handling and immutable result snapshots.
+- Added caller-supplied searchable transcript projections; the new search layer does not create a second transcript store.
+- Added quoted phrases, `text:`, `source:` and `sender:` fields, exact/prefix/regex modifiers, negation and OR joins (AND by default).
+- Added inclusive timestamp and pinned-only filters, bounded query/term/result limits and invalid-regex outcomes.
+- Added relevance scores, highlight offsets, context windows, sorting, pagination, recent-query history and named saved searches.
+- Added plain-text formatting only; no file export or clipboard write-back.
+
+**Documentation and source handling**
+
+- Added `Prototypes/ChatHistorySearch/README.md` with syntax, architecture, example, complete Java-file inventory and integration boundaries.
+- Updated the central StaffMod README with descriptions for every Java file.
+- Added this per-file changelog entry.
+- Removed the original `staffops/ideas/ChatHistorySearch.java` after recording its blob SHA: `141d5e4e635908d5da7150cb2c0d0c4e21674471`.
+
+**Boundaries and verification**
+
+- Existing `Prototypes/ChatHistory/`, evidence-snippet, clipboard-history and chat-filter code remains unchanged.
+- No Forge listener, event registration, automatic capture, GUI, HUD, keybind, disk persistence, Supabase, telemetry, rank/permission changes, AlphaClient Core integration or AlphaLauncher changes were made.
+- Saved searches and recent queries are in-memory only.
+- Compilation and automated tests were not run. Java 8 / Forge 1.8.9 compatibility, Boolean-query edge cases, regex performance and in-game behavior remain unverified.
