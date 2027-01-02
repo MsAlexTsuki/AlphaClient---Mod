@@ -21,8 +21,10 @@ public final class ChatTimestampEventAdapter {
         if(mc==null || mc.thePlayer==null || event==null || event.message==null) return;
         AlphaModule module=AlphaModuleRegistry.find("chat-timestamp");
         if(module==null || !module.isEnabled() || !module.isUnlocked()) return;
-        ChatTimestampMessageType type=event.type==2
-                ? ChatTimestampMessageType.ACTION_BAR : ChatTimestampMessageType.PLAYER;
+        ChatTimestampMessageType type;
+        if(event.type==2) type=ChatTimestampMessageType.ACTION_BAR;
+        else if(event.type==1) type=ChatTimestampMessageType.SYSTEM;
+        else type=ChatTimestampMessageType.PLAYER;
         ChatTimestampRequest request=new ChatTimestampRequest(
                 event.message.getFormattedText(),type,System.currentTimeMillis());
         ChatTimestampResult result=service.apply(request);

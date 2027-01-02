@@ -19,7 +19,7 @@ public final class ChatTimestampConfig {
     }
     public static ChatTimestampConfig defaults() {
         return new ChatTimestampConfig(true, ChatTimestampFormat.HH_MM_SS,
-                new ChatTimestampZone("GMT"), ChatTimestampStyle.defaults(),
+                new ChatTimestampZone(java.util.TimeZone.getDefault().getID()), ChatTimestampStyle.defaults(),
                 true, true, true, false);
     }
     public boolean isEnabled() { return enabled; }
