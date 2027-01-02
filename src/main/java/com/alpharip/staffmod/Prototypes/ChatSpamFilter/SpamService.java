@@ -15,12 +15,14 @@ public final class SpamService {
     private final AtomicLong ids = new AtomicLong(0L);
     private long processed;
     private long detected;
+    private volatile boolean enabled;
 
     public SpamService(SpamSettings settings, SpamRuleRepository rules, SpamHistoryRepository history) {
         SpamSettingsValidation validation = new SpamSettingsValidator().validate(settings);
         if (!validation.isValid()) throw new IllegalArgumentException(validation.getErrors().toString());
         if (rules == null || history == null) throw new IllegalArgumentException("repositories are required");
         this.settings = settings;
+        this.enabled = settings.isEnabled();
         this.rules = rules;
         this.history = history;
         this.players = new SpamPlayerTracker(settings.getMaxPlayers());
@@ -29,13 +31,14 @@ public final class SpamService {
     public synchronized SpamDecision process(SpamRequest request) {
         if (request == null) return new SpamDecision(SpamResultCode.INVALID_REQUEST, "", 0,
             new ArrayList<SpamFinding>(), "Request is required.");
-        if (!settings.isEnabled()) return new SpamDecision(SpamResultCode.DISABLED, request.getPlayerId(), 0,
+        if (!enabled) return new SpamDecision(SpamResultCode.DISABLED, request.getPlayerId(), 0,
             new ArrayList<SpamFinding>(), "Spam detection is disabled.");
         if (request.getMessage().length() > settings.getMaxMessageLength()) {
             return new SpamDecision(SpamResultCode.INVALID_REQUEST, request.getPlayerId(), 0,
                 new ArrayList<SpamFinding>(), "Message exceeds the configured length limit.");
         }
         SpamPlayerState state = players.getOrCreate(request.getPlayerId());
+        state.prune(request.getTimestamp(), settings.getFloodWindowMillis());
         List<SpamSignal> signals = detector.analyze(request, state, settings);
         state.record(request.getTimestamp(), request.getMessage(), settings.getFloodWindowMillis());
         processed++;
@@ -65,13 +68,15 @@ public final class SpamService {
         return new SpamDecision(SpamResultCode.SPAM_DETECTED, request.getPlayerId(), score, findings, "");
     }
 
+    public void setEnabled(boolean value) { enabled = value; }
+    public boolean isEnabled() { return enabled; }
     public void saveRule(SpamRule rule) { rules.save(rule); }
     public boolean removeRule(SpamCategory category) { return rules.remove(category); }
     public List<SpamHistoryEntry> searchHistory(SpamHistoryQuery query) {
         return search.search(history.snapshot(), query);
     }
     public void clearHistory() { history.clear(); }
-    public void clearPlayer(String playerId) { players.clear(); cooldowns.clear(playerId); }
+    public void clearPlayer(String playerId) { players.remove(playerId); cooldowns.clear(playerId); }
     public SpamSnapshot snapshot() {
         return new SpamSnapshot(settings, rules.snapshot(), history.snapshot(),
             new SpamStatistics(players.size(), history.size(), processed, detected));

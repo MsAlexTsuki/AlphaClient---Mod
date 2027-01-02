@@ -5701,13 +5701,13 @@ All settings are validated before the service is created. Category rules default
 - **SpamHistoryQuery.java** — Defines optional player and inclusive timestamp filters plus a result limit.
 - **SpamHistoryRepository.java** — Defines append, snapshot, clear and count operations for alert history.
 - **SpamHistorySearchService.java** — Searches retained alert history newest-first by player and time range.
-- **SpamPlayerState.java** — Tracks a player's rolling message timestamps, previous message and aggregate message/detection counters.
-- **SpamPlayerTracker.java** — Maintains bounded per-player states and evicts the oldest tracked player when capacity is reached.
+- **SpamPlayerState.java** — Tracks a player's rolling message timestamps, previous message and aggregate counters, pruning expired timestamps before each detection evaluation.
+- **SpamPlayerTracker.java** — Maintains bounded per-player states, supports targeted player removal and evicts the oldest tracked player when capacity is reached.
 - **SpamRequest.java** — Validates and carries a caller-supplied player ID, chat message and timestamp.
 - **SpamResultCode.java** — Defines stable processing outcomes for accepted, detected, disabled, invalid, cooldown and limit cases.
 - **SpamRule.java** — Defines per-category enablement, minimum raw signal threshold and score weight.
 - **SpamRuleRepository.java** — Defines storage operations for category-specific spam rules.
-- **SpamService.java** — Coordinates validation, per-player state, detection, rule thresholds/weights, cooldowns, history and aggregate statistics.
+- **SpamService.java** — Coordinates validation, runtime enablement, per-player state, detection, rule thresholds/weights, cooldowns, history and aggregate statistics.
 - **SpamSettings.java** — Defines global enablement and bounds for score, message length, players, history, flood window, duplicate window, similarity, caps, links and cooldown.
 - **SpamSettingsValidation.java** — Carries an immutable list of settings validation errors.
 - **SpamSettingsValidator.java** — Validates numeric ranges and rejects NaN or infinite similarity/caps ratios.

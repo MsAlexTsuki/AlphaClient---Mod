@@ -11,10 +11,16 @@ public final class SpamPlayerState {
     private int totalMessages;
     private int detectedMessages;
 
-    public synchronized void record(long timestamp, String message, long windowMillis) {
-        messageTimes.addLast(timestamp);
+    public synchronized void prune(long timestamp, long windowMillis) {
         while (!messageTimes.isEmpty() && timestamp >= messageTimes.peekFirst()
-                && timestamp - messageTimes.peekFirst() > windowMillis) messageTimes.removeFirst();
+                && timestamp - messageTimes.peekFirst() > windowMillis) {
+            messageTimes.removeFirst();
+        }
+    }
+
+    public synchronized void record(long timestamp, String message, long windowMillis) {
+        prune(timestamp, windowMillis);
+        messageTimes.addLast(timestamp);
         previousMessage = message;
         previousTimestamp = timestamp;
         totalMessages++;

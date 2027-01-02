@@ -9,6 +9,8 @@ public final class SpamController {
         this.service = service;
     }
     public SpamDecision process(SpamRequest request) { return service.process(request); }
+    public void setEnabled(boolean enabled) { service.setEnabled(enabled); }
+    public boolean isEnabled() { return service.isEnabled(); }
     public void saveRule(SpamRule rule) { service.saveRule(rule); }
     public boolean removeRule(SpamCategory category) { return service.removeRule(category); }
     public List<SpamHistoryEntry> searchHistory(SpamHistoryQuery query) { return service.searchHistory(query); }

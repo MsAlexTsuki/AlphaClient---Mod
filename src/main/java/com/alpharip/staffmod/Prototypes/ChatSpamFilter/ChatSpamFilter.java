@@ -26,7 +26,10 @@ public class ChatSpamFilter {
     }
 
     public synchronized boolean isEnabled() { return enabled; }
-    public synchronized void setEnabled(boolean value) { enabled = value; }
+    public synchronized void setEnabled(boolean value) {
+        enabled = value;
+        controller.setEnabled(value);
+    }
     public synchronized void addRecord(String record) {
         if (record == null) return;
         records.add(record);

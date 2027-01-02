@@ -25,6 +25,7 @@ public final class SpamPlayerTracker {
         return state;
     }
 
+    public synchronized boolean remove(String playerId) { return states.remove(playerId) != null; }
     public synchronized int size() { return states.size(); }
     public synchronized Map<String, SpamPlayerState> snapshot() {
         return new LinkedHashMap<String, SpamPlayerState>(states);

@@ -8455,3 +8455,11 @@ Created `Prototypes/ChatKeywordAlerts/` as an expanded, caller-driven keyword al
 - The detector uses caller-supplied messages and timestamps; all state is process-local.
 - Compilation, automated tests, Java 8 / Forge compatibility and in-game behavior have not been verified.
 
+
+**Behavior and state-management corrections**
+
+- `SpamPlayerState.java` now prunes expired rolling-window timestamps before the current message is evaluated, avoiding stale flood counts from an earlier request.
+- `SpamPlayerTracker.java` now supports removing one named player without clearing unrelated player state.
+- `SpamService.java` now exposes runtime enablement and performs per-player removal through the tracker.
+- `SpamController.java` exposes the service enable/disable operations.
+- `ChatSpamFilter.java` now forwards its preserved `setEnabled` method to the service, so disabling the facade also disables detection.
