@@ -3,7 +3,7 @@ package com.alpharip.staffmod.chatkeywordalerts;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Imports simple keyword rule lines without filesystem access. */
+/** Imports escaped pipe-delimited keyword rule lines without filesystem access. */
 public final class ChatKeywordAlertImportService {
     public ChatKeywordAlertImportResult importLines(String text, ChatKeywordAlertController controller) {
         if (controller == null) throw new IllegalArgumentException("Controller is required.");
@@ -17,17 +17,17 @@ public final class ChatKeywordAlertImportService {
         for (int i = 0; i < lines.length; i++) {
             String line = lines[i].trim();
             if (line.isEmpty() || line.startsWith("#")) continue;
-            String[] parts = line.split("\\|", -1);
-            if (parts.length < 2 || parts.length > 4) {
+            List<String> parts = splitEscaped(line);
+            if (parts.size() < 2 || parts.size() > 4) {
                 errors.add("Line " + (i + 1) + ": expected id|keyword|mode|caseSensitive.");
                 continue;
             }
             try {
-                ChatKeywordMatchMode mode = parts.length > 2 && !parts[2].trim().isEmpty()
-                        ? ChatKeywordMatchMode.valueOf(parts[2].trim().toUpperCase(java.util.Locale.ROOT))
+                ChatKeywordMatchMode mode = parts.size() > 2 && !parts.get(2).trim().isEmpty()
+                        ? ChatKeywordMatchMode.valueOf(parts.get(2).trim().toUpperCase(java.util.Locale.ROOT))
                         : ChatKeywordMatchMode.CONTAINS;
-                boolean sensitive = parts.length > 3 && Boolean.parseBoolean(parts[3].trim());
-                ChatKeywordRule rule = new ChatKeywordRule(parts[0], parts[1], mode,
+                boolean sensitive = parts.size() > 3 && Boolean.parseBoolean(parts.get(3).trim());
+                ChatKeywordRule rule = new ChatKeywordRule(parts.get(0), parts.get(1), mode,
                         sensitive, true, 0, 0L, ChatKeywordAlertAction.NOTIFICATION);
                 if (controller.saveRule(rule)) imported++;
                 else errors.add("Line " + (i + 1) + ": rule could not be saved.");
@@ -36,5 +36,30 @@ public final class ChatKeywordAlertImportService {
             }
         }
         return new ChatKeywordAlertImportResult(imported, errors);
+    }
+
+    private List<String> splitEscaped(String line) {
+        List<String> fields = new ArrayList<String>();
+        StringBuilder field = new StringBuilder();
+        boolean escaped = false;
+        for (int i = 0; i < line.length(); i++) {
+            char current = line.charAt(i);
+            if (escaped) {
+                if (current == 'n') field.append('\n');
+                else if (current == 'r') field.append('\r');
+                else field.append(current);
+                escaped = false;
+            } else if (current == '\\\\') {
+                escaped = true;
+            } else if (current == '|') {
+                fields.add(field.toString());
+                field.setLength(0);
+            } else {
+                field.append(current);
+            }
+        }
+        if (escaped) field.append('\\\\');
+        fields.add(field.toString());
+        return fields;
     }
 }

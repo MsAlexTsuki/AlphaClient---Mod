@@ -8,27 +8,38 @@ import java.util.List;
 public final class InMemoryChatKeywordAlertHistoryRepository
         implements ChatKeywordAlertHistoryRepository {
     private final List<ChatKeywordAlert> alerts = new ArrayList<ChatKeywordAlert>();
-    private final int capacity;
+    private int capacity;
 
     public InMemoryChatKeywordAlertHistoryRepository() {
         this(1000);
     }
 
     public InMemoryChatKeywordAlertHistoryRepository(int capacity) {
-        if (capacity < 1) throw new IllegalArgumentException("Capacity must be positive.");
-        this.capacity = capacity;
+        setCapacity(capacity);
     }
 
     @Override
     public synchronized void add(ChatKeywordAlert alert) {
         if (alert == null) return;
-        while (alerts.size() >= capacity) alerts.remove(0);
+        trimToCapacity();
+        if (alerts.size() >= capacity) alerts.remove(0);
         alerts.add(alert);
     }
 
     @Override
     public synchronized List<ChatKeywordAlert> snapshot() {
         return Collections.unmodifiableList(new ArrayList<ChatKeywordAlert>(alerts));
+    }
+
+    @Override
+    public synchronized void setCapacity(int capacity) {
+        if (capacity < 1) throw new IllegalArgumentException("Capacity must be positive.");
+        this.capacity = capacity;
+        trimToCapacity();
+    }
+
+    private void trimToCapacity() {
+        while (alerts.size() > capacity) alerts.remove(0);
     }
 
     @Override

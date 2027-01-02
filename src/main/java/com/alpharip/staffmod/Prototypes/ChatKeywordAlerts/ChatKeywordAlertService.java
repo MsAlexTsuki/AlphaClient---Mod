@@ -33,6 +33,7 @@ public final class ChatKeywordAlertService {
         this.history = history;
         this.settings = settings;
         this.clock = clock;
+        this.history.setCapacity(settings.getMaxHistoryEntries());
     }
 
     public synchronized ChatKeywordAlertResult process(ChatKeywordAlertRequest request) {
@@ -51,7 +52,7 @@ public final class ChatKeywordAlertService {
 
         List<ChatKeywordAlert> created = new ArrayList<ChatKeywordAlert>();
         boolean cooling = false;
-        long now = Math.max(request.getTimestamp(), clock.currentTimeMillis());
+        long now = clock.currentTimeMillis();
         for (ChatKeywordRule rule : ordered) {
             if (!rule.isEnabled()) continue;
             ChatKeywordMatch match = matcher.find(rule, request.getMessage());
