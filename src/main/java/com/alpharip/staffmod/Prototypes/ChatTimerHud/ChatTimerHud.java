@@ -1,6 +1,5 @@
 package com.alpharip.staffmod.staffops.ideas;
 
-import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -23,7 +22,7 @@ public final class ChatTimerHud {
     }
     public synchronized void remove(String name) { deadlines.remove(name); }
     public synchronized Map<String, Long> getDeadlines() {
-        return Collections.unmodifiableMap(new LinkedHashMap<String, Long>(deadlines));
+        return new LinkedHashMap<String, Long>(deadlines);
     }
     private long safeAdd(long first, long second) {
         if (second > 0L && first > Long.MAX_VALUE - second) return Long.MAX_VALUE;
