@@ -1,6 +1,5 @@
 package com.alpharip.staffmod.chatfilter;
 
-import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
@@ -12,8 +11,28 @@ public final class ChatFilterRuleMatcher {
         String patternText = rule.getPattern();
         String candidate = text;
         if (!rule.isCaseSensitive() && rule.getMatchMode() != ChatFilterMatchMode.REGEX) {
-            patternText = patternText.toLowerCase(Locale.ROOT);
-            candidate = candidate.toLowerCase(Locale.ROOT);
+            switch (rule.getMatchMode()) {
+                case EXACT:
+                    return text.equalsIgnoreCase(patternText)
+                            ? new ChatFilterMatch(rule, 0, text.length()) : null;
+                case PREFIX:
+                    return text.regionMatches(true, 0, patternText, 0, patternText.length())
+                            ? new ChatFilterMatch(rule, 0, patternText.length()) : null;
+                case SUFFIX:
+                    int suffixStart = text.length() - patternText.length();
+                    return suffixStart >= 0 && text.regionMatches(true, suffixStart,
+                            patternText, 0, patternText.length())
+                            ? new ChatFilterMatch(rule, suffixStart, text.length()) : null;
+                case CONTAINS:
+                    for (int i = 0; i <= text.length() - patternText.length(); i++) {
+                        if (text.regionMatches(true, i, patternText, 0, patternText.length())) {
+                            return new ChatFilterMatch(rule, i, i + patternText.length());
+                        }
+                    }
+                    return null;
+                default:
+                    return null;
+            }
         }
 
         switch (rule.getMatchMode()) {

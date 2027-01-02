@@ -2,7 +2,7 @@
 
 ### Recent prototype maintenance
 - Added `Prototypes/ChatFilter/` with 23 Java files for grouped, priority-ordered chat rules, five matching strategies, four actions, validation, search and export formatting.
-- Added `Prototypes/ChatEvidenceSnippetCutter/` with 19 Java files for bounded caller-driven chat transcript capture, snippet selection by index or time, context lines, search and plain-text formatting.
+- Added `Prototypes/ChatEvidenceSnippetCutter/` with 20 Java files for bounded caller-driven chat transcript capture, snippet selection by index or time, context lines, search and plain-text formatting.
 - Added the `ChatDetectedEventTimers expansion` folder with 16 dedicated `ChatEventTimers*.java` files for manual named countdown management; the existing chat-detection prototype remains separate and unchanged.
 - Moved the SafeLogoutAdvisor prototype into `Kitmap & HCF/HCF/` without changing its 17 Java source files.
 - Reformatted AttackRestrictionSettings and InteractionConfig for readable, explicit settings access.
@@ -13,6 +13,38 @@
 - Hardened anticheat prototype threshold validation so similarity and clustering reject `NaN` and infinite values instead of silently returning misleading results or creating arbitrary clusters.
 - Standardized Combat, Movement and Packet anomaly history queries to return newest-first results whether or not a filter is supplied.
 - Kept Movement and Packet dashboard entry lists aligned with their configured bounded event histories, preventing the dashboard view from growing after old events are evicted.
+
+## ChatFilter prototype
+
+Folder: `Prototypes/ChatFilter/`
+
+- **ChatFilter.java** — Compatibility facade preserving the original keyword API, case-insensitive substring matching, hideNonMatches behavior and immutable keyword snapshot.
+- **ChatFilterAction.java** — Defines SHOW, HIDE, HIGHLIGHT and REPLACE actions for matched rules.
+- **ChatFilterController.java** — Provides UI-neutral rule/group management, evaluation and snapshot operations.
+- **ChatFilterDecision.java** — Carries immutable status, action, original/output text and matched-rule metadata.
+- **ChatFilterExportFormatter.java** — Formats rules as escaped tab-separated text without file-system or clipboard access.
+- **ChatFilterGroup.java** — Defines an immutable named group with an enable state.
+- **ChatFilterGroupRepository.java** — Defines group insertion/replacement, lookup, removal and snapshot operations.
+- **ChatFilterMatch.java** — Stores the matched rule and the original-text start/end offsets.
+- **ChatFilterMatchMode.java** — Defines substring, exact, prefix, suffix and regular-expression matching.
+- **ChatFilterRequest.java** — Carries caller-supplied chat text, optional source label and receive timestamp.
+- **ChatFilterResultCode.java** — Defines stable outcomes for matched, unmatched, disabled and invalid evaluations.
+- **ChatFilterRule.java** — Defines an immutable pattern rule with group, action, priority, replacement and enable/case flags.
+- **ChatFilterRuleMatcher.java** — Implements five matching strategies and returns the first matching text range.
+- **ChatFilterRuleRepository.java** — Defines rule insertion/replacement, lookup, removal, snapshot, count and clear operations.
+- **ChatFilterRuleSearchQuery.java** — Defines bounded rule-search text and case-sensitivity options.
+- **ChatFilterRuleSearchService.java** — Searches rule IDs, patterns and group IDs without mutating stored rules.
+- **ChatFilterService.java** — Coordinates validation, rule/group management, priority ordering and first-match decisions.
+- **ChatFilterSettings.java** — Defines global enable state and limits for rule count, input length and pattern length.
+- **ChatFilterSettingsValidation.java** — Provides an immutable list of settings validation errors.
+- **ChatFilterSettingsValidator.java** — Validates rule, input and pattern limits before service creation.
+- **ChatFilterSnapshot.java** — Provides an immutable view of current settings, rules and groups.
+- **InMemoryChatFilterGroupRepository.java** — Implements synchronized insertion-ordered process-local group storage.
+- **InMemoryChatFilterRuleRepository.java** — Implements synchronized insertion-ordered process-local rule storage with defensive snapshots.
+
+The prototype provides caller-driven rule evaluation with five matching strategies, four actions, optional groups, deterministic priority order, validation, search and text export. Existing `ChatWordFilter`, `StaffChatFilter`, `StaffChatSearch` and `ChatTriage` files were inspected and left unchanged. No Forge listener or live chat UI integration is included; compilation and runtime behavior remain unverified.
+
+---
 
 ## ChatEvidenceSnippetCutter prototype
 
@@ -47,8 +79,8 @@ The previous repository-root `Prototypes/` directory has been moved into `src/ma
 This document is the implementation checklist for Java prototype source in `src/main/java/com/alpharip/staffmod/Prototypes/` on branch `mod-ideas`.
 
 - Scope inspected: the complete `src/main/java/com/alpharip/staffmod/Prototypes/` tree on `mod-ideas`.
-- Current inventory: **5,329 Java files across 163 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`, counted from the current recursive Git tree.
-- Current branch source inventory: **7,008 Java files** — 5,329 in `Prototypes/`, 1,220 in `staffops/ideas/`, and 458 in `staffops/done/`. No Java files are present directly at the `staffmod/` package root.
+- Current inventory: **5,352 Java files across 163 top-level prototype folders** in `src/main/java/com/alpharip/staffmod/Prototypes/`, counted from the current recursive Git tree.
+- Current branch source inventory: **7,030 Java files** — 5,329 in `Prototypes/`, 1,220 in `staffops/ideas/`, and 458 in `staffops/done/`. No Java files are present directly at the `staffmod/` package root.
 - This is a prototype roadmap, not a claim that these modules are production-ready.
 - The existing source idea files under `staffops/ideas/` are not included in this inventory.
 - Do not copy these prototypes into AlphaClient Core or `development` unless that work is separately and explicitly authorized.
