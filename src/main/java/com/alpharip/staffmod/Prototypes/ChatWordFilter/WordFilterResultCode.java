@@ -1,0 +1,2 @@
+package com.alpharip.staffmod.chatwordfilter;
+public enum WordFilterResultCode { PROCESSED, DISABLED, INVALID_REQUEST, NO_MATCH, BLOCKED, REPLACED, FLAGGED, ALLOWED, RULE_LIMIT, DUPLICATE_RULE, INVALID_RULE }

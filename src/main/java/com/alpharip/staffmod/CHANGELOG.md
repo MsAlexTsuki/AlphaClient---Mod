@@ -8713,3 +8713,58 @@ Created `Prototypes/ChatKeywordAlerts/` as an expanded, caller-driven keyword al
 **Similarity edge-case correction**
 
 - `SpamSimilarity.java` now returns zero similarity when either normalized message contains no alphanumeric tokens (unless the normalized messages are already exactly equal). This prevents different punctuation-only messages from being classified as a perfect near-duplicate match.
+
+
+## ChatWordFilter prototype
+
+**Files created — 25 Java files**
+
+- **ChatWordFilter.java** — Compatibility facade preserving FEATURE_NAME, DESCRIPTION, enablement, options, records, search, word registration, containsBlockedWord and filter; delegates expanded rule management through a controller while preserving legacy substring behavior.
+- **ChatWordFilterSettings.java** — undefined
+- **InMemoryWordFilterRecordRepository.java** — Implements synchronized bounded process-local record history with oldest-entry eviction.
+- **InMemoryWordFilterRepository.java** — Implements synchronized insertion-ordered process-local rule storage with defensive snapshots.
+- **WordFilterAction.java** — Defines BLOCK, REPLACE, FLAG and ALLOW outcomes interpreted by the caller; no automatic chat cancellation or UI rendering.
+- **WordFilterCategory.java** — Groups rules into GENERAL, PROFANITY, SPAM, ADVERTISING, PERSONAL_INFORMATION and CUSTOM categories.
+- **WordFilterController.java** — Provides a UI-neutral API for rule management, message processing, record search, clearing and snapshots.
+- **WordFilterDecision.java** — Immutable result containing status, original/output text, displayability, diagnostic message and matched-rule offsets.
+- **WordFilterExportFormatter.java** — Formats rule definitions as escaped tab-separated text without writing files or accessing the clipboard.
+- **WordFilterMatch.java** — Stores the matched rule and half-open character offsets in the original message.
+- **WordFilterMatchMode.java** — Defines SUBSTRING, WHOLE_WORD, PREFIX, EXACT and REGEX matching semantics.
+- **WordFilterMatcher.java** — Implements all five matching modes and returns the first matching range, preserving original-text offsets.
+- **WordFilterRecord.java** — Stores an immutable record of timestamp, sender, source, original text, matched rule ID and action.
+- **WordFilterRecordQuery.java** — Defines optional text, sender, source, timestamp-range and result-limit filters for record search.
+- **WordFilterRecordRepository.java** — Defines append, snapshot and clear operations for filter history.
+- **WordFilterRecordSearchService.java** — Searches retained records newest-first by text, sender, source and inclusive timestamp range.
+- **WordFilterRepository.java** — Defines insertion, lookup, removal, ordered snapshots, clear and count operations for word rules.
+- **WordFilterRequest.java** — Carries caller-supplied message text, source, sender and receive timestamp into the service.
+- **WordFilterResultCode.java** — Defines stable processing and rule-management outcomes including blocked, replaced, flagged, allowed and validation states.
+- **WordFilterRule.java** — Defines immutable rule identity, term, category, matching mode, action, replacement, priority and case/enable flags.
+- **WordFilterRuleValidator.java** — Validates rule identity, term bounds, required fields and regular-expression syntax before insertion.
+- **WordFilterService.java** — Coordinates validation, deterministic priority ordering, first-match evaluation, action decisions, bounded history, search and snapshots.
+- **WordFilterSettingsValidation.java** — Carries an immutable list of settings validation errors.
+- **WordFilterSettingsValidator.java** — Checks configured rule, message and history limits against supported ranges.
+- **WordFilterSnapshot.java** — Captures immutable settings, ordered rules and retained history for diagnostics or a future settings screen.
+
+**Implemented behavior**
+
+- Expanded the original word list into categorized, prioritized rules with substring, whole-word, prefix, exact and regular-expression matching.
+- Added BLOCK, REPLACE, FLAG and ALLOW outcomes. The engine returns decisions; callers remain responsible for interpreting them.
+- Added per-rule case sensitivity, deterministic first-match evaluation and validation of regex syntax before rule insertion.
+- Added bounded rule/input/history settings, immutable request/decision/match/snapshot models and synchronized in-memory repositories.
+- Added bounded processing history with newest-first search by message text, sender, source and inclusive timestamp range.
+- Added escaped TSV export formatting without filesystem or clipboard access.
+- Preserved the original ChatWordFilter facade, constants, options and record APIs, plus case-insensitive legacy substring matching and replacement behavior.
+
+**Documentation and source handling**
+
+- Added `Prototypes/ChatWordFilter/README.md` with architecture, semantics, API compatibility, integration boundaries, verification status and a complete per-file inventory.
+- Updated the central StaffMod README with a dedicated ChatWordFilter section and individual descriptions of all 25 Java files.
+- Added this detailed CHANGELOG entry, describing every Java source file separately.
+- Removed the original `staffops/ideas/ChatWordFilter.java` after recording its original blob SHA: `673d38a10abe5ddd6b54bc69d59aeafa2d5bff18`.
+
+**Scope and verification**
+
+- Existing ChatFilter, StaffChatFilter and ChatTriage source files were inspected and left unchanged.
+- No Forge listener, event-bus registration, Mixin, live chat cancellation, GUI/HUD, notifications, disk persistence, Supabase, telemetry, rank/permission changes, AlphaClient Core integration or AlphaLauncher changes were added.
+- Rules, options and history are process-local. Caller-provided messages only; no automatic message capture.
+- Compilation, automated tests, Java 8 / Forge 1.8.9 compatibility, regex performance under adversarial input and in-game behavior have not been verified.

@@ -5899,3 +5899,36 @@ Folder: `Prototypes/ChatTriage/`
 
 
 Provides caller-driven classification and routing into FACTION, SYSTEM, KILLS, STAFF and OTHER lanes, bounded per-lane history, unread counts, search, structured kill-event aggregation and immutable snapshots. Duplicate retained message IDs are rejected; search sorts matching messages newest-first before applying its limit and preserves original-text offsets. Regex rules are validated before storage, kill aggregation honors its setting and caps retained player groups, and the controller exposes search and unread operations. No Forge listener or live chat UI is included; see the prototype README for exact semantics and limitations.
+
+
+## ChatWordFilter prototype
+
+Folder: `Prototypes/ChatWordFilter/`
+
+- **ChatWordFilter.java** — Compatibility facade preserving FEATURE_NAME, DESCRIPTION, enablement, options, records, search, word registration, containsBlockedWord and filter; delegates expanded rule management through a controller while preserving legacy substring behavior.
+- **ChatWordFilterSettings.java** — undefined
+- **InMemoryWordFilterRecordRepository.java** — Implements synchronized bounded process-local record history with oldest-entry eviction.
+- **InMemoryWordFilterRepository.java** — Implements synchronized insertion-ordered process-local rule storage with defensive snapshots.
+- **WordFilterAction.java** — Defines BLOCK, REPLACE, FLAG and ALLOW outcomes interpreted by the caller; no automatic chat cancellation or UI rendering.
+- **WordFilterCategory.java** — Groups rules into GENERAL, PROFANITY, SPAM, ADVERTISING, PERSONAL_INFORMATION and CUSTOM categories.
+- **WordFilterController.java** — Provides a UI-neutral API for rule management, message processing, record search, clearing and snapshots.
+- **WordFilterDecision.java** — Immutable result containing status, original/output text, displayability, diagnostic message and matched-rule offsets.
+- **WordFilterExportFormatter.java** — Formats rule definitions as escaped tab-separated text without writing files or accessing the clipboard.
+- **WordFilterMatch.java** — Stores the matched rule and half-open character offsets in the original message.
+- **WordFilterMatchMode.java** — Defines SUBSTRING, WHOLE_WORD, PREFIX, EXACT and REGEX matching semantics.
+- **WordFilterMatcher.java** — Implements all five matching modes and returns the first matching range, preserving original-text offsets.
+- **WordFilterRecord.java** — Stores an immutable record of timestamp, sender, source, original text, matched rule ID and action.
+- **WordFilterRecordQuery.java** — Defines optional text, sender, source, timestamp-range and result-limit filters for record search.
+- **WordFilterRecordRepository.java** — Defines append, snapshot and clear operations for filter history.
+- **WordFilterRecordSearchService.java** — Searches retained records newest-first by text, sender, source and inclusive timestamp range.
+- **WordFilterRepository.java** — Defines insertion, lookup, removal, ordered snapshots, clear and count operations for word rules.
+- **WordFilterRequest.java** — Carries caller-supplied message text, source, sender and receive timestamp into the service.
+- **WordFilterResultCode.java** — Defines stable processing and rule-management outcomes including blocked, replaced, flagged, allowed and validation states.
+- **WordFilterRule.java** — Defines immutable rule identity, term, category, matching mode, action, replacement, priority and case/enable flags.
+- **WordFilterRuleValidator.java** — Validates rule identity, term bounds, required fields and regular-expression syntax before insertion.
+- **WordFilterService.java** — Coordinates validation, deterministic priority ordering, first-match evaluation, action decisions, bounded history, search and snapshots.
+- **WordFilterSettingsValidation.java** — Carries an immutable list of settings validation errors.
+- **WordFilterSettingsValidator.java** — Checks configured rule, message and history limits against supported ranges.
+- **WordFilterSnapshot.java** — Captures immutable settings, ordered rules and retained history for diagnostics or a future settings screen.
+
+The prototype provides caller-driven categorized word filtering, bounded local history, search and export formatting. It preserves the original facade and legacy substring behavior. No live Forge chat interception is included; see the prototype README for exact semantics and limitations.
