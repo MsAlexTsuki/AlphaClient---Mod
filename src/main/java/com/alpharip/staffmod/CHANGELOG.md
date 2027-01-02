@@ -8330,3 +8330,61 @@ Created `Prototypes/ChatKeywordAlerts/` as an expanded, caller-driven keyword al
 - Updated `MentionTokenMatcher.java` to compare against the original message while preserving match offsets during case-insensitive matching.
 - Updated `MentionDetectionService.java` and `ChatMentionAlertService.java` so single-alert mode stops detection before later rules consume cooldowns without generating alerts.
 - Updated `MentionRuleValidator.java` to reject pipe and line-break characters in tokens, keeping the documented pipe-delimited import/export format unambiguous.
+
+
+## ChatSearch prototype
+
+**Files created**
+
+- `ChatSearch.java` — Compatibility facade in the original package; retains the original enabled flag and record-management methods and exposes the new controller.
+- `ChatSearchController.java` — Provides UI-neutral methods for adding/removing entries, searching, snapshots and diagnostics.
+- `ChatSearchEntry.java` — Immutable searchable entry containing ID, message text, sender, channel and timestamp.
+- `ChatSearchExportFormatter.java` — Formats matches as readable plain text without writing files.
+- `ChatSearchField.java` — Defines ANY, TEXT, SENDER and CHANNEL search scopes.
+- `ChatSearchHighlight.java` — Stores a half-open text range for future UI highlighting.
+- `ChatSearchHistory.java` — Stores a bounded list of unique recent queries, newest first.
+- `ChatSearchMatch.java` — Combines a matched entry, relevance score and immutable highlight ranges.
+- `ChatSearchMatchMode.java` — Defines CONTAINS, EXACT and PREFIX comparison modes.
+- `ChatSearchMatcher.java` — Evaluates terms with AND semantics and returns matches while preserving original text offsets.
+- `ChatSearchPaginator.java` — Slices ordered matches into immutable zero-based pages.
+- `ChatSearchParseResult.java` — Carries parsed query output or a stable parser error and message.
+- `ChatSearchQuery.java` — Stores parsed terms, inclusive time bounds, result limit and sorting policy.
+- `ChatSearchQueryParser.java` — Parses whitespace-separated terms, quoted phrases, field filters, exact/prefix modifiers and negation.
+- `ChatSearchRepository.java` — Defines the searchable-entry storage contract.
+- `ChatSearchResult.java` — Returns immutable search matches, total count, status and diagnostics.
+- `ChatSearchService.java` — Coordinates parsing, matching, sorting, result bounds, history and statistics.
+- `ChatSearchSettings.java` — Defines enablement and configurable limits for entries, query length, terms and results.
+- `ChatSearchSettingsValidation.java` — Carries immutable settings validation errors.
+- `ChatSearchSettingsValidator.java` — Checks settings bounds before constructing the search service.
+- `ChatSearchSnapshot.java` — Exposes immutable settings, entry count and recent query history.
+- `ChatSearchSortOrder.java` — Defines NEWEST, OLDEST and RELEVANCE ordering.
+- `ChatSearchSorter.java` — Sorts results by relevance or timestamp and applies stable ID tie-breaking.
+- `ChatSearchStatistics.java` — Reports index size, returned and total match counts, and elapsed time.
+- `ChatSearchStatus.java` — Defines stable success, empty, invalid, disabled, no-result and limit outcomes.
+- `ChatSearchSuggestionService.java` — Builds sender/channel filter suggestions from indexed entries.
+- `ChatSearchTerm.java` — Represents a field-scoped term with matching mode, negation and case-sensitivity.
+- `InMemoryChatSearchRepository.java` — Provides synchronized insertion-ordered bounded storage and oldest-entry eviction.
+
+**Implemented behavior**
+
+- Added bounded in-memory storage for stable chat-entry IDs, message text, sender, channel and timestamps.
+- Added quick multi-term search with AND semantics, quoted phrases, field-specific filters, negation, exact matching and prefix matching.
+- Added configurable case sensitivity, query length, term count, entry capacity and result limits.
+- Added original-message highlight offsets, relevance scoring, newest/oldest/relevance sorting and a pagination helper.
+- Added bounded recent-query history, sender/channel suggestions, plain-text formatting and search statistics.
+- Preserved the original ChatSearch facade methods and connected legacy record capture to the expanded search repository.
+
+**Documentation and source handling**
+
+- Added `Prototypes/ChatSearch/README.md` with syntax, defaults, example usage, complete Java inventory and integration boundaries.
+- Updated the central StaffMod README with a dedicated ChatSearch section and individual descriptions of all 28 Java files.
+- Added this detailed entry to the central CHANGELOG.md with a separate description for every Java file.
+- Removed the original `staffops/ideas/ChatSearch.java` after recording its original blob SHA: `70b476eba7aec0900bc3af24dd5cd39b5b197671`.
+
+**Scope and verification**
+
+- Inspected the existing ChatHistorySearch, ChatHistory and ChatFilter prototype boundaries; those implementations were left unchanged.
+- No Forge listener, event-bus registration, Mixin, automatic chat capture, GUI, HUD, keybind, persistent storage, Supabase, telemetry, rank/permission changes, AlphaClient Core integration or AlphaLauncher changes were added.
+- Search entries and recent queries are stored in memory only.
+- Compilation, automated tests, Java 8 / Forge compatibility and in-game behavior have not been verified.
+

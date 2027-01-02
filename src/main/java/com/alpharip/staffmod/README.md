@@ -5605,3 +5605,41 @@ Added `Prototypes/ChatMentionAlerts/` for explicit rule-based player-name and al
 - `MentionAlertStatistics.java` — Stores immutable totals grouped by alert category.
 - `MentionAlertStatisticsService.java` — Calculates alert counts by category.
 - `MentionAlertDeduplicator.java` — Extracts unique rule IDs from one detection result.
+
+
+---
+
+## ChatSearch prototype
+
+Folder: `Prototypes/ChatSearch/`
+
+- **ChatSearch.java** — Compatibility facade preserving the original enabled and record-management methods while exposing the expanded controller.
+- **ChatSearchController.java** — Exposes UI-neutral search and entry-management operations.
+- **ChatSearchEntry.java** — Immutable searchable chat entry with stable ID, text, sender, channel and timestamp.
+- **ChatSearchExportFormatter.java** — Formats matches as plain text without file I/O.
+- **ChatSearchField.java** — Defines ANY, TEXT, SENDER and CHANNEL search scopes.
+- **ChatSearchHighlight.java** — Represents an original-text highlight range.
+- **ChatSearchHistory.java** — Maintains bounded recent-query history.
+- **ChatSearchMatch.java** — Combines an entry, relevance score and highlight ranges.
+- **ChatSearchMatchMode.java** — Defines contains, exact and prefix matching modes.
+- **ChatSearchMatcher.java** — Evaluates AND terms and field scopes while preserving text offsets.
+- **ChatSearchPaginator.java** — Creates immutable pages from ordered matches.
+- **ChatSearchParseResult.java** — Carries parsed query output or a parser failure.
+- **ChatSearchQuery.java** — Stores immutable terms, time bounds, result limit and sort order.
+- **ChatSearchQueryParser.java** — Parses quoted phrases, field filters, exact/prefix modifiers and negation.
+- **ChatSearchRepository.java** — Defines searchable entry storage operations.
+- **ChatSearchResult.java** — Carries immutable result matches, count and status.
+- **ChatSearchService.java** — Coordinates parsing, matching, sorting, limits, history and statistics.
+- **ChatSearchSettings.java** — Defines enablement and configurable search bounds.
+- **ChatSearchSettingsValidation.java** — Carries immutable settings validation errors.
+- **ChatSearchSettingsValidator.java** — Validates all configured bounds.
+- **ChatSearchSnapshot.java** — Exposes immutable settings, index size and query history.
+- **ChatSearchSortOrder.java** — Defines newest, oldest and relevance ordering.
+- **ChatSearchSorter.java** — Sorts by relevance or timestamp with stable tie-breaking.
+- **ChatSearchStatistics.java** — Reports index and search counts plus elapsed time.
+- **ChatSearchStatus.java** — Defines stable search outcomes.
+- **ChatSearchSuggestionService.java** — Suggests sender/channel filters from a prefix.
+- **ChatSearchTerm.java** — Stores one field-scoped term, matching mode, negation and case policy.
+- **InMemoryChatSearchRepository.java** — Implements synchronized bounded process-local storage.
+
+ChatSearch is a standalone, caller-driven search module with quoted phrases, field filters, negation, exact/prefix matching, result sorting and bounded in-memory storage. It is intentionally separate from ChatHistorySearch, which searches caller-supplied transcript projections. No automatic chat capture or Minecraft UI integration is included. Compilation and in-game behavior remain unverified.
