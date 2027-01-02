@@ -5797,3 +5797,33 @@ The prototype provides caller-driven message routing into configurable tabs, bou
 - Added controller operations to enable/disable tabs and update their display order.
 - Global search now sorts matching messages across all selected tabs by descending timestamp and message ID before applying the result limit.
 
+
+
+## ChatTimerHud prototype
+
+Folder: `Prototypes/ChatTimerHud/`
+
+- **ChatTimerHud.java** — Preserves the original start, remaining-time, remove and deadline-snapshot API with synchronized access and overflow-safe deadline addition.
+- **ChatTimerHudBarCalculator.java** — Converts timer duration and remaining time into a clamped 0–100 percent elapsed-progress value.
+- **ChatTimerHudClock.java** — Defines an injectable time source so countdown presentation can be evaluated deterministically.
+- **ChatTimerHudConfig.java** — Defines immutable enablement, visible-row limit, warning threshold, expired-row policy, sorting and style settings.
+- **ChatTimerHudController.java** — Exposes UI-neutral configuration, filter, validation, snapshot and render-plan operations.
+- **ChatTimerHudDataSource.java** — Defines the read-only integration boundary through which an existing timer engine supplies timer data.
+- **ChatTimerHudDisplayEntry.java** — Carries calculated remaining time, effective state, warning flag, formatted text and progress for one HUD row.
+- **ChatTimerHudFilter.java** — Defines optional name/source substring filters and inclusion of paused/running timers.
+- **ChatTimerHudFormatter.java** — Formats remaining durations as MM:SS or HH:MM:SS without Minecraft dependencies.
+- **ChatTimerHudRenderPlan.java** — Provides a renderer-neutral snapshot, style and prepared text lines without drawing anything.
+- **ChatTimerHudResult.java** — Carries a stable result code, diagnostic message and optional snapshot.
+- **ChatTimerHudResultCode.java** — Defines success, disabled, invalid-configuration and source-unavailable result states.
+- **ChatTimerHudService.java** — Builds sorted, filtered, capped HUD snapshots and renderer-neutral lines from source data without mutating timer state.
+- **ChatTimerHudSettingsValidation.java** — Carries immutable settings validation errors.
+- **ChatTimerHudSettingsValidator.java** — Checks HUD configuration presence and supported row-limit, warning, sort and style constraints.
+- **ChatTimerHudSnapshot.java** — Stores an immutable view of visible timer rows, enabled state, capture time and total source timer count.
+- **ChatTimerHudSortOrder.java** — Defines remaining-time, name, source and start-time ordering.
+- **ChatTimerHudSourceAdapter.java** — Defensively copies and filters null entries from the injected timer data source.
+- **ChatTimerHudStyle.java** — Defines colors, source/progress/hour visibility and progress-bar width as presentation settings.
+- **ChatTimerHudTimerData.java** — Carries immutable source timer identity, timing, pause state and safe remaining-time calculation.
+- **ChatTimerHudTimerState.java** — Defines running, paused and expired display states.
+- **SystemChatTimerHudClock.java** — Provides the system wall-clock implementation of the injectable clock contract.
+
+The prototype is a presentation-only layer over caller-supplied timer snapshots. It does not own timer lifecycle operations and currently has no concrete adapter to the existing timer prototypes or live Minecraft HUD integration. Compilation and in-game behavior have not been verified.

@@ -1,3 +1,51 @@
+## ChatTimerHud prototype
+
+**Files created — 22 Java files**
+
+- **ChatTimerHud.java** — Preserves the original start, remaining-time, remove and deadline-snapshot API with synchronized access and overflow-safe deadline addition.
+- **ChatTimerHudBarCalculator.java** — Converts timer duration and remaining time into a clamped 0–100 percent elapsed-progress value.
+- **ChatTimerHudClock.java** — Defines an injectable time source so countdown presentation can be evaluated deterministically.
+- **ChatTimerHudConfig.java** — Defines immutable enablement, visible-row limit, warning threshold, expired-row policy, sorting and style settings.
+- **ChatTimerHudController.java** — Exposes UI-neutral configuration, filter, validation, snapshot and render-plan operations.
+- **ChatTimerHudDataSource.java** — Defines the read-only integration boundary through which an existing timer engine supplies timer data.
+- **ChatTimerHudDisplayEntry.java** — Carries calculated remaining time, effective state, warning flag, formatted text and progress for one HUD row.
+- **ChatTimerHudFilter.java** — Defines optional name/source substring filters and inclusion of paused/running timers.
+- **ChatTimerHudFormatter.java** — Formats remaining durations as MM:SS or HH:MM:SS without Minecraft dependencies.
+- **ChatTimerHudRenderPlan.java** — Provides a renderer-neutral snapshot, style and prepared text lines without drawing anything.
+- **ChatTimerHudResult.java** — Carries a stable result code, diagnostic message and optional snapshot.
+- **ChatTimerHudResultCode.java** — Defines success, disabled, invalid-configuration and source-unavailable result states.
+- **ChatTimerHudService.java** — Builds sorted, filtered, capped HUD snapshots and renderer-neutral lines from source data without mutating timer state.
+- **ChatTimerHudSettingsValidation.java** — Carries immutable settings validation errors.
+- **ChatTimerHudSettingsValidator.java** — Checks HUD configuration presence and supported row-limit, warning, sort and style constraints.
+- **ChatTimerHudSnapshot.java** — Stores an immutable view of visible timer rows, enabled state, capture time and total source timer count.
+- **ChatTimerHudSortOrder.java** — Defines remaining-time, name, source and start-time ordering.
+- **ChatTimerHudSourceAdapter.java** — Defensively copies and filters null entries from the injected timer data source.
+- **ChatTimerHudStyle.java** — Defines colors, source/progress/hour visibility and progress-bar width as presentation settings.
+- **ChatTimerHudTimerData.java** — Carries immutable source timer identity, timing, pause state and safe remaining-time calculation.
+- **ChatTimerHudTimerState.java** — Defines running, paused and expired display states.
+- **SystemChatTimerHudClock.java** — Provides the system wall-clock implementation of the injectable clock contract.
+
+**Implemented behavior**
+- Added a presentation-only service that consumes timer records from an injected read-only source boundary. It does not create or mutate timers.
+- Added effective RUNNING, PAUSED and EXPIRED display states, remaining-time calculations, configurable warning thresholds and optional expired-row visibility.
+- Added deterministic sorting by remaining time, name, source or start time, with timer ID as a tie-breaker.
+- Added configurable maximum visible rows, optional name/source filters and paused/running inclusion.
+- Added MM:SS and HH:MM:SS formatting and elapsed-progress percentage calculations.
+- Added immutable snapshots, display entries, render plans, configuration models, result states and settings validation.
+- Preserved the original ChatTimerHud facade methods: start, getRemainingMillis, remove and getDeadlines. Deadline arithmetic is guarded against positive overflow.
+
+**Documentation and source handling**
+- Added `Prototypes/ChatTimerHud/README.md` with architecture, defaults, an adapter-boundary example, limitations and a complete per-file inventory.
+- Updated the central StaffMod README with the ChatTimerHud prototype and individual descriptions of all 22 Java files.
+- Added this detailed CHANGELOG.md entry, describing each Java file separately.
+- Removed the original `staffops/ideas/ChatTimerHud.java` after recording its original blob SHA: `c23ae8f98b11934232bc901e193df3773d72fd0d`.
+
+**Scope and verification**
+- Inspected the existing ChatDetectedEventTimers and ChatDetectedEventTimers expansion source boundaries; neither existing prototype was modified.
+- The new data-source contract is generic. A concrete adapter mapping either existing timer implementation into ChatTimerHudTimerData remains to be implemented and reviewed separately.
+- No Forge listener, render callback, Mixin, GUI, keybind, automatic registration, timer lifecycle operations, persistence, Supabase, telemetry, rank/permission changes, AlphaClient Core integration or AlphaLauncher changes were added.
+- Compilation, automated tests, Java 8 / Forge compatibility, concrete adapter behavior and in-game HUD rendering have not been verified.
+
 
 
 **Follow-up behavior refinements**
