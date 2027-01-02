@@ -5759,3 +5759,34 @@ if (decision.isSpam()) {
 ## Verification
 
 The source and documentation were reviewed for structural consistency. Compilation, automated tests, Java 8 / Forge 1.8.9 compatibility, server-specific threshold suitability and in-game behavior have not been verified.
+
+
+## ChatTabs prototype
+
+Folder: `Prototypes/ChatTabs/`
+
+- **ChatTab.java** — Immutable tab metadata, ordering, enablement, unread policy and bounded capacity.
+- **ChatTabController.java** — UI-neutral facade for tab, rule, receive, history and search operations.
+- **ChatTabMatchMode.java** — Supported ANY, CONTAINS, EXACT, PREFIX and REGEX matching strategies.
+- **ChatTabMessage.java** — Immutable caller-supplied chat message with ID, sender, channel and timestamp.
+- **ChatTabMessageRepository.java** — Per-tab message storage contract.
+- **ChatTabRepository.java** — Tab storage contract for insertion, lookup, removal and snapshots.
+- **ChatTabResult.java** — Immutable status and diagnostic message.
+- **ChatTabRouteResult.java** — Immutable routing result containing destination IDs and matched rule ID.
+- **ChatTabRouter.java** — Evaluates rules deterministically and supports first-match or multiple destinations.
+- **ChatTabRoutingRule.java** — Immutable prioritized rule mapping a message pattern to a destination tab.
+- **ChatTabRuleRepository.java** — Routing-rule storage contract.
+- **ChatTabSearchMatch.java** — Search hit associated with its owning tab.
+- **ChatTabSearchQuery.java** — Text, optional tab scope, case handling and result limit.
+- **ChatTabSearchService.java** — Newest-first search within one or all tab histories.
+- **ChatTabService.java** — Coordinates lifecycle, routing, history, unread state, search and snapshots.
+- **ChatTabSettings.java** — Immutable global limits, default capacity and routing options.
+- **ChatTabSnapshot.java** — Immutable tabs, unread counts and active-tab snapshot.
+- **ChatTabStatus.java** — Stable operation outcome identifiers.
+- **ChatTabUnreadTracker.java** — Per-tab unread counters and immutable snapshots.
+- **ChatTabs.java** — Preserves the original facade API and forwards legacy records into the local all tab.
+- **InMemoryChatTabMessageRepository.java** — Bounded synchronized per-tab queues with oldest-message eviction.
+- **InMemoryChatTabRepository.java** — Synchronized insertion-ordered tab repository.
+- **InMemoryChatTabRuleRepository.java** — Synchronized insertion-ordered rule repository.
+
+The prototype provides caller-driven message routing into configurable tabs, bounded local history, unread tracking and tab-scoped/global search. It has no Minecraft/Forge runtime integration. Compilation and in-game behavior have not been verified.

@@ -1,3 +1,55 @@
+### 2027-01-02 — ChatTabs prototype
+
+Created `Prototypes/ChatTabs/` as an expanded caller-driven chat tab and routing model. The original facade API is preserved in the original `staffops.ideas` package.
+
+**Java files created — 23 files**
+
+- **ChatTab.java** — Immutable tab metadata, ordering, enablement, unread policy and bounded capacity.
+- **ChatTabController.java** — UI-neutral facade for tab, rule, receive, history and search operations.
+- **ChatTabMatchMode.java** — Supported ANY, CONTAINS, EXACT, PREFIX and REGEX matching strategies.
+- **ChatTabMessage.java** — Immutable caller-supplied chat message with ID, sender, channel and timestamp.
+- **ChatTabMessageRepository.java** — Per-tab message storage contract.
+- **ChatTabRepository.java** — Tab storage contract for insertion, lookup, removal and snapshots.
+- **ChatTabResult.java** — Immutable status and diagnostic message.
+- **ChatTabRouteResult.java** — Immutable routing result containing destination IDs and matched rule ID.
+- **ChatTabRouter.java** — Evaluates rules deterministically and supports first-match or multiple destinations.
+- **ChatTabRoutingRule.java** — Immutable prioritized rule mapping a message pattern to a destination tab.
+- **ChatTabRuleRepository.java** — Routing-rule storage contract.
+- **ChatTabSearchMatch.java** — Search hit associated with its owning tab.
+- **ChatTabSearchQuery.java** — Text, optional tab scope, case handling and result limit.
+- **ChatTabSearchService.java** — Newest-first search within one or all tab histories.
+- **ChatTabService.java** — Coordinates lifecycle, routing, history, unread state, search and snapshots.
+- **ChatTabSettings.java** — Immutable global limits, default capacity and routing options.
+- **ChatTabSnapshot.java** — Immutable tabs, unread counts and active-tab snapshot.
+- **ChatTabStatus.java** — Stable operation outcome identifiers.
+- **ChatTabUnreadTracker.java** — Per-tab unread counters and immutable snapshots.
+- **ChatTabs.java** — Preserves the original facade API and forwards legacy records into the local all tab.
+- **InMemoryChatTabMessageRepository.java** — Bounded synchronized per-tab queues with oldest-message eviction.
+- **InMemoryChatTabRepository.java** — Synchronized insertion-ordered tab repository.
+- **InMemoryChatTabRuleRepository.java** — Synchronized insertion-ordered rule repository.
+
+**Implemented behavior**
+- Added tab creation, renaming, activation, ordering metadata and removal, while preventing deletion of the final tab.
+- Added a built-in `all` tab and bounded per-tab in-memory history with oldest-message eviction.
+- Added ANY, CONTAINS, EXACT, PREFIX and REGEX routing rules, deterministic priority ordering, stable ID tie-breaking and optional multi-destination routing.
+- Added fallback routing to `all` when no rule matches.
+- Added unread counters for inactive tabs and automatic unread clearing when a tab becomes active.
+- Added case-sensitive or insensitive search within one tab or across tabs, newest-first.
+- Added immutable domain/result/snapshot models and synchronized in-memory repositories.
+- Preserved `isEnabled`, `setEnabled`, `addRecord`, `getRecords` and `clearRecords`; legacy records remain available and are forwarded to the local `all` tab while enabled.
+
+**Documentation and source handling**
+- Added `Prototypes/ChatTabs/README.md` with defaults, architecture, example, complete Java inventory and limitations.
+- Updated the central StaffMod README with the prototype and descriptions of all 23 Java files.
+- Added this detailed changelog entry with a separate description for every Java file.
+- Removed `staffops/ideas/ChatTabs.java` after recording its original blob SHA: `8dadf5cdec61e05fc4f1d0f3f674a8f70fc20ca8`.
+
+**Scope and verification**
+- Related ChatHistory, ChatFilter, ChatManager, ChatSearch and ChatSpamFilter prototypes were not modified.
+- No Forge listener, Mixin, event bus, live chat UI, tab renderer, keybind, automatic interception, disk persistence, Supabase, telemetry, rank/permission changes, AlphaClient Core integration or AlphaLauncher changes were added.
+- Tab definitions, rules, unread counters and messages are process-local.
+- Compilation, automated tests, Java 8 / Forge compatibility and in-game behavior have not been verified.
+
 ### 2027-01-02 — ChatFilter prototype
 
 Created `Prototypes/ChatFilter/` as an expanded, caller-driven chat filtering rule engine. The original `ChatFilter` facade remains in its original package and preserves the existing keyword API. The new engine is separated into domain, matching, repository, validation, controller, search and export classes.
