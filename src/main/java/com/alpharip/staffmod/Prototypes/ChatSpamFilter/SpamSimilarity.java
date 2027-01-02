@@ -11,7 +11,7 @@ public final class SpamSimilarity {
         if (a.equals(b)) return 1.0;
         Set<String> left = tokens(a);
         Set<String> right = tokens(b);
-        if (left.isEmpty() && right.isEmpty()) return 1.0;
+        if (left.isEmpty() || right.isEmpty()) return 0.0;
         Set<String> intersection = new HashSet<String>(left);
         intersection.retainAll(right);
         Set<String> union = new HashSet<String>(left);

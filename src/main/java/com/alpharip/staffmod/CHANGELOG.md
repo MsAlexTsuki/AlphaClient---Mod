@@ -8463,3 +8463,7 @@ Created `Prototypes/ChatKeywordAlerts/` as an expanded, caller-driven keyword al
 - `SpamService.java` now exposes runtime enablement and performs per-player removal through the tracker.
 - `SpamController.java` exposes the service enable/disable operations.
 - `ChatSpamFilter.java` now forwards its preserved `setEnabled` method to the service, so disabling the facade also disables detection.
+
+**Similarity edge-case correction**
+
+- `SpamSimilarity.java` now returns zero similarity when either normalized message contains no alphanumeric tokens (unless the normalized messages are already exactly equal). This prevents different punctuation-only messages from being classified as a perfect near-duplicate match.

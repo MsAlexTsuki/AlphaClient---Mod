@@ -5713,7 +5713,7 @@ All settings are validated before the service is created. Category rules default
 - **SpamSettingsValidator.java** — Validates numeric ranges and rejects NaN or infinite similarity/caps ratios.
 - **SpamSeverity.java** — Defines LOW, MEDIUM, HIGH and CRITICAL severity levels.
 - **SpamSignal.java** — Represents a raw detector signal before configurable rule threshold and weight are applied.
-- **SpamSimilarity.java** — Calculates token-set Jaccard similarity to detect near-duplicate messages without external libraries.
+- **SpamSimilarity.java** — Calculates token-set Jaccard similarity to detect near-duplicate messages without external libraries; punctuation-only, non-identical messages do not receive a false perfect similarity score.
 - **SpamSnapshot.java** — Combines settings, rule definitions, alert history and statistics in an immutable snapshot.
 - **SpamStatistics.java** — Reports tracked players, retained alerts, processed messages and detected messages.
 - **SpamTextAnalyzer.java** — Counts links, finds repeated character runs, calculates uppercase ratio and normalizes message text.
