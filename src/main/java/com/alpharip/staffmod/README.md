@@ -5486,3 +5486,41 @@ Folder: `Prototypes/ChatHistorySearch/`
 The prototype preserves the original `com.alpharip.staffmod.staffops.ideas.ChatHistorySearch` facade and its bounded, case-insensitive substring API. Its advanced controller accepts caller-supplied transcript projections and supports quoted phrases, `text:`, `source:` and `sender:` scopes, exact (`=`), prefix (`^`) and regex (`~`) modes, leading-minus negation, OR joins (AND by default), inclusive time filters, pinned-only filtering, bounded results, relevance/time/sender sorting, pagination, context windows, highlight offsets, recent query history and named saved searches. Saved searches and recent queries are process-local.
 
 No automatic Minecraft chat capture, Forge listener, GUI/HUD, disk persistence, Supabase, telemetry, rank changes, AlphaClient Core integration or AlphaLauncher changes are included. Compilation, tests, Java 8/Forge compatibility and in-game behavior have not been verified.
+
+
+## ChatKeywordAlerts prototype
+
+Folder: `Prototypes/ChatKeywordAlerts/`
+
+- **ChatKeywordAlerts.java** — Preserves the original facade API and exposes the expanded controller.
+- **ChatKeywordMatchMode.java** — Defines contains, exact, prefix, suffix and regex matching modes.
+- **ChatKeywordAlertAction.java** — Defines notification, sound and combined alert intent.
+- **ChatKeywordRule.java** — Immutable keyword rule with matching, priority and cooldown configuration.
+- **ChatKeywordRuleRepository.java** — Defines keyword rule storage operations.
+- **InMemoryChatKeywordRuleRepository.java** — Synchronized process-local keyword rule repository.
+- **ChatKeywordAlertRequest.java** — Caller-supplied chat message and metadata.
+- **ChatKeywordMatch.java** — Matched rule and original message offsets.
+- **ChatKeywordMatcher.java** — Five-mode matching engine with safe invalid-regex handling.
+- **ChatKeywordAlert.java** — Immutable generated alert event.
+- **ChatKeywordAlertStatus.java** — Stable processing and management status values.
+- **ChatKeywordAlertResult.java** — Immutable processing result and alert list.
+- **ChatKeywordAlertSettings.java** — Global enable state and bounded processing settings.
+- **ChatKeywordAlertSettingsValidation.java** — Immutable settings validation report.
+- **ChatKeywordAlertSettingsValidator.java** — Validates all supported settings bounds.
+- **ChatKeywordAlertHistoryRepository.java** — Alert-history storage contract.
+- **InMemoryChatKeywordAlertHistoryRepository.java** — Bounded synchronized process-local alert history.
+- **ChatKeywordAlertClock.java** — Injectable time-source contract.
+- **SystemChatKeywordAlertClock.java** — System time-source implementation.
+- **ChatKeywordCooldownTracker.java** — Per-rule cooldown tracking and reset operations.
+- **ChatKeywordAlertService.java** — Rule evaluation, ordering, cooldown, alert creation and management service.
+- **ChatKeywordAlertQuery.java** — Alert-history search filters and bounds.
+- **ChatKeywordAlertSearchService.java** — Newest-first alert-history search.
+- **ChatKeywordAlertSnapshot.java** — Immutable settings, rule and alert snapshot.
+- **ChatKeywordAlertFormatter.java** — Plain-text alert-history formatter.
+- **ChatKeywordAlertController.java** — UI-neutral controller for processing, rule management, search and export.
+- **ChatKeywordAlertImportResult.java** — Import count and per-line errors.
+- **ChatKeywordAlertImportService.java** — Line-oriented keyword rule importer.
+- **ChatKeywordAlertExportFormatter.java** — Pipe-delimited rule export formatter.
+- **ChatKeywordAlertRuleSearch.java** — Keyword rule catalogue search.
+
+The prototype evaluates caller-supplied chat messages, supports five match modes, rule priorities, independent cooldowns, bounded alert history, rule search and text import/export. Alert actions are metadata only; no notification or sound adapter is included. The original facade API is preserved. The existing ChatFilter and ChatMentionAlerts files were inspected and left unchanged. No Forge integration, persistence, Supabase, rank changes, Core or AlphaLauncher changes were made. Compilation and runtime behavior remain unverified.

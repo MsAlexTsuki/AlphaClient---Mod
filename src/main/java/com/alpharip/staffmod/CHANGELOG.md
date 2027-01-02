@@ -8130,3 +8130,67 @@ Created `Prototypes/ChatHistorySearch/` as an expanded search layer for caller-s
 - No Forge listener, event registration, automatic capture, GUI, HUD, keybind, disk persistence, Supabase, telemetry, rank/permission changes, AlphaClient Core integration or AlphaLauncher changes were made.
 - Saved searches and recent queries are in-memory only.
 - Compilation and automated tests were not run. Java 8 / Forge 1.8.9 compatibility, Boolean-query edge cases, regex performance and in-game behavior remain unverified.
+
+
+### 2027-01-02 — ChatKeywordAlerts prototype
+
+Created `Prototypes/ChatKeywordAlerts/` as an expanded, caller-driven keyword alert engine. The original facade remains in its original package and preserves its enabled flag and record API. The new implementation separates rules, matching, cooldowns, processing, history, search, formatting and controller operations into dedicated Java classes.
+
+**Java files created**
+
+- **ChatKeywordAlerts.java** — Compatibility facade preserving isEnabled, setEnabled, addRecord, getRecords and clearRecords; getRecords remains an unmodifiable defensive snapshot. Exposes the expanded controller.
+- **ChatKeywordMatchMode.java** — Defines CONTAINS, EXACT, PREFIX, SUFFIX and REGEX matching strategies.
+- **ChatKeywordAlertAction.java** — Defines NOTIFICATION, SOUND and NOTIFICATION_AND_SOUND as requested presentation metadata.
+- **ChatKeywordRule.java** — Defines immutable rule identity, keyword, matching mode, case policy, enabled state, priority, cooldown and alert action.
+- **ChatKeywordRuleRepository.java** — Defines save, find, remove, snapshot and clear operations for keyword rules.
+- **InMemoryChatKeywordRuleRepository.java** — Implements synchronized insertion-ordered process-local rule storage with defensive snapshots.
+- **ChatKeywordAlertRequest.java** — Validates and stores caller-supplied message text, sender, source and nonnegative timestamp.
+- **ChatKeywordMatch.java** — Stores the matched rule and half-open start/end offsets in the original message.
+- **ChatKeywordMatcher.java** — Implements contains, exact, prefix, suffix and regex matching; invalid regex patterns safely produce no match.
+- **ChatKeywordAlert.java** — Stores immutable alert ID, rule ID, keyword, original message metadata, timestamp, match range and requested action.
+- **ChatKeywordAlertStatus.java** — Defines stable statuses for matches, no matches, disabled state, cooldowns, invalid input and rule operations.
+- **ChatKeywordAlertResult.java** — Packages status, diagnostic text and a defensive immutable list of generated alerts.
+- **ChatKeywordAlertSettings.java** — Defines enable state and maximum rule count, message length, alerts per message and history capacity.
+- **ChatKeywordAlertSettingsValidation.java** — Carries an immutable list of settings validation errors.
+- **ChatKeywordAlertSettingsValidator.java** — Validates the supported numeric bounds for all processing and retention settings.
+- **ChatKeywordAlertHistoryRepository.java** — Defines alert-history add, snapshot and clear operations.
+- **InMemoryChatKeywordAlertHistoryRepository.java** — Provides synchronized bounded process-local alert history with oldest-entry eviction.
+- **ChatKeywordAlertClock.java** — Defines the injectable millisecond clock contract for cooldown processing.
+- **SystemChatKeywordAlertClock.java** — Implements the clock contract using System.currentTimeMillis().
+- **ChatKeywordCooldownTracker.java** — Tracks last-alert timestamps per rule, evaluates cooldown windows and clears individual/all state.
+- **ChatKeywordAlertService.java** — Coordinates deterministic priority ordering, matching, per-rule cooldowns, alert IDs, bounded processing, rule CRUD and history.
+- **ChatKeywordAlertQuery.java** — Defines bounded text, rule-ID and inclusive timestamp filters for alert-history search.
+- **ChatKeywordAlertSearchService.java** — Searches supplied alert history newest-first by message, sender, keyword, rule ID and timestamp range.
+- **ChatKeywordAlertSnapshot.java** — Provides defensive immutable settings, rule and alert-history snapshots.
+- **ChatKeywordAlertFormatter.java** — Formats alert history as plain text with optional timestamps and sender labels.
+- **ChatKeywordAlertController.java** — Provides UI-neutral rule management, message processing, history search, export, clear and snapshot operations.
+- **ChatKeywordAlertImportResult.java** — Reports imported rule count and immutable per-line validation errors.
+- **ChatKeywordAlertImportService.java** — Imports pipe-delimited rule definitions, skips blank/comment lines and reports malformed rows without aborting later rows.
+- **ChatKeywordAlertExportFormatter.java** — Formats rule definitions as escaped pipe-delimited text without file access.
+- **ChatKeywordAlertRuleSearch.java** — Searches rule IDs and keywords using case-insensitive substring matching.
+
+**Implemented behavior**
+
+- Added five matching modes, case-sensitive and case-insensitive options, enabled/disabled rules and deterministic priority ordering.
+- Added per-rule cooldown tracking and a configurable maximum number of alerts per message.
+- Added immutable alert records with sender/source metadata and original message match offsets.
+- Added bounded in-memory rule and alert-history repositories.
+- Added alert-history search by message, sender, keyword, rule ID and inclusive timestamp range.
+- Added rule import/export text helpers and rule-catalogue search.
+- Added injectable clock support for cooldown logic and immutable snapshots/results.
+- Preserved the original facade API and independent legacy record list.
+
+**Documentation and source handling**
+
+- Added `Prototypes/ChatKeywordAlerts/README.md` with architecture, complete Java inventory, defaults, example usage and integration boundaries.
+- Updated the central StaffMod README with descriptions of all 30 Java files.
+- Added this detailed changelog entry with a separate description of every Java file.
+- Removed the original `staffops/ideas/ChatKeywordAlerts.java` after recording its original blob SHA: `26a2d3077d969a7e70bf116c24acd8e80b3ca666`.
+
+**Scope and verification**
+
+- Inspected `Prototypes/ChatFilter/` and `staffops/ideas/ChatMentionAlerts.java`; both were left unchanged.
+- No Forge listener, event-bus registration, GUI, HUD, keybind, actual sound playback, notification renderer, disk persistence, Supabase, telemetry, rank/permission changes, AlphaClient Core integration or AlphaLauncher changes were added.
+- Rule and alert repositories are in-memory only; data is lost when the process exits.
+- Alert actions describe intended presentation only and do not deliver notifications or sounds.
+- Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
