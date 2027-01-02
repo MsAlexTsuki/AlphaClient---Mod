@@ -1,3 +1,8 @@
+
+
+**Follow-up behavior refinements**
+- Added explicit tab enable/disable and order-update operations to `ChatTabService` and exposed them through `ChatTabController`.
+- Updated `ChatTabSearchService` to sort matches globally by descending timestamp and message ID before applying the result limit. Searches spanning multiple tabs therefore return a single newest-first result sequence.
 ### 2027-01-02 — ChatTabs prototype
 
 Created `Prototypes/ChatTabs/` as an expanded caller-driven chat tab and routing model. The original facade API is preserved in the original `staffops.ideas` package.

@@ -10,6 +10,8 @@ A configurable, UI-neutral model for chat tabs. Callers supply messages; the ser
 - Maximum message length: 12,000 characters.
 - Rules support ANY, CONTAINS, EXACT, PREFIX and REGEX.
 - Rules sort by descending priority and then rule ID. First matching rule wins by default.
+- Tabs can be enabled/disabled and their display order can be updated through the controller.
+- Search across multiple tabs sorts all matches globally by newest timestamp, then message ID.
 - When no rule matches, the message goes to `all`.
 - Multiple destination routing is configurable through `ChatTabSettings`.
 - Storage is in-memory only.

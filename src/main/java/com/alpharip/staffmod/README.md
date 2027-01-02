@@ -5790,3 +5790,10 @@ Folder: `Prototypes/ChatTabs/`
 - **InMemoryChatTabRuleRepository.java** — Synchronized insertion-ordered rule repository.
 
 The prototype provides caller-driven message routing into configurable tabs, bounded local history, unread tracking and tab-scoped/global search. It has no Minecraft/Forge runtime integration. Compilation and in-game behavior have not been verified.
+
+
+## ChatTabs prototype — follow-up refinements
+
+- Added controller operations to enable/disable tabs and update their display order.
+- Global search now sorts matching messages across all selected tabs by descending timestamp and message ID before applying the result limit.
+
