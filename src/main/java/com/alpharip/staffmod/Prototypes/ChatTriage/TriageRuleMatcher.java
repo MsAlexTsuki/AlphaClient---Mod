@@ -11,13 +11,16 @@ public final class TriageRuleMatcher {
             case EXACT: return source.equals(pattern)?new TriageRuleMatch(rule,0,text.length()):null;
             case PREFIX: return source.startsWith(pattern)?new TriageRuleMatch(rule,0,pattern.length()):null;
             case CONTAINS:
-                int index=source.indexOf(pattern);
-                return index<0?null:new TriageRuleMatch(rule,index,index+pattern.length());
+            int index=source.indexOf(pattern);
+            return index<0?null:new TriageRuleMatch(rule,index,index+pattern.length());
             case REGEX:
-                try {
-                    Matcher matcher=Pattern.compile(rule.getPattern(),rule.isCaseSensitive()?0:Pattern.CASE_INSENSITIVE).matcher(text);
-                    return matcher.find()?new TriageRuleMatch(rule,matcher.start(),matcher.end()):null;
-                } catch(RuntimeException invalidPattern) { return null; }
+            try {
+                Matcher matcher=Pattern.compile(rule.getPattern(),rule.isCaseSensitive()?0:Pattern.CASE_INSENSITIVE).matcher(text);
+                return matcher.find()?new TriageRuleMatch(rule,matcher.start(),matcher.end()):null;
+            }
+            catch(RuntimeException invalidPattern) {
+                return null;
+            }
             default: return null;
         }
     }
