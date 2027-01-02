@@ -6032,3 +6032,5 @@ Folder: `Prototypes/AccountSwitcher expansion/`
 - **InMemoryAccountMetadataRepository.java** — Synchronized process-local metadata implementation with defensive list snapshots.
 
 The expansion adds aliases, groups, notes, tags, favorites, pinning, hidden-account state, search/sorting, switch outcome counters and bounded activity history around the existing AlphaClient account switcher. `AccountInfoGui` and `AccountSwitchClient` remain the owners of account display, launcher communication, Microsoft authentication and Minecraft session replacement. The prototype only receives live account references and caller-reported switch outcomes. It stores no credentials or raw email in metadata; repositories are process-local. No GUI hook, persistent storage, Supabase, launcher change or development-branch change is included. Compilation and runtime integration remain unverified.
+
+- Completed the AccountSwitcher expansion metadata import/export path with controller/service entry points, strict TSV header and boolean validation, duplicate-key checks and preflight capacity validation before applying imports.

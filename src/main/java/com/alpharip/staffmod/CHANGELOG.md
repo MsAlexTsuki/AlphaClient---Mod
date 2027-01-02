@@ -8951,3 +8951,10 @@ Created `Prototypes/ChatKeywordAlerts/` as an expanded, caller-driven keyword al
 - No Microsoft authentication, OAuth, launcher bridge call, Minecraft session replacement, GUI hook, persistent storage, encryption, telemetry or automatic account switching was added.
 - The supplied repositories are in-memory only.
 - Compilation, automated tests, Java 8 / Forge 1.8.9 compatibility, live launcher integration and in-game behavior have not been verified.
+
+
+**Metadata import/export hardening**
+
+- `AccountSwitcherExpansionService.java` now exposes credential-free metadata export and an import operation that parses and validates the complete batch before applying any entries. Duplicate account keys, overlong aliases/groups and capacity overflow are rejected before repository mutation.
+- `AccountSwitcherExpansionController.java` now exposes the service import/export operations to a future UI.
+- `AccountSwitcherMetadataCodec.java` now validates the exact export header and rejects invalid boolean values instead of silently interpreting them as false.
