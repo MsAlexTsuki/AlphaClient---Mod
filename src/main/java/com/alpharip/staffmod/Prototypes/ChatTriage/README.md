@@ -16,7 +16,7 @@ ChatTriage organizes caller-supplied chat messages into five lanes: FACTION, SYS
 ## Architecture
 1. The caller supplies message identity, text, sender, source, timestamp and active-lane context.
 2. TriageService validates the request and orders enabled classification rules by descending priority.
-3. TriageRuleValidator checks rule identifiers, pattern length and regular-expression syntax before storage. TriageRuleMatcher applies CONTAINS, EXACT, PREFIX or REGEX matching.
+3. TriageRuleValidator checks rule identifiers, pattern length and regular-expression syntax before storage. TriageRuleValidator checks rule identifiers, pattern length and regular-expression syntax before storage. TriageRuleMatcher applies CONTAINS, EXACT, PREFIX or REGEX matching while preserving offsets into the original text.
 4. Matching rules route the message to enabled lane definitions. The service uses OTHER as the fallback when no rule matches.
 5. TriageMessageRepository retains bounded messages separately for each lane.
 6. TriageUnreadTracker tracks unread counts; the caller explicitly marks a lane as read.
@@ -32,6 +32,7 @@ ChatTriage organizes caller-supplied chat messages into five lanes: FACTION, SYS
 - A lane's history is bounded independently; oldest entries are evicted first. Duplicate message IDs are rejected across the retained message set.\n- Search sorts all matching results newest-first before applying the requested result limit.
 - Kill aggregation accepts structured TriageKillEvent values; it does not parse kill messages or infer victims from arbitrary chat text. Disabling collapse returns each submitted event as a single-event group.
 - The active-lane flag is supplied by the caller. There is no built-in GUI focus or active-tab detection.
+- Search is case-insensitive and uses original-text offsets. Equal timestamps are ordered by message ID.
 - The legacy facade stores its original Message objects in a compatibility list and separately forwards message text to the expanded service using its default rules (there are no default classification rules, so those forwarded messages route to OTHER).
 - Kill aggregation accepts structured events only. It does not parse chat text or merge visible Minecraft chat lines.
 - Regex rules are validated before they are stored; rule IDs are limited to 128 characters and patterns to 2,048 characters.

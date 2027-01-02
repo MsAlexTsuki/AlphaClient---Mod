@@ -13,6 +13,9 @@
 - `TriageService.java` now applies the `collapseKills` setting: disabled aggregation returns a one-event group rather than adding the event to the rolling aggregate.
 - `TriageService.java` now exposes search through `TriageSearchService` and initializes lane capacity from `TriageSettings.defaultLaneCapacity`.
 - `TriageUnreadTracker.java` now normalizes null lanes to OTHER and prevents integer overflow in unread counters.
+- `TriageKillAggregator.java` now computes its rolling cutoff from the newest retained event, sorts out-of-order input chronologically, and caps tracked player groups at 256.
+- `TriageRuleMatcher.java` and `TriageSearchService.java` now use case-insensitive comparisons that preserve offsets into the original text instead of deriving offsets from lowercased strings.
+- Updated the prototype README to document the 256-player group cap and corrected search/kill aggregation semantics.
 - `TriageKillAggregator.java` sorts retained events by timestamp before producing a group, so the last timestamp is chronological even when callers submit out-of-order events.
 - Reformatted the central routing and search services into expanded, consistently indented Java source with explicit control-flow blocks.
 - `TriageService.java` now rejects a message ID already present in retained lane history with the explicit `DUPLICATE_ID` result, preventing the same ID from being routed repeatedly.
