@@ -5,10 +5,18 @@ import java.util.List;
 import java.util.Map;
 public final class InMemoryTriageLaneRepository implements TriageLaneRepository {
     private final Map<TriageLane,TriageLaneDefinition> lanes=new EnumMap<TriageLane,TriageLaneDefinition>(TriageLane.class);
-    public InMemoryTriageLaneRepository(){
+    public InMemoryTriageLaneRepository() {
         for(TriageLane lane:TriageLane.values()) lanes.put(lane,new TriageLaneDefinition(lane,lane.name(),true,500));
     }
-    @Override public synchronized TriageLaneDefinition get(TriageLane lane){return lanes.get(lane);}
-    @Override public synchronized boolean update(TriageLaneDefinition definition){if(definition==null)return false;lanes.put(definition.getLane(),definition);return true;}
-    @Override public synchronized List<TriageLaneDefinition> snapshot(){return new ArrayList<TriageLaneDefinition>(lanes.values());}
+    @Override public synchronized TriageLaneDefinition get(TriageLane lane) {
+        return lanes.get(lane);
+    }
+    @Override public synchronized boolean update(TriageLaneDefinition definition) {
+        if(definition==null)return false;
+        lanes.put(definition.getLane(),definition);
+        return true;
+    }
+    @Override public synchronized List<TriageLaneDefinition> snapshot() {
+        return new ArrayList<TriageLaneDefinition>(lanes.values());
+    }
 }
