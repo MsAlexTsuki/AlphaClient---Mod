@@ -8255,3 +8255,71 @@ Created `Prototypes/ChatKeywordAlerts/` as an expanded, caller-driven keyword al
 - No concrete adapters for existing chat modules, Forge listener, event-bus registration, Mixin, GUI, HUD, keybind, sound, notification renderer, disk persistence, Supabase, telemetry, rank/permission changes, AlphaClient Core integration or AlphaLauncher changes were added.
 - Registry and event history are in-memory only and do not survive process restarts.
 - Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
+
+
+## ChatMentionAlerts prototype
+
+**Files created**
+
+- `ChatMentionAlerts.java` — Compatibility facade preserving the original enabled flag and record methods while exposing the new service and controller.
+- `MentionMatchMode.java` — Defines exact-token, prefix-token and contains matching semantics.
+- `MentionAlertType.java` — Classifies direct, alias and broadcast mention alerts.
+- `MentionRule.java` — Immutable configurable mention rule with token, owner, priority, match mode, case sensitivity and cooldown.
+- `MentionRuleRepository.java` — Defines rule persistence operations.
+- `InMemoryMentionRuleRepository.java` — Provides synchronized insertion-ordered in-memory rule storage.
+- `MentionRuleValidator.java` — Validates rule IDs, token lengths and cooldown bounds.
+- `MentionDetectionRequest.java` — Carries explicit caller-supplied chat text and metadata.
+- `MentionMatch.java` — Stores the matched token and its original message offsets.
+- `MentionDetectionResult.java` — Returns matched mentions and rules suppressed by cooldown.
+- `MentionTokenMatcher.java` — Finds token matches while applying configured boundaries and case handling.
+- `MentionCooldownTracker.java` — Tracks per-rule alert cooldown timestamps.
+- `MentionAlert.java` — Immutable alert record containing sender, source, rule and match location.
+- `MentionAlertRepository.java` — Defines alert-history storage operations.
+- `InMemoryMentionAlertRepository.java` — Implements synchronized bounded in-memory alert history.
+- `ChatMentionAlertSettings.java` — Stores global enablement, multiple-alert behavior and capacity limits.
+- `ChatMentionAlertSettingsValidator.java` — Validates global rule, alert and message-size limits.
+- `MentionDetectionStatus.java` — Defines processed, disabled and invalid-input outcomes.
+- `MentionDetectionResponse.java` — Combines detection status, matches and generated-alert count.
+- `MentionAlertIdSequence.java` — Generates synchronized monotonic alert IDs.
+- `MentionDetectionService.java` — Evaluates enabled rules in priority order and applies per-rule cooldowns.
+- `MentionAlertSearchQuery.java` — Defines optional alert search filters.
+- `MentionAlertSearchService.java` — Searches alerts by token, sender, rule, category and time range.
+- `MentionAlertFormatter.java` — Formats alert records as plain text.
+- `ChatMentionAlertService.java` — Coordinates rules, detection, cooldowns, settings and alert history.
+- `ChatMentionAlertSnapshot.java` — Provides immutable snapshots of settings, rules and alert history.
+- `ChatMentionAlertController.java` — Exposes UI-neutral rule management, detection, history search, export and snapshots.
+- `MentionRuleImportResult.java` — Reports imported rule count and line-specific errors.
+- `MentionRuleImportService.java` — Imports six-field pipe-delimited rule definitions with per-line validation.
+- `MentionRuleExportFormatter.java` — Exports rule definitions to the documented text format.
+- `MentionRuleSearchService.java` — Searches rule IDs, tokens and owner labels.
+- `MentionRuleDefaults.java` — Creates explicit player-name and alias rule presets.
+- `MentionAlertStatistics.java` — Stores immutable totals grouped by alert category.
+- `MentionAlertStatisticsService.java` — Calculates alert counts by category.
+- `MentionAlertDeduplicator.java` — Extracts unique rule IDs from one detection result.
+
+**Implemented behavior**
+
+- Added explicit rule-based detection for player names and aliases, with exact-token, prefix-token and contains matching modes.
+- Added per-rule case sensitivity, enabled state, priority, alert category, owner label and cooldown settings.
+- Added deterministic rule evaluation by descending priority and then rule ID.
+- Added token-boundary handling and original-message match offsets for future highlighting adapters.
+- Added per-rule cooldown tracking and structured reporting of cooldown-suppressed matches.
+- Added immutable alert records, monotonic IDs and bounded in-memory alert history.
+- Added optional multiple-alert handling, configurable rule/history/message limits and settings validation.
+- Added alert-history filtering by token, sender, rule, category and inclusive timestamp range.
+- Added readable text export, rule import/export helpers, rule-catalogue search and category statistics.
+- Preserved the original ChatMentionAlerts facade methods and independent legacy record list.
+
+**Documentation and source handling**
+
+- Added `Prototypes/ChatMentionAlerts/README.md` with architecture, matching semantics, defaults, example usage, import format, full Java inventory and integration boundaries.
+- Updated the central StaffMod README with the ChatMentionAlerts prototype and individual descriptions of all 35 Java files.
+- Added this detailed entry to the central CHANGELOG.md, documenting every Java file separately.
+- Removed the original `staffops/ideas/ChatMentionAlerts.java` after recording its original blob SHA: `3b957852dedb418482afc5fa087b2929286d2436`.
+
+**Scope and verification**
+
+- Existing ChatKeywordAlerts, ChatManager, ChatHistory and ChatFilter prototypes were not modified.
+- No Forge listener, event bus registration, Mixin, GUI, HUD, keybind, sound playback, notification renderer, disk persistence, Supabase, telemetry, rank/permission changes, AlphaClient Core integration or AlphaLauncher changes were added.
+- Mention rules, cooldowns and alert history are in-memory only.
+- Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.

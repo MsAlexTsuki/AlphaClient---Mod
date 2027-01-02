@@ -5562,3 +5562,46 @@ Added `Prototypes/ChatManager/` as a generic chat-module coordination layer. It 
 - `ChatManagerEventQuery.java` — Defines optional module/action/inclusive timestamp filters.
 - `ChatManagerEventSearchService.java` — Searches retained events and returns newest-first immutable results.
 - `ChatManagerEventFormatter.java` — Formats event history as readable plain text without performing file I/O.
+
+
+## ChatMentionAlerts prototype
+
+Added `Prototypes/ChatMentionAlerts/` for explicit rule-based player-name and alias detection. The prototype includes token matching, per-rule cooldowns, alert records, bounded history, search, import/export helpers and statistics. It does not include automatic Forge chat interception or notification rendering.
+
+### Java file inventory
+
+- `ChatMentionAlerts.java` — Compatibility facade preserving the original enabled flag and record methods while exposing the new service and controller.
+- `MentionMatchMode.java` — Defines exact-token, prefix-token and contains matching semantics.
+- `MentionAlertType.java` — Classifies direct, alias and broadcast mention alerts.
+- `MentionRule.java` — Immutable configurable mention rule with token, owner, priority, match mode, case sensitivity and cooldown.
+- `MentionRuleRepository.java` — Defines rule persistence operations.
+- `InMemoryMentionRuleRepository.java` — Provides synchronized insertion-ordered in-memory rule storage.
+- `MentionRuleValidator.java` — Validates rule IDs, token lengths and cooldown bounds.
+- `MentionDetectionRequest.java` — Carries explicit caller-supplied chat text and metadata.
+- `MentionMatch.java` — Stores the matched token and its original message offsets.
+- `MentionDetectionResult.java` — Returns matched mentions and rules suppressed by cooldown.
+- `MentionTokenMatcher.java` — Finds token matches while applying configured boundaries and case handling.
+- `MentionCooldownTracker.java` — Tracks per-rule alert cooldown timestamps.
+- `MentionAlert.java` — Immutable alert record containing sender, source, rule and match location.
+- `MentionAlertRepository.java` — Defines alert-history storage operations.
+- `InMemoryMentionAlertRepository.java` — Implements synchronized bounded in-memory alert history.
+- `ChatMentionAlertSettings.java` — Stores global enablement, multiple-alert behavior and capacity limits.
+- `ChatMentionAlertSettingsValidator.java` — Validates global rule, alert and message-size limits.
+- `MentionDetectionStatus.java` — Defines processed, disabled and invalid-input outcomes.
+- `MentionDetectionResponse.java` — Combines detection status, matches and generated-alert count.
+- `MentionAlertIdSequence.java` — Generates synchronized monotonic alert IDs.
+- `MentionDetectionService.java` — Evaluates enabled rules in priority order and applies per-rule cooldowns.
+- `MentionAlertSearchQuery.java` — Defines optional alert search filters.
+- `MentionAlertSearchService.java` — Searches alerts by token, sender, rule, category and time range.
+- `MentionAlertFormatter.java` — Formats alert records as plain text.
+- `ChatMentionAlertService.java` — Coordinates rules, detection, cooldowns, settings and alert history.
+- `ChatMentionAlertSnapshot.java` — Provides immutable snapshots of settings, rules and alert history.
+- `ChatMentionAlertController.java` — Exposes UI-neutral rule management, detection, history search, export and snapshots.
+- `MentionRuleImportResult.java` — Reports imported rule count and line-specific errors.
+- `MentionRuleImportService.java` — Imports six-field pipe-delimited rule definitions with per-line validation.
+- `MentionRuleExportFormatter.java` — Exports rule definitions to the documented text format.
+- `MentionRuleSearchService.java` — Searches rule IDs, tokens and owner labels.
+- `MentionRuleDefaults.java` — Creates explicit player-name and alias rule presets.
+- `MentionAlertStatistics.java` — Stores immutable totals grouped by alert category.
+- `MentionAlertStatisticsService.java` — Calculates alert counts by category.
+- `MentionAlertDeduplicator.java` — Extracts unique rule IDs from one detection result.
