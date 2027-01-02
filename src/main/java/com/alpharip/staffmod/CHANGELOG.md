@@ -8879,3 +8879,10 @@ Created `Prototypes/ChatKeywordAlerts/` as an expanded, caller-driven keyword al
 - No Minecraft GUI, Forge listener, settings-page registration, disk persistence, cross-device synchronization, Supabase, telemetry, rank/permission changes, AlphaClient Core integration or AlphaLauncher changes were added.
 - Color and palette repositories are process-local. Contrast checks use opaque sRGB channels; alpha compositing is not performed.
 - Compilation, automated tests, Java 8 / Forge 1.8.9 compatibility and in-game behavior have not been verified.
+
+
+**Follow-up correctness refinements**
+
+- `AccentPaletteCodec.java` now splits fields while respecting escaped separators, so palette names and color names containing pipes, backslashes, carriage returns or line breaks can round-trip through the text format. It also rejects duplicate headers and missing/blank palette identity fields.
+- `AccentColorService.java` now validates imported palette IDs, duplicate IDs, duplicate RGBA values, name limits and both color/palette capacity before storing imported entries. Preset application also checks palette capacity and counts only newly introduced color IDs against color capacity.
+- `AccentThemeVariantGenerator.java` now lightens colors by blending toward white and darkens by blending toward black, rather than multiplying channels; this also produces useful lighter variants from pure black.
