@@ -987,7 +987,7 @@ There are exactly **10 Java source files** in the module at this branch snapshot
 - \`specificity(String address)\`
   - Scores the host length and adds one point when a port is explicitly present. The matcher uses this score to choose between matching domain bindings.
 
-**Private implementation pieces:** \`split(...)\` separates host and optional port; \`isDnsName(...)\` prevents colon-containing literals from being treated as DNS names; the private \`Address\` value holder carries host and port.
+**Private implementation pieces:** \`split(..)\` separates host and optional port; \`isDnsName(..)\` prevents colon-containing literals from being treated as DNS names; the private \`Address\` value holder carries host and port.
 
 **Current limitations / validation gaps visible in source:**
 
@@ -1007,7 +1007,7 @@ There are exactly **10 Java source files** in the module at this branch snapshot
   - Returns no match for null/blank connection input or a null collection.
   - Ignores null binding entries and disabled bindings.
   - Normalizes the connected address.
-  - Uses \`ServerAddressNormalizer.matches(...)\` for compatibility.
+  - Uses \`ServerAddressNormalizer.matches(..)\` for compatibility.
   - Gives an exact normalized address match priority over a domain match.
   - When match types are equal, prefers the greater specificity score.
   - Returns a \`ServerProfileMatch\` carrying the selected binding and match type, or \`null\` when nothing matches.
@@ -1151,7 +1151,7 @@ The registry and matching logic depend on this interface rather than a concrete 
 - Rejects a null list.
 - Creates the parent directory when necessary.
 - Writes the binding count and each address/profile/enabled value.
-- Uses \`Properties.store(...)\` with the comment \`Alpha Client - Auto Loading Server Profiles\`.
+- Uses \`Properties.store(..)\` with the comment \`Alpha Client - Auto Loading Server Profiles\`.
 
 **Current limitations visible in source:**
 
@@ -1167,13 +1167,13 @@ The intended call sequence is:
 
 1. A future client lifecycle component chooses the local Properties path.
 2. It calls \`ServerProfileStore.load()\`.
-3. It supplies the loaded records to \`ServerProfileRegistry.replaceAll(...)\`.
+3. It supplies the loaded records to \`ServerProfileRegistry.replaceAll(..)\`.
 4. A future Forge/Minecraft connection adapter detects a successful server connection and obtains the actual connected address.
 5. That adapter calls \`ServerProfileAutoLoadController.onServerConnected(address)\` on the correct client thread.
 6. The controller asks \`ServerProfileMatcher\` to select the best enabled binding.
 7. The controller delegates the selected profile ID to \`ServerProfileActivationPort\`.
 8. The production adapter validates and activates the existing AlphaClient profile.
-9. When a binding is created, edited, enabled, disabled, or removed, the owning settings/lifecycle component saves \`registry.getAll()\` through \`ServerProfileStore.save(...)\`.
+9. When a binding is created, edited, enabled, disabled, or removed, the owning settings/lifecycle component saves \`registry.getAll()\` through \`ServerProfileStore.save(..)\`.
 
 Steps 1–3, 4–5, 8, and 9 are not wired into the live client by this prototype. The core classes for matching, registry, persistence, controller, and the adapter contract are present.
 
@@ -1250,7 +1250,7 @@ The inspected Alpha Launcher branch is \`feature/changelog-audit-logging\`.
 **Existing Launcher functionality related by the word “profile” or by AlphaClient module management:**
 
 - The Launcher has community-profile data such as display name, bio, and avatar URL. The inspected migration adds \`bio\` and \`avatar_url\` to \`public.profiles\`, limits the bio to 160 characters, and defines storage policies for profile avatars.
-- The Launcher has a Minecraft-account linking data path. The inspected migration creates \`public.alpha_minecraft_accounts\` and an authenticated \`link_minecraft_uuid(...)\` flow to associate Minecraft UUIDs with an Alpha community profile.
+- The Launcher has a Minecraft-account linking data path. The inspected migration creates \`public.alpha_minecraft_accounts\` and an authenticated \`link_minecraft_uuid(..)\` flow to associate Minecraft UUIDs with an Alpha community profile.
 - The Launcher has a Client Mod Permissions Manager. Its inspected source manages module access by community rank, player-specific overrides, category grants, and revocation. It mirrors the AlphaClient StaffMods folder structure and deliberately excludes Founder-only personal modules from the Developer → Mods catalog.
 - These are community identity, linked-account, and module-permission features. They are not Minecraft server-specific gameplay profile switching.
 
@@ -5313,7 +5313,7 @@ A standalone chat-coordinate parser and local waypoint model. The compatibility 
 
 Folder: `Prototypes/ChatClipboardHistory/`
 
-A standalone model and service for retaining text that another caller explicitly submits as copied content. The prototype does not monitor the operating-system clipboard, read clipboard contents, or automatically capture chat messages. A future integration must deliberately pass text to `ChatClipboardHistoryService.capture(...)`.
+A standalone model and service for retaining text that another caller explicitly submits as copied content. The prototype does not monitor the operating-system clipboard, read clipboard contents, or automatically capture chat messages. A future integration must deliberately pass text to `ChatClipboardHistoryService.capture(..)`.
 
 **Java files**
 
@@ -5532,33 +5532,33 @@ Added `Prototypes/ChatManager/` as a generic chat-module coordination layer. It 
 
 ### Java file inventory
 
-- `ChatManager.java` — Compatibility facade in the original package; preserves enabled state and legacy record methods while exposing the new service/controller..
-- `ChatModule.java` — Defines the minimal contract for independently implemented chat modules..
-- `ChatModuleState.java` — Defines enabled and disabled registry states..
-- `ChatMessage.java` — Immutable normalized message value carrying identity, text, sender, source and timestamp..
-- `ChatMessageContext.java` — Shares a message and immutable string attributes with each module invocation..
-- `ChatModuleAction.java` — Defines PASS, CONSUME, TRANSFORM, ALERT and ERROR outcomes..
-- `ChatModuleResult.java` — Represents a module outcome and optional replacement text, with factory methods..
-- `ChatManagerSettings.java` — Stores immutable global enablement, stop-after-consume, event retention and capacity settings..
-- `ChatManagerSettingsValidation.java` — Returns immutable settings validation errors..
-- `ChatManagerSettingsValidator.java` — Validates module, event and message-length bounds..
-- `ChatManagerResultCode.java` — Defines stable operation result codes..
-- `ChatManagerResult.java` — Carries registration and module-state operation status..
-- `ChatManagedModule.java` — Pairs a module with its manager-controlled state and registration timestamp..
-- `ChatModuleRegistry.java` — Provides synchronized registration, removal, enablement and defensive snapshots with a fixed capacity..
-- `ChatManagerClock.java` — Injectable clock interface for event timestamps and deterministic tests..
-- `SystemChatManagerClock.java` — Supplies wall-clock time through the clock interface..
-- `ChatManagerEvent.java` — Immutable record of one module execution, action, timestamp and detail..
-- `ChatManagerEventRepository.java` — Defines bounded event-history storage operations..
-- `InMemoryChatManagerEventRepository.java` — Implements synchronized bounded in-memory event retention..
-- `ChatModuleExecution.java` — Captures an individual module's outcome and elapsed time..
-- `ChatPipelineResult.java` — Aggregates ordered module executions, effective message text and consumption state..
-- `ChatManagerPipeline.java` — Orders enabled modules, executes them, applies transformations/consumption and isolates module exceptions..
-- `ChatManagerEventIdSequence.java` — Provides synchronized monotonically increasing event identifiers..
-- `ChatManagerDiagnostics.java` — Summarizes module counts, module IDs and retained event count..
-- `ChatManagerService.java` — Coordinates registry, pipeline, settings, clock and event repository..
-- `ChatManagerController.java` — Exposes UI-neutral module management, processing, search, export and diagnostics operations..
-- `ChatManagerSnapshot.java` — Provides immutable point-in-time settings, module and event views..
-- `ChatManagerEventQuery.java` — Defines optional module/action/inclusive timestamp filters..
-- `ChatManagerEventSearchService.java` — Searches retained events and returns newest-first immutable results..
-- `ChatManagerEventFormatter.java` — Formats event history as readable plain text without performing file I/O..
+- `ChatManager.java` — Compatibility facade in the original package; preserves enabled state and legacy record methods while exposing the new service/controller.
+- `ChatModule.java` — Defines the minimal contract for independently implemented chat modules.
+- `ChatModuleState.java` — Defines enabled and disabled registry states.
+- `ChatMessage.java` — Immutable normalized message value carrying identity, text, sender, source and timestamp.
+- `ChatMessageContext.java` — Shares a message and immutable string attributes with each module invocation.
+- `ChatModuleAction.java` — Defines PASS, CONSUME, TRANSFORM, ALERT and ERROR outcomes.
+- `ChatModuleResult.java` — Represents a module outcome and optional replacement text, with factory methods.
+- `ChatManagerSettings.java` — Stores immutable global enablement, stop-after-consume, event retention and capacity settings.
+- `ChatManagerSettingsValidation.java` — Returns immutable settings validation errors.
+- `ChatManagerSettingsValidator.java` — Validates module, event and message-length bounds.
+- `ChatManagerResultCode.java` — Defines stable operation result codes.
+- `ChatManagerResult.java` — Carries registration and module-state operation status.
+- `ChatManagedModule.java` — Pairs a module with its manager-controlled state and registration timestamp.
+- `ChatModuleRegistry.java` — Provides synchronized registration, removal, enablement and defensive snapshots with a fixed capacity.
+- `ChatManagerClock.java` — Injectable clock interface for event timestamps and deterministic tests.
+- `SystemChatManagerClock.java` — Supplies wall-clock time through the clock interface.
+- `ChatManagerEvent.java` — Immutable record of one module execution, action, timestamp and detail.
+- `ChatManagerEventRepository.java` — Defines bounded event-history storage operations.
+- `InMemoryChatManagerEventRepository.java` — Implements synchronized bounded in-memory event retention.
+- `ChatModuleExecution.java` — Captures an individual module's outcome and elapsed time.
+- `ChatPipelineResult.java` — Aggregates ordered module executions, effective message text and consumption state.
+- `ChatManagerPipeline.java` — Orders enabled modules, executes them, applies transformations/consumption and isolates module exceptions.
+- `ChatManagerEventIdSequence.java` — Provides synchronized monotonically increasing event identifiers.
+- `ChatManagerDiagnostics.java` — Summarizes module counts, module IDs and retained event count.
+- `ChatManagerService.java` — Coordinates registry, pipeline, settings, clock and event repository.
+- `ChatManagerController.java` — Exposes UI-neutral module management, processing, search, export and diagnostics operations.
+- `ChatManagerSnapshot.java` — Provides immutable point-in-time settings, module and event views.
+- `ChatManagerEventQuery.java` — Defines optional module/action/inclusive timestamp filters.
+- `ChatManagerEventSearchService.java` — Searches retained events and returns newest-first immutable results.
+- `ChatManagerEventFormatter.java` — Formats event history as readable plain text without performing file I/O.

@@ -43,6 +43,7 @@ public final class ChatManagerService {
         return registry.setState(id, enabled ? ChatModuleState.ENABLED : ChatModuleState.DISABLED);
     }
     public synchronized ChatPipelineResult process(ChatMessageContext context) {
+        if (context == null) throw new IllegalArgumentException("Message context is required.");
         if (!settings.isEnabled()) return new ChatPipelineResult(context.getMessage(),
                 new ArrayList<ChatModuleExecution>(), context.getMessage().getText(), false);
         if (context.getMessage().getText().length() > settings.getMaxMessageLength())
