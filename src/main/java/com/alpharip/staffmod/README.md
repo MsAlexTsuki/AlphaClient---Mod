@@ -5406,3 +5406,45 @@ Folder: `Prototypes/ChatEmojiShortcodes/`
 - **EmojiShortcodeTextPreview.java** — Provides a read-only before/after preview and replacement count without mutating or sending chat text.
 
 The original facade remains disabled by default and preserves its record-list semantics. The new shortcode catalogue is separate, in-memory and explicitly parsed. Unknown tokens are preserved by default. No Minecraft chat listener, live input replacement, GUI, chat sending, persistence, Supabase, AlphaClient Core or AlphaLauncher integration is included. Compilation and in-game behavior have not been verified.
+
+
+## ChatHistory prototype
+
+Folder: `Prototypes/ChatHistory/`
+
+- **ChatHistory.java** — Compatibility facade in the original `staffops.ideas` package; preserves the enabled-by-default state and the original `isEnabled`, `setEnabled`, `addRecord`, `getRecords` and `clearRecords` methods.
+- **ChatHistoryEntry.java** — Immutable transcript record with stable ID, text, optional source label, timestamp and pin state.
+- **ChatHistoryRepository.java** — Storage contract for insertion, lookup, replacement, removal, snapshots and clearing.
+- **InMemoryChatHistoryRepository.java** — Synchronized insertion-ordered process-local storage with defensive list snapshots.
+- **ChatHistorySettings.java** — Immutable enable, capacity, text-length, source-retention and duplicate-suppression settings.
+- **ChatHistorySettingsValidation.java** — Immutable settings validation report.
+- **ChatHistorySettingsValidator.java** — Validates supported entry-count and text-length bounds.
+- **ChatHistoryClock.java** — Injectable time-source contract for deterministic capture behavior.
+- **SystemChatHistoryClock.java** — Default implementation using the system clock.
+- **ChatHistoryResultCode.java** — Stable operation outcomes for capture, validation, duplicate handling, lookup and management.
+- **ChatHistoryResult.java** — Immutable operation result with diagnostic text and optional affected entry.
+- **ChatHistoryQuery.java** — Immutable search criteria for text, source, inclusive time bounds, case sensitivity, pinned-only filtering and result limits.
+- **ChatHistoryMatch.java** — Associates a matching entry with the fields that satisfied the search.
+- **ChatHistorySearchService.java** — Performs bounded newest-first search over a defensive transcript snapshot.
+- **ChatHistorySortOrder.java** — Defines newest-first, oldest-first, source-then-newest and pinned-first ordering.
+- **ChatHistorySorter.java** — Applies deterministic sorting to a defensive list copy.
+- **ChatHistorySnapshot.java** — Immutable current-state view containing enabled state, configured capacity and retained entries.
+- **ChatHistorySelection.java** — Represents successful or unsuccessful stable-ID selection without exposing repository mutation.
+- **ChatHistoryTimeRange.java** — Validated inclusive timestamp interval for callers that need an explicit range value.
+- **ChatHistoryStatistics.java** — Calculates total, pinned and per-source entry counts from a supplied snapshot.
+- **ChatHistoryExportFormatter.java** — Formats entries as timestamped/source-labelled plain text without writing files or accessing the clipboard.
+- **ChatHistoryService.java** — Coordinates caller-driven capture, duplicate suppression, bounded retention, pinning, removal, clearing, searching, sorting, statistics and snapshots.
+- **ChatHistoryController.java** — UI-neutral entry point for capture, search, list, selection, pinning, management, statistics and export formatting.
+
+**Behavior and boundaries**
+
+- Preserves the original facade API and its enabled-by-default state. The original `getRecords()` behavior remains an unmodifiable defensive snapshot.
+- Captures only text explicitly supplied by a caller. The prototype does not register a Forge listener or automatically observe Minecraft chat.
+- Uses a bounded in-memory transcript (5,000 entries by default) and rejects lines longer than 12,000 characters by default.
+- Supports optional source retention, consecutive duplicate suppression, pinning, removal, clearing, text/source search, inclusive time filtering, case-sensitive search, result limits and deterministic sorting.
+- Provides immutable entry, result, match, snapshot, selection and statistics models.
+- Uses synchronized in-memory repository operations. Data is lost when the process exits.
+- Existing `ChatHistorySearch.java`, `ChatEvidenceSnippetCutter` and `ChatClipboardHistory` were inspected and remain unchanged. This prototype does not replace their distinct search, evidence-snippet or clipboard-history responsibilities.
+- No Forge listener, GUI, keybind, automatic chat capture, disk persistence, Supabase, telemetry, rank/permission integration, AlphaClient Core integration or AlphaLauncher changes are included.
+- Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
+
