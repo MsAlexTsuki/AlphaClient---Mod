@@ -4,7 +4,7 @@ public final class TriageService {
     private TriageSettings settings;private final TriageRuleRepository rules;private final TriageLaneRepository lanes;
     private final TriageMessageRepository messages;private final TriageRuleMatcher matcher;
     private final TriageUnreadTracker unread=new TriageUnreadTracker();private final TriageClock clock;
-    private final TriageKillAggregator kills;
+    private TriageKillAggregator kills;
     public TriageService(TriageSettings settings,TriageRuleRepository rules,TriageLaneRepository lanes,
             TriageMessageRepository messages,TriageClock clock){
         if(settings==null||rules==null||lanes==null||messages==null||clock==null)throw new IllegalArgumentException("Dependencies required");
@@ -13,7 +13,7 @@ public final class TriageService {
     }
     public static TriageService createDefault(){TriageSettings s=TriageSettings.defaults();return new TriageService(s,new InMemoryTriageRuleRepository(),new InMemoryTriageLaneRepository(),new InMemoryTriageMessageRepository(),new SystemTriageClock());}
     public synchronized TriageSettings getSettings(){return settings;}
-    public synchronized void setSettings(TriageSettings value){if(value==null)throw new IllegalArgumentException("settings");settings=value;}
+    public synchronized void setSettings(TriageSettings value){if(value==null)throw new IllegalArgumentException("settings");settings=value;kills=new TriageKillAggregator(value.getKillWindowMillis(),value.getMaxKillEntries());}
     public synchronized boolean addRule(TriageRule rule){return rules.add(rule);}
     public synchronized boolean removeRule(String id){return rules.remove(id);}
     public synchronized boolean updateLane(TriageLaneDefinition definition){return lanes.update(definition);}
@@ -21,7 +21,7 @@ public final class TriageService {
         if(!settings.isEnabled())return result(TriageResultCode.DISABLED,null,Collections.<TriageLane>emptyList(),"Triage is disabled");
         if(id==null||id.trim().isEmpty()||text==null||text.length()>settings.getMaxMessageLength()||timestamp<0L)
             return result(TriageResultCode.INVALID_MESSAGE,null,Collections.<TriageLane>emptyList(),"Message data is invalid or exceeds configured length");
-        List<TriageRule> ordered=new ArrayList<TriageRule>(rules.snapshot());
+        for(TriageMessage existing:messages.all())if(existing.getId().equals(id))\n            return result(TriageResultCode.DUPLICATE_ID,null,Collections.<TriageLane>emptyList(),"Message ID already exists");\n        List<TriageRule> ordered=new ArrayList<TriageRule>(rules.snapshot());
         Collections.sort(ordered,new Comparator<TriageRule>(){@Override public int compare(TriageRule a,TriageRule b){return Integer.compare(b.getPriority(),a.getPriority());}});
         List<TriageLane> destinations=new ArrayList<TriageLane>();
         for(TriageRule rule:ordered)if(rule.isEnabled()&&matcher.match(rule,text)!=null){

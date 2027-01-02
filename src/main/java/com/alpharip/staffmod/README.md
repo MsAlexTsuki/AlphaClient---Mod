@@ -5895,4 +5895,4 @@ Folder: `Prototypes/ChatTriage/`
 - **TriageStatistics.java** — Reports retained message counts per lane.
 - **TriageUnreadTracker.java** — Tracks unread counts per lane and resets counts when a lane is marked read.
 
-Provides caller-driven classification and routing into FACTION, SYSTEM, KILLS, STAFF and OTHER lanes, bounded per-lane history, unread counts, search, structured kill-event aggregation and immutable snapshots. No Forge listener or live chat UI is included; see the prototype README for exact semantics and limitations.
+Provides caller-driven classification and routing into FACTION, SYSTEM, KILLS, STAFF and OTHER lanes, bounded per-lane history, unread counts, search, structured kill-event aggregation and immutable snapshots. Duplicate retained message IDs are rejected; search sorts matching messages newest-first before applying its limit. No Forge listener or live chat UI is included; see the prototype README for exact semantics and limitations.

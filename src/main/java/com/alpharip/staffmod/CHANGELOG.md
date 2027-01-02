@@ -1,4 +1,10 @@
 ## ChatTriage prototype
+**Follow-up correctness refinements**
+- `TriageService.java` now rejects a message ID already present in retained lane history with the explicit `DUPLICATE_ID` result, preventing the same ID from being routed repeatedly.
+- `TriageService.java` rebuilds the kill aggregator when settings are replaced, so changed aggregation window and capacity values take effect.
+- `TriageSearchService.java` now collects all matches, sorts them newest-first, and only then applies the result limit; the limit no longer depends on the order in which lane snapshots were concatenated.
+- Updated prototype and central README wording to document duplicate-ID and search-limit semantics.
+
 
 **Created 33 Java files**
 

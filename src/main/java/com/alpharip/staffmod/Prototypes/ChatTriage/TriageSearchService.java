@@ -10,11 +10,11 @@ public final class TriageSearchService {
             if(message.getTimestamp()<query.getFrom()||message.getTimestamp()>query.getTo())continue;
             if(!sender.isEmpty()&&!message.getSender().toLowerCase(Locale.ROOT).contains(sender))continue;
             String text=message.getText().toLowerCase(Locale.ROOT);int at=needle.isEmpty()?0:text.indexOf(needle);
-            if(at>=0){result.add(new TriageSearchMatch(message,at,at+needle.length()));if(result.size()>=query.getLimit())break;}
+            if(at>=0)result.add(new TriageSearchMatch(message,at,at+needle.length()));
         }
         Collections.sort(result,new Comparator<TriageSearchMatch>(){
             @Override public int compare(TriageSearchMatch a,TriageSearchMatch b){return Long.compare(b.getMessage().getTimestamp(),a.getMessage().getTimestamp());}
         });
-        return Collections.unmodifiableList(result);
+        if(result.size()>query.getLimit())result=new ArrayList<TriageSearchMatch>(result.subList(0,query.getLimit()));\n        return Collections.unmodifiableList(result);
     }
 }
