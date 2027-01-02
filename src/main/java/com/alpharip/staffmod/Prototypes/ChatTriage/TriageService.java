@@ -5,13 +5,14 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
-/** Coordinates lane routing, retention, unread state and kill aggregation. */
+/** Coordinates lane routing, retention, unread state, search and kill aggregation. */
 public final class TriageService {
     private TriageSettings settings;
     private final TriageRuleRepository rules;
     private final TriageLaneRepository lanes;
     private final TriageMessageRepository messages;
     private final TriageRuleMatcher matcher;
+    private final TriageRuleValidator ruleValidator;
     private final TriageUnreadTracker unread;
     private TriageKillAggregator kills;
 
@@ -31,6 +32,7 @@ public final class TriageService {
         this.lanes = lanes;
         this.messages = messages;
         this.matcher = new TriageRuleMatcher();
+        this.ruleValidator = new TriageRuleValidator();
         this.unread = new TriageUnreadTracker();
         this.kills = new TriageKillAggregator(
                 settings.getKillWindowMillis(),
@@ -42,7 +44,7 @@ public final class TriageService {
         return new TriageService(
                 defaults,
                 new InMemoryTriageRuleRepository(),
-                new InMemoryTriageLaneRepository(),
+                new InMemoryTriageLaneRepository(defaults.getDefaultLaneCapacity()),
                 new InMemoryTriageMessageRepository(),
                 new SystemTriageClock());
     }
@@ -63,6 +65,9 @@ public final class TriageService {
     }
 
     public synchronized boolean addRule(TriageRule rule) {
+        if (!ruleValidator.validate(rule).isValid()) {
+            return false;
+        }
         return rules.add(rule);
     }
 
@@ -180,6 +185,10 @@ public final class TriageService {
         return messages.get(lane);
     }
 
+    public synchronized List<TriageSearchMatch> search(TriageSearchQuery query) {
+        return new TriageSearchService().search(messages.all(), query);
+    }
+
     public synchronized void markRead(TriageLane lane) {
         unread.markRead(lane);
     }
@@ -192,16 +201,14 @@ public final class TriageService {
         if (event == null) {
             throw new IllegalArgumentException("event");
         }
+
         if (!settings.isCollapseKills()) {
             return new TriageKillGroup(
                     event.getPlayer(),
                     Collections.singletonList(event));
         }
-        return kills.add(event);
-    }
 
-    public synchronized List<TriageSearchMatch> search(TriageSearchQuery query) {
-        return new TriageSearchService().search(messages.all(), query);
+        return kills.add(event);
     }
 
     public synchronized TriageSnapshot snapshot() {

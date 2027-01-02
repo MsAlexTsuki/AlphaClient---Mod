@@ -6,6 +6,14 @@
 - Corrected the prototype README line break and clarified the controller/search and kill-collapse behavior.
 
 **Follow-up correctness refinements**
+- Reformatted the prototype's Java source into multi-line, consistently indented code, including imports, declarations, control-flow blocks and accessors.
+- Removed literal `\\n` text that had appeared in the routing/search source and README during an earlier documentation update.
+- Added `TriageRuleValidator.java` and `TriageRuleValidation.java` for bounded rule IDs/patterns and regular-expression syntax validation before storage.
+- Expanded `TriageController.java` with rule validation, settings access, search, unread-count and structured kill-event operations.
+- `TriageService.java` now applies the `collapseKills` setting: disabled aggregation returns a one-event group rather than adding the event to the rolling aggregate.
+- `TriageService.java` now exposes search through `TriageSearchService` and initializes lane capacity from `TriageSettings.defaultLaneCapacity`.
+- `TriageUnreadTracker.java` now normalizes null lanes to OTHER and prevents integer overflow in unread counters.
+- `TriageKillAggregator.java` sorts retained events by timestamp before producing a group, so the last timestamp is chronological even when callers submit out-of-order events.
 - Reformatted the central routing and search services into expanded, consistently indented Java source with explicit control-flow blocks.
 - `TriageService.java` now rejects a message ID already present in retained lane history with the explicit `DUPLICATE_ID` result, preventing the same ID from being routed repeatedly.
 - `TriageService.java` rebuilds the kill aggregator when settings are replaced, so changed aggregation window and capacity values take effect.
@@ -13,7 +21,7 @@
 - Updated prototype and central README wording to document duplicate-ID and search-limit semantics.
 
 
-**Created 33 Java files**
+**Created 35 Java files**
 
 - **ChatTriage.java** — Preserves the original Lane, Message, add, getMessages and clear facade while exposing the expanded controller.
 - **InMemoryTriageLaneRepository.java** — Stores the five built-in lane definitions in a synchronized enum-keyed repository.
@@ -35,6 +43,8 @@
 - **TriageResultCode.java** — Defines stable routing outcomes including disabled, invalid, routed and disabled-lane states.
 - **TriageRouteResult.java** — Returns routing status, primary message, all selected destinations and explanatory detail.
 - **TriageRule.java** — Defines an immutable classification rule with pattern, lane, matching mode, priority and flags.
+- **TriageRuleValidation.java** — Carries immutable validation errors for one classification rule.
+- **TriageRuleValidator.java** — Checks rule ID and pattern bounds and validates regular-expression syntax before a rule is stored.
 - **TriageRuleMatch.java** — Stores the matched rule and the first matched character range.
 - **TriageRuleMatcher.java** — Evaluates exact, prefix, substring and regular-expression rules with optional case sensitivity.
 - **TriageRuleRepository.java** — Defines rule insertion, removal, lookup and ordered snapshot operations.

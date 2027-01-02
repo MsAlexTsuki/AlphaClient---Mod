@@ -16,7 +16,7 @@ ChatTriage organizes caller-supplied chat messages into five lanes: FACTION, SYS
 ## Architecture
 1. The caller supplies message identity, text, sender, source, timestamp and active-lane context.
 2. TriageService validates the request and orders enabled classification rules by descending priority.
-3. TriageRuleMatcher applies CONTAINS, EXACT, PREFIX or REGEX matching.
+3. TriageRuleValidator checks rule identifiers, pattern length and regular-expression syntax before storage. TriageRuleMatcher applies CONTAINS, EXACT, PREFIX or REGEX matching.
 4. Matching rules route the message to enabled lane definitions. The service uses OTHER as the fallback when no rule matches.
 5. TriageMessageRepository retains bounded messages separately for each lane.
 6. TriageUnreadTracker tracks unread counts; the caller explicitly marks a lane as read.
@@ -33,6 +33,8 @@ ChatTriage organizes caller-supplied chat messages into five lanes: FACTION, SYS
 - Kill aggregation accepts structured TriageKillEvent values; it does not parse kill messages or infer victims from arbitrary chat text. Disabling collapse returns each submitted event as a single-event group.
 - The active-lane flag is supplied by the caller. There is no built-in GUI focus or active-tab detection.
 - The legacy facade stores its original Message objects in a compatibility list and separately forwards message text to the expanded service using its default rules (there are no default classification rules, so those forwarded messages route to OTHER).
+- Kill aggregation accepts structured events only. It does not parse chat text or merge visible Minecraft chat lines.
+- Regex rules are validated before they are stored; rule IDs are limited to 128 characters and patterns to 2,048 characters.
 
 ## Existing API compatibility
 The original package and public shapes are preserved:
@@ -65,6 +67,10 @@ The expanded engine is available from `getController()`. The legacy facade's lan
 - **TriageResultCode.java** — Defines stable routing outcomes including disabled, invalid, routed and disabled-lane states.
 - **TriageRouteResult.java** — Returns routing status, primary message, all selected destinations and explanatory detail.
 - **TriageRule.java** — Defines an immutable classification rule with pattern, lane, matching mode, priority and flags.
+- **TriageRuleValidation.java** — Carries immutable validation errors for one classification rule.
+- **TriageRuleValidator.java** — Checks rule ID and pattern bounds and validates regular-expression syntax before a rule is stored.
+- **TriageRuleValidation.java** — Carries immutable validation errors for one classification rule.
+- **TriageRuleValidator.java** — Checks rule ID and pattern bounds and validates regular-expression syntax before a rule is stored.
 - **TriageRuleMatch.java** — Stores the matched rule and the first matched character range.
 - **TriageRuleMatcher.java** — Evaluates exact, prefix, substring and regular-expression rules with optional case sensitivity.
 - **TriageRuleRepository.java** — Defines rule insertion, removal, lookup and ordered snapshot operations.

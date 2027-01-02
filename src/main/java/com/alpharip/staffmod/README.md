@@ -5894,5 +5894,8 @@ Folder: `Prototypes/ChatTriage/`
 - **TriageSnapshot.java** — Captures immutable settings, lane definitions, rules, messages and unread counters.
 - **TriageStatistics.java** — Reports retained message counts per lane.
 - **TriageUnreadTracker.java** — Tracks unread counts per lane and resets counts when a lane is marked read.
+- **TriageRuleValidation.java** — Carries immutable validation errors for one classification rule.
+- **TriageRuleValidator.java** — Checks rule ID and pattern bounds and validates regular-expression syntax before a rule is stored.
 
-Provides caller-driven classification and routing into FACTION, SYSTEM, KILLS, STAFF and OTHER lanes, bounded per-lane history, unread counts, search, structured kill-event aggregation and immutable snapshots. Duplicate retained message IDs are rejected; search sorts matching messages newest-first before applying its limit. No Forge listener or live chat UI is included; see the prototype README for exact semantics and limitations.
+
+Provides caller-driven classification and routing into FACTION, SYSTEM, KILLS, STAFF and OTHER lanes, bounded per-lane history, unread counts, search, structured kill-event aggregation and immutable snapshots. Duplicate retained message IDs are rejected; search sorts matching messages newest-first before applying its limit. Regex rules are validated before storage, the kill-collapse setting is honored, and the controller exposes search and unread operations. No Forge listener or live chat UI is included; see the prototype README for exact semantics and limitations.
