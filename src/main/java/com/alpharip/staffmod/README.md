@@ -1,6 +1,7 @@
 # Alpha StaffMod Prototype Implementation Guide
 
 ### Recent prototype maintenance
+- Added `Prototypes/ChatFilter/` with 23 Java files for grouped, priority-ordered chat rules, five matching strategies, four actions, validation, search and export formatting.
 - Added `Prototypes/ChatEvidenceSnippetCutter/` with 19 Java files for bounded caller-driven chat transcript capture, snippet selection by index or time, context lines, search and plain-text formatting.
 - Added the `ChatDetectedEventTimers expansion` folder with 16 dedicated `ChatEventTimers*.java` files for manual named countdown management; the existing chat-detection prototype remains separate and unchanged.
 - Moved the SafeLogoutAdvisor prototype into `Kitmap & HCF/HCF/` without changing its 17 Java source files.

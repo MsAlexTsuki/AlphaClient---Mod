@@ -1,3 +1,67 @@
+### 2027-01-02 — ChatFilter prototype
+
+Created `Prototypes/ChatFilter/` as an expanded, caller-driven chat filtering rule engine. The original `ChatFilter` facade remains in its original package and preserves the existing keyword API. The new engine is separated into domain, matching, repository, validation, controller, search and export classes.
+
+**Java files created**
+
+- **ChatFilter.java** — Compatibility facade preserving addKeyword, removeKeyword, matches, shouldDisplay, setHideNonMatches and getKeywords; legacy matching remains case-insensitive substring matching.
+- **ChatFilterAction.java** — Defines SHOW, HIDE, HIGHLIGHT and REPLACE outcomes for a matching rule.
+- **ChatFilterController.java** — Exposes UI-neutral rule/group management, evaluation and snapshot operations.
+- **ChatFilterDecision.java** — Immutable result containing status, action, original/output text and matched-rule metadata; it does not dispatch chat.
+- **ChatFilterExportFormatter.java** — Formats rules as escaped tab-separated text for caller-controlled export; it does not write files.
+- **ChatFilterGroup.java** — Immutable named group that can enable or disable its associated rules as a unit.
+- **ChatFilterGroupRepository.java** — Defines group insertion/replacement, lookup, removal and snapshot operations.
+- **ChatFilterMatch.java** — Stores the matched rule and the start/end character offsets of its first match.
+- **ChatFilterMatchMode.java** — Defines CONTAINS, EXACT, PREFIX, SUFFIX and REGEX matching strategies.
+- **ChatFilterRequest.java** — Carries caller-supplied chat text, optional source label and receive timestamp.
+- **ChatFilterResultCode.java** — Defines stable evaluation and management outcome codes.
+- **ChatFilterRule.java** — Immutable rule definition containing identity, optional group, pattern, strategy, action, replacement, priority and enabled/case flags.
+- **ChatFilterRuleMatcher.java** — Implements exact, prefix, suffix, substring and regular-expression matching and returns the first character range.
+- **ChatFilterRuleRepository.java** — Defines rule insertion/replacement, lookup, removal, snapshot, count and clear operations.
+- **ChatFilterRuleSearchQuery.java** — Defines bounded rule search text and case-sensitivity options.
+- **ChatFilterRuleSearchService.java** — Searches rule IDs, patterns and group IDs without mutating repository state.
+- **ChatFilterService.java** — Coordinates validation, rule/group management, priority ordering and first-match decisions; applies replacement to the supplied string only.
+- **ChatFilterSettings.java** — Defines global enable state and limits for rule count, input length and pattern length.
+- **ChatFilterSettingsValidation.java** — Returns an immutable list of configuration errors.
+- **ChatFilterSettingsValidator.java** — Checks positive bounded rule, input and pattern limits before service creation.
+- **ChatFilterSnapshot.java** — Provides an immutable view of current settings, rules and groups.
+- **InMemoryChatFilterGroupRepository.java** — Implements synchronized insertion-ordered process-local group storage.
+- **InMemoryChatFilterRuleRepository.java** — Implements synchronized insertion-ordered process-local rule storage with defensive snapshots.
+
+**Implemented behavior**
+
+- Added named rules with optional group membership, numeric priority, enabled state and per-rule case sensitivity.
+- Added five matching modes: substring, exact, prefix, suffix and regular expression.
+- Added four actions: SHOW (allow), HIDE, HIGHLIGHT and REPLACE.
+- Added deterministic first-match evaluation in descending priority order. Equal-priority rules retain insertion order.
+- Added group-level enable/disable behavior. Rules referring to a missing group are skipped; ungrouped rules remain eligible.
+- Added validation for blank rule fields, replacement requirements, malformed regular expressions, rule count, input length and pattern length.
+- Added bounded input handling, immutable decisions and snapshots, defensive repository snapshots and rule search.
+- Added escaped tab-separated export formatting that returns text only and performs no file-system or clipboard operation.
+- Preserved the original keyword facade's case-insensitive substring matching and public methods. The legacy keyword collection remains separate from the richer rule/group model.
+
+**Documentation and source cleanup**
+
+- Added `Prototypes/ChatFilter/README.md` with the full 23-file inventory, usage example, evaluation order, compatibility behavior and integration boundaries.
+- Updated the central StaffMod README with descriptions of all 23 Java files.
+- Added this detailed changelog entry with a description of every Java file created.
+- Removed the original `staffops/ideas/ChatFilter.java` after recording its original blob SHA: `74192ca016cb9dfa5ed67951ff75df59810face8`.
+
+**Existing code inspected and left unchanged**
+
+- `staffops/ideas/ChatWordFilter.java`
+- `hud/StaffChatFilter.java`
+- `hud/StaffChatSearch.java`
+- `staffops/ideas/ChatTriage.java`
+
+**Scope and verification**
+
+- No Forge listener, Mixin, chat UI renderer, automatic message interception, persistence, Supabase, telemetry, rank/permission changes, AlphaClient Core integration or AlphaLauncher changes were added.
+- The repositories are in-memory only. HIGHLIGHT is represented as a decision; no visual rendering is supplied.
+- Compilation, automated tests, Java 8/Forge compatibility, regex performance and in-game behavior have not been verified.
+
+---
+
 ### 2027-01-02 — ChatEvidenceSnippetCutter prototype
 
 Created `Prototypes/ChatEvidenceSnippetCutter/` as an expanded, caller-driven transcript buffer and evidence-snippet selection prototype. The original idea's public facade shape is preserved in the original package, while the domain model, repository, selection service, search, export formatting and controller are separated into dedicated classes.
