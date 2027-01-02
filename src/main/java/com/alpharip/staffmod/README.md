@@ -5854,4 +5854,4 @@ Folder: `Prototypes/ChatTimestampMod/`
 - **ChatTimestampZone.java** — Validates a Java time-zone identifier and provides a fresh TimeZone instance.
 - **SystemChatTimestampClock.java** — Supplies the system wall clock through the injectable clock interface.
 
-The prototype decorates incoming chat through a pure timestamp service and a Forge event adapter. It preserves the original AlphaModule enabled/unlocked gate. The adapter still requires event-bus registration; compilation and in-game behavior have not been verified.
+The prototype decorates incoming chat through a pure timestamp service and a Forge event adapter. It preserves the original AlphaModule enabled/unlocked gate. The adapter defaults to the system local time zone and classifies Forge system/action-bar message types separately. It still requires event-bus registration; compilation and in-game behavior have not been verified.

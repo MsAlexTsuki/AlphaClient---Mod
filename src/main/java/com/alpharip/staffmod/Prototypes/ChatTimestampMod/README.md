@@ -6,7 +6,7 @@ Adds configurable local timestamps to received chat through a pure transformatio
 ## Defaults
 - Enabled in the prototype configuration.
 - 24-hour `HH:mm:ss` format.
-- GMT time zone (explicit and deterministic; callers may choose their local zone).
+- System default local time zone; callers may override it with a validated zone ID.
 - Dark gray color, square brackets and a trailing space.
 - Duplicate timestamp detection enabled.
 - Player and system chat enabled; action-bar messages excluded.
@@ -31,7 +31,7 @@ Adds configurable local timestamps to received chat through a pure transformatio
 - Register `ChatTimestampEventAdapter` with the Forge event bus in a separately reviewed integration step.
 - The adapter preserves the original AlphaModuleRegistry lookup and enabled/unlocked checks.
 - Message type mapping uses the Forge event's type value; action-bar type 2 is excluded by default.
-- The adapter uses the event receipt time as the timestamp source. The pure service supports an injected clock for isolated use.
+- The adapter uses the event receipt time as the timestamp source. Forge message type 1 is classified as system chat, type 2 as action bar, and other values as player chat. The pure service supports an injected clock for isolated use.
 - The original-package `ChatTimestampMod` compatibility class exposes the service and adapter; it is not itself annotated as an event subscriber.
 
 ## Java file inventory

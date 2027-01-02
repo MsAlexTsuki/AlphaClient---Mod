@@ -1,5 +1,9 @@
 ## ChatTimestampMod prototype
 
+**Follow-up refinement**
+- Changed the default time zone from fixed GMT to the JVM system default, so timestamps use the local machine time zone unless the user configures another zone.
+- Classified Forge message type 1 as system chat, type 2 as action-bar chat, and other values as player chat so the separate inclusion settings are applied consistently.
+
 **Created 20 Java files**
 
 - **ChatTimestampClock.java** — Defines an injectable millisecond clock for deterministic timestamp formatting and snapshots.
