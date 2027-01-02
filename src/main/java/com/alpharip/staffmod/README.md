@@ -5524,3 +5524,41 @@ Folder: `Prototypes/ChatKeywordAlerts/`
 - **ChatKeywordAlertRuleSearch.java** — Keyword rule catalogue search.
 
 The prototype evaluates caller-supplied chat messages, supports five match modes, rule priorities, independent cooldowns, bounded alert history, rule search and text import/export. Alert actions are metadata only; no notification or sound adapter is included. The original facade API is preserved. The existing ChatFilter and ChatMentionAlerts files were inspected and left unchanged. No Forge integration, persistence, Supabase, rank changes, Core or AlphaLauncher changes were made. Compilation and runtime behavior remain unverified.
+
+
+## ChatManager prototype
+
+Added `Prototypes/ChatManager/` as a generic chat-module coordination layer. It provides deterministic module registration and processing, enabled/disabled state, transformation and consume outcomes, exception isolation, bounded in-memory diagnostics, event search and export. It does not yet include Forge runtime hooks or adapters for existing chat prototypes.
+
+### Java file inventory
+
+- `ChatManager.java` — Compatibility facade in the original package; preserves enabled state and legacy record methods while exposing the new service/controller..
+- `ChatModule.java` — Defines the minimal contract for independently implemented chat modules..
+- `ChatModuleState.java` — Defines enabled and disabled registry states..
+- `ChatMessage.java` — Immutable normalized message value carrying identity, text, sender, source and timestamp..
+- `ChatMessageContext.java` — Shares a message and immutable string attributes with each module invocation..
+- `ChatModuleAction.java` — Defines PASS, CONSUME, TRANSFORM, ALERT and ERROR outcomes..
+- `ChatModuleResult.java` — Represents a module outcome and optional replacement text, with factory methods..
+- `ChatManagerSettings.java` — Stores immutable global enablement, stop-after-consume, event retention and capacity settings..
+- `ChatManagerSettingsValidation.java` — Returns immutable settings validation errors..
+- `ChatManagerSettingsValidator.java` — Validates module, event and message-length bounds..
+- `ChatManagerResultCode.java` — Defines stable operation result codes..
+- `ChatManagerResult.java` — Carries registration and module-state operation status..
+- `ChatManagedModule.java` — Pairs a module with its manager-controlled state and registration timestamp..
+- `ChatModuleRegistry.java` — Provides synchronized registration, removal, enablement and defensive snapshots with a fixed capacity..
+- `ChatManagerClock.java` — Injectable clock interface for event timestamps and deterministic tests..
+- `SystemChatManagerClock.java` — Supplies wall-clock time through the clock interface..
+- `ChatManagerEvent.java` — Immutable record of one module execution, action, timestamp and detail..
+- `ChatManagerEventRepository.java` — Defines bounded event-history storage operations..
+- `InMemoryChatManagerEventRepository.java` — Implements synchronized bounded in-memory event retention..
+- `ChatModuleExecution.java` — Captures an individual module's outcome and elapsed time..
+- `ChatPipelineResult.java` — Aggregates ordered module executions, effective message text and consumption state..
+- `ChatManagerPipeline.java` — Orders enabled modules, executes them, applies transformations/consumption and isolates module exceptions..
+- `ChatManagerEventIdSequence.java` — Provides synchronized monotonically increasing event identifiers..
+- `ChatManagerDiagnostics.java` — Summarizes module counts, module IDs and retained event count..
+- `ChatManagerService.java` — Coordinates registry, pipeline, settings, clock and event repository..
+- `ChatManagerController.java` — Exposes UI-neutral module management, processing, search, export and diagnostics operations..
+- `ChatManagerSnapshot.java` — Provides immutable point-in-time settings, module and event views..
+- `ChatManagerEventQuery.java` — Defines optional module/action/inclusive timestamp filters..
+- `ChatManagerEventSearchService.java` — Searches retained events and returns newest-first immutable results..
+- `ChatManagerEventFormatter.java` — Formats event history as readable plain text without performing file I/O..

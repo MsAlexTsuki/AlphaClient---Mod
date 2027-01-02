@@ -8194,3 +8194,64 @@ Created `Prototypes/ChatKeywordAlerts/` as an expanded, caller-driven keyword al
 - Rule and alert repositories are in-memory only; data is lost when the process exits.
 - Alert actions describe intended presentation only and do not deliver notifications or sounds.
 - Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
+
+
+## ChatManager prototype
+
+**Files created**
+
+- `ChatManager.java` — Compatibility facade in the original package; preserves enabled state and legacy record methods while exposing the new service/controller..
+- `ChatModule.java` — Defines the minimal contract for independently implemented chat modules..
+- `ChatModuleState.java` — Defines enabled and disabled registry states..
+- `ChatMessage.java` — Immutable normalized message value carrying identity, text, sender, source and timestamp..
+- `ChatMessageContext.java` — Shares a message and immutable string attributes with each module invocation..
+- `ChatModuleAction.java` — Defines PASS, CONSUME, TRANSFORM, ALERT and ERROR outcomes..
+- `ChatModuleResult.java` — Represents a module outcome and optional replacement text, with factory methods..
+- `ChatManagerSettings.java` — Stores immutable global enablement, stop-after-consume, event retention and capacity settings..
+- `ChatManagerSettingsValidation.java` — Returns immutable settings validation errors..
+- `ChatManagerSettingsValidator.java` — Validates module, event and message-length bounds..
+- `ChatManagerResultCode.java` — Defines stable operation result codes..
+- `ChatManagerResult.java` — Carries registration and module-state operation status..
+- `ChatManagedModule.java` — Pairs a module with its manager-controlled state and registration timestamp..
+- `ChatModuleRegistry.java` — Provides synchronized registration, removal, enablement and defensive snapshots with a fixed capacity..
+- `ChatManagerClock.java` — Injectable clock interface for event timestamps and deterministic tests..
+- `SystemChatManagerClock.java` — Supplies wall-clock time through the clock interface..
+- `ChatManagerEvent.java` — Immutable record of one module execution, action, timestamp and detail..
+- `ChatManagerEventRepository.java` — Defines bounded event-history storage operations..
+- `InMemoryChatManagerEventRepository.java` — Implements synchronized bounded in-memory event retention..
+- `ChatModuleExecution.java` — Captures an individual module's outcome and elapsed time..
+- `ChatPipelineResult.java` — Aggregates ordered module executions, effective message text and consumption state..
+- `ChatManagerPipeline.java` — Orders enabled modules, executes them, applies transformations/consumption and isolates module exceptions..
+- `ChatManagerEventIdSequence.java` — Provides synchronized monotonically increasing event identifiers..
+- `ChatManagerDiagnostics.java` — Summarizes module counts, module IDs and retained event count..
+- `ChatManagerService.java` — Coordinates registry, pipeline, settings, clock and event repository..
+- `ChatManagerController.java` — Exposes UI-neutral module management, processing, search, export and diagnostics operations..
+- `ChatManagerSnapshot.java` — Provides immutable point-in-time settings, module and event views..
+- `ChatManagerEventQuery.java` — Defines optional module/action/inclusive timestamp filters..
+- `ChatManagerEventSearchService.java` — Searches retained events and returns newest-first immutable results..
+- `ChatManagerEventFormatter.java` — Formats event history as readable plain text without performing file I/O..
+
+**Implemented behavior**
+
+- Added a generic module contract and a synchronized registry with duplicate-ID rejection, capacity limits, registration timestamps and explicit enabled/disabled states.
+- Added immutable message/context values and module outcomes for pass-through, consumption, transformation, alert and error reporting.
+- Added deterministic processing order: ascending module order, then module ID.
+- Added optional stop-after-consume behavior and transformation propagation to subsequent modules.
+- Isolated module exceptions and null return values as ERROR execution results rather than allowing one module failure to abort the entire pipeline.
+- Added configurable bounds for module count, event history and input message length.
+- Added optional bounded in-memory event history, monotonic event IDs, event filtering, newest-first search, text formatting and aggregate diagnostics.
+- Preserved the original ChatManager facade API and its independent legacy string-record collection.
+
+**Documentation and source handling**
+
+- Added `Prototypes/ChatManager/README.md` with architecture, defaults, example usage, complete Java inventory and integration boundaries.
+- Updated the central StaffMod README with the ChatManager prototype and its Java-file inventory.
+- Added this entry to the central CHANGELOG.md, describing each Java file separately.
+- Removed the original `staffops/ideas/ChatManager.java` after recording its original blob SHA: `642352785dc40102915e21a674f2b23d58a9db9b`.
+
+**Scope and verification**
+
+- Inspected the existing ChatFilter, ChatHistory and ChatKeywordAlerts controller boundaries; those prototypes were not modified.
+- No concrete adapters for existing chat modules, Forge listener, event-bus registration, Mixin, GUI, HUD, keybind, sound, notification renderer, disk persistence, Supabase, telemetry, rank/permission changes, AlphaClient Core integration or AlphaLauncher changes were added.
+- Registry and event history are in-memory only and do not survive process restarts.
+- Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
