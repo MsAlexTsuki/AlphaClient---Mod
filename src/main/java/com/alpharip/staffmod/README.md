@@ -5999,3 +5999,36 @@ Folder: `Prototypes/AccentColorPicker/`
 - **InMemoryAccentPaletteRepository.java** — Provides synchronized insertion-ordered process-local palette storage.
 
 The prototype provides a UI-neutral RGBA/HSV/HEX color engine, named palettes, built-in presets, derived variants, contrast analysis, favorites, recent selections, search, palette import/export, validation and immutable snapshots. Minecraft GUI registration and persistent storage are not included; see the dedicated README.
+
+
+## AccountSwitcher expansion prototype
+
+Folder: `Prototypes/AccountSwitcher expansion/`
+
+- **AccountActivityEvent.java** — Immutable credential-free switch and metadata activity event.
+- **AccountActivityRepository.java** — Defines bounded activity-history storage.
+- **AccountActivityType.java** — Enumerates successful/failed switch and metadata preference event types.
+- **AccountIdentityHasher.java** — Derives an opaque SHA-256 key from an email when the current bridge exposes no stable account ID; the email itself is not retained.
+- **AccountMetadata.java** — Immutable alias, group, favorite, hidden, pinned, usage-counter, note and tag metadata without credentials.
+- **AccountMetadataRepository.java** — Defines lookup and mutation of account organization metadata independently of authentication.
+- **AccountReference.java** — Runtime-only launcher account identity and display fields; email hint is never written by the metadata store.
+- **AccountSwitcherCatalog.java** — Filters hidden accounts and searches/sorts live accounts without changing the existing account source.
+- **AccountSwitcherCatalogEntry.java** — Joins a live launcher account reference with optional local organization metadata.
+- **AccountSwitcherExpansion.java** — Documents the expansion boundary and preserves the idea class name as a marker.
+- **AccountSwitcherExpansionController.java** — Exposes UI-neutral metadata, catalog and history operations for a future panel.
+- **AccountSwitcherExpansionResult.java** — Immutable result with status, diagnostic message and opaque account key.
+- **AccountSwitcherExpansionResultCode.java** — Stable outcomes for metadata updates, removals, history capture and validation.
+- **AccountSwitcherExpansionService.java** — Coordinates metadata, flags, switch outcome recording, catalog generation, history, validation and capacity limits; it does not switch accounts.
+- **AccountSwitcherExpansionSettings.java** — Defines enablement and bounded metadata/history/name/tag limits.
+- **AccountSwitcherExpansionSettingsValidation.java** — Returns immutable settings validation errors.
+- **AccountSwitcherExpansionSettingsValidator.java** — Validates account, history, alias, note and tag capacities.
+- **AccountSwitcherExpansionSnapshot.java** — Provides immutable settings, metadata and activity snapshots.
+- **AccountSwitcherExportFormatter.java** — Exports credential-free metadata as readable escaped TSV.
+- **AccountSwitcherHistoryQuery.java** — Defines optional account/type filters and a bounded activity result limit.
+- **AccountSwitcherHistoryService.java** — Searches retained activity newest-first by account and event type.
+- **AccountSwitcherMetadataCodec.java** — Parses bounded TSV metadata imports and validates numeric fields.
+- **AccountSwitcherSortMode.java** — Defines pinned/favorite, recent, name, usage and failure sorting.
+- **InMemoryAccountActivityRepository.java** — Stores bounded newest-first process-local activity history.
+- **InMemoryAccountMetadataRepository.java** — Synchronized process-local metadata implementation with defensive list snapshots.
+
+The expansion adds aliases, groups, notes, tags, favorites, pinning, hidden-account state, search/sorting, switch outcome counters and bounded activity history around the existing AlphaClient account switcher. `AccountInfoGui` and `AccountSwitchClient` remain the owners of account display, launcher communication, Microsoft authentication and Minecraft session replacement. The prototype only receives live account references and caller-reported switch outcomes. It stores no credentials or raw email in metadata; repositories are process-local. No GUI hook, persistent storage, Supabase, launcher change or development-branch change is included. Compilation and runtime integration remain unverified.

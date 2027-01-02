@@ -8886,3 +8886,68 @@ Created `Prototypes/ChatKeywordAlerts/` as an expanded, caller-driven keyword al
 - `AccentPaletteCodec.java` now splits fields while respecting escaped separators, so palette names and color names containing pipes, backslashes, carriage returns or line breaks can round-trip through the text format. It also rejects duplicate headers and missing/blank palette identity fields.
 - `AccentColorService.java` now validates imported palette IDs, duplicate IDs, duplicate RGBA values, name limits and both color/palette capacity before storing imported entries. Preset application also checks palette capacity and counts only newly introduced color IDs against color capacity.
 - `AccentThemeVariantGenerator.java` now lightens colors by blending toward white and darkens by blending toward black, rather than multiplying channels; this also produces useful lighter variants from pure black.
+
+
+## AccountSwitcher expansion prototype
+
+**Created 25 Java files**
+
+- **AccountActivityEvent.java** — Immutable credential-free switch and metadata activity event.
+- **AccountActivityRepository.java** — Defines bounded activity-history storage.
+- **AccountActivityType.java** — Enumerates successful/failed switch and metadata preference event types.
+- **AccountIdentityHasher.java** — Derives an opaque SHA-256 key from an email when the current bridge exposes no stable account ID; the email itself is not retained.
+- **AccountMetadata.java** — Immutable alias, group, favorite, hidden, pinned, usage-counter, note and tag metadata without credentials.
+- **AccountMetadataRepository.java** — Defines lookup and mutation of account organization metadata independently of authentication.
+- **AccountReference.java** — Runtime-only launcher account identity and display fields; email hint is never written by the metadata store.
+- **AccountSwitcherCatalog.java** — Filters hidden accounts and searches/sorts live accounts without changing the existing account source.
+- **AccountSwitcherCatalogEntry.java** — Joins a live launcher account reference with optional local organization metadata.
+- **AccountSwitcherExpansion.java** — Documents the expansion boundary and preserves the idea class name as a marker.
+- **AccountSwitcherExpansionController.java** — Exposes UI-neutral metadata, catalog and history operations for a future panel.
+- **AccountSwitcherExpansionResult.java** — Immutable result with status, diagnostic message and opaque account key.
+- **AccountSwitcherExpansionResultCode.java** — Stable outcomes for metadata updates, removals, history capture and validation.
+- **AccountSwitcherExpansionService.java** — Coordinates metadata, flags, switch outcome recording, catalog generation, history, validation and capacity limits; it does not switch accounts.
+- **AccountSwitcherExpansionSettings.java** — Defines enablement and bounded metadata/history/name/tag limits.
+- **AccountSwitcherExpansionSettingsValidation.java** — Returns immutable settings validation errors.
+- **AccountSwitcherExpansionSettingsValidator.java** — Validates account, history, alias, note and tag capacities.
+- **AccountSwitcherExpansionSnapshot.java** — Provides immutable settings, metadata and activity snapshots.
+- **AccountSwitcherExportFormatter.java** — Exports credential-free metadata as readable escaped TSV.
+- **AccountSwitcherHistoryQuery.java** — Defines optional account/type filters and a bounded activity result limit.
+- **AccountSwitcherHistoryService.java** — Searches retained activity newest-first by account and event type.
+- **AccountSwitcherMetadataCodec.java** — Parses bounded TSV metadata imports and validates numeric fields.
+- **AccountSwitcherSortMode.java** — Defines pinned/favorite, recent, name, usage and failure sorting.
+- **InMemoryAccountActivityRepository.java** — Stores bounded newest-first process-local activity history.
+- **InMemoryAccountMetadataRepository.java** — Synchronized process-local metadata implementation with defensive list snapshots.
+
+**Implemented expansion behavior**
+
+- Added per-account aliases, groups, notes and tags without duplicating the existing Microsoft account store.
+- Added favorite, pinned and hidden flags, plus configurable sorting and search across live account details and local metadata.
+- Added successful/failed switch counters and bounded activity history. The caller must report the outcome after the existing launcher switch request; this service does not initiate a switch.
+- Added immutable metadata, catalog, result and snapshot models with validation and capacity limits.
+- Added a repository boundary and synchronized in-memory implementations for metadata and history.
+- Added credential-free TSV export and bounded metadata import.
+- Added opaque SHA-256 account keys for the current bridge shape, which exposes account email but no stable account ID through its SavedAccount getters. Raw email is not stored in metadata or history.
+
+**Existing development implementation inspected and preserved**
+
+- `AccountInfoGui.java` — already displays saved accounts, identifies the current account, requests account selection and prevents switching while a world/player session is active.
+- `AccountSwitchClient.java` — already reads launcher-supplied saved accounts, communicates with the loopback bridge, requests Microsoft account switching and receives the new session data.
+- `Profile.java`, `ProfileManager.java` and `ModuleProfileManager.java` — existing configuration/module profiles are distinct from Microsoft account identity and remain unchanged.
+- The expansion is a separate data/service layer intended to complement the existing switcher; it does not replace or rewrite those files.
+
+**Documentation and original source handling**
+
+- Added `Prototypes/AccountSwitcher expansion/README.md` with the integration contract, privacy boundaries, verification status and individual descriptions of all 25 Java files.
+- Updated the central StaffMod README with the complete per-file inventory.
+- Updated this central CHANGELOG.md with the complete per-file inventory and exact scope boundaries.
+- Original planning marker: `staffops/ideas/AccountSwitcher.java`.
+- Original source blob SHA before deletion: `517c4a94606cf18d95d4da07d7c9bebeafbea420`.
+- Removed the original planning marker after recording its SHA. No functional source API was removed because the original file contained only a private constructor and documentation.
+
+**Scope and verification**
+
+- Only the `mod-ideas` branch was changed.
+- No files in `development` were changed. No changes were made to `AccountInfoGui.java`, `AccountSwitchClient.java`, profile managers, the launcher, Supabase or rank/permission logic.
+- No Microsoft authentication, OAuth, launcher bridge call, Minecraft session replacement, GUI hook, persistent storage, encryption, telemetry or automatic account switching was added.
+- The supplied repositories are in-memory only.
+- Compilation, automated tests, Java 8 / Forge 1.8.9 compatibility, live launcher integration and in-game behavior have not been verified.
