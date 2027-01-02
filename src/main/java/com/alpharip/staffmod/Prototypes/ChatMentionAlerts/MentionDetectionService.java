@@ -19,6 +19,10 @@ public final class MentionDetectionService {
         this.cooldowns = cooldowns;
     }
     public MentionDetectionResult detect(MentionDetectionRequest request) {
+        return detect(request, Integer.MAX_VALUE);
+    }
+    public MentionDetectionResult detect(MentionDetectionRequest request, int maximumMatches) {
+        if (maximumMatches < 1) throw new IllegalArgumentException("Maximum matches must be positive.");
         if (request == null) throw new IllegalArgumentException("Request is required.");
         List<MentionRule> ordered = new ArrayList<MentionRule>(rules.list());
         Collections.sort(ordered, new Comparator<MentionRule>() {
@@ -39,6 +43,7 @@ public final class MentionDetectionService {
             }
             matches.add(match);
             cooldowns.markAlert(rule.getId(), request.getTimestamp());
+            if (matches.size() >= maximumMatches) break;
         }
         return new MentionDetectionResult(request.getMessageId(), matches, suppressed);
     }

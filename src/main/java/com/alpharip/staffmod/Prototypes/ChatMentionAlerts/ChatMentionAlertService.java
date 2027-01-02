@@ -36,7 +36,8 @@ public final class ChatMentionAlertService {
         if (!settings.isEnabled()) return new MentionDetectionResponse(MentionDetectionStatus.DISABLED, null, 0, "Mention alerts are disabled.");
         if (request.getText().length() > settings.getMaxMessageLength())
             return new MentionDetectionResponse(MentionDetectionStatus.MESSAGE_TOO_LONG, null, 0, "Message exceeds configured length.");
-        MentionDetectionResult result = detection.detect(request);
+        MentionDetectionResult result = detection.detect(request,
+                settings.isAllowMultipleAlertsPerMessage() ? Integer.MAX_VALUE : 1);
         int created = 0;
         for (MentionMatch match : result.getMatches()) {
             MentionAlert alert = new MentionAlert(ids.next(), request.getTimestamp(), request.getMessageId(),
@@ -44,7 +45,6 @@ public final class ChatMentionAlertService {
                     match.getAlertType(), match.getStart(), match.getEnd());
             alerts.add(alert);
             created++;
-            if (!settings.isAllowMultipleAlertsPerMessage()) break;
         }
         return new MentionDetectionResponse(MentionDetectionStatus.PROCESSED, result, created, "Mention detection completed.");
     }

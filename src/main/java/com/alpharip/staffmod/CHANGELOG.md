@@ -8323,3 +8323,10 @@ Created `Prototypes/ChatKeywordAlerts/` as an expanded, caller-driven keyword al
 - No Forge listener, event bus registration, Mixin, GUI, HUD, keybind, sound playback, notification renderer, disk persistence, Supabase, telemetry, rank/permission changes, AlphaClient Core integration or AlphaLauncher changes were added.
 - Mention rules, cooldowns and alert history are in-memory only.
 - Compilation, automated tests, Java 8/Forge compatibility and in-game behavior have not been verified.
+
+
+**Follow-up correctness refinements**
+
+- Updated `MentionTokenMatcher.java` to compare against the original message while preserving match offsets during case-insensitive matching.
+- Updated `MentionDetectionService.java` and `ChatMentionAlertService.java` so single-alert mode stops detection before later rules consume cooldowns without generating alerts.
+- Updated `MentionRuleValidator.java` to reject pipe and line-break characters in tokens, keeping the documented pipe-delimited import/export format unambiguous.

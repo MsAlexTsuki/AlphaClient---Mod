@@ -5,11 +5,11 @@ public final class MentionTokenMatcher {
     public MentionMatch find(MentionDetectionRequest request, MentionRule rule) {
         String text = request.getText();
         String token = rule.getToken();
-        String haystack = rule.isCaseSensitive() ? text : text.toLowerCase(java.util.Locale.ROOT);
-        String needle = rule.isCaseSensitive() ? token : token.toLowerCase(java.util.Locale.ROOT);
+        String haystack = text;
+        String needle = token;
         int from = 0;
         while (from <= haystack.length() - needle.length()) {
-            int index = haystack.indexOf(needle, from);
+            int index = findNext(haystack, needle, from, rule.isCaseSensitive());
             if (index < 0) return null;
             int end = index + needle.length();
             if (matchesMode(haystack, needle, index, end, rule.getMode())) {
@@ -19,6 +19,13 @@ public final class MentionTokenMatcher {
             from = index + 1;
         }
         return null;
+    }
+
+    private int findNext(String text, String token, int from, boolean caseSensitive) {
+        for (int index = from; index <= text.length() - token.length(); index++) {
+            if (text.regionMatches(!caseSensitive, index, token, 0, token.length())) return index;
+        }
+        return -1;
     }
 
     private boolean matchesMode(String text, String token, int start, int end, MentionMatchMode mode) {
