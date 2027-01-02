@@ -29,7 +29,8 @@ ChatTriage organizes caller-supplied chat messages into five lanes: FACTION, SYS
 - Multi-match routing is disabled by default. When enabled, matching enabled rules can route the same message to multiple unique lanes.
 - If no rule matches, OTHER is selected as fallback.
 - Disabled target lanes are skipped. If no enabled destination remains, routing returns LANE_DISABLED.
-- A lane's history is bounded independently; oldest entries are evicted first. Duplicate message IDs are rejected across the retained message set.\n- Search sorts all matching results newest-first before applying the requested result limit.
+- A lane's history is bounded independently; oldest entries are evicted first. Duplicate message IDs are rejected across the retained message set.
+- Search sorts all matching results newest-first before applying the requested result limit.
 - Kill aggregation accepts structured TriageKillEvent values; it does not parse kill messages or infer victims from arbitrary chat text. Disabling collapse returns each submitted event as a single-event group.
 - The active-lane flag is supplied by the caller. There is no built-in GUI focus or active-tab detection.
 - Search is case-insensitive and uses original-text offsets. Equal timestamps are ordered by message ID.

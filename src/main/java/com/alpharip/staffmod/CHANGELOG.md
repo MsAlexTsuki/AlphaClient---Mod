@@ -7,7 +7,7 @@
 
 **Follow-up correctness refinements**
 - Reformatted the prototype's Java source into multi-line, consistently indented code, including imports, declarations, control-flow blocks and accessors.
-- Removed literal `\\n` text that had appeared in the routing/search source and README during an earlier documentation update.
+- Removed the literal backslash-n text that had appeared in the routing/search source and corrected the corresponding README line break.
 - Added `TriageRuleValidator.java` and `TriageRuleValidation.java` for bounded rule IDs/patterns and regular-expression syntax validation before storage.
 - Expanded `TriageController.java` with rule validation, settings access, search, unread-count and structured kill-event operations.
 - `TriageService.java` now applies the `collapseKills` setting: disabled aggregation returns a one-event group rather than adding the event to the rolling aggregate.
