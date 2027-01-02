@@ -5932,3 +5932,34 @@ Folder: `Prototypes/ChatWordFilter/`
 - **WordFilterSnapshot.java** — Captures immutable settings, ordered rules and retained history for diagnostics or a future settings screen.
 
 The prototype provides caller-driven categorized word filtering, bounded local history, search and export formatting. It preserves the original facade and legacy substring behavior. No live Forge chat interception is included; see the prototype README for exact semantics and limitations.
+
+
+## AbsorptionTimer prototype
+
+Folder: `Prototypes/AbsorptionTimer/`
+
+- **AbsorptionEffect.java** — Immutable caller-supplied effect identity, player, display label, type, amplifier and start/expiry timestamps.
+- **AbsorptionEffectState.java** — Defines ACTIVE, WARNING, EXPIRED and PAUSED presentation states derived from timer data.
+- **AbsorptionEffectType.java** — Distinguishes potion absorption, golden apple, enchanted golden apple and custom effect sources.
+- **AbsorptionTimer.java** — Keeps the original idea class name and descriptive constants as a compatibility marker; directs callers to the independent service package and does not pretend the old marker performed runtime work.
+- **AbsorptionTimerCalculator.java** — Performs pure remaining-time and normalized progress calculations, including paused-time accounting.
+- **AbsorptionTimerClock.java** — Injectable millisecond clock boundary for deterministic timing.
+- **AbsorptionTimerController.java** — Exposes timer tracking, pause/resume, removal, views, settings, pruning and snapshots to future UI callers.
+- **AbsorptionTimerEntry.java** — Stores one effect and pause bookkeeping without mutating the caller's effect model.
+- **AbsorptionTimerFormatter.java** — Formats remaining durations as M:SS or H:MM:SS without Minecraft rendering dependencies.
+- **AbsorptionTimerHistoryRepository.java** — Defines append, read and clear operations for timer lifecycle history.
+- **AbsorptionTimerRecord.java** — Immutable lifecycle audit entry containing timestamp, effect ID, player ID and event type.
+- **AbsorptionTimerRepository.java** — Defines storage operations for active and retained absorption timer entries.
+- **AbsorptionTimerResult.java** — Carries operation status, effect identity and a diagnostic message.
+- **AbsorptionTimerResultCode.java** — Enumerates track, update, removal, pause, resume, capacity and validation outcomes.
+- **AbsorptionTimerService.java** — Coordinates validation, bounded tracking, update, pause/resume accounting, expiry state, history, ordering, settings and snapshots.
+- **AbsorptionTimerSettings.java** — Immutable configuration for feature enablement, warning threshold, tracked-effect capacity, expired retention and history capacity.
+- **AbsorptionTimerSettingsValidation.java** — Returns an immutable collection of configuration validation errors.
+- **AbsorptionTimerSettingsValidator.java** — Validates warning threshold and configured tracking/history capacities.
+- **AbsorptionTimerSnapshot.java** — Captures settings, presentation views and lifecycle history as defensive immutable lists.
+- **AbsorptionTimerView.java** — Combines an entry with derived state, remaining milliseconds and normalized progress for renderers.
+- **InMemoryAbsorptionTimerHistoryRepository.java** — Provides synchronized bounded in-memory lifecycle history with oldest-entry eviction.
+- **InMemoryAbsorptionTimerRepository.java** — Provides synchronized insertion-ordered in-memory timer storage and defensive snapshots.
+- **SystemAbsorptionTimerClock.java** — Supplies wall-clock milliseconds through the injectable clock interface.
+
+Caller-driven absorption-effect timer model with independent effect tracking, pause/resume, warning state, expiry handling, bounded history and immutable snapshots. No Minecraft event detection or HUD integration is included; see the prototype README.

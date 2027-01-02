@@ -8768,3 +8768,56 @@ Created `Prototypes/ChatKeywordAlerts/` as an expanded, caller-driven keyword al
 - No Forge listener, event-bus registration, Mixin, live chat cancellation, GUI/HUD, notifications, disk persistence, Supabase, telemetry, rank/permission changes, AlphaClient Core integration or AlphaLauncher changes were added.
 - Rules, options and history are process-local. Caller-provided messages only; no automatic message capture.
 - Compilation, automated tests, Java 8 / Forge 1.8.9 compatibility, regex performance under adversarial input and in-game behavior have not been verified.
+
+
+## AbsorptionTimer prototype
+
+**Created 23 Java files**
+
+- **AbsorptionEffect.java** — Immutable caller-supplied effect identity, player, display label, type, amplifier and start/expiry timestamps.
+- **AbsorptionEffectState.java** — Defines ACTIVE, WARNING, EXPIRED and PAUSED presentation states derived from timer data.
+- **AbsorptionEffectType.java** — Distinguishes potion absorption, golden apple, enchanted golden apple and custom effect sources.
+- **AbsorptionTimer.java** — Keeps the original idea class name and descriptive constants as a compatibility marker; directs callers to the independent service package and does not pretend the old marker performed runtime work.
+- **AbsorptionTimerCalculator.java** — Performs pure remaining-time and normalized progress calculations, including paused-time accounting.
+- **AbsorptionTimerClock.java** — Injectable millisecond clock boundary for deterministic timing.
+- **AbsorptionTimerController.java** — Exposes timer tracking, pause/resume, removal, views, settings, pruning and snapshots to future UI callers.
+- **AbsorptionTimerEntry.java** — Stores one effect and pause bookkeeping without mutating the caller's effect model.
+- **AbsorptionTimerFormatter.java** — Formats remaining durations as M:SS or H:MM:SS without Minecraft rendering dependencies.
+- **AbsorptionTimerHistoryRepository.java** — Defines append, read and clear operations for timer lifecycle history.
+- **AbsorptionTimerRecord.java** — Immutable lifecycle audit entry containing timestamp, effect ID, player ID and event type.
+- **AbsorptionTimerRepository.java** — Defines storage operations for active and retained absorption timer entries.
+- **AbsorptionTimerResult.java** — Carries operation status, effect identity and a diagnostic message.
+- **AbsorptionTimerResultCode.java** — Enumerates track, update, removal, pause, resume, capacity and validation outcomes.
+- **AbsorptionTimerService.java** — Coordinates validation, bounded tracking, update, pause/resume accounting, expiry state, history, ordering, settings and snapshots.
+- **AbsorptionTimerSettings.java** — Immutable configuration for feature enablement, warning threshold, tracked-effect capacity, expired retention and history capacity.
+- **AbsorptionTimerSettingsValidation.java** — Returns an immutable collection of configuration validation errors.
+- **AbsorptionTimerSettingsValidator.java** — Validates warning threshold and configured tracking/history capacities.
+- **AbsorptionTimerSnapshot.java** — Captures settings, presentation views and lifecycle history as defensive immutable lists.
+- **AbsorptionTimerView.java** — Combines an entry with derived state, remaining milliseconds and normalized progress for renderers.
+- **InMemoryAbsorptionTimerHistoryRepository.java** — Provides synchronized bounded in-memory lifecycle history with oldest-entry eviction.
+- **InMemoryAbsorptionTimerRepository.java** — Provides synchronized insertion-ordered in-memory timer storage and defensive snapshots.
+- **SystemAbsorptionTimerClock.java** — Supplies wall-clock milliseconds through the injectable clock interface.
+
+**Implemented behavior**
+
+- Replaced the planning-only marker with a caller-driven effect timer model and compatibility entry point.
+- Added separate timing models for potion absorption, golden apples, enchanted golden apples and custom sources.
+- Added validation for effect IDs, player IDs, effect types, amplifiers and start/expiry timestamps.
+- Added independent timer tracking, duplicate-ID updates, configurable capacity and immutable operation results.
+- Added pause/resume accounting so paused duration does not consume remaining effect time.
+- Added warning thresholds, expired-state retention/pruning, progress calculation and remaining-time sorting.
+- Added bounded lifecycle history, injectable clock, duration formatting and defensive snapshots.
+- Added dedicated README and central documentation with a separate description for every Java file.
+
+**Original source handling**
+
+- Original source: `staffops/ideas/AbsorptionTimer.java`.
+- Original blob SHA recorded before deletion: `81b00c3ca9c8662823c6935f020f97bdede43660`.
+- The original file was a planning marker only; no functional timer API or event handler existed to preserve. Its class name and feature description remain in the prototype compatibility entry point.
+
+**Scope and verification**
+
+- `PotionGappleCooldownTimers.java` was inspected as related work and left unchanged.
+- No Forge effect listener, potion inventory inspection, golden-apple consumption detection, HUD renderer, keybind, persistence, Supabase, telemetry, rank/permission changes, AlphaClient Core integration or AlphaLauncher changes were added.
+- All effect observations and timestamps are caller-supplied; repositories are process-local.
+- Compilation, automated tests, Java 8 / Forge 1.8.9 compatibility and in-game behavior have not been verified.
